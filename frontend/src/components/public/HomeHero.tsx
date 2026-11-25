@@ -461,26 +461,12 @@ export function HomeHero() {
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col items-center gap-12 lg:gap-16">
 
-          {/* Stats bar — values from real authoritative backend */}
-          <div className="w-full max-w-3xl">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              {[
-                { v: totalProductCount !== null ? (totalProductCount > 0 ? `${totalProductCount}+` : '0') : (recentProducts.length > 0 ? `${recentProducts.length}+` : '—'), l: t.ui.stat_products ?? 'Products', icon: <Package size={18} />, color: 'text-[#1769E0]', bg: 'bg-[#EAF3FF] dark:bg-[#1769E0]/20' },
-                { v: rootCategories.length > 0 ? `${rootCategories.length}` : '—', l: t.ui.stat_categories ?? 'Categories', icon: <Tag size={18} />, color: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-                { v: '4', l: t.ui.stat_languages ?? 'Languages', icon: <Globe size={18} />, color: 'text-purple-600', bg: 'bg-purple-50 dark:bg-purple-900/20' },
-                { v: '100%', l: t.ui.stat_verified ?? 'Verified', icon: <CheckCircle2 size={18} />, color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
-              ].map(({ v, l, icon, color, bg }) => (
-                <div key={l} className={`flex flex-col items-center gap-1.5 sm:gap-2 py-3.5 sm:py-4 px-2 rounded-2xl border border-zinc-200/60 dark:border-zinc-800 shadow-sm ${bg} transition-all hover:-translate-y-0.5 hover:shadow-md`}>
-                  <span className={color}>{icon}</span>
-                  <span className={`text-xl sm:text-2xl lg:text-3xl font-black leading-none ${color}`}>{v}</span>
-                  <span className="text-[10px] sm:text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400 text-center">{l}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* Trust strip */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60 font-semibold shadow-xs">
+              <Package size={14} className="text-[#1769E0] shrink-0" />
+              <span>20k+ Products</span>
+            </span>
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60 font-semibold shadow-xs">
               <Shield size={14} className="text-green-600 shrink-0" />
               <span>{t.ui.secure_platform_short}</span>
@@ -606,66 +592,6 @@ export function HomeHero() {
             </div>
           )}
 
-          {/* Seller & Landlord Onboarding Section */}
-          <div className="w-full rounded-3xl bg-gradient-to-br from-[#1769E0] via-[#1055BD] to-[#103B78] text-white p-6 sm:p-10 shadow-xl overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 max-w-2xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-black uppercase tracking-wider text-white">
-                <Store size={13} />
-                <span>{(t.ui as any).join_marketplace ?? 'Join HUNTIQ Marketplace'}</span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight">
-                {(t.ui as any).onboarding_hero_title ?? 'Start Selling or Renting Properties Across Ethiopia'}
-              </h3>
-              <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                {(t.ui as any).onboarding_hero_desc ?? 'Connect with thousands of buyers and tenants in Addis Ababa and all regional cities. Fast listing verification and direct buyer calls.'}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 pb-2">
-                {[
-                  {
-                    step: '01',
-                    title: (t.ui as any).step1_free_account_title ?? 'Free Account',
-                    desc: (t.ui as any).step1_free_account_desc ?? 'Register in seconds with your Ethiopian phone number.',
-                  },
-                  {
-                    step: '02',
-                    title: (t.ui as any).step2_post_listings_title ?? 'Post Listings',
-                    desc: (t.ui as any).step2_post_listings_desc ?? 'Add 2–4 clear photos, set price, and pick your location.',
-                  },
-                  {
-                    step: '03',
-                    title: (t.ui as any).step3_connect_earn_title ?? 'Connect & Earn',
-                    desc: (t.ui as any).step3_connect_earn_desc ?? 'Fast review within 24h — receive orders directly.',
-                  },
-                ].map(({ step, title, desc }) => (
-                  <div key={step} className="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
-                    <span className="text-[10px] font-black text-blue-200">{step}</span>
-                    <p className="text-xs font-black text-white mt-0.5">{title}</p>
-                    <p className="text-[11px] text-white/80 leading-relaxed mt-0.5">{desc}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/seller/product/new"
-                  className="px-6 py-3 rounded-xl bg-white text-[#1769E0] font-black text-xs sm:text-sm shadow-lg hover:bg-[#EAF3FF] transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-2"
-                >
-                  <Store size={16} />
-                  <span>{(t.ui as any).list_item_or_property ?? 'List An Item Or Property'}</span>
-                </Link>
-                <Link
-                  href="/help"
-                  className="px-5 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm backdrop-blur-sm transition-all flex items-center gap-1.5"
-                >
-                  <HelpCircle size={15} />
-                  <span>{(t.ui as any).how_it_works ?? 'How It Works'}</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-
           {/* Tier System */}
           <div className="w-full pt-8 sm:pt-12 border-t border-yellow-200/60 dark:border-zinc-800">
             <div className="text-center mb-6 sm:mb-10">
@@ -697,9 +623,9 @@ export function HomeHero() {
                   </div>
                   <div className="space-y-1.5 sm:space-y-3">
                     {[
-                      { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', req: t.ui.tier_normal_req ?? 'Any seller',            fee: settings ? `${settings.normal_startup_fee}% startup + ${settings.normal_weekly_increment}%/week` : (t.ui.tier_normal_fee ?? '2% startup + 0.25%/week'),  color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/seller/login', btnLabel: t.ui.register_as_seller ?? 'Register as Seller', btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
-                      { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', req: t.ui.tier_gold_req ?? '≥ ETB 100,000 sold',      fee: settings ? `${settings.gold_startup_fee}% startup + ${settings.gold_weekly_increment}%/week` : (t.ui.tier_gold_fee ?? '1.5% startup + 0.15%/week'),   color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
-                      { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', req: t.ui.tier_premium_req ?? '≥ ETB 5,000,000 sold', fee: settings ? `${settings.premium_startup_fee}% startup + ${settings.premium_weekly_increment}%/week` : (t.ui.tier_premium_fee ?? '1.2% startup + 0.10%/week'), color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
+                      { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', req: t.ui.tier_normal_req ?? 'Any seller',            fee: settings?.normal_startup_fee ? `${settings.normal_startup_fee}% startup + ${settings.normal_weekly_increment ?? '0.25'}%/week` : (t.ui.tier_normal_fee ?? '2% startup + 0.25%/week'),  color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/seller/login', btnLabel: t.ui.register_as_seller ?? 'Register as Seller', btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
+                      { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', req: t.ui.tier_gold_req ?? '≥ ETB 100,000 sold',      fee: settings?.gold_startup_fee ? `${settings.gold_startup_fee}% startup + ${settings.gold_weekly_increment ?? '0.15'}%/week` : (t.ui.tier_gold_fee ?? '1.5% startup + 0.15%/week'),   color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
+                      { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', req: t.ui.tier_premium_req ?? '≥ ETB 5,000,000 sold', fee: settings?.premium_startup_fee ? `${settings.premium_startup_fee}% startup + ${settings.premium_weekly_increment ?? '0.10'}%/week` : (t.ui.tier_premium_fee ?? '1.2% startup + 0.10%/week'), color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
                     ].map(({ tier, icon, req, fee, color, badge, href, btnLabel, btnStyle }) => (
                       <div key={tier} className={`flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 p-2 sm:p-4 bg-gradient-to-r ${color} rounded-xl sm:rounded-2xl border`}>
                         <div className="flex items-center gap-1.5 sm:block shrink-0">
@@ -737,8 +663,8 @@ export function HomeHero() {
                   <div className="space-y-1.5 sm:space-y-3">
                     {[
                       { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', cost: t.ui.tier_buyer_normal_cost ?? 'Free',        access: t.ui.tier_buyer_normal_access ?? 'View Normal seller images',            color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/products',        btnLabel: t.ui.browse_products ?? 'Browse Products',      btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
-                      { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', cost: settings ? `ETB ${settings.buyer_gold_upgrade_price}` : (t.ui.tier_buyer_gold_cost ?? 'ETB 10,000'),    access: t.ui.tier_buyer_gold_access ?? 'Unlock Gold seller images + dashboard',  color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_gold ?? 'Upgrade to Gold',      btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
-                      { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', cost: settings ? `ETB ${settings.buyer_premium_upgrade_price}` : (t.ui.tier_buyer_premium_cost ?? 'ETB 50,000'), access: t.ui.tier_buyer_premium_access ?? 'Unlock ALL images + advanced filters', color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_premium ?? 'Upgrade to Premium', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
+                      { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', cost: (settings?.buyer_gold_upgrade_price || settings?.buyer_gold_price_etb) ? `ETB ${settings.buyer_gold_upgrade_price || settings.buyer_gold_price_etb}` : (t.ui.tier_buyer_gold_cost ?? 'ETB 10,000'),    access: t.ui.tier_buyer_gold_access ?? 'Unlock Gold seller images + dashboard',  color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_gold ?? 'Upgrade to Gold',      btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
+                      { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', cost: (settings?.buyer_premium_upgrade_price || settings?.buyer_premium_price_etb) ? `ETB ${settings.buyer_premium_upgrade_price || settings.buyer_premium_price_etb}` : (t.ui.tier_buyer_premium_cost ?? 'ETB 50,000'), access: t.ui.tier_buyer_premium_access ?? 'Unlock ALL images + advanced filters', color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_premium ?? 'Upgrade to Premium', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
                     ].map(({ tier, icon, cost, access, color, badge, href, btnLabel, btnStyle }) => (
                       <div key={tier} className={`flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 p-2 sm:p-4 bg-gradient-to-r ${color} rounded-xl sm:rounded-2xl border`}>
                         <div className="flex items-center gap-1.5 sm:block shrink-0">
@@ -783,10 +709,10 @@ export function HomeHero() {
                   </div>
                   <h2 className="text-3xl lg:text-4xl font-black text-zinc-900 dark:text-white leading-tight">
                     {t.ui.referral_promo_title ?? 'Invite friends.'}<br />
-                    <span className="text-[#1769E0]">{settings ? `Earn ${settings.referral_commission_rate}% forever.` : (t.ui.referral_promo_title2 ?? 'Earn 2% forever.')}</span>
+                    <span className="text-[#1769E0]">{settings?.referral_commission_rate ? `Earn ${settings.referral_commission_rate}% forever.` : (t.ui.referral_promo_title2 ?? 'Earn 2% forever.')}</span>
                   </h2>
                   <p className="text-sm lg:text-base text-zinc-500 dark:text-zinc-400 max-w-md mx-auto lg:mx-0 leading-relaxed">
-                    {settings ? `Share your unique invite link. Every time someone you invited makes a paid action — product sale, tier upgrade — you earn ${settings.referral_commission_rate}% commission automatically.` : (t.ui.referral_promo_desc ?? 'Share your unique invite link. Every time someone you invited makes a paid action — product sale, tier upgrade — you earn 2% commission automatically.')}
+                    {settings?.referral_commission_rate ? `Share your unique invite link. Every time someone you invited makes a paid action — product sale, tier upgrade — you earn ${settings.referral_commission_rate}% commission automatically.` : (t.ui.referral_promo_desc ?? 'Share your unique invite link. Every time someone you invited makes a paid action — product sale, tier upgrade — you earn 2% commission automatically.')}
                   </p>
 
                   {/* How it works steps */}
@@ -794,7 +720,7 @@ export function HomeHero() {
                     {[
                       { icon: <Users size={14} />, label: t.ui.referral_step1 ?? 'Register as a seller', color: 'text-[#1769E0] bg-[#EAF3FF] dark:bg-[#1769E0]/20' },
                       { icon: <Gift size={14} />,  label: t.ui.referral_step2 ?? 'Get your invite link', color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/30' },
-                      { icon: <Wallet size={14} />,label: settings ? `Earn ${settings.referral_commission_rate}% per action` : (t.ui.referral_step3 ?? 'Earn 2% per action'),  color: 'text-green-600 bg-green-100 dark:bg-green-900/30' },
+                      { icon: <Wallet size={14} />,label: settings?.referral_commission_rate ? `Earn ${settings.referral_commission_rate}% per action` : (t.ui.referral_step3 ?? 'Earn 2% per action'),  color: 'text-green-600 bg-green-100 dark:bg-green-900/30' },
                     ].map(({ icon, label, color }, i) => (
                       <div key={i} className="flex items-center gap-2.5 flex-1">
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${color}`}>{icon}</div>
@@ -826,9 +752,9 @@ export function HomeHero() {
                 {/* Right: stat cards */}
                 <div className="shrink-0 grid grid-cols-2 gap-3 w-full max-w-xs">
                   {[
-                    { icon: <Wallet size={20} />,  value: settings ? `${settings.referral_commission_rate}%` : '1.2%', label: t.ui.referral_stat1 ?? 'Commission per action', color: 'text-orange-600', bg: 'bg-orange-50 dark:bg-orange-900/20', border: 'border-orange-200 dark:border-orange-800/40' },
+                    { icon: <Wallet size={20} />,  value: settings?.referral_commission_rate ? `${settings.referral_commission_rate}%` : '2%', label: t.ui.referral_stat1 ?? 'Commission per action', color: 'text-orange-600', bg: 'bg-orange-50 dark:bg-orange-900/20', border: 'border-orange-200 dark:border-orange-800/40' },
                     { icon: <Users size={20} />,   value: '∞',        label: t.ui.referral_stat2 ?? 'People you can invite',  color: 'text-blue-600',   bg: 'bg-blue-50 dark:bg-blue-900/20',   border: 'border-blue-200 dark:border-blue-800/40' },
-                    { icon: <Gift size={20} />,    value: settings ? `ETB ${settings.min_referral_withdrawal}+` : 'ETB 500+', label: t.ui.referral_stat3 ?? 'Min. withdrawal',        color: 'text-green-600',  bg: 'bg-green-50 dark:bg-green-900/20', border: 'border-green-200 dark:border-green-800/40' },
+                    { icon: <Gift size={20} />,    value: settings?.min_referral_withdrawal ? `ETB ${settings.min_referral_withdrawal}+` : 'ETB 500+', label: t.ui.referral_stat3 ?? 'Min. withdrawal',        color: 'text-green-600',  bg: 'bg-green-50 dark:bg-green-900/20', border: 'border-green-200 dark:border-green-800/40' },
                     { icon: <CheckCircle2 size={20} />, value: '1×', label: t.ui.referral_stat4 ?? 'Invite link per account', color: 'text-purple-600', bg: 'bg-purple-50 dark:bg-purple-900/20', border: 'border-purple-200 dark:border-purple-800/40' },
                   ].map(({ icon, value, label, color, bg, border }) => (
                     <div key={label} className={`flex flex-col items-center gap-2 p-4 rounded-2xl border ${bg} ${border} text-center`}>
