@@ -559,9 +559,9 @@ func (r *ReferralRepo) RequestWithdrawal(ctx context.Context, userID int, amount
 	}
 
 	// Validate payment method and phone before touching the DB
-	validMethods := map[string]bool{"telebirr": true, "safaricom": true, "cbe": true, "bank": true}
+	validMethods := map[string]bool{"telebirr": true, "cbe": true, "bank": true}
 	if !validMethods[paymentMethod] {
-		return 0, fmt.Errorf("payment_method must be telebirr, safaricom, cbe, or bank")
+		return 0, fmt.Errorf("payment_method must be telebirr, cbe, or bank")
 	}
 	if len(strings.TrimSpace(payerPhone)) < 7 {
 		return 0, fmt.Errorf("payer_phone is required and must be valid")

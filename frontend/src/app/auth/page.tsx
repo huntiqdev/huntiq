@@ -851,7 +851,7 @@ function PhoneField({ value, onChange, error, result, phoneLabel, phoneHint }: {
           type="tel"
           value={value}
           onChange={onChange}
-          placeholder="09XXXXXXXX or 07XXXXXXXX"
+          placeholder="0911223344 (or +2519...)"
           className={INPUT_CLS + ' pl-10'}
           autoFocus
         />

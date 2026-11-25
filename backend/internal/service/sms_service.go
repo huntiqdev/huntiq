@@ -20,10 +20,11 @@ import (
 )
 
 var (
-	ethiopianPhoneRegex = regexp.MustCompile(`^(\+?251|0)?([79]\d{8})$`)
+	// Ethiopian phone numbers: Ethio Telecom (09... / +2519...). Safaricom (07) is removed.
+	ethiopianPhoneRegex = regexp.MustCompile(`^(\+?251|0)?(9\d{8})$`)
 )
 
-// NormalizeEthiopianPhone standardizes an Ethiopian phone number to canonical E.164 (+2519XXXXXXXX or +2517XXXXXXXX).
+// NormalizeEthiopianPhone standardizes an Ethiopian phone number to canonical E.164 (+2519XXXXXXXX).
 func NormalizeEthiopianPhone(raw string) (string, error) {
 	cleaned := strings.TrimSpace(raw)
 	cleaned = strings.ReplaceAll(cleaned, " ", "")

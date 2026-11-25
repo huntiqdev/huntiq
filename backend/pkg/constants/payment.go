@@ -11,7 +11,6 @@ type PaymentMethod struct {
 // Available payment methods
 var PaymentMethods = []PaymentMethod{
 	{Value: "telebirr", Label: "TeleBirr", Emoji: "📱", SettingsKey: "merchant_telebirr"},
-	{Value: "safaricom", Label: "M-PESA", Emoji: "💚", SettingsKey: "merchant_safaricom"},
 	{Value: "cbe", Label: "CBE Birr", Emoji: "🏦", SettingsKey: "merchant_cbe"},
 	{Value: "bank", Label: "Bank Transfer", Emoji: "🏛️", SettingsKey: "merchant_bank_account"},
 }

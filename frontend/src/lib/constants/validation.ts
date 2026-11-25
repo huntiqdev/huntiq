@@ -6,9 +6,9 @@
 /** Minimum password length (matches backend pkg/validations/password.go) */
 export const MIN_PASSWORD_LENGTH = 8;
 
-/** Ethiopian phone number patterns */
-export const ETHIO_PHONE_PATTERN = /^0[79]\d{8}$/;
-export const ETHIO_PHONE_INTERNATIONAL_PATTERN = /^\+251[79]\d{8}$/;
+/** Ethiopian phone number patterns (Ethio Telecom 09... / +2519... only, Safaricom 07 removed) */
+export const ETHIO_PHONE_PATTERN = /^09\d{8}$/;
+export const ETHIO_PHONE_INTERNATIONAL_PATTERN = /^\+2519\d{8}$/;
 
 /** Email validation pattern (matches backend pkg/validations/email.go) */
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

@@ -212,7 +212,7 @@ export function BuyModal({ product, onClose }: Props) {
                     <input
                       required
                       type="tel"
-                      placeholder="09XXXXXXXX or 07XXXXXXXX"
+                      placeholder="0911223344"
                       value={phone}
                       onChange={e => handlePhoneChange(e.target.value)}
                       className={`${inputClass} pl-9 ${phoneError ? 'border-red-400 focus:ring-red-400' : ''}`}
@@ -225,7 +225,7 @@ export function BuyModal({ product, onClose }: Props) {
                     </div>
                   )}
                   <p className="text-[10px] text-zinc-400 mt-1">
-                    {u.payer_phone_hint ?? 'Ethio Telecom: 09XXXXXXXX · Safaricom: 07XXXXXXXX · or +251 prefix'}
+                    {u.payer_phone_hint ?? 'Ethio Telecom: 09XXXXXXXX (or +2519XXXXXXXX)'}
                   </p>
                 </div>
               )}

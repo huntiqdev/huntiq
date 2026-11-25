@@ -30,7 +30,7 @@ const COMMISSION_STATUS_COLOR: Record<string, string> = {
   reversed: 'text-red-600 bg-red-100 dark:bg-red-900/30',
 };
 const PM_LABEL: Record<string, string> = {
-  telebirr: 'Telebirr', safaricom: 'Safaricom', cbe: 'CBE', bank: 'Bank',
+  telebirr: 'Telebirr', cbe: 'CBE', bank: 'Bank',
 };
 
 export function ReferralCard({ role = 'seller' }: Props) {
@@ -337,7 +337,7 @@ export function ReferralCard({ role = 'seller' }: Props) {
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-zinc-500 block mb-1">Account / Phone *</label>
-                  <input value={wPhone} onChange={e => setWPhone(e.target.value)} placeholder="0912345678 or account number"
+                  <input value={wPhone} onChange={e => setWPhone(e.target.value)} placeholder="0911223344 or account number"
                     className="w-full border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm bg-white dark:bg-zinc-800 outline-none focus:ring-2 focus:ring-green-500/30" />
                 </div>
                 {wError && (

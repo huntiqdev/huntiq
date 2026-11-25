@@ -331,7 +331,7 @@ export function TierUpgradeModal({ currentTier, initialTier, onClose, onSuccess 
                 <div className="relative">
                   <Phone size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
                   <input type="tel" value={phone} onChange={e => { setPhone(e.target.value); setPhoneErr(''); }}
-                    placeholder="09XXXXXXXX or 07XXXXXXXX" className={inputCls + ' pl-10'} />
+                    placeholder="0911223344" className={inputCls + ' pl-10'} />
                 </div>
                 {phoneErr && (
                   <p className="text-[10px] text-red-400 mt-1 flex items-center gap-1">
