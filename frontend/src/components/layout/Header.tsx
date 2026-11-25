@@ -198,6 +198,7 @@ export function Header() {
   }, [langOpen]);
 
   const isDark = mounted && resolvedTheme === 'dark';
+  const homeLabel = (t.nav as any)?.home ?? t.footer?.home ?? 'Home';
 
   return (
     <>
@@ -221,10 +222,10 @@ export function Header() {
               <Link
                 href="/"
                 className="p-1 px-2 rounded-lg text-slate-800 dark:text-slate-100 hover:text-[#1769E0] dark:hover:text-[#38A5FF] bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs transition-colors flex items-center gap-1 font-bold text-xs shrink-0"
-                aria-label="Home"
+                aria-label={homeLabel}
               >
                 <Home size={15} className="text-[#1769E0] dark:text-[#38A5FF]" />
-                <span className="text-[10px] font-extrabold uppercase tracking-wider">Home</span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider">{homeLabel}</span>
               </Link>
             </div>
 
@@ -344,6 +345,16 @@ export function Header() {
               href="/"
               priority
             />
+
+            {/* Desktop Home Link */}
+            <Link
+              href="/"
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-800 dark:text-slate-100 hover:text-[#1769E0] dark:hover:text-[#38A5FF] bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs transition-colors font-bold text-xs shrink-0"
+              aria-label={homeLabel}
+            >
+              <Home size={14} className="text-[#1769E0] dark:text-[#38A5FF]" />
+              <span className="text-xs font-bold">{homeLabel}</span>
+            </Link>
 
             {/* Global Search Bar */}
             <div className="flex-1 min-w-0 max-w-lg lg:max-w-xl mx-6">

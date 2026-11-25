@@ -62,13 +62,13 @@ export function UserAccountMenu() {
           className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-full text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:text-[#1769E0] dark:hover:text-[#38A5FF] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all border border-zinc-200 dark:border-zinc-700 shadow-2xs tap-bounce active:scale-95 whitespace-nowrap"
         >
           <User size={13} className="text-zinc-500 dark:text-zinc-400" />
-          <span>{u.btn_login || (u.tab_sign_in === 'ግባ' ? 'ግባ' : 'Login')}</span>
+          <span>{u.btn_login || u.tab_sign_in || u.sign_in || 'Login'}</span>
         </Link>
         <Link
           href="/auth?tab=register"
           className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-black text-white bg-[#1769E0] hover:bg-[#1055BD] transition-all shadow-xs shadow-[#1769E0]/20 tap-bounce active:scale-95 whitespace-nowrap"
         >
-          <span>{u.btn_signup || (u.tab_register === 'ተመዝገብ' ? 'ተመዝገብ' : 'Sign Up')}</span>
+          <span>{u.btn_signup || u.register || u.tab_create_account || 'Sign Up'}</span>
         </Link>
       </div>
     );
