@@ -26,6 +26,7 @@ const nextConfig = {
     ];
   },
   images: {
+    dangerouslyAllowLocalIP: true,
     remotePatterns,
   },
 };

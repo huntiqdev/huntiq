@@ -1252,9 +1252,9 @@ class DomainValidator:
 # ══════════════════════════════════════════════════════════════════════════════
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite", timeout: float = 10.0):
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash", timeout: float = 8.0):
         self.api_key = api_key
-        self.model = model or "gemini-3.5-flash-lite"
+        self.model = model or "gemini-3.5-flash"
         self.timeout = timeout
         self.base_url = "https://generativelanguage.googleapis.com/v1beta"
 
@@ -1290,10 +1290,9 @@ class GeminiClient:
         req_bytes = json.dumps(payload).encode("utf-8")
 
         candidate_models = [self.model]
-        if "gemini-3.5-flash-lite" not in candidate_models:
-            candidate_models.append("gemini-3.5-flash-lite")
-        if "gemini-flash-lite-latest" not in candidate_models:
-            candidate_models.append("gemini-flash-lite-latest")
+        for m in ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"):
+            if m not in candidate_models:
+                candidate_models.append(m)
 
         last_err = None
         for cand_model in candidate_models[:2]:
@@ -1323,16 +1322,26 @@ class GeminiClient:
             except urllib.error.HTTPError as e:
                 err_body = ""
                 try:
-                    err_body = e.read().decode("utf-8")
+                    err_body = e.read().decode("utf-8", errors="replace")
                 except Exception:
                     pass
                 sanitized = self._sanitize_error(f"HTTP {e.code}: {e.reason} - {err_body}")
                 last_err = sanitized
+                logger.warning(f"Gemini model {cand_model} failed ({e.code}): {sanitized[:120]}")
+                if e.code in (400, 401, 403):
+                    break
                 continue
 
             except urllib.error.URLError as e:
-                sanitized = self._sanitize_error(f"Network error contacting Gemini: {e.reason}")
+                sanitized = self._sanitize_error(f"Network error contacting Gemini ({cand_model}): {e.reason}")
                 last_err = sanitized
+                logger.warning(sanitized)
+                continue
+            except Exception as e:
+                sanitized = self._sanitize_error(str(e))
+                last_err = sanitized
+                logger.warning(f"Exception contacting Gemini ({cand_model}): {sanitized}")
+                continue
                 continue
 
             except Exception as e:
@@ -1422,13 +1431,18 @@ class AIRequestHandler(http.server.BaseHTTPRequestHandler):
         pass
 
     def _send_json(self, status_code: int, data: Dict[str, Any]) -> None:
-        payload = json.dumps(data).encode("utf-8")
-        self.send_response(status_code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.write(payload)
+        try:
+            payload = json.dumps(data).encode("utf-8")
+            self.send_response(status_code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError):
+            logger.info("Client closed socket before HTTP response write completed")
+        except Exception as e:
+            logger.error(f"Failed to write JSON response: {e}")
 
     def _check_auth(self) -> bool:
         if not self.auth_token:
@@ -1759,11 +1773,11 @@ def main():
     parser.add_argument("--auth-token", type=str, default="", help="Internal authorization token")
     parser.add_argument("--policy", type=str, default="backend/ai/policy.json", help="Path to policy.json")
     parser.add_argument("--gemini-key", type=str, default="", help="Google Gemini API key")
-    parser.add_argument("--gemini-model", type=str, default="gemini-3.5-flash-lite", help="Gemini Model")
+    parser.add_argument("--gemini-model", type=str, default="gemini-3.5-flash", help="Gemini Model")
     args = parser.parse_args()
 
     key = args.gemini_key or os.environ.get("GEMINI_API_KEY", "")
-    model = args.gemini_model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    model = args.gemini_model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 
     run_server(args.port, args.auth_token, args.policy, key, model)
 
