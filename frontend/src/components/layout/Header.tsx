@@ -22,6 +22,7 @@ import {
   ImageIcon,
   MapPin,
   Layers,
+  Home,
 } from 'lucide-react';
 import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 
@@ -196,29 +197,47 @@ export function Header() {
 
       <header className="sticky top-0 z-50 w-full border-b backdrop-blur-xl bg-white/95 dark:bg-[#091426]/95 border-slate-200 dark:border-slate-800 transition-colors">
         
-        {/* ── Top Utility Row (Visible on both mobile & desktop — places Theme & Language ABOVE login) ── */}
-        <div className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/90 dark:bg-[#070F1E]/90 text-[11px] text-slate-500 dark:text-slate-400">
-          <div className="max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 h-7 flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
-              <Shield size={11} className="text-[#16A36A] shrink-0" />
-              <span className="truncate">{(t.nav as any)?.verified_ethiopian_listings ?? 'Verified Marketplace • 100% Ethiopian Listings'}</span>
+        {/* ── MOBILE FIXED MULTI-LAYER HEADER (md:hidden) ────────────────── */}
+        <div className="md:hidden flex flex-col">
+          {/* Layer 1: Logo, Home, Login/Profile, Language Toggle, Theme Toggle */}
+          <div className="px-3 h-13 flex items-center justify-between gap-1 border-b border-slate-100 dark:border-slate-800/60">
+            {/* Left: Logo & Home */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <HuntiqLogo
+                size="header"
+                showText
+                subtitle="Marketplace"
+                href="/"
+                priority
+              />
+              <Link
+                href="/"
+                className="p-1 rounded-lg text-slate-700 dark:text-slate-200 hover:text-[#1769E0] dark:hover:text-[#38A5FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 font-bold text-xs shrink-0"
+                aria-label="Home"
+              >
+                <Home size={17} className="text-[#1769E0] dark:text-[#38A5FF]" />
+                <span className="text-[11px] font-bold">Home</span>
+              </Link>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
+            {/* Right: Login/Profile, Language, Theme */}
+            <div className="flex items-center gap-1 shrink-0">
+              <UserAccountMenu />
+
               {/* Language Selector */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setLangOpen(v => !v)}
-                  className="flex items-center gap-1 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-0.5 px-1.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
+                  className="flex items-center gap-0.5 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-1 px-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
                   aria-label="Select language"
                 >
-                  <Globe size={11} className="text-[#1769E0]" />
+                  <Globe size={13} className="text-[#1769E0]" />
                   <span>{localeLabels[locale] ?? locale.toUpperCase()}</span>
-                  <ChevronDown size={9} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={8} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {langOpen && (
-                  <div className="absolute right-0 mt-1 w-36 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                  <div className="absolute right-0 mt-1 w-32 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
                     {locales.map((l: string) => (
                       <button
                         key={l}
@@ -235,39 +254,98 @@ export function Header() {
                 )}
               </div>
 
-              {/* Theme Changer (Dark / Light Toggle) */}
+              {/* Theme Toggle (Sun / Moon) */}
               <button
                 type="button"
                 onClick={toggleTheme}
                 className="p-1 rounded-md hover:text-[#1769E0] transition-colors flex items-center justify-center text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
                 aria-label="Toggle dark mode"
               >
-                {mounted ? (isDark ? <Sun size={12} className="text-amber-400" /> : <Moon size={12} className="text-slate-600" />) : <span className="w-3 h-3 block" />}
+                {mounted ? (isDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-slate-600" />) : <span className="w-3.5 h-3.5 block" />}
               </button>
             </div>
           </div>
-        </div>
 
-        {/* ── Main Header Row ──────────────────────────────────────────────── */}
-        <div className="max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 h-15 py-2 flex items-center gap-2 sm:gap-4">
-
-          {/* Logo (Increased by half on mobile, sharp & clean on desktop) */}
-          <HuntiqLogo
-            size="header"
-            showText
-            subtitle="Marketplace"
-            href="/"
-            priority
-          />
-
-          {/* Global Search Bar (Generous responsive space on all screen sizes) */}
-          <div className="flex-1 min-w-0 max-w-lg lg:max-w-xl mx-1 sm:mx-6">
+          {/* Layer 2: Full-Width Search Bar */}
+          <div className="px-3 pt-1.5 pb-2 bg-slate-50/70 dark:bg-[#070F1E]/70">
             <SearchBar />
           </div>
+        </div>
 
-          {/* Right Header Controls (Single Login on mobile, Login + Sign Up on desktop) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
-            <UserAccountMenu />
+        {/* ── DESKTOP HEADER (hidden md:block — preserves large screen UX) ── */}
+        <div className="hidden md:block">
+          {/* Top Utility Row */}
+          <div className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/90 dark:bg-[#070F1E]/90 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-7 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
+                <Shield size={11} className="text-[#16A36A] shrink-0" />
+                <span className="truncate">{(t.nav as any)?.verified_ethiopian_listings ?? 'Verified Marketplace • 100% Ethiopian Listings'}</span>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0 ml-2">
+                {/* Language Selector */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setLangOpen(v => !v)}
+                    className="flex items-center gap-1 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-0.5 px-1.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
+                    aria-label="Select language"
+                  >
+                    <Globe size={11} className="text-[#1769E0]" />
+                    <span>{localeLabels[locale] ?? locale.toUpperCase()}</span>
+                    <ChevronDown size={9} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {langOpen && (
+                    <div className="absolute right-0 mt-1 w-36 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                      {locales.map((l: string) => (
+                        <button
+                          key={l}
+                          onClick={() => { setLocale(l); setLangOpen(false); }}
+                          className={`w-full text-left px-3 py-1.5 text-xs font-bold hover:bg-[#1769E0] hover:text-white transition-colors flex items-center justify-between cursor-pointer ${
+                            locale === l ? 'text-[#1769E0] dark:text-[#38A5FF]' : 'text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {localeLabels[l] ?? l.toUpperCase()}
+                          {locale === l && <span className="w-1.5 h-1.5 rounded-full bg-[#1769E0] inline-block" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Theme Changer */}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="p-1 rounded-md hover:text-[#1769E0] transition-colors flex items-center justify-center text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
+                  aria-label="Toggle dark mode"
+                >
+                  {mounted ? (isDark ? <Sun size={12} className="text-amber-400" /> : <Moon size={12} className="text-slate-600" />) : <span className="w-3 h-3 block" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Header Row */}
+          <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-15 py-2 flex items-center gap-4">
+            {/* Logo */}
+            <HuntiqLogo
+              size="header"
+              showText
+              subtitle="Marketplace"
+              href="/"
+              priority
+            />
+
+            {/* Global Search Bar */}
+            <div className="flex-1 min-w-0 max-w-lg lg:max-w-xl mx-6">
+              <SearchBar />
+            </div>
+
+            {/* Right Controls */}
+            <div className="flex items-center gap-2 ml-auto shrink-0">
+              <UserAccountMenu />
+            </div>
           </div>
         </div>
       </header>

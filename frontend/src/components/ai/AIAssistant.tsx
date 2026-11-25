@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Sparkles,
   X,
@@ -79,6 +80,8 @@ const RETRY_LABELS: Record<string, string> = {
 export function AIAssistant() {
   const { locale } = useLocale();
   const currentLang = (['en', 'am', 'ti', 'or'].includes(locale) ? locale : 'en') as 'en' | 'am' | 'ti' | 'or';
+  const pathname = usePathname();
+  const prevPathRef = useRef(pathname);
 
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -89,7 +92,16 @@ export function AIAssistant() {
   const [isOnline, setIsOnline] = useState(true);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const latestAssistantMsgRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Auto-close AI dialog when navigating / page changes so only the icon remains
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      setIsOpen(false);
+    }
+  }, [pathname]);
 
   // Monitor real network status
   useEffect(() => {
@@ -107,12 +119,16 @@ export function AIAssistant() {
     };
   }, []);
 
-  // Scroll to bottom on new messages
+  // Scroll to top of newly received assistant response so user reads naturally downwards (not stuck at bottom in reverse)
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen || messages.length === 0) return;
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg.role === 'assistant') {
+      latestAssistantMsgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, isOpen, isLoading]);
+  }, [messages, isOpen]);
 
   // Focus input when opened
   useEffect(() => {
@@ -238,8 +254,8 @@ export function AIAssistant() {
   return (
     <>
       {/* ── FLOATING AI BUTTON (Bottom-Right) ───────────────────────────── */}
-      {/* Positioned above the 2-item mobile bottom nav (bottom-[72px]) and bottom-6 on desktop */}
-      <div className="fixed z-40 bottom-[72px] right-3.5 sm:bottom-[76px] sm:right-4 md:bottom-6 md:right-6 select-none print:hidden">
+      {/* Positioned cleanly at bottom-4 right-3.5 on mobile and bottom-6 right-6 on desktop */}
+      <div className="fixed z-40 bottom-4 right-3.5 sm:bottom-6 sm:right-6 select-none print:hidden">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
@@ -290,7 +306,7 @@ export function AIAssistant() {
       )}
 
       {/* ── CHATBOT POPUP DIALOG / DRAWER ─────────────────────────────────── */}
-      {/* Small screens: Non-blocking auto-reducing height (default 48dvh, leaving top half visible) */}
+      {/* Small screens: Compact half/reduced width (w-[82vw] max-w-[340px] right-3) leaving left side visible */}
       {/* Large screens: Docked 420px card at bottom-24 right-6 */}
       {isOpen && (
         <div
@@ -298,8 +314,8 @@ export function AIAssistant() {
           aria-labelledby="huntiq-ai-title"
           className={`fixed z-50 transition-all duration-300 ease-out flex flex-col overflow-hidden bg-white/98 dark:bg-[#0c182c]/98 backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xl rounded-2xl sm:rounded-3xl animate-in fade-in zoom-in-95 ${
             isExpanded
-              ? 'inset-x-2 bottom-[72px] h-[calc(100dvh-5.5rem)] max-h-[calc(100dvh-5.5rem)] sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[460px] sm:max-w-[calc(100vw-3rem)] sm:h-[720px] sm:max-h-[calc(100vh-6rem)]'
-              : 'inset-x-2.5 bottom-[72px] max-w-[440px] mx-auto h-[48dvh] min-h-[320px] max-h-[58dvh] sm:inset-auto sm:mx-0 sm:bottom-24 sm:right-6 sm:w-[420px] sm:max-w-[calc(100vw-3rem)] sm:h-[620px] sm:max-h-[calc(100vh-8rem)]'
+              ? 'right-3 bottom-16 sm:bottom-24 sm:right-6 w-[88vw] sm:w-[460px] max-w-[460px] h-[calc(100dvh-5.5rem)] max-h-[calc(100dvh-5.5rem)] sm:h-[720px] sm:max-h-[calc(100vh-6rem)]'
+              : 'right-3 bottom-16 sm:bottom-24 sm:right-6 w-[82vw] sm:w-[380px] max-w-[340px] h-[46dvh] min-h-[300px] max-h-[55dvh] sm:h-[620px] sm:max-h-[calc(100vh-8rem)]'
           }`}
         >
           {/* ── Top Header ── */}
@@ -389,25 +405,27 @@ export function AIAssistant() {
                 </div>
               </div>
             )}
-            {messages.map((m) => {
+            {messages.map((m, idx) => {
               const isAssistant = m.role === 'assistant';
+              const isLatestAssistant = isAssistant && idx === messages.length - 1;
 
               return (
                 <div
                   key={m.id}
+                  ref={isLatestAssistant ? latestAssistantMsgRef : undefined}
                   className={`flex flex-col ${isAssistant ? 'items-start' : 'items-end'}`}
                 >
-                  <div className="flex items-end gap-1.5 max-w-[88%] sm:max-w-[85%]">
+                  <div className="flex items-end gap-1.5 max-w-[92%] sm:max-w-[85%]">
                     {/* Assistant Avatar */}
                     {isAssistant && (
-                      <div className="w-6 h-6 rounded-full bg-[#1769E0]/10 dark:bg-[#38A5FF]/10 text-[#1769E0] dark:text-[#38A5FF] flex-shrink-0 flex items-center justify-center mb-1">
-                        <Sparkles size={13} />
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#1769E0]/10 dark:bg-[#38A5FF]/10 text-[#1769E0] dark:text-[#38A5FF] flex-shrink-0 flex items-center justify-center mb-1">
+                        <Sparkles size={11} className="sm:w-3 sm:h-3" />
                       </div>
                     )}
 
                     {/* Chat Bubble */}
                     <div
-                      className={`rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                      className={`rounded-2xl px-3 py-2 text-[12px] sm:text-[13px] leading-relaxed ${
                         isAssistant
                           ? m.isError
                             ? 'bg-rose-500/10 border border-rose-500/25 text-slate-800 dark:text-slate-100 rounded-bl-sm'
@@ -419,27 +437,27 @@ export function AIAssistant() {
                     >
                       {/* Out of domain badge */}
                       {isAssistant && m.isOutOfDomain && (
-                        <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 mb-1">
-                          <AlertCircle size={13} />
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 mb-1">
+                          <AlertCircle size={12} />
                           <span>HUNTIQ Marketplace Only</span>
                         </div>
                       )}
 
-                      <p className="whitespace-pre-wrap font-normal">{m.content}</p>
+                      <p className="whitespace-pre-wrap font-normal text-[12px] sm:text-[13px] leading-relaxed">{m.content}</p>
 
                       {/* Error Card with Retry Button */}
                       {isAssistant && m.isError && m.retryText && (
-                        <div className="mt-2.5 pt-2 border-t border-rose-500/20 flex items-center justify-between gap-2">
+                        <div className="mt-2 pt-1.5 border-t border-rose-500/20 flex items-center justify-between gap-2">
                           <span className="text-[10px] text-rose-500 dark:text-rose-400 font-semibold flex items-center gap-1">
-                            <AlertCircle size={12} />
+                            <AlertCircle size={11} />
                             {m.errorCode}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleRetry(m.id, m.retryText!)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold shadow-sm transition-all active:scale-95"
+                            className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold shadow-sm transition-all active:scale-95"
                           >
-                            <RotateCcw size={11} className="stroke-[2.5px]" />
+                            <RotateCcw size={10} className="stroke-[2.5px]" />
                             <span>{RETRY_LABELS[currentLang] || RETRY_LABELS.en}</span>
                           </button>
                         </div>
@@ -447,19 +465,19 @@ export function AIAssistant() {
 
                       {/* ── PRODUCT LISTINGS (Non-intrusive clean cards that open on normal screen) ── */}
                       {isAssistant && m.listings && m.listings.length > 0 && (
-                        <div className="mt-3 pt-2.5 border-t border-slate-200/80 dark:border-slate-700/80 space-y-2">
-                          <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        <div className="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
                             <span>Verified Marketplace Listings ({m.listings.length}):</span>
                           </div>
 
-                          <div className="space-y-2 max-h-60 overflow-y-auto pr-1 scrollbar-thin">
+                          <div className="space-y-1.5 max-h-48 sm:max-h-60 overflow-y-auto pr-1 scrollbar-thin">
                             {m.listings.map((prod) => (
                               <div
                                 key={prod.id}
-                                className="group/item flex items-center gap-2.5 p-2 rounded-xl bg-white dark:bg-[#091426] border border-slate-200 dark:border-slate-700/70 hover:border-[#1769E0] dark:hover:border-[#38A5FF] transition-all shadow-sm"
+                                className="group/item flex items-center gap-2 p-1.5 rounded-xl bg-white dark:bg-[#091426] border border-slate-200 dark:border-slate-700/70 hover:border-[#1769E0] dark:hover:border-[#38A5FF] transition-all shadow-sm"
                               >
                                 {/* Thumbnail */}
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-200/60 dark:border-slate-700/60">
+                                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-200/60 dark:border-slate-700/60">
                                   {prod.image_url ? (
                                     <img
                                       src={prod.image_url}
@@ -471,46 +489,47 @@ export function AIAssistant() {
                                       }}
                                     />
                                   ) : (
-                                    <Tag size={16} className="text-slate-400" />
+                                    <Tag size={14} className="text-slate-400" />
                                   )}
                                 </div>
 
                                 {/* Details */}
                                 <div className="flex-1 min-w-0">
-                                  <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                  <h4 className="text-[11px] sm:text-xs font-bold text-slate-900 dark:text-white truncate">
                                     {prod.title}
                                   </h4>
-                                  <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-xs font-black text-[#1769E0] dark:text-[#38A5FF]">
+                                  <div className="flex items-center gap-1 mt-0.5">
+                                    <span className="text-[11px] sm:text-xs font-black text-[#1769E0] dark:text-[#38A5FF]">
                                       {prod.price.toLocaleString()} {prod.currency || 'ETB'}
                                     </span>
                                     {prod.listing_type === 'rent' && (
-                                      <span className="text-[10px] text-slate-400">/rent</span>
+                                      <span className="text-[9px] text-slate-400">/rent</span>
                                     )}
                                   </div>
-                                  <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                  <div className="flex items-center gap-1.5 text-[9px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                                     {prod.location_name && (
                                       <span className="flex items-center gap-0.5 truncate">
-                                        <MapPin size={10} />
+                                        <MapPin size={9} />
                                         {prod.location_name}
                                       </span>
                                     )}
                                   </div>
                                 </div>
 
-                                {/* Action: Open on normal screen */}
+                                {/* Action: Open on normal screen and auto-close AI dialog */}
                                 <Link
                                   href={`/products/${prod.id}`}
-                                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1769E0]/10 dark:bg-[#38A5FF]/10 text-[#1769E0] dark:text-[#38A5FF] hover:bg-[#1769E0] hover:text-white dark:hover:bg-[#38A5FF] dark:hover:text-slate-900 text-[11px] font-bold transition-all flex-shrink-0"
+                                  onClick={() => setIsOpen(false)}
+                                  className="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-[#1769E0]/10 dark:bg-[#38A5FF]/10 text-[#1769E0] dark:text-[#38A5FF] hover:bg-[#1769E0] hover:text-white dark:hover:bg-[#38A5FF] dark:hover:text-slate-900 text-[10px] sm:text-[11px] font-bold transition-all flex-shrink-0"
                                 >
                                   <span>View</span>
-                                  <ExternalLink size={12} />
+                                  <ExternalLink size={10} />
                                 </Link>
                               </div>
                             ))}
                           </div>
 
-                          {/* Targeted CTA: Browse more matching items on main screen without mixing unrelated products */}
+                          {/* Targeted CTA: Browse more matching items & auto-close AI dialog */}
                           {(m.browseUrl || (m.listings && m.listings.length > 0)) && (
                             <Link
                               href={
@@ -519,9 +538,10 @@ export function AIAssistant() {
                                   ? `/products?cat=${encodeURIComponent(m.listings[0].category_name.toLowerCase())}`
                                   : '/products')
                               }
-                              className="w-full mt-2 py-2 px-3 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                              onClick={() => setIsOpen(false)}
+                              className="w-full mt-1.5 py-1.5 px-2.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                             >
-                              <Search size={13} className="text-[#1769E0] dark:text-[#38A5FF]" />
+                              <Search size={12} className="text-[#1769E0] dark:text-[#38A5FF]" />
                               <span>
                                 {m.browseLabel ||
                                   (m.listings && m.listings[0]?.category_name
