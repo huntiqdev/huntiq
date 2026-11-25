@@ -68,7 +68,7 @@ export function RentalProductCard({ product }: Props) {
   return (
     <Link href={`/products/${product.id}`} className="block">
       <div
-        className="group relative bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800/80 overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5 hover:border-teal-300 dark:hover:border-teal-800/60 tap-bounce active:scale-[0.97]"
+        className="group relative bg-white dark:bg-zinc-900 rounded-xl sm:rounded-2xl border border-zinc-100 dark:border-zinc-800/80 overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5 hover:border-teal-300 dark:hover:border-teal-800/60 tap-bounce active:scale-[0.97]"
       >
         {/* Image */}
         <div className="relative aspect-square bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -78,13 +78,13 @@ export function RentalProductCard({ product }: Props) {
             fill
             unoptimized={isUnoptimized(thumb)}
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 480px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 16vw"
+            sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
           />
           <TierSpecBadge tier={product.required_buyer_tier} />
 
           {/* Rental Price — bottom left */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2.5 pb-2 pt-6">
-            <p className="text-white text-xs sm:text-sm font-black leading-tight drop-shadow-md">
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-1.5 pb-1 pt-4 sm:px-2.5 sm:pb-2 sm:pt-6">
+            <p className="text-white text-[10px] sm:text-sm font-black leading-tight drop-shadow-md truncate">
               {product.rental_price
                 ? `${product.rental_price >= 1000
                     ? `${(product.rental_price / 1000).toFixed(product.rental_price % 1000 === 0 ? 0 : 1)}k`
@@ -94,28 +94,28 @@ export function RentalProductCard({ product }: Props) {
           </div>
 
           {/* Rental Badge — top left */}
-          <div className="absolute top-2 left-2 bg-teal-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 leading-none shadow-sm tracking-wide">
-            <Clock size={8} />
+          <div className="absolute top-1 sm:top-2 left-1 sm:left-2 bg-teal-600 text-white text-[7px] sm:text-[9px] font-black px-1 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 sm:gap-1 leading-none shadow-sm tracking-wide">
+            <Clock size={7} className="sm:w-2 sm:h-2" />
             RENT
           </div>
 
           {/* Trending Badge */}
           {((product.view_count && product.view_count >= 5) || product.seller_tier === 'premium' || product.seller_tier === 'gold') && (
-            <div className="absolute top-2 left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-0.5 leading-none shadow-sm tracking-wide">
+            <div className="absolute top-1 sm:top-2 left-9 sm:left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[7px] sm:text-[8px] font-black px-1 sm:px-1.5 py-0.5 rounded-full flex items-center gap-0.5 leading-none shadow-sm tracking-wide">
               <span>🔥</span>
-              <span>Trending</span>
+              <span className="hidden sm:inline">Trending</span>
             </div>
           )}
 
           {/* Tier badge — just below rental badge */}
           {tierBadge && (
-            <div className={`absolute top-7 left-2 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black shadow-sm ${tierBadge.cls}`}>
+            <div className={`absolute top-5 sm:top-7 left-1 sm:left-2 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center text-[7px] sm:text-[8px] font-black shadow-sm ${tierBadge.cls}`}>
               {tierBadge.label}
             </div>
           )}
 
           {/* Availability Status — top right */}
-          <div className={`absolute top-2 right-2 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md leading-none flex items-center gap-1 shadow-sm ${
+          <div className={`absolute top-1 sm:top-2 right-1 sm:right-2 text-white text-[7px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded leading-none flex items-center gap-0.5 sm:gap-1 shadow-sm ${
             availabilityStatus === 'rented' ? 'bg-red-600' :
             availabilityStatus === 'soon' ? 'bg-amber-600' :
             'bg-emerald-600'
@@ -128,7 +128,7 @@ export function RentalProductCard({ product }: Props) {
             )}
             {availabilityStatus === 'available' && (
               <>
-                <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full animate-pulse" />
                 Now
               </>
             )}
@@ -157,21 +157,21 @@ export function RentalProductCard({ product }: Props) {
         </div>
 
         {/* Body — smartphone readable typography */}
-        <div className="p-2.5 flex flex-col gap-1">
-          <p className="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 text-zinc-900 dark:text-zinc-100 group-hover:text-teal-600 transition-colors">
+        <div className="p-1.5 sm:p-2.5 flex flex-col gap-0.5 sm:gap-1">
+          <p className="text-[10px] sm:text-xs font-semibold leading-tight line-clamp-1 sm:line-clamp-2 text-zinc-900 dark:text-zinc-100 group-hover:text-teal-600 transition-colors">
             {product.title}
           </p>
-          <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between text-[9px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
             {product.location ? (
               <LocationDistanceBadge
                 latitude={product.latitude}
                 longitude={product.longitude}
                 locationText={product.location.woreda ?? product.location.subcity ?? product.location.region ?? 'Ethiopia'}
-                className="text-[11px]"
+                className="text-[9px] sm:text-[11px] truncate max-w-[55px] sm:max-w-none"
               />
             ) : <span />}
             {product.view_count !== undefined && product.view_count > 0 && (
-              <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-bold flex items-center gap-0.5 ml-auto">
+              <span className="text-[8px] sm:text-[10px] text-zinc-400 dark:text-zinc-500 font-bold flex items-center gap-0.5 ml-auto shrink-0">
                 👁️ {product.view_count}
               </span>
             )}

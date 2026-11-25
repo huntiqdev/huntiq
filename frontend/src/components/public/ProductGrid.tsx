@@ -18,7 +18,7 @@ export function ProductGrid({ products, emptyMessage = 'No products found.' }: P
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-1.5 sm:gap-4">
       {products.map(p => <ProductCard key={p.id} product={p} />)}
     </div>
   );

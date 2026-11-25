@@ -427,8 +427,8 @@ export function HomeHero() {
 
   useEffect(() => {
     api.getPublicPaymentSettings().then(setSettings).catch(() => {});
-    // Load recent approved listings and authoritative total count for homepage preview
-    api.getProductsWithMeta({ limit: 8, page: 1 })
+    // Load recent approved listings and authoritative total count for homepage preview (limit: 9 for 3x3 mobile grid)
+    api.getProductsWithMeta({ limit: 9, page: 1 })
       .then(res => {
         setRecentProducts(res?.products ?? []);
         if (res?.meta?.total_matching !== undefined) {
@@ -437,8 +437,8 @@ export function HomeHero() {
       })
       .catch(() => {});
 
-    // Load active rental and leasing opportunities
-    api.getProducts({ listing_type: 'rent', limit: 4, page: 1 })
+    // Load active rental and leasing opportunities (limit: 6 for 3x2 mobile grid)
+    api.getProducts({ listing_type: 'rent', limit: 6, page: 1 })
       .then(data => setRentalProducts(Array.isArray(data) ? data : []))
       .catch(() => {});
   }, []);
@@ -556,7 +556,7 @@ export function HomeHero() {
             </div>
 
             {filteredRecent.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-1.5 sm:gap-4">
                 {filteredRecent.map(product => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -602,7 +602,7 @@ export function HomeHero() {
                   <span>{(t.ui as any).browse_all_rentals ?? 'Browse All Rentals'}</span> <ArrowRight size={11} />
                 </Link>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 gap-1.5 sm:gap-4">
                 {rentalProducts.map(product => (
                   <RentalProductCard key={product.id} product={product} />
                 ))}

@@ -190,7 +190,7 @@ export function ProductCard({ product }: Props) {
     <>
       {/* Card — smartphone thumb-friendly, tactile bounce */}
       <div
-        className="group relative bg-white dark:bg-[#0E1B33] rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5 hover:border-[#1769E0] dark:hover:border-[#38A5FF]/60 tap-bounce active:scale-[0.97]"
+        className="group relative bg-white dark:bg-[#0E1B33] rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5 hover:border-[#1769E0] dark:hover:border-[#38A5FF]/60 tap-bounce active:scale-[0.97]"
         onClick={() => setDetailOpen(true)}
       >
         {/* Image */}
@@ -201,13 +201,13 @@ export function ProductCard({ product }: Props) {
             fill
             unoptimized={isUnoptimized(thumb)}
             className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 480px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 16vw"
+            sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
           />
           <TierSpecBadge tier={product.required_buyer_tier} />
 
           {/* Price — bottom left with high contrast shadow */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2.5 pb-2 pt-6">
-            <p className="text-white text-xs sm:text-sm font-black leading-tight drop-shadow-md">
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-1.5 pb-1 pt-4 sm:px-2.5 sm:pb-2 sm:pt-6">
+            <p className="text-white text-[10px] sm:text-sm font-black leading-tight drop-shadow-md truncate">
               {product.price === 1
                 ? 'Contact / Apply'
                 : `ETB ${product.price >= 1000
@@ -217,35 +217,35 @@ export function ProductCard({ product }: Props) {
           </div>
 
           {/* Sale Badge — top left */}
-          <div className="absolute top-2 left-2 bg-[#1769E0] text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 leading-none shadow-sm shadow-[#1769E0]/30 tracking-wide">
-            <ShoppingBag size={8} />
+          <div className="absolute top-1 sm:top-2 left-1 sm:left-2 bg-[#1769E0] text-white text-[7px] sm:text-[9px] font-black px-1 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 sm:gap-1 leading-none shadow-sm shadow-[#1769E0]/30 tracking-wide">
+            <ShoppingBag size={7} className="sm:w-2 sm:h-2" />
             SALE
           </div>
 
           {/* Trending Badge */}
           {((product.view_count && product.view_count >= 5) || product.seller_tier === 'premium' || product.seller_tier === 'gold') && (
-            <div className="absolute top-2 left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-0.5 leading-none shadow-sm tracking-wide">
+            <div className="absolute top-1 sm:top-2 left-9 sm:left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[7px] sm:text-[8px] font-black px-1 sm:px-1.5 py-0.5 rounded-full flex items-center gap-0.5 leading-none shadow-sm tracking-wide">
               <span>🔥</span>
-              <span>Trending</span>
+              <span className="hidden sm:inline">Trending</span>
             </div>
           )}
 
           {/* Publisher Intermediary / Broker Badge */}
           {product.publisher_role && product.publisher_role !== 'owner' && (
-            <div className="absolute top-2 right-14 bg-indigo-600/90 text-white text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider shadow-sm">
+            <div className="absolute top-1 sm:top-2 right-8 sm:right-14 bg-indigo-600/90 text-white text-[6.5px] sm:text-[8px] font-black px-1 sm:px-1.5 py-0.5 rounded uppercase tracking-wider shadow-sm">
               {product.publisher_role === 'broker_agent' ? 'BROKER' : product.publisher_role === 'representative' ? 'AGENT' : product.publisher_role === 'government_officer' ? 'GOV' : 'PARTNER'}
             </div>
           )}
 
           {/* Tier badge — just below sale badge */}
           {tierBadge && (
-            <div className={`absolute top-7 left-2 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black shadow-sm ${tierBadge.cls}`}>
+            <div className={`absolute top-5 sm:top-7 left-1 sm:left-2 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center text-[7px] sm:text-[8px] font-black shadow-sm ${tierBadge.cls}`}>
               {tierBadge.label}
             </div>
           )}
 
           {/* Condition — top right (offset if tier badge is present) */}
-          <div className={`absolute ${product.required_buyer_tier && product.required_buyer_tier !== 'normal' ? 'top-7 right-2' : 'top-2 right-2'} bg-black/60 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md capitalize leading-none shadow-sm`}>
+          <div className={`absolute ${product.required_buyer_tier && product.required_buyer_tier !== 'normal' ? 'top-5 sm:top-7 right-1 sm:right-2' : 'top-1 sm:top-2 right-1 sm:right-2'} bg-black/60 backdrop-blur-sm text-white text-[7px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded-md capitalize leading-none shadow-sm`}>
             {product.condition === 'new' ? 'New' : 'Used'}
           </div>
 
@@ -269,21 +269,21 @@ export function ProductCard({ product }: Props) {
         </div>
 
         {/* Body — smartphone readable typography */}
-        <div className="p-2.5 flex flex-col gap-1">
-          <p className="text-xs sm:text-sm font-semibold leading-snug line-clamp-2 text-slate-900 dark:text-slate-100 group-hover:text-[#1769E0] dark:group-hover:text-[#38A5FF] transition-colors">
+        <div className="p-1.5 sm:p-2.5 flex flex-col gap-0.5 sm:gap-1">
+          <p className="text-[10px] sm:text-xs font-semibold leading-tight line-clamp-1 sm:line-clamp-2 text-slate-900 dark:text-slate-100 group-hover:text-[#1769E0] dark:group-hover:text-[#38A5FF] transition-colors">
             {product.title}
           </p>
-          <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between text-[9px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
             {product.location ? (
               <LocationDistanceBadge
                 latitude={product.latitude}
                 longitude={product.longitude}
                 locationText={product.location.woreda ?? product.location.subcity ?? product.location.region ?? 'Ethiopia'}
-                className="text-[11px]"
+                className="text-[9px] sm:text-[11px] truncate max-w-[55px] sm:max-w-none"
               />
             ) : <span />}
             {product.view_count !== undefined && product.view_count > 0 && (
-              <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-bold flex items-center gap-0.5 ml-auto">
+              <span className="text-[8px] sm:text-[10px] text-zinc-400 dark:text-zinc-500 font-bold flex items-center gap-0.5 ml-auto shrink-0">
                 👁️ {product.view_count}
               </span>
             )}
