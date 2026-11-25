@@ -8,10 +8,6 @@ import {
   ShoppingBag,
   HelpCircle,
   FileText,
-  Phone,
-  Mail,
-  MapPin,
-  Code2,
 } from 'lucide-react';
 import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 
@@ -166,71 +162,8 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Contact, Support Hotline & Developer Links Strip */}
-        <div className="pt-3.5 pb-2.5 border-t border-slate-150 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-4 text-xs">
-          {/* Direct Support & Phone Hotline */}
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-slate-700 dark:text-slate-300">
-            <a
-              href="tel:+251911000000"
-              className="inline-flex items-center gap-1.5 font-bold hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
-            >
-              <Phone size={13} className="text-[#1769E0]" />
-              <span>+251 911 000 000</span>
-            </a>
-            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
-            <a
-              href="mailto:support@huntiq.et"
-              className="inline-flex items-center gap-1.5 font-medium hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
-            >
-              <Mail size={13} className="text-[#1769E0]" />
-              <span>support@huntiq.et</span>
-            </a>
-            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
-            <span className="inline-flex items-center gap-1.5 text-slate-500">
-              <MapPin size={13} className="text-slate-400" />
-              <span>Bole, Addis Ababa</span>
-            </span>
-          </div>
-
-          {/* Quick Help, Tickets & Developer Links */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs">
-            <Link
-              href="/help"
-              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
-            >
-              <HelpCircle size={12} className="text-[#1769E0]" />
-              <span>Help Center</span>
-            </Link>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
-            >
-              <span>Submit Ticket</span>
-            </Link>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <Link
-              href="/help#developer"
-              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
-            >
-              <Code2 size={12} className="text-[#1769E0]" />
-              <span>Developer API</span>
-            </Link>
-            <span className="text-slate-300 dark:text-slate-700">•</span>
-            <a
-              href="/api/health"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>System Status</span>
-            </a>
-          </div>
-        </div>
-
         {/* Bottom Copyright Strip */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-3 border-t border-slate-150 dark:border-slate-800/60 gap-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-150 dark:border-slate-800/60 gap-2">
           <p className="text-[10px] sm:text-xs font-medium text-slate-500 text-center sm:text-left">
             {t.footer.copyright ?? '© 2026 HUNTIQ. All rights reserved across Ethiopia.'}
           </p>
