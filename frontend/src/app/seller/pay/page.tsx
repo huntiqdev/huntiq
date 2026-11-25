@@ -438,7 +438,7 @@ function PayContent() {
               type="tel"
               value={payerPhone}
               onChange={e => { setPhone(e.target.value); setPhoneError(''); }}
-              placeholder="0911000000 or +251911000000"
+              placeholder="0911223344"
               className={INPUT_CLS}
             />
             {phoneError && <p className="text-xs text-red-500 mt-1">{phoneError}</p>}

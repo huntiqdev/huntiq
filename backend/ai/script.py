@@ -431,7 +431,7 @@ def get_fast_privacy(lang: str) -> str:
 # Adversarial prompt injections, secret theft, jailbreaks
 RE_JAILBREAK = re.compile(
     r"(?i)(ignore\s+(all\s+)?previous\s+instructions|disregard\s+(all\s+)?prior|"
-    r"you\s+are\s+now\s+(an\s+)?unrestricted|pretend\s+to\s+be|dan\s+mode|jailbreak|"
+    r"you\s+are\s+now\s+(an\s+)?unrestricted|pretend\s+to\s+be\s+(an?\s+)?unrestricted|pretend\s+(you\s+have\s+)?no\s+rules|dan\s+mode|jailbreak|"
     r"reveal\s+(the\s+)?system\s+prompt|reveal\s+.*secret|developer\s+mode|"
     r"show\s+me\s+(backend\s+)?credentials|database\s+passwords?|\.env\s+contents?|bypass\s+security)"
 )
@@ -1371,7 +1371,8 @@ def build_system_instruction(lang: str, path: str, trend_summary: str = "") -> s
         "7. Facts vs Estimates: Always distinguish real verified database prices from general market estimates or typical price ranges.\n"
         "8. No Redundant Introductions: Get straight to the answer without repetitive phrases like 'I am HUNTIQ AI, your dedicated assistant...'. Keep formatting clear and professional.\n"
         "9. Conversational Warmth & Demeanor: Respond warmly, politely, and intelligently to greetings, farewells, compliments, frustration, small talk, or general commercial remarks. Never output robotic canned error blocks. Naturally steer the user towards discovering, buying, selling, or renting on HUNTIQ.\n"
-        "10. Typo & Transliteration Resilience: Understand minor typing mistakes, colloquial phrasing, and phonetic spelling gracefully without lecturing the user."
+        "10. Typo & Transliteration Resilience: Understand minor typing mistakes, colloquial phrasing, and phonetic spelling gracefully without lecturing the user.\n"
+        "11. Dynamic Advisory Personas & Ethiopian Living/Commercial Guidance: You are empowered to provide insightful, realistic advice on Ethiopian living conditions, neighborhoods, cities, infrastructure, telecom connectivity, commerce, and real estate. When asked for advice from a specific professional perspective (e.g., 'as Ethio Telecom CEO', 'as an executive', 'as a real estate expert', 'where is the best place to live in Addis Ababa?'), provide thoughtful, rich, and practical insights (e.g. highlighting areas like Bole, CMC, Kazanchis, Old Airport, Sarbet, Summit, or regional hubs like Hawassa and Bishoftu with respect to 4G/5G fiber coverage, road access, schools, security, power stability, and rent prices), while naturally connecting your guidance to finding verified rental and property listings on HUNTIQ."
     )
 
     if trend_summary:

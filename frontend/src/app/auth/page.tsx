@@ -99,6 +99,7 @@ function AuthContent() {
   const [regPhoneErr, setRegPhoneErr] = useState('');
   const [selectedBuyerTier, setSelectedBuyerTier] = useState<'gold' | 'premium'>('gold');
   const [showRegPw, setShowRegPw] = useState(false);
+  const [showRegConfirmPw, setShowRegConfirmPw] = useState(false);
   const [regForm, setRegForm] = useState({
     name: '',
     business_name: '',
@@ -113,6 +114,7 @@ function AuthContent() {
   const [forgotNewPw, setForgotNewPw] = useState('');
   const [forgotConfirmPw, setForgotConfirmPw] = useState('');
   const [showForgotPw, setShowForgotPw] = useState(false);
+  const [showForgotConfirmPw, setShowForgotConfirmPw] = useState(false);
   const [devOtp, setDevOtp] = useState<string>('');
 
   const fetchDevOtp = async (phone: string) => {
@@ -515,9 +517,13 @@ function AuthContent() {
             <label className={LBL_CLS}><Lock size={9} className="inline mr-1" />{u.confirm_new_password_label}</label>
             <div className="relative">
               <Lock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 pointer-events-none" />
-              <input required type="password" value={forgotConfirmPw}
+              <input required type={showForgotConfirmPw ? 'text' : 'password'} value={forgotConfirmPw}
                 onChange={e => setForgotConfirmPw(e.target.value)}
-                placeholder="••••••••" className={INPUT_CLS + ' pl-10'} />
+                placeholder="••••••••" className={INPUT_CLS + ' pl-10 pr-10'} />
+              <button type="button" onClick={() => setShowForgotConfirmPw(v => !v)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 hover:text-zinc-700 dark:hover:text-white/60">
+                {showForgotConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
+              </button>
             </div>
           </div>
           {error && <ErrorBanner message={error} type={errorType} />}
@@ -660,10 +666,10 @@ function AuthContent() {
             </div>
             <div>
               <p className="font-black text-zinc-900 dark:text-white leading-tight">
-                Master Universal Account
+                {u.master_universal_account || 'Master Universal Account'}
               </p>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
-                One master account for everything: Buy, Rent, Sell, Host, or Announce across Ethiopia.
+                {u.master_account_desc || 'One master account for everything: Buy, Rent, Sell, Host, or Announce across Ethiopia.'}
               </p>
             </div>
           </div>
@@ -673,9 +679,9 @@ function AuthContent() {
             <div className="space-y-2 p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-black uppercase text-amber-500 flex items-center gap-1.5">
-                  <Crown size={13} /> Required Buyer Privilege Tier
+                  <Crown size={13} /> {u.required_buyer_tier || 'Required Buyer Privilege Tier'}
                 </span>
-                <span className="text-[10px] text-zinc-400">Normal registration disabled</span>
+                <span className="text-[10px] text-zinc-400">{u.normal_reg_disabled || 'Normal registration disabled'}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <button
@@ -687,9 +693,9 @@ function AuthContent() {
                       : 'bg-white/5 border-white/10 text-zinc-400'
                   }`}
                 >
-                  <p className="font-black text-amber-400">Gold Buyer</p>
+                  <p className="font-black text-amber-400">{u.gold_buyer_title || 'Gold Buyer'}</p>
                   <p className="text-[10px] text-zinc-300">299 ETB / mo</p>
-                  <p className="text-[9px] text-zinc-400 mt-0.5">Direct seller contact & broker discount</p>
+                  <p className="text-[9px] text-zinc-400 mt-0.5">{u.gold_buyer_desc || 'Direct seller contact & broker discount'}</p>
                 </button>
                 <button
                   type="button"
@@ -700,9 +706,9 @@ function AuthContent() {
                       : 'bg-white/5 border-white/10 text-zinc-400'
                   }`}
                 >
-                  <p className="font-black text-purple-400">Premium VIP</p>
+                  <p className="font-black text-purple-400">{u.premium_vip_title || 'Premium VIP'}</p>
                   <p className="text-[10px] text-zinc-300">599 ETB / mo</p>
-                  <p className="text-[9px] text-zinc-400 mt-0.5">Off-market demand & 1-on-1 advisor</p>
+                  <p className="text-[9px] text-zinc-400 mt-0.5">{u.premium_vip_desc || 'Off-market demand & 1-on-1 advisor'}</p>
                 </button>
               </div>
             </div>
@@ -797,12 +803,19 @@ function AuthContent() {
               <Lock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 pointer-events-none" />
               <input
                 required
-                type="password"
-                className={INPUT_CLS + ' pl-10'}
+                type={showRegConfirmPw ? 'text' : 'password'}
+                className={INPUT_CLS + ' pl-10 pr-10'}
                 placeholder="••••••••"
                 value={regForm.confirm}
                 onChange={setReg('confirm')}
               />
+              <button
+                type="button"
+                onClick={() => setShowRegConfirmPw(v => !v)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 hover:text-zinc-700 dark:hover:text-white/60"
+              >
+                {showRegConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
+              </button>
             </div>
           </div>
 
@@ -851,7 +864,7 @@ function PhoneField({ value, onChange, error, result, phoneLabel, phoneHint }: {
           type="tel"
           value={value}
           onChange={onChange}
-          placeholder="0911223344 (or +2519...)"
+          placeholder="0911223344"
           className={INPUT_CLS + ' pl-10'}
           autoFocus
         />

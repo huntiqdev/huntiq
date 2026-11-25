@@ -215,7 +215,7 @@ export function Header() {
               <HuntiqLogo
                 size="header"
                 showText
-                subtitle="Marketplace"
+                subtitle={(t.nav as any)?.marketplace ?? 'Marketplace'}
                 href="/"
                 priority
               />
@@ -341,7 +341,7 @@ export function Header() {
             <HuntiqLogo
               size="header"
               showText
-              subtitle="Marketplace"
+              subtitle={(t.nav as any)?.marketplace ?? 'Marketplace'}
               href="/"
               priority
             />

@@ -23,7 +23,7 @@ export function Footer() {
             <HuntiqLogo
               size="md"
               showText
-              subtitle="Universal Marketplace"
+              subtitle={(t.footer as any)?.universal_marketplace ?? (t.nav as any)?.universal_marketplace ?? 'Universal Marketplace'}
               href="/"
             />
             <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
