@@ -13,7 +13,6 @@ import { useLocale } from '@/hooks/useLocale';
 import { api } from '@/lib/api';
 import { ProductCard } from '@/components/public/ProductCard';
 import { RentalProductCard } from '@/components/public/RentalProductCard';
-import { CategoryBrowser } from '@/components/category/CategoryBrowser';
 
 
 
@@ -500,9 +499,6 @@ export function HomeHero() {
             </span>
           </div>
 
-          {/* Interactive Multi-Level Category Explorer (20,500+ Canonical Categories) */}
-          <CategoryBrowser className="w-full my-2" />
-
           {/* Featured Marketplace Listings (with condition tabs) */}
           <div className="w-full">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -671,73 +667,96 @@ export function HomeHero() {
           </div>
 
           {/* Tier System */}
-          <div className="w-full pt-12 border-t border-yellow-200/60 dark:border-zinc-800">
-            <div className="text-center mb-10">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest border mb-4"
+          <div className="w-full pt-8 sm:pt-12 border-t border-yellow-200/60 dark:border-zinc-800">
+            <div className="text-center mb-6 sm:mb-10">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 sm:px-4 sm:py-2 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest border mb-2 sm:mb-4"
                 style={{ background: 'linear-gradient(90deg,#fef08a,#e9d5ff)', borderColor: '#d8b4fe', color: '#7c3aed' }}>
                 <Trophy size={13} />{t.ui.dual_tier_system ?? 'Tier System'}
               </div>
-              <h2 className="text-3xl lg:text-4xl xl:text-5xl font-black mb-3">
+              <h2 className="text-2xl sm:text-4xl xl:text-5xl font-black mb-1.5 sm:mb-3">
                 <span className="tier-gradient-text">{t.ui.dual_tier_system ?? 'Dual Tier System'}</span>
               </h2>
-              <p className="text-base lg:text-lg text-zinc-500 dark:text-zinc-400 max-w-xl mx-auto">
+              <p className="text-xs sm:text-base lg:text-lg text-zinc-500 dark:text-zinc-400 max-w-xl mx-auto">
                 {t.ui.dual_tier_sub ?? 'Separate tiers for sellers and buyers — upgrade independently'}
               </p>
             </div>
-            <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 gap-2 sm:gap-6 lg:gap-8">
               {/* Seller tiers */}
-              <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 lg:p-8 shadow-xl overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1.5 rounded-t-3xl" style={{ background: 'linear-gradient(90deg,#eab308,#f97316,#ea580c)' }} />
-                <div className="absolute top-0 right-0 w-40 h-40 bg-yellow-400/8 rounded-full blur-2xl" />
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg,#eab308,#ea580c)' }}><Store size={20} className="text-white" /></div>
-                  <div><h3 className="font-black text-lg">{t.ui.seller_tiers ?? 'Seller Tiers'}</h3><p className="text-xs text-zinc-400">{t.ui.list_and_earn ?? 'List & earn more'}</p></div>
-                </div>
-                <div className="space-y-3">
-                  {[
-                    { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', req: t.ui.tier_normal_req ?? 'Any seller',            fee: settings ? `${settings.normal_startup_fee}% startup + ${settings.normal_weekly_increment}%/week` : (t.ui.tier_normal_fee ?? '2% startup + 0.25%/week'),  color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/seller/login', btnLabel: t.ui.register_as_seller ?? 'Register as Seller', btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
-                    { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', req: t.ui.tier_gold_req ?? '≥ ETB 100,000 sold',      fee: settings ? `${settings.gold_startup_fee}% startup + ${settings.gold_weekly_increment}%/week` : (t.ui.tier_gold_fee ?? '1.5% startup + 0.15%/week'),   color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
-                    { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', req: t.ui.tier_premium_req ?? '≥ ETB 5,000,000 sold', fee: settings ? `${settings.premium_startup_fee}% startup + ${settings.premium_weekly_increment}%/week` : (t.ui.tier_premium_fee ?? '1.2% startup + 0.10%/week'), color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
-                  ].map(({ tier, icon, req, fee, color, badge, href, btnLabel, btnStyle }) => (
-                    <div key={tier} className={`flex items-start gap-3 p-4 bg-gradient-to-r ${color} rounded-2xl border`}>
-                      <span className="text-xl shrink-0 mt-0.5">{icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1"><span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${badge}`}>{tier}</span></div>
-                        <p className="text-sm font-bold text-zinc-700 dark:text-zinc-300">{req}</p>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{fee}</p>
-                        <Link href={href} className={`inline-flex items-center gap-1 mt-2.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all ${btnStyle}`}>{btnLabel} <ArrowRight size={11} /></Link>
-                      </div>
+              <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 lg:p-8 shadow-xl overflow-hidden flex flex-col justify-between">
+                <div className="absolute top-0 left-0 right-0 h-1.5 rounded-t-2xl sm:rounded-t-3xl" style={{ background: 'linear-gradient(90deg,#eab308,#f97316,#ea580c)' }} />
+                <div className="absolute top-0 right-0 w-24 sm:w-40 h-24 sm:h-40 bg-yellow-400/8 rounded-full blur-2xl pointer-events-none" />
+                <div>
+                  <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-6">
+                    <div className="w-7 h-7 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md shrink-0" style={{ background: 'linear-gradient(135deg,#eab308,#ea580c)' }}>
+                      <Store className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-white" />
                     </div>
-                  ))}
+                    <div className="min-w-0">
+                      <h3 className="font-black text-xs sm:text-lg text-zinc-900 dark:text-white truncate">{t.ui.seller_tiers ?? 'Seller Tiers'}</h3>
+                      <p className="text-[9px] sm:text-xs text-zinc-400 truncate">{t.ui.list_and_earn ?? 'List & earn more'}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 sm:space-y-3">
+                    {[
+                      { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', req: t.ui.tier_normal_req ?? 'Any seller',            fee: settings ? `${settings.normal_startup_fee}% startup + ${settings.normal_weekly_increment}%/week` : (t.ui.tier_normal_fee ?? '2% startup + 0.25%/week'),  color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/seller/login', btnLabel: t.ui.register_as_seller ?? 'Register as Seller', btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
+                      { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', req: t.ui.tier_gold_req ?? '≥ ETB 100,000 sold',      fee: settings ? `${settings.gold_startup_fee}% startup + ${settings.gold_weekly_increment}%/week` : (t.ui.tier_gold_fee ?? '1.5% startup + 0.15%/week'),   color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
+                      { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', req: t.ui.tier_premium_req ?? '≥ ETB 5,000,000 sold', fee: settings ? `${settings.premium_startup_fee}% startup + ${settings.premium_weekly_increment}%/week` : (t.ui.tier_premium_fee ?? '1.2% startup + 0.10%/week'), color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/seller/login', btnLabel: t.ui.start_selling ?? 'Start Selling', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
+                    ].map(({ tier, icon, req, fee, color, badge, href, btnLabel, btnStyle }) => (
+                      <div key={tier} className={`flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 p-2 sm:p-4 bg-gradient-to-r ${color} rounded-xl sm:rounded-2xl border`}>
+                        <div className="flex items-center gap-1.5 sm:block shrink-0">
+                          <span className="text-sm sm:text-xl shrink-0 sm:mt-0.5">{icon}</span>
+                          <span className={`sm:hidden text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ${badge}`}>{tier}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="hidden sm:flex items-center gap-2 mb-1">
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${badge}`}>{tier}</span>
+                          </div>
+                          <p className="text-[11px] sm:text-sm font-bold text-zinc-700 dark:text-zinc-300 leading-snug">{req}</p>
+                          <p className="text-[9px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">{fee}</p>
+                          <Link href={href} className={`inline-flex items-center gap-1 mt-1.5 sm:mt-2.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-black transition-all ${btnStyle}`}>{btnLabel} <ArrowRight size={10} className="hidden sm:inline" /></Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               {/* Buyer tiers */}
-              <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 lg:p-8 shadow-xl overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1.5 rounded-t-3xl" style={{ background: 'linear-gradient(90deg,#a855f7,#6366f1,#3b82f6)' }} />
-                <div className="absolute top-0 right-0 w-40 h-40 bg-purple-400/8 rounded-full blur-2xl" />
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg,#a855f7,#6366f1)' }}><ShoppingBag size={20} className="text-white" /></div>
-                  <div><h3 className="font-black text-lg">{t.ui.buyer_tiers ?? 'Buyer Tiers'}</h3><p className="text-xs text-zinc-400">{t.ui.unlock_access ?? 'Unlock more access'}</p></div>
-                </div>
-                <div className="space-y-3">
-                  {[
-                    { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', cost: t.ui.tier_buyer_normal_cost ?? 'Free',        access: t.ui.tier_buyer_normal_access ?? 'View Normal seller images',            color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/products',        btnLabel: t.ui.browse_products ?? 'Browse Products',      btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
-                    { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', cost: settings ? `ETB ${settings.buyer_gold_upgrade_price}` : (t.ui.tier_buyer_gold_cost ?? 'ETB 10,000'),    access: t.ui.tier_buyer_gold_access ?? 'Unlock Gold seller images + dashboard',  color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_gold ?? 'Upgrade to Gold',      btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
-                    { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', cost: settings ? `ETB ${settings.buyer_premium_upgrade_price}` : (t.ui.tier_buyer_premium_cost ?? 'ETB 50,000'), access: t.ui.tier_buyer_premium_access ?? 'Unlock ALL images + advanced filters', color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_premium ?? 'Upgrade to Premium', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
-                  ].map(({ tier, icon, cost, access, color, badge, href, btnLabel, btnStyle }) => (
-                    <div key={tier} className={`flex items-start gap-3 p-4 bg-gradient-to-r ${color} rounded-2xl border`}>
-                      <span className="text-xl shrink-0 mt-0.5">{icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${badge}`}>{tier}</span>
-                          <span className="text-xs font-black text-zinc-700 dark:text-zinc-300">{cost}</span>
-                        </div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">{access}</p>
-                        <Link href={href} className={`inline-flex items-center gap-1 mt-2.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all ${btnStyle}`}>{btnLabel} <ArrowRight size={11} /></Link>
-                      </div>
+              <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 lg:p-8 shadow-xl overflow-hidden flex flex-col justify-between">
+                <div className="absolute top-0 left-0 right-0 h-1.5 rounded-t-2xl sm:rounded-t-3xl" style={{ background: 'linear-gradient(90deg,#a855f7,#6366f1,#3b82f6)' }} />
+                <div className="absolute top-0 right-0 w-24 sm:w-40 h-24 sm:h-40 bg-purple-400/8 rounded-full blur-2xl pointer-events-none" />
+                <div>
+                  <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-6">
+                    <div className="w-7 h-7 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md shrink-0" style={{ background: 'linear-gradient(135deg,#a855f7,#6366f1)' }}>
+                      <ShoppingBag className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-white" />
                     </div>
-                  ))}
+                    <div className="min-w-0">
+                      <h3 className="font-black text-xs sm:text-lg text-zinc-900 dark:text-white truncate">{t.ui.buyer_tiers ?? 'Buyer Tiers'}</h3>
+                      <p className="text-[9px] sm:text-xs text-zinc-400 truncate">{t.ui.unlock_access ?? 'Unlock more access'}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 sm:space-y-3">
+                    {[
+                      { tier: t.ui.tier_normal ?? 'Normal',  icon: '🥉', cost: t.ui.tier_buyer_normal_cost ?? 'Free',        access: t.ui.tier_buyer_normal_access ?? 'View Normal seller images',            color: 'from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-800/50 border-zinc-200 dark:border-zinc-700',  badge: 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300',  href: '/products',        btnLabel: t.ui.browse_products ?? 'Browse Products',      btnStyle: 'bg-[#1769E0] hover:bg-[#1055BD] text-white' },
+                      { tier: t.ui.tier_gold ?? 'Gold',      icon: '🥇', cost: settings ? `ETB ${settings.buyer_gold_upgrade_price}` : (t.ui.tier_buyer_gold_cost ?? 'ETB 10,000'),    access: t.ui.tier_buyer_gold_access ?? 'Unlock Gold seller images + dashboard',  color: 'from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/10 border-yellow-200 dark:border-yellow-800/50', badge: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_gold ?? 'Upgrade to Gold',      btnStyle: 'bg-yellow-500 hover:bg-yellow-600 text-white' },
+                      { tier: t.ui.tier_premium ?? 'Premium',icon: '👑', cost: settings ? `ETB ${settings.buyer_premium_upgrade_price}` : (t.ui.tier_buyer_premium_cost ?? 'ETB 50,000'), access: t.ui.tier_buyer_premium_access ?? 'Unlock ALL images + advanced filters', color: 'from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/10 border-purple-200 dark:border-purple-800/50', badge: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400', href: '/buyer/dashboard', btnLabel: t.ui.upgrade_to_premium ?? 'Upgrade to Premium', btnStyle: 'bg-purple-600 hover:bg-purple-700 text-white' },
+                    ].map(({ tier, icon, cost, access, color, badge, href, btnLabel, btnStyle }) => (
+                      <div key={tier} className={`flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 p-2 sm:p-4 bg-gradient-to-r ${color} rounded-xl sm:rounded-2xl border`}>
+                        <div className="flex items-center gap-1.5 sm:block shrink-0">
+                          <span className="text-sm sm:text-xl shrink-0 sm:mt-0.5">{icon}</span>
+                          <span className={`sm:hidden text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ${badge}`}>{tier}</span>
+                          <span className="sm:hidden text-[9px] font-black text-zinc-700 dark:text-zinc-300 ml-auto">{cost}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="hidden sm:flex items-center gap-2 mb-1">
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${badge}`}>{tier}</span>
+                            <span className="text-xs font-black text-zinc-700 dark:text-zinc-300">{cost}</span>
+                          </div>
+                          <p className="text-[10px] sm:text-xs text-zinc-600 dark:text-zinc-300 font-semibold leading-snug">{access}</p>
+                          <Link href={href} className={`inline-flex items-center gap-1 mt-1.5 sm:mt-2.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-black transition-all ${btnStyle}`}>{btnLabel} <ArrowRight size={10} className="hidden sm:inline" /></Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
