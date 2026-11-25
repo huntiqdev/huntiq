@@ -247,7 +247,9 @@ if token:
 
     # Publish listings to simulate fee payment & approval for public visibility
     import subprocess
-    subprocess.run(['psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'hulubedej_db', '-c', f"UPDATE products SET status = 'approved' WHERE id IN ({listing_a_id}, {listing_b_id});"], env={'PGPASSWORD': 'postgres'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    import os
+    db_pass = os.getenv("DB_PASSWORD", "gedam")
+    subprocess.run(['psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'hulubedej_db', '-c', f"UPDATE products SET status = 'approved' WHERE id IN ({listing_a_id}, {listing_b_id});"], env={'PGPASSWORD': db_pass}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     # Public Search Discoverability: Search 'Samsung'
     code_s3, s_res3, _ = api_call("/api/products?q=" + urllib.parse.quote("Samsung"))
@@ -311,8 +313,10 @@ log_result("18. Frontend User-Facing Route Accessibility", fe_pass == len(sample
 # ── SAFE CLEANUP ──
 if listing_a_id or listing_b_id:
     import subprocess
+    import os
+    db_pass = os.getenv("DB_PASSWORD", "gedam")
     ids_str = ",".join(str(i) for i in [listing_a_id, listing_b_id] if i)
-    subprocess.run(['psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'hulubedej_db', '-c', f"DELETE FROM products WHERE id IN ({ids_str});"], env={'PGPASSWORD': 'postgres'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(['psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'hulubedej_db', '-c', f"DELETE FROM products WHERE id IN ({ids_str});"], env={'PGPASSWORD': db_pass}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 log_result("19. Post-Audit Safe Cleanup", True, "Test listings safely removed from database")
 
 print("=" * 70)
