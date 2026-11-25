@@ -13,7 +13,7 @@ function getSafeDocUrl(url: string | undefined | null): string {
   if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) {
     return '#';
   }
-  if (trimmed.startsWith('/uploads/') || trimmed.startsWith('https://') || trimmed.startsWith('http://localhost:')) {
+  if (trimmed.startsWith('/uploads/') || trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
     return trimmed;
   }
   return '#';

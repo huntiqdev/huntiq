@@ -30,6 +30,10 @@ export function getApiBaseUrl(): string {
 export function resolveApiUrl(endpoint: string): string {
   const base = getApiBaseUrl();
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  // Prevent duplicate /api/api if caller already passed an endpoint starting with /api/
+  if (base.endsWith('/api') && cleanEndpoint.startsWith('/api/')) {
+    return `${base}${cleanEndpoint.slice(4)}`;
+  }
   return `${base}${cleanEndpoint}`;
 }
 

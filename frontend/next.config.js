@@ -8,6 +8,11 @@ const backendHost = process.env.NEXT_PUBLIC_BACKEND_HOST || '';
 
 const remotePatterns = [
   { protocol: 'http', hostname: 'localhost', port: '8080', pathname: '/uploads/**' },
+  { protocol: 'http', hostname: 'localhost', port: '3000', pathname: '/uploads/**' },
+  { protocol: 'http', hostname: '127.0.0.1', port: '8080', pathname: '/uploads/**' },
+  { protocol: 'http', hostname: '127.0.0.1', port: '3000', pathname: '/uploads/**' },
+  { protocol: 'http', hostname: '10.129.209.126', port: '8080', pathname: '/uploads/**' },
+  { protocol: 'http', hostname: '10.129.209.126', port: '3000', pathname: '/uploads/**' },
   { protocol: 'https', hostname: 'images.unsplash.com' },
   { protocol: 'https', hostname: 'plus.unsplash.com' },
   { protocol: 'https', hostname: '**.unsplash.com' },
@@ -17,6 +22,16 @@ if (backendHost) {
 }
 
 const nextConfig = {
+  // Allow phone and PC LAN access without Next.js cross-origin development warnings
+  allowedDevOrigins: [
+    '10.129.209.126',
+    '10.129.209.126:3000',
+    'localhost',
+    'localhost:3000',
+    '127.0.0.1',
+    '127.0.0.1:3000',
+    '*.local',
+  ],
   async rewrites() {
     // In Vercel deployments, vercel.json handles routing; for standalone node/docker servers, route to backendURL
     if (process.env.VERCEL) return [];

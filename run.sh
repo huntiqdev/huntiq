@@ -215,14 +215,16 @@ cmd_native() {
     start_postgres
     echo "✓ Database online (Host: $DB_HOST, Port: $DB_PORT)"
 
-    # Step 3: Run database migrations and verify master data
-    echo "⚙️ Running Go database migrations & verifying master data..."
-    (cd "$BACKEND" && go run ./cmd/api -migrate-only)
-
-    # Step 4: Build & start Go Backend (:8080)
-    echo "🔧 Building and launching Go Backend (:8080)..."
+    # Step 3: Build Go Backend & run database migrations
+    echo "🔧 Building Go Backend binary (:8080)..."
     local bin_path="/tmp/huntiq_backend"
     (cd "$BACKEND" && go build -o "$bin_path" ./cmd/api)
+
+    echo "⚙️ Verifying Go database migrations..."
+    "$bin_path" -migrate-only
+
+    # Step 4: Start Go Backend (:8080)
+    echo "🚀 Launching Go Backend (:8080)..."
     free_port 8080
     (cd "$BACKEND" && exec "$bin_path") >/tmp/huntiq_backend.log 2>&1 &
     BACKEND_PID=$!

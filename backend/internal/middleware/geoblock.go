@@ -44,7 +44,7 @@ func EthiopiaGeoAccess(cfg GeoPolicyConfig) fiber.Handler {
 		path := c.Path()
 
 		// Static exempt paths (health, webhooks, root)
-		if path == "/" || path == "/health" || exemptMap[path] || strings.HasPrefix(path, "/api/telebirr/webhook") || strings.HasPrefix(path, "/api/chapa/webhook") {
+		if path == "/" || path == "/health" || path == "/api/health" || exemptMap[path] || strings.HasPrefix(path, "/api/telebirr/webhook") || strings.HasPrefix(path, "/api/chapa/webhook") {
 			return c.Next()
 		}
 

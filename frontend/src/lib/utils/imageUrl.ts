@@ -1,33 +1,26 @@
 /**
- * Resolves a product image URL to an absolute URL.
- * - Absolute URLs (https://... or http://...) returned as-is.
- * - Relative /uploads/ paths prefixed with the backend origin derived from NEXT_PUBLIC_API_URL.
+ * Resolves a product image URL to a safe root-relative or absolute URL.
+ * - Absolute URLs (https://... or http://... or data:...) returned as-is.
+ * - Root-relative /uploads/... paths returned as root-relative URLs, leveraging Next.js proxy rewrites
+ *   on both PC (localhost:3000) and mobile (e.g. 10.129.209.126:3000) without hardcoded hostnames.
+ * - Bare relative paths (e.g. "product.jpg") normalized to "/uploads/product.jpg".
  * - Empty/null returns a placeholder SVG.
- *
- * Set NEXT_PUBLIC_API_URL to the backend base URL (e.g. https://api.huntiq.com or http://localhost:8080).
  */
-const BACKEND_ORIGIN = (() => {
-  const api = process.env.NEXT_PUBLIC_API_URL ?? '';
-  if (api.startsWith('http://') || api.startsWith('https://')) {
-    return api.replace(/\/api$/, '');
-  }
-  const backend = process.env.BACKEND_URL || process.env.INTERNAL_API_URL;
-  if (backend && (backend.startsWith('http://') || backend.startsWith('https://'))) {
-    return backend.replace(/\/$/, '');
-  }
-  return 'http://localhost:8080';
-})();
-
 export function resolveImageUrl(url: string | undefined | null): string {
-  if (!url || url.trim() === '') {
+  if (!url || typeof url !== 'string' || url.trim() === '') {
     return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"%3E%3Crect width="400" height="300" fill="%23f4f4f5"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="%23a1a1aa"%3ENo Image%3C/text%3E%3C/svg%3E';
   }
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  if (url.startsWith('/uploads/')) {
-    if (!BACKEND_ORIGIN) return url;
-    return `${BACKEND_ORIGIN}${url}`;
+  const trimmed = url.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+    return trimmed;
   }
-  return url;
+  if (trimmed.startsWith('/uploads/')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  return `/uploads/${trimmed}`;
 }
 
 export function isUnoptimized(_url: string): boolean {

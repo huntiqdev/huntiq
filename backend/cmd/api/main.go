@@ -458,9 +458,11 @@ func main() {
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"success": true, "message": "HUNTIQ API is running"})
 	})
-	app.Get("/health", func(c *fiber.Ctx) error {
+	healthHandler := func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok"})
-	})
+	}
+	app.Get("/health", healthHandler)
+	app.Get("/api/health", healthHandler)
 
 	// Register all application routes
 	registerRoutes(app, &AppDeps{
