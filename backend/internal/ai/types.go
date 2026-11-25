@@ -70,6 +70,8 @@ type ChatResponse struct {
 	LatencyMs        int64         `json:"latency_ms"`
 	SuggestedQueries []string      `json:"suggested_queries,omitempty"`
 	Listings         []ListingCard `json:"listings,omitempty"`
+	BrowseURL        string        `json:"browse_url,omitempty"`
+	BrowseLabel      string        `json:"browse_label,omitempty"`
 	Error            string        `json:"error,omitempty"`
 }
 

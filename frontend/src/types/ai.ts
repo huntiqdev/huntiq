@@ -20,6 +20,8 @@ export interface ChatMessage {
   intent?: string;
   isOutOfDomain?: boolean;
   listings?: ListingCard[];
+  browseUrl?: string;
+  browseLabel?: string;
   suggestedQueries?: string[];
   latencyMs?: number;
   isError?: boolean;
@@ -47,6 +49,8 @@ export interface AIChatResponse {
   latency_ms: number;
   suggested_queries?: string[];
   listings?: ListingCard[];
+  browse_url?: string;
+  browse_label?: string;
   error?: string;
   error_code?: string;
 }

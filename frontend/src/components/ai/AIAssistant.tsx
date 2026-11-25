@@ -177,6 +177,8 @@ export function AIAssistant() {
         intent: res.intent,
         isOutOfDomain: res.is_out_of_domain,
         listings: res.listings,
+        browseUrl: res.browse_url,
+        browseLabel: res.browse_label,
         suggestedQueries: res.suggested_queries,
         latencyMs: res.latency_ms,
       };
@@ -483,14 +485,26 @@ export function AIAssistant() {
                             ))}
                           </div>
 
-                          {/* Primary CTA: View all results on main screen grid */}
-                          <Link
-                            href={`/products`}
-                            className="w-full mt-2 py-2 px-3 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-                          >
-                            <Search size={13} className="text-[#1769E0] dark:text-[#38A5FF]" />
-                            <span>Browse full catalog on screen</span>
-                          </Link>
+                          {/* Targeted CTA: Browse more matching items on main screen without mixing unrelated products */}
+                          {(m.browseUrl || (m.listings && m.listings.length > 0)) && (
+                            <Link
+                              href={
+                                m.browseUrl ||
+                                (m.listings && m.listings[0]?.category_name
+                                  ? `/products?cat=${encodeURIComponent(m.listings[0].category_name.toLowerCase())}`
+                                  : '/products')
+                              }
+                              className="w-full mt-2 py-2 px-3 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-700/60 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                            >
+                              <Search size={13} className="text-[#1769E0] dark:text-[#38A5FF]" />
+                              <span>
+                                {m.browseLabel ||
+                                  (m.listings && m.listings[0]?.category_name
+                                    ? `Browse more ${m.listings[0].category_name}`
+                                    : 'Browse more results')}
+                              </span>
+                            </Link>
+                          )}
                         </div>
                       )}
                     </div>

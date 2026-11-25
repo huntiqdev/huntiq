@@ -3,6 +3,7 @@ package ai
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -121,11 +122,93 @@ func (s *AIService) ProcessQuestion(ctx context.Context, req ChatRequest) (*Chat
 		return nil, fmt.Errorf("chat processing error: %w", err)
 	}
 
-	// 7. Attach Real Database Listing Cards to Response for UI Card Rendering
+	// 7. Attach Real Database Listing Cards and Query-Scoped Browse Links
 	chatRes.Listings = cards
 	chatRes.LatencyMs = time.Since(t0).Milliseconds()
 
+	// Compute query-scoped browse URL so users can view all matching items without mixing catalog
+	var browseParams []string
+	cleanSearch := strings.TrimSpace(classifyRes.SearchTerm)
+	if cleanSearch != "" {
+		browseParams = append(browseParams, "search="+url.QueryEscape(cleanSearch))
+	}
+	if classifyRes.ListingType != "" {
+		browseParams = append(browseParams, "type="+url.QueryEscape(classifyRes.ListingType))
+	}
+	if classifyRes.Condition != "" {
+		browseParams = append(browseParams, "condition="+url.QueryEscape(classifyRes.Condition))
+	}
+	if classifyRes.MinPrice != nil {
+		browseParams = append(browseParams, fmt.Sprintf("min_price=%.0f", *classifyRes.MinPrice))
+	}
+	if classifyRes.MaxPrice != nil {
+		browseParams = append(browseParams, fmt.Sprintf("max_price=%.0f", *classifyRes.MaxPrice))
+	}
+
+	if len(browseParams) > 0 {
+		chatRes.BrowseURL = "/products?" + strings.Join(browseParams, "&")
+		chatRes.BrowseLabel = formatBrowseLabel(classifyRes.Language, cleanSearch, classifyRes.ListingType)
+	} else if classifyRes.BrowseAll {
+		chatRes.BrowseURL = "/products"
+		chatRes.BrowseLabel = formatBrowseLabel(classifyRes.Language, "", "")
+	}
+
 	return chatRes, nil
+}
+
+func formatBrowseLabel(lang, term, listingType string) string {
+	cleanTerm := strings.TrimSpace(term)
+	isRent := strings.ToLower(listingType) == "rent"
+
+	switch strings.ToLower(lang) {
+	case "am":
+		if cleanTerm != "" {
+			if isRent {
+				return fmt.Sprintf("ተጨማሪ '%s' የኪራይ እቃዎችን ይመልከቱ", cleanTerm)
+			}
+			return fmt.Sprintf("ተጨማሪ '%s' በገበያ ላይ ይመልከቱ", cleanTerm)
+		}
+		if isRent {
+			return "ተጨማሪ የኪራይ እቃዎችን ይመልከቱ"
+		}
+		return "ተጨማሪ የገበያ እቃዎችን ይመልከቱ"
+
+	case "ti":
+		if cleanTerm != "" {
+			if isRent {
+				return fmt.Sprintf("ተወሳኺ '%s' ናይ ክራይ ንብረታት ርኣዩ", cleanTerm)
+			}
+			return fmt.Sprintf("ተወሳኺ '%s' ኣብ ዕዳጋ ርኣዩ", cleanTerm)
+		}
+		if isRent {
+			return "ተወሳኺ ናይ ክራይ ንብረታት ርኣዩ"
+		}
+		return "ተወሳኺ ናይ ዕዳጋ ንብረታት ርኣዩ"
+
+	case "or", "om":
+		if cleanTerm != "" {
+			if isRent {
+				return fmt.Sprintf("Dabalataan '%s' kireeffamaa ilaalaa", cleanTerm)
+			}
+			return fmt.Sprintf("Dabalataan '%s' gabaa irratti ilaalaa", cleanTerm)
+		}
+		if isRent {
+			return "Meeshaalee kireeffamaa dabalataa ilaalaa"
+		}
+		return "Meeshaalee gabaa dabalataan ilaalaa"
+
+	default: // en
+		if cleanTerm != "" {
+			if isRent {
+				return fmt.Sprintf("Browse more '%s' rentals", cleanTerm)
+			}
+			return fmt.Sprintf("Browse more '%s' in marketplace", cleanTerm)
+		}
+		if isRent {
+			return "Browse more rentals"
+		}
+		return "Browse more matching items"
+	}
 }
 
 func (s *AIService) Health(ctx context.Context) error {

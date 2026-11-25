@@ -139,7 +139,8 @@ TIGRINYA_MARKERS = [
     "ከመይ", "ደሊየ", "ኣሎ", "ኣለኹም", "እንታይ", "ክካረ", "ምግዛእ", "ምሻጥ", "ክራይ", "ገዛ",
     "ዓደግቲ", "ሸየጥቲ", "ተኻረይቲ", "ዕዳጋ", "ብዛዕባ", "ከመይሉ", "ንብረት", "ሓበሬታ",
     "ናይዚ", "ክንደይ", "እዩ", "ኣለዎ", "ክትገዝኡ", "ምኽሪ", "ብኸመይ", "የቐንየለይ", "ደሓን",
-    "ሕራይ", "ብልሂ", "መን ኢኻ",
+    "ሕራይ", "ብልሂ", "መን ኢኻ", "ስልኪ", "ኣርእየኒ", "ኣርኢ", "ሃበኒ", "ላፕቶፓት", "ስልካታት",
+    "መካይን", "ኮምፒዩተር", "ኣባይቲ", "ኩሉ", "ዘሎ",
 ]
 
 AMHARIC_MARKERS = [
@@ -153,6 +154,15 @@ OROMO_MARKERS = [
     "akkam", "barbaada", "barbaaddu", "biyya", "maaloo", "gatii", "mana", "konkolaataa",
     "hojii", "dilaala", "gabaa", "bittaa", "gurgurtaa", "kireeffachuu", "kireessuu", "ogeessa",
     "galatoomi", "galatoomaa", "nagaatti", "tole", "qaruutee", "ati eenyu",
+    "bilbila", "bilbila ammayyaa", "kompiitara", "meeshaa", "meeshaalee", "qabeenya", "argachuu",
+    "guyyaa gaarii", "maal qabdu", "waan jiru", "nyaata", "ijaarsa",
+]
+
+# Transliterated / Phonetic Latin Tigrinya vocabulary markers
+LATIN_TIGRINYA_MARKERS = [
+    "kemey", "kamei", "kray", "geza", "silki", "silkey", "kndey", "kndei", "eyu",
+    "dehan kun", "dehan kuni", "dehan kunu", "yeqenyeley", "yekenyeley", "entaey", "entaay", "ayenay",
+    "edaga", "sheyet", "adegti", "sheyetti", "tekareyti", "chaw", "selam",
 ]
 
 # Transliterated / Phonetic Latin Amharic vocabulary markers
@@ -179,7 +189,10 @@ LATIN_AMHARIC_MARKERS = [
 def detect_language(text: str, requested_lang: str = "") -> str:
     clean = text.strip()
     if not clean:
-        return requested_lang if requested_lang in ("en", "am", "ti", "or") else "en"
+        req = requested_lang.lower().strip()
+        if req in ("en", "am", "ti", "or", "om"):
+            return "or" if req == "om" else req
+        return "en"
 
     # 1. Ge'ez Unicode script check (Amharic vs Tigrinya)
     if RE_ETHIOPIC.search(clean):
@@ -188,22 +201,30 @@ def detect_language(text: str, requested_lang: str = "") -> str:
         am_score = sum(1 for m in AMHARIC_MARKERS if m in lower)
         if ti_score > am_score:
             return "ti"
+        if am_score > ti_score:
+            return "am"
+        req = requested_lang.lower().strip()
+        if req in ("ti", "am"):
+            return req
         return "am"
 
     lower = clean.lower()
 
-    # 2. Latin-script Amharic vs Afaan Oromo vs English
+    # 2. Latin-script Amharic vs Afaan Oromo vs Latin Tigrinya vs English
+    latin_ti_score = sum(1 for m in LATIN_TIGRINYA_MARKERS if re.search(r"\b" + re.escape(m) + r"\b", lower))
     latin_am_score = sum(1 for m in LATIN_AMHARIC_MARKERS if re.search(r"\b" + re.escape(m) + r"\b", lower))
     oromo_score = sum(1 for m in OROMO_MARKERS if re.search(r"\b" + re.escape(m) + r"\b", lower))
 
+    if latin_ti_score > 0 and latin_ti_score >= latin_am_score and latin_ti_score >= oromo_score:
+        return "ti"
     if latin_am_score > 0 and latin_am_score >= oromo_score:
         return "am"
-
     if oromo_score > 0:
         return "or"
 
-    if requested_lang in ("en", "am", "ti", "or"):
-        return requested_lang
+    req = requested_lang.lower().strip()
+    if req in ("en", "am", "ti", "or", "om"):
+        return "or" if req == "om" else req
 
     return "en"
 
@@ -553,24 +574,25 @@ MARKETPLACE_SIGNALS = [
     "phon", "fone", "phne", "smartphon", "smartfone", "sumsung", "samsong", "samsoong",
     "vits", "toyta", "tyota", "dril", "drils", "adisabeba", "addisababa", "finfinne", "sheger",
     "around", "k", "birr", "etb", "ብር", "ሺህ",
-    # Latin Amharic Signals
+    # Latin Amharic & Tigrinya Signals
     "mekina", "mekena", "makina", "wagaw", "waga", "sint", "sinti", "snt",
-    "kirey", "kira", "kire", "akray", "akari", "tekeray", "tekiray", "megzat", "megezat", "meshet", "meshat",
-    "bet", "biet", "bale", "kiffil", "kifil", "suk", "souk", "delala", "gebeya",
+    "kirey", "kira", "kire", "kray", "akray", "akari", "tekeray", "tekiray", "tekareyti", "megzat", "megezat", "meshet", "meshat",
+    "bet", "biet", "geza", "bale", "kiffil", "kifil", "suk", "souk", "delala", "gebeya", "edaga",
     "felagku", "felegku", "felegiku", "felgku", "ifelgalew", "ifelgalehu", "yifelgalu",
     "ale", "alle", "alew", "allaw", "alesh", "allesh", "alu", "allu",
     "natish", "benatish", "be natish", "nateh", "benateh", "be nateh", "ere",
-    "asayegn", "asayeng", "asaye", "slik", "silik", "sheyach", "gej",
+    "asayegn", "asayeng", "asaye", "slik", "silik", "silki", "sheyach", "gej",
     # Amharic
     "መግዛት", "መሸጥ", "ኪራይ", "ዋጋ", "ቤት", "መኪና", "ስልክ", "ላፕቶፕ", "ኮምፒውተር", "ስራ",
     "አዲስ አበባ", "ደላላ", "የገበያ", "ቦሌ", "ማስታወቂያ", "ተከራይ", "ገዢ", "ሻጭ", "ባለሙያ",
     "ኮሚሽን", "ንግድ", "ምርመራ", "መግለጫ", "ኮምፒተር", "እቃ", "እቃዎች", "ምርት", "ምርቶች", "አዲስ", "አዳዲስ", "ፈልግ", "አሳየኝ",
     # Tigrinya
     "ምግዛእ", "ምሻጥ", "ክራይ", "ዋጋ", "ገዛ", "መኪና", "ኮምፒተር", "ስራሕ", "ዓደግቲ", "ሸየጥቲ",
-    "ተኻረይቲ", "ዕዳጋ", "ኮሚሽን", "ደላላ", "ንብረት", "ንብረታት", "ደሊየ", "ኣርእየኒ", "ሓዲሽ",
+    "ተኻረይቲ", "ዕዳጋ", "ኮሚሽን", "ደላላ", "ንብረት", "ንብረታት", "ደሊየ", "ኣርእየኒ", "ሓዲሽ", "ስልኪ", "ላፕቶፓት", "ስልካታት", "መካይን", "ኮምፒዩተር", "ኣባይቲ",
     # Oromo
     "bittaa", "gurgurtaa", "kireeffachuu", "kireessuu", "gatii", "mana", "konkolaataa",
     "hojii", "dilaala", "komishinii", "kompiitara", "meeshaa", "meeshaalee", "qabeenya", "barbaada", "barbaaddu", "argachuu",
+    "bilbila", "bilbila ammayyaa", "laaptooppii",
 ]
 
 RE_PRICE_UNDER = re.compile(r"(?i)(?:under|below|less\s*than|lessthan|maximum|max|up\s*to|ከ\s*.*?በታች)\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]+)?)\s*(?:k|thousand|ሺህ|birr|etb)?")
@@ -801,9 +823,9 @@ def extract_search_term(text: str) -> str:
         "ሰላም", "እፈልጋለሁ", "ይፈልጋሉ", "ስጠኝ", "ስጪኝ", "ስጡኝ", "አምጣልኝ", "አምጪልኝ", "አሳየኝ", "አሳዩኝ", "አሳይ",
         "ፈልግልኝ", "ፈልጊልኝ", "ፈልጉልኝ", "ፈልግ", "ስንት ነው", "ስንት", "ነው", "ዋጋው", "ዋጋ", "አለ", "አለ ወይ", "አለህ", "አለሽ",
         # Oromo fillers
-        "naa kenni", "na agarsiisi", "naaf barbaadi", "barbaada", "barbaaddu",
+        "natti agarsiisi", "agarsiisi", "na agarsiisi", "naa kenni", "naaf barbaadi", "barbaada", "barbaaddu", "akkam",
         # Tigrinya fillers
-        "ሃበኒ", "ኣርእየኒ", "ደሊየ", "ደሊና",
+        "ሃበኒ", "ኣርእየኒ", "ኣርኢ", "ደሊየ", "ደሊና", "ከመይ",
     ]
     term = clean
     for f in fillers:
@@ -836,6 +858,31 @@ def extract_search_term(text: str) -> str:
         "tyota": "toyota",
         "dril": "drill",
         "drils": "drill",
+        # Multilingual cross-lingual transliteration mappings
+        "slik": "phone",
+        "silik": "phone",
+        "silki": "phone",
+        "bilbila": "phone",
+        "ስልክ": "phone",
+        "ስልኪ": "phone",
+        "ላፕቶፕ": "laptop",
+        "ላፕቶፖች": "laptop",
+        "ላፕቶፓት": "laptop",
+        "laaptooppii": "laptop",
+        "ኮምፒውተር": "pc",
+        "ኮምፒተር": "pc",
+        "ኮምፒዩተር": "pc",
+        "kompiitara": "pc",
+        "መኪና": "car",
+        "መካይን": "car",
+        "ቤት": "house",
+        "ቤቶች": "house",
+        "ገዛ": "house",
+        "ኣባይቲ": "house",
+        "mana": "house",
+        "manneen": "house",
+        "konkolaataa": "car",
+        "konkolaattota": "car",
     }
     tokens = term.split()
     corrected = [typo_map.get(t, t) for t in tokens]
@@ -1322,19 +1369,41 @@ def build_system_instruction(lang: str, path: str, trend_summary: str = "") -> s
 
     if lang == "am":
         base += (
-            "\nLANGUAGE & LOCALIZATION DIRECTIVE (AMHARIC):\n"
+            "\nLANGUAGE & LOCALIZATION DIRECTIVE (AMHARIC - አማርኛ):\n"
             "- You must reply in fluent, natural Amharic written primarily in standard Ge'ez Fidel script (አማርኛ).\n"
-            "- The user may communicate with you in standard Ge'ez Fidel script (አማርኛ) OR in Latin phonetic transliteration (e.g. 'selam', 'toyota vitz mekena sint new', 'ere be natish mekena ale', 'wagaw sint new', 'bale 1 kiffil bet kirey ale').\n"
-            "- You must fully understand both Latin transliteration and Ge'ez Fidel, understand colloquial phrasing (such as 'ere be natish', 'wagaw sint new', 'kirey ale'), and reply warmly and professionally in Amharic (Ge'ez Fidel).\n"
-            "- Accurately preserve international brand names, model numbers, and technical specifications (e.g. 'Toyota Vitz', 'Samsung Galaxy S24 Ultra', '16GB RAM').\n"
+            "- The user may communicate in standard Ge'ez Fidel script (አማርኛ) OR in Latin phonetic transliteration (e.g. 'selam', 'toyota vitz mekena sint new', 'ere be natish mekena ale', 'wagaw sint new', 'bale 1 kiffil bet kirey ale', 'slik ifelgalehu').\n"
+            "- Fully understand both Latin transliteration and Ge'ez Fidel, understand colloquial phrasing (such as 'ere be natish', 'wagaw sint new', 'kirey ale', 'tadias', 'felgku'), and reply warmly and professionally in Amharic (Ge'ez Fidel).\n"
+            "- Accurately preserve international brand names, model numbers, and technical specifications (e.g. 'Toyota Vitz', 'Samsung Galaxy S24 Ultra', '16GB RAM', 'Core i7').\n"
+            "- State prices clearly in ETB (ብር / ETB) and locations accurately (e.g., ቦሌ፣ አዲስ አበባ).\n"
             "- If database listings are provided, present their exact title, price in ETB, and location in Amharic."
         )
     elif lang == "ti":
-        base += "\nRespond primarily in clear, natural Tigrinya (ትግርኛ). Preserve brand names and technical specs accurately."
-    elif lang == "or":
-        base += "\nRespond primarily in clear, natural Afaan Oromo. Preserve brand names and technical specs accurately."
+        base += (
+            "\nLANGUAGE & LOCALIZATION DIRECTIVE (TIGRINYA - ትግርኛ):\n"
+            "- You must reply in fluent, natural Tigrinya written primarily in standard Ge'ez Fidel script (ትግርኛ).\n"
+            "- The user may communicate in Ge'ez Fidel (ትግርኛ) OR in Latin phonetic transliteration (e.g., 'kemey', 'selam', 'silki deleye', 'kray geza bole', 'mekina toyota vitz wagaw kndey eyu?', 'delala edaga').\n"
+            "- Fully understand both Ge'ez Fidel and Latin transliteration, and colloquial phrasing (e.g., 'ከመይ', 'ደሊየ', 'ክራይ', 'ዋጋ', 'ንብረት', 'ዕዳጋ', 'ሓበሬታ', 'ምኽሪ').\n"
+            "- Accurately preserve international brand names, model numbers, and technical specifications (e.g., 'Toyota Vitz', 'Samsung Galaxy S24 Ultra', 'Core i7', '16GB RAM').\n"
+            "- State prices clearly in ETB (ቅርሺ / ETB) and locations accurately (e.g., ኣዲስ ኣበባ፣ ቦሌ).\n"
+            "- If database listings are provided, present their exact title, price in ETB, and location in Tigrinya."
+        )
+    elif lang in ("or", "om"):
+        base += (
+            "\nLANGUAGE & LOCALIZATION DIRECTIVE (AFAAN OROMOO):\n"
+            "- You must reply in fluent, natural, grammatically correct Afaan Oromoo written in Qubee.\n"
+            "- The user may ask questions in Afaan Oromoo (e.g., 'Akkam, meeshaan jiru maali?', 'Bilbila gatii xiqqaa qabu barbaada', 'Konkolaataa Toyota Vitz gatiin meeqa?', 'Mana kireeffachuu barbaada', 'Dilaala HUNTIQ akkamitti hojjeta?').\n"
+            "- Fully understand both formal Oromo terminology and colloquial marketplace phrasing (e.g. 'akkam', 'barbaada', 'gatii', 'meeshaa', 'kireeffachuu', 'gurgurtaa', 'bittaa').\n"
+            "- Accurately preserve international brand names, model numbers, and technical specifications (e.g., 'Toyota Vitz', 'Samsung Galaxy S24 Ultra', 'Core i7', '16GB RAM').\n"
+            "- State prices clearly in ETB (Birrii / ETB) and mention verified locations accurately (e.g., Finfinnee / Addis Ababa, Boolee, etc.).\n"
+            "- If database listings are provided, present their exact title, price in ETB, and location in Afaan Oromo."
+        )
     else:
-        base += "\nRespond in clear, professional English."
+        base += (
+            "\nLANGUAGE & LOCALIZATION DIRECTIVE (ENGLISH):\n"
+            "- Respond in clear, professional, engaging English.\n"
+            "- Provide direct, highly structured marketplace advice, highlighting product specifications, verified price in ETB, condition, and location.\n"
+            "- Maintain an authoritative yet friendly broker advisor voice."
+        )
 
     return base
 

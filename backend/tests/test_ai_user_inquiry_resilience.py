@@ -129,6 +129,28 @@ def main():
             "expected_path": "PATH_SEARCH",
             "expected_term": "mekena",
         },
+        # 4-Language Search Term Extractions
+        {
+            "query": "ስልክ አሳየኝ",
+            "expected_allowed": True,
+            "expected_intent": "MARKETPLACE_SEARCH",
+            "expected_path": "PATH_SEARCH",
+            "expected_term": "phone",
+        },
+        {
+            "query": "bilbila barbaada",
+            "expected_allowed": True,
+            "expected_intent": "MARKETPLACE_SEARCH",
+            "expected_path": "PATH_SEARCH",
+            "expected_term": "phone",
+        },
+        {
+            "query": "ስልኪ ኣርእየኒ",
+            "expected_allowed": True,
+            "expected_intent": "MARKETPLACE_SEARCH",
+            "expected_path": "PATH_SEARCH",
+            "expected_term": "phone",
+        },
     ]
 
     passed = 0

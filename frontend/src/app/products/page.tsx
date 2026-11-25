@@ -116,7 +116,7 @@ function ProductsContent() {
   useEffect(() => {
     if (categories.length === 0) return;
     const f: ProductFilters = {};
-    const search = searchParams.get('search');
+    const search = searchParams.get('search') || searchParams.get('q');
     const catId = searchParams.get('category_id');
     const catHierarchyId = searchParams.get('category_hierarchy_id');
     const catSlugParam = searchParams.get('cat');
