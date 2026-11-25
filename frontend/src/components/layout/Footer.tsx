@@ -1,29 +1,22 @@
 'use client';
 import Link from 'next/link';
 import { useLocale } from '@/hooks/useLocale';
-import { Locale } from '@/lib/i18n';
 import {
-  Globe,
-  Check,
   Shield,
   ShieldCheck,
   Store,
   ShoppingBag,
   HelpCircle,
   FileText,
+  Phone,
+  Mail,
+  MapPin,
+  Code2,
 } from 'lucide-react';
 import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 
-const LOCALES: Locale[] = ['en', 'am', 'or', 'ti'];
-const LOCALE_NAMES: Record<Locale, string> = {
-  en: 'English',
-  am: 'አማርኛ',
-  or: 'Afaan Oromoo',
-  ti: 'ትግርኛ',
-};
-
 export function Footer() {
-  const { t, locale, setLocale } = useLocale();
+  const { t } = useLocale();
 
   return (
     <footer className="mt-12 sm:mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060D1A] transition-colors">
@@ -173,27 +166,66 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Compact Horizontal Language Selector */}
-        <div className="pt-3 pb-2 border-t border-slate-150 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-slate-500">
-            <Globe size={13} className="text-[#1769E0]" />
-            <span>Language:</span>
+        {/* Contact, Support Hotline & Developer Links Strip */}
+        <div className="pt-3.5 pb-2.5 border-t border-slate-150 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-y-2.5 gap-x-4 text-xs">
+          {/* Direct Support & Phone Hotline */}
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-slate-700 dark:text-slate-300">
+            <a
+              href="tel:+251911000000"
+              className="inline-flex items-center gap-1.5 font-bold hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
+            >
+              <Phone size={13} className="text-[#1769E0]" />
+              <span>+251 911 000 000</span>
+            </a>
+            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
+            <a
+              href="mailto:support@huntiq.et"
+              className="inline-flex items-center gap-1.5 font-medium hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
+            >
+              <Mail size={13} className="text-[#1769E0]" />
+              <span>support@huntiq.et</span>
+            </a>
+            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
+            <span className="inline-flex items-center gap-1.5 text-slate-500">
+              <MapPin size={13} className="text-slate-400" />
+              <span>Bole, Addis Ababa</span>
+            </span>
           </div>
-          <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {LOCALES.map(l => (
-              <button
-                key={l}
-                onClick={() => setLocale(l)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] sm:text-[11px] font-bold transition-all shrink-0 ${
-                  locale === l
-                    ? 'bg-[#1769E0] text-white border-[#1769E0] shadow-xs'
-                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#1769E0]'
-                }`}
-              >
-                <span>{LOCALE_NAMES[l]}</span>
-                {locale === l && <Check size={10} />}
-              </button>
-            ))}
+
+          {/* Quick Help, Tickets & Developer Links */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs">
+            <Link
+              href="/help"
+              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
+            >
+              <HelpCircle size={12} className="text-[#1769E0]" />
+              <span>Help Center</span>
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
+            >
+              <span>Submit Ticket</span>
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <Link
+              href="/help#developer"
+              className="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-colors"
+            >
+              <Code2 size={12} className="text-[#1769E0]" />
+              <span>Developer API</span>
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <a
+              href="/api/health"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>System Status</span>
+            </a>
           </div>
         </div>
 
@@ -207,9 +239,9 @@ export function Footer() {
               <Shield size={12} className="text-[#16A36A]" />
               {t.footer?.protected_transactions ?? 'Protected Transactions'}
             </span>
-            <span className="flex items-center gap-1">
-              <Globe size={12} className="text-[#1769E0]" />
-              {t.footer?.ethiopian_languages ?? '4 Ethiopian Languages'}
+            <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
+              <ShieldCheck size={12} className="text-[#1769E0]" />
+              <span>National Ethiopian Marketplace</span>
             </span>
           </div>
         </div>
