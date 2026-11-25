@@ -5,16 +5,19 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/security"
 	"github.com/your-org/used-tools-marketplace/pkg/constants"
+	"github.com/your-org/used-tools-marketplace/pkg/validations"
 )
 
 // sanitizeLog removes newlines and carriage returns from user input before logging
@@ -30,10 +33,96 @@ type UserRepo struct {
 }
 
 func NewUserRepo(db *pgxpool.Pool) *UserRepo {
-	return &UserRepo{
+	repo := &UserRepo{
 		db:          db,
 		asyncLogger: NewAsyncLogger(db),
 	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = repo.EnsureSecurityTables(ctx)
+	}()
+	return repo
+}
+
+// EnsureSecurityTables initializes tables for security constraints like blocked_phones.
+func (r *UserRepo) EnsureSecurityTables(ctx context.Context) error {
+	_, err := r.db.Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS blocked_phones (
+			phone VARCHAR(50) PRIMARY KEY,
+			reason TEXT NOT NULL DEFAULT 'Exceeded maximum allowed OTP requests (5 limit)',
+			blocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			unblocked_at TIMESTAMPTZ,
+			is_blocked BOOLEAN NOT NULL DEFAULT TRUE
+		);
+		CREATE INDEX IF NOT EXISTS idx_blocked_phones_active ON blocked_phones (phone) WHERE is_blocked = TRUE;
+	`)
+	return err
+}
+
+// IsPhoneBlocked returns true if the phone is currently in the blocked_phones table with is_blocked=TRUE.
+func (r *UserRepo) IsPhoneBlocked(ctx context.Context, phone string) (bool, string, error) {
+	if phone == "" {
+		return false, "", nil
+	}
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	var reason string
+	err := r.db.QueryRow(ctx, `
+		SELECT reason FROM blocked_phones
+		WHERE (phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%')
+		  AND is_blocked = TRUE
+		LIMIT 1`,
+		pCanon, pLocal, pBare, raw, digits).Scan(&reason)
+	if err == nil {
+		return true, reason, nil
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, "", nil
+	}
+	return false, "", err
+}
+
+// BlockPhone adds or updates a phone number in blocked_phones.
+func (r *UserRepo) BlockPhone(ctx context.Context, phone, reason string) error {
+	pCanon, _, _, _, _ := calcPhoneVariants(phone)
+	phoneResult := validations.ValidateEthiopianPhone(phone)
+	canonPhone := pCanon
+	if phoneResult.Valid {
+		canonPhone = phoneResult.Normalized
+	}
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO blocked_phones (phone, reason, is_blocked, blocked_at)
+		VALUES ($1, $2, TRUE, NOW())
+		ON CONFLICT (phone) DO UPDATE
+		SET is_blocked = TRUE, reason = EXCLUDED.reason, blocked_at = NOW(), unblocked_at = NULL`,
+		canonPhone, reason)
+	return err
+}
+
+// UnblockPhone clears the blocked status for a phone number.
+func (r *UserRepo) UnblockPhone(ctx context.Context, phone string) error {
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	_, err := r.db.Exec(ctx, `
+		UPDATE blocked_phones
+		SET is_blocked = FALSE, unblocked_at = NOW()
+		WHERE phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%'`,
+		pCanon, pLocal, pBare, raw, digits)
+	return err
+}
+
+// DevUnblockPhone removes the phone from blocked_phones and cleans up excessive OTP codes in dev mode
+func (r *UserRepo) DevUnblockPhone(ctx context.Context, phone string) error {
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	_, _ = r.db.Exec(ctx, `
+		UPDATE blocked_phones
+		SET is_blocked = FALSE, unblocked_at = NOW()
+		WHERE phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%'`,
+		pCanon, pLocal, pBare, raw, digits)
+	_, err := r.db.Exec(ctx, `
+		DELETE FROM otp_codes
+		WHERE phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%'`,
+		pCanon, pLocal, pBare, raw, digits)
+	return err
 }
 
 // WithOTPCrypto injects the OTP encryption/decryption handler
@@ -391,17 +480,54 @@ func (r *UserRepo) generateOTP(ctx context.Context, phone, email, purpose, userT
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
 
-	// GLOBAL rate limit: max 5 OTP requests per identity per hour (all purposes combined).
-	// Prevents brute-force by cycling through different purposes (login, register, reset, etc).
+	// Rate limiting and security enforcement
 	var globalCount int
 	var scanErr error
+	var pCanon, pLocal, pBare, raw, digits string
 	if phone != "" {
-		//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+		pCanon, pLocal, pBare, raw, digits = calcPhoneVariants(phone)
+
+		// 1. Check if phone is permanently blocked
+		var blockReason string
+		rowErr := tx.QueryRow(ctx, `
+			SELECT reason FROM blocked_phones
+			WHERE (phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%')
+			  AND is_blocked = TRUE
+			LIMIT 1`,
+			pCanon, pLocal, pBare, raw, digits).Scan(&blockReason)
+		if rowErr == nil {
+			return "", fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", blockReason)
+		}
+
+		// 2. Security rule: Max 5 lifetime OTP requests per phone.
+		// After 5 requests, the phone is permanently blocked for security reasons.
+		var lifetimeCount int
 		scanErr = tx.QueryRow(ctx, `
 			SELECT COUNT(*) FROM otp_codes
-			WHERE phone=$1
+			WHERE phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%'`,
+			pCanon, pLocal, pBare, raw, digits).Scan(&lifetimeCount)
+		if scanErr == nil && lifetimeCount >= 5 {
+			canonPhone := pCanon
+			phoneResult := validations.ValidateEthiopianPhone(phone)
+			if phoneResult.Valid {
+				canonPhone = phoneResult.Normalized
+			}
+			_, _ = tx.Exec(ctx, `
+				INSERT INTO blocked_phones (phone, reason, is_blocked, blocked_at)
+				VALUES ($1, 'Exceeded maximum allowed OTP requests (5 limit)', TRUE, NOW())
+				ON CONFLICT (phone) DO UPDATE
+				SET is_blocked = TRUE, reason = EXCLUDED.reason, blocked_at = NOW(), unblocked_at = NULL`,
+				canonPhone)
+			_ = tx.Commit(ctx)
+			return "", fmt.Errorf("this phone number has reached the maximum of 5 OTP requests and is now blocked for security reasons — contact support")
+		}
+
+		// 3. Hourly global rate limit: max 5 OTP requests per hour across all purposes
+		scanErr = tx.QueryRow(ctx, `
+			SELECT COUNT(*) FROM otp_codes
+			WHERE (phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%')
 			  AND created_at > NOW() - INTERVAL '1 hour'`,
-			phone).Scan(&globalCount)
+			pCanon, pLocal, pBare, raw, digits).Scan(&globalCount)
 	} else {
 		//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		scanErr = tx.QueryRow(ctx, `
@@ -417,7 +543,7 @@ func (r *UserRepo) generateOTP(ctx context.Context, phone, email, purpose, userT
 		return "", fmt.Errorf("maximum OTP requests exceeded — please wait before requesting another code")
 	}
 
-	// Per-purpose rate limit: max 3 OTP requests per identity per purpose per hour.
+	// Per-purpose rate limit: max 5 OTP requests per identity per purpose per hour.
 	// Count ALL rows in the window regardless of lock state — prevents bypass
 	// via triggering a lock to reset the counter.
 	var recentCount int
@@ -425,9 +551,10 @@ func (r *UserRepo) generateOTP(ctx context.Context, phone, email, purpose, userT
 		//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		scanErr = tx.QueryRow(ctx, `
 			SELECT COUNT(*) FROM otp_codes
-			WHERE phone=$1 AND purpose=$2
+			WHERE (phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%')
+			  AND purpose = $6
 			  AND created_at > NOW() - INTERVAL '1 hour'`,
-			phone, purpose).Scan(&recentCount)
+			pCanon, pLocal, pBare, raw, digits, purpose).Scan(&recentCount)
 	} else {
 		//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		scanErr = tx.QueryRow(ctx, `
@@ -439,7 +566,7 @@ func (r *UserRepo) generateOTP(ctx context.Context, phone, email, purpose, userT
 	if scanErr != nil {
 		return "", fmt.Errorf("rate limit check failed: %w", scanErr)
 	}
-	if recentCount >= 3 {
+	if recentCount >= 5 {
 		return "", fmt.Errorf("too many OTP requests for this action — please wait before requesting another code")
 	}
 

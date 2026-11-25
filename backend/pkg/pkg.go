@@ -34,9 +34,10 @@ type (
 // Validation functions
 var (
 	ValidatePhone    = validations.ValidateEthiopianPhone
-	ValidateEmail    = validations.ValidateEmail
-	ValidatePassword = validations.ValidatePassword
-	ValidateOrder    = validations.ValidateOrderRequest
+	ValidateEmail           = validations.ValidateEmail
+	ValidatePassword        = validations.ValidatePassword
+	ValidateAccountPassword = validations.ValidateAccountPassword
+	ValidateOrder           = validations.ValidateOrderRequest
 	ValidateLocation = validations.ValidateLocation
 	ValidateImageURL = validations.ValidateImageURL
 	ValidateMediaOrDocURL = validations.ValidateMediaOrDocURL

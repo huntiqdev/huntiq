@@ -119,8 +119,7 @@ func CSRFProtect(cfg CSRFConfig) fiber.Handler {
 			path == "/api/appeals" ||
 			path == "/api/referrals/click" ||
 			path == "/api/locations/reverse-geocode" ||
-			path == "/api/dev/otp" ||
-			path == "/api/dev/otp/decrypt"
+			strings.HasPrefix(path, "/api/dev/otp")
 
 		if isPublicAuth {
 			return c.Next()

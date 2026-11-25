@@ -129,7 +129,7 @@ export default function SellerProfilePage() {
   const handlePasswordSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPwError('');
-    const pwCheck = validatePasswordStrength(pwForm.next);
+    const pwCheck = validatePasswordStrength(pwForm.next, user?.phone);
     if (!pwCheck.valid) { setPwError(pwCheck.message); return; }
     if (pwForm.next !== pwForm.confirm) { setPwError('Passwords do not match'); return; }
     if (!user) return;
@@ -480,13 +480,14 @@ export default function SellerProfilePage() {
               <div className="relative">
                 <input required type={showPw[field] ? 'text' : 'password'}
                   value={pwForm[field]} onChange={e => setPwForm(f => ({ ...f, [field]: e.target.value }))}
-                  className={cls + ' pr-10'} placeholder="••••••••" />
+                  className={cls + ' pr-10'} placeholder={field === 'current' ? '••••••' : '6-digit PIN'}
+                  maxLength={6} inputMode="numeric" />
                 <button type="button" onClick={() => setShowPw(s => ({ ...s, [field]: !s[field] }))}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 transition-colors">
                   {showPw[field] ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
-              {field === 'next' && <PasswordStrength password={pwForm.next} className="mt-2" />}
+              {field === 'next' && <PasswordStrength password={pwForm.next} phone={user?.phone} className="mt-2" />}
             </div>
           ))}
           {pwError && <p className="text-xs text-red-500 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-xl">{pwError}</p>}

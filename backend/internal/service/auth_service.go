@@ -172,7 +172,11 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*m
 	}
 	req.Phone = phoneResult.Normalized
 
-	if valid, errKey := validations.ValidatePassword(req.Password); !valid {
+	if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, req.Phone); blocked {
+		return nil, fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
+	}
+
+	if valid, errKey := validations.ValidateAccountPassword(req.Password, req.Phone); !valid {
 		return nil, errors.New(validations.PasswordErrorMessage(errKey))
 	}
 	role := req.Role
@@ -411,6 +415,13 @@ func (s *AuthService) loginWithRole(ctx context.Context, req dto.LoginRequest, r
 func (s *AuthService) SendOTP(ctx context.Context, req dto.OTPRequest) error {
 	if req.Phone == "" {
 		return errors.New("phone is required")
+	}
+	phoneResult := validations.ValidateEthiopianPhone(req.Phone)
+	if phoneResult.Valid {
+		req.Phone = phoneResult.Normalized
+	}
+	if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, req.Phone); blocked {
+		return fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
 	}
 	// Allowlist purpose — prevents arbitrary strings being stored in otp_codes
 	switch req.Purpose {
@@ -779,6 +790,13 @@ func (s *AuthService) ForgotPasswordSend(ctx context.Context, phone, role string
 	if phone == "" {
 		return errors.New("phone is required")
 	}
+	phoneResult := validations.ValidateEthiopianPhone(phone)
+	if phoneResult.Valid {
+		phone = phoneResult.Normalized
+	}
+	if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, phone); blocked {
+		return fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
+	}
 	if role != "seller" && role != "buyer" {
 		role = "seller"
 	}
@@ -876,7 +894,7 @@ func (s *AuthService) ForgotPasswordReset(ctx context.Context, phone, role, code
 	if phone == "" || code == "" || newPassword == "" {
 		return errors.New("phone, code, and new_password are required")
 	}
-	if valid, errKey := validations.ValidatePassword(newPassword); !valid {
+	if valid, errKey := validations.ValidateAccountPassword(newPassword, phone); !valid {
 		return errors.New(validations.PasswordErrorMessage(errKey))
 	}
 	if role != "seller" && role != "buyer" {
@@ -998,6 +1016,9 @@ func (s *AuthService) ChangePassword(ctx context.Context, userID int, currentPw,
 	}
 	if !security.CheckPassword(u.PasswordHash, currentPw) {
 		return errors.New("current password is incorrect")
+	}
+	if valid, errKey := validations.ValidateAccountPassword(newPw, u.Phone); !valid {
+		return errors.New(validations.PasswordErrorMessage(errKey))
 	}
 	hash, err := security.HashPassword(newPw)
 	if err != nil {
@@ -1296,7 +1317,11 @@ func (s *AuthService) UnifiedRegister(ctx context.Context, req dto.RegisterReque
 	}
 	req.Phone = phoneResult.Normalized
 
-	if valid, errKey := validations.ValidatePassword(req.Password); !valid {
+	if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, req.Phone); blocked {
+		return nil, "", fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
+	}
+
+	if valid, errKey := validations.ValidateAccountPassword(req.Password, req.Phone); !valid {
 		return nil, "", errors.New(validations.PasswordErrorMessage(errKey))
 	}
 
@@ -1466,6 +1491,9 @@ func (s *AuthService) UnifiedLogin(ctx context.Context, req dto.LoginRequest) (*
 			return nil, "", errors.New("invalid phone number — must be a valid Ethiopian phone number")
 		}
 		req.Phone = phoneResult.Normalized
+		if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, req.Phone); blocked {
+			return nil, "", fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
+		}
 		u, err = s.repo.GetByPhone(ctx, req.Phone)
 	default:
 		return nil, "", errors.New("email or phone is required")
@@ -1579,4 +1607,9 @@ func (s *AuthService) SuspendCapability(ctx context.Context, userID int, capabil
 // GetCapabilities returns the user's active capabilities
 func (s *AuthService) GetCapabilities(ctx context.Context, userID int) ([]string, error) {
 	return s.repo.GetCapabilities(ctx, userID)
+}
+
+// DevUnblockPhone unblocks a phone and resets excessive OTP counts in dev mode
+func (s *AuthService) DevUnblockPhone(ctx context.Context, phone string) error {
+	return s.repo.DevUnblockPhone(ctx, phone)
 }

@@ -654,6 +654,22 @@ func (h *AuthHandler) DevPeekOTP(c *fiber.Ctx) error {
 	return response.OK(c, fiber.Map{"phone": phone, "otp": code, "warning": "DEV ONLY — never expose in production"})
 }
 
+// GET /api/dev/otp/unblock?phone=... — DEV ONLY
+func (h *AuthHandler) DevUnblockPhone(c *fiber.Ctx) error {
+	if !h.devMode {
+		return fiber.ErrNotFound
+	}
+	phone := strings.TrimSpace(c.Query("phone"))
+	phoneResult := validations.ValidateEthiopianPhone(phone)
+	if phoneResult.Valid {
+		phone = phoneResult.Normalized
+	}
+	if err := h.svc.DevUnblockPhone(c.Context(), phone); err != nil {
+		return response.InternalError(c, err)
+	}
+	return response.OK(c, fiber.Map{"phone": phone, "message": "phone successfully unblocked and OTP request counter reset", "warning": "DEV ONLY"})
+}
+
 // GET /api/dev/otp/decrypt?code=<hex> — DEV ONLY
 func (h *AuthHandler) DevDecryptOTP(c *fiber.Ctx) error {
 	if !h.devMode {

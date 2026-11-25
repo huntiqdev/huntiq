@@ -127,7 +127,7 @@ export default function BuyerProfilePage() {
     e.preventDefault();
     setPwError(''); setPwSuccess('');
     if (!user) return;
-    const pwCheck = validatePasswordStrength(pwForm.next);
+    const pwCheck = validatePasswordStrength(pwForm.next, user.phone);
     if (!pwCheck.valid) { setPwError(pwCheck.message); return; }
     if (pwForm.next !== pwForm.confirm) { setPwError('Passwords do not match'); return; }
     setPwLoading(true);
@@ -464,16 +464,18 @@ export default function BuyerProfilePage() {
             </div>
           </div>
           <div>
-            <label className="text-xs font-bold text-zinc-500 block mb-1">{u.new_password_label || 'New Password'}</label>
+            <label className="text-xs font-bold text-zinc-500 block mb-1">{u.new_password_label || 'New Password (6-digit PIN)'}</label>
             <input
               required
               type={showPw ? 'text' : 'password'}
               value={pwForm.next}
+              maxLength={6}
+              inputMode="numeric"
               onChange={e => setPwForm(p => ({ ...p, next: e.target.value }))}
-              placeholder="••••••••"
+              placeholder="6-digit PIN"
               className={cls}
             />
-            <PasswordStrength password={pwForm.next} className="mt-2" />
+            <PasswordStrength password={pwForm.next} phone={user?.phone} className="mt-2" />
           </div>
           <div>
             <label className="text-xs font-bold text-zinc-500 block mb-1">{u.confirm_new_password_label || 'Confirm New Password'}</label>
@@ -481,8 +483,10 @@ export default function BuyerProfilePage() {
               required
               type={showPw ? 'text' : 'password'}
               value={pwForm.confirm}
+              maxLength={6}
+              inputMode="numeric"
               onChange={e => setPwForm(p => ({ ...p, confirm: e.target.value }))}
-              placeholder="••••••••"
+              placeholder="Confirm 6-digit PIN"
               className={cls}
             />
           </div>

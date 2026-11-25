@@ -92,7 +92,7 @@ export default function BuyerRegisterPage() {
       return;
     }
 
-    const pwCheck = validatePasswordStrength(password);
+    const pwCheck = validatePasswordStrength(password, pr.normalized);
     if (!pwCheck.valid) {
       setError(pwCheck.message);
       return;
@@ -393,19 +393,21 @@ export default function BuyerRegisterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={LBL_CLS}>Password *</label>
+              <label className={LBL_CLS}>Password * (6-digit PIN)</label>
               <div className="relative">
                 <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
                 <input
                   required
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="6-digit PIN"
+                  maxLength={6}
+                  inputMode="numeric"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   className={INPUT_CLS + ' pl-10'}
                 />
               </div>
-              <PasswordStrength password={password} />
+              <PasswordStrength password={password} phone={phone} />
             </div>
 
             <div>
@@ -415,7 +417,9 @@ export default function BuyerRegisterPage() {
                 <input
                   required
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="Confirm 6-digit PIN"
+                  maxLength={6}
+                  inputMode="numeric"
                   value={confirm}
                   onChange={e => setConfirm(e.target.value)}
                   className={INPUT_CLS + ' pl-10'}

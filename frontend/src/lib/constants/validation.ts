@@ -3,8 +3,9 @@
  * Admin settings and user tiers (normal, gold, premium) determine limits at runtime.
  */
 
-/** Minimum password length (matches backend pkg/validations/password.go) */
-export const MIN_PASSWORD_LENGTH = 8;
+/** Account password length (matches backend pkg/validations/password.go 6-digit numeric PIN policy) */
+export const ACCOUNT_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 6;
 
 /** Ethiopian phone number patterns (Ethio Telecom 09... / +2519... only, Safaricom 07 removed) */
 export const ETHIO_PHONE_PATTERN = /^09\d{8}$/;

@@ -207,7 +207,8 @@ function AuthContent() {
     e.preventDefault();
     clearErr();
     if (!forgotCode.trim()) { setErr(errors['otp_required'] ?? u.otp_required); return; }
-    if (forgotNewPw.length < 8) { setErr(errors['validation_password_min'] ?? u.password_min_8); return; }
+    const pwStrength = validatePasswordStrength(forgotNewPw, forgotPhone);
+    if (!pwStrength.valid) { setErr(pwStrength.message); return; }
     if (forgotNewPw !== forgotConfirmPw) { setErr(errors['validation_passwords_mismatch'] ?? u.passwords_do_not_match); return; }
     setLoading(true);
     try {
@@ -276,9 +277,8 @@ function AuthContent() {
     setRegPhoneErr('');
     if (!regForm.name.trim()) { setErr(errors['validation_name_required'] ?? (u.full_name_label + ' is required')); return; }
     if (regForm.password !== regForm.confirm) { setErr(errors['validation_passwords_mismatch'] ?? u.passwords_do_not_match); return; }
-    const pwStrength = validatePasswordStrength(regForm.password);
+    const pwStrength = validatePasswordStrength(regForm.password, regPhone);
     if (!pwStrength.valid) { setErr(pwStrength.message); return; }
-    if (regForm.password.length < 8) { setErr(errors['validation_password_min'] ?? u.password_min_8); return; }
 
     setLoading(true);
     try {
@@ -393,13 +393,27 @@ function AuthContent() {
           <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs space-y-1">
             <div className="flex items-center justify-between">
               <span className="font-bold text-amber-500">🛠️ Dev Environment Helper:</span>
-              <button
-                type="button"
-                onClick={() => fetchDevOtp(regPhone)}
-                className="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded hover:bg-amber-500/30 font-medium transition-colors"
-              >
-                Fetch Dev OTP
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => fetchDevOtp(regPhone)}
+                  className="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded hover:bg-amber-500/30 font-medium transition-colors"
+                >
+                  Fetch Dev OTP
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await fetch(`/api/dev/otp/unblock?phone=${encodeURIComponent(regPhone)}`);
+                      setDevOtp('Phone unblocked (OTP limit reset)');
+                    } catch {}
+                  }}
+                  className="text-[10px] px-2 py-0.5 bg-zinc-800 text-zinc-300 rounded hover:bg-zinc-700 font-medium transition-colors border border-zinc-700"
+                >
+                  Unblock
+                </button>
+              </div>
             </div>
             <p className="text-[11px] text-zinc-400">
               In development mode, OTP codes are logged to backend terminal or available via endpoint:
@@ -506,12 +520,15 @@ function AuthContent() {
               <Lock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 pointer-events-none" />
               <input required type={showForgotPw ? 'text' : 'password'}
                 value={forgotNewPw} onChange={e => setForgotNewPw(e.target.value)}
-                placeholder="••••••••" className={INPUT_CLS + ' pl-10 pr-10'} />
+                placeholder="6-digit PIN" maxLength={6} inputMode="numeric" className={INPUT_CLS + ' pl-10 pr-10'} />
               <button type="button" onClick={() => setShowForgotPw(v => !v)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 hover:text-zinc-700 dark:hover:text-white/60">
                 {showForgotPw ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>
             </div>
+            {forgotNewPw && (
+              <PasswordStrength password={forgotNewPw} phone={forgotPhone} className="mt-2" />
+            )}
           </div>
           <div>
             <label className={LBL_CLS}><Lock size={9} className="inline mr-1" />{u.confirm_new_password_label}</label>
@@ -519,7 +536,7 @@ function AuthContent() {
               <Lock size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 pointer-events-none" />
               <input required type={showForgotConfirmPw ? 'text' : 'password'} value={forgotConfirmPw}
                 onChange={e => setForgotConfirmPw(e.target.value)}
-                placeholder="••••••••" className={INPUT_CLS + ' pl-10 pr-10'} />
+                placeholder="Confirm 6-digit PIN" maxLength={6} inputMode="numeric" className={INPUT_CLS + ' pl-10 pr-10'} />
               <button type="button" onClick={() => setShowForgotConfirmPw(v => !v)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 hover:text-zinc-700 dark:hover:text-white/60">
                 {showForgotConfirmPw ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -625,7 +642,9 @@ function AuthContent() {
                 required
                 type={showLoginPw ? 'text' : 'password'}
                 className={INPUT_CLS + ' pl-10 pr-10'}
-                placeholder="••••••••"
+                placeholder="••••••"
+                maxLength={6}
+                inputMode="numeric"
                 value={loginPassword}
                 onChange={e => setLoginPassword(e.target.value)}
               />
@@ -780,7 +799,9 @@ function AuthContent() {
                 required
                 type={showRegPw ? 'text' : 'password'}
                 className={INPUT_CLS + ' pl-10 pr-10'}
-                placeholder="••••••••"
+                placeholder="6-digit PIN (e.g. 951357)"
+                maxLength={6}
+                inputMode="numeric"
                 value={regForm.password}
                 onChange={setReg('password')}
               />
@@ -793,7 +814,7 @@ function AuthContent() {
               </button>
             </div>
             {regForm.password && (
-              <PasswordStrength password={regForm.password} className="mt-2" />
+              <PasswordStrength password={regForm.password} phone={regPhone} className="mt-2" />
             )}
           </div>
 
@@ -805,7 +826,9 @@ function AuthContent() {
                 required
                 type={showRegConfirmPw ? 'text' : 'password'}
                 className={INPUT_CLS + ' pl-10 pr-10'}
-                placeholder="••••••••"
+                placeholder="Confirm 6-digit PIN"
+                maxLength={6}
+                inputMode="numeric"
                 value={regForm.confirm}
                 onChange={setReg('confirm')}
               />

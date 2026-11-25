@@ -114,8 +114,12 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 		},
 	})
 
+	otpMax := 10
+	if d.Config != nil && d.Config.DevMode {
+		otpMax = 50
+	}
 	otpLimiter := limiter.New(limiter.Config{
-		Max:          5,
+		Max:          otpMax,
 		Expiration:   1 * time.Minute,
 		KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
 		LimitReached: func(c *fiber.Ctx) error {
@@ -236,6 +240,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	// Dev Mode OTP Inspection (Strictly guarded by h.devMode and Config.DevMode)
 	if d.Config != nil && d.Config.DevMode {
 		api.Get("/dev/otp", d.AuthHandler.DevPeekOTP)
+		api.Get("/dev/otp/unblock", d.AuthHandler.DevUnblockPhone)
 		api.Get("/dev/otp/decrypt", d.AuthHandler.DevDecryptOTP)
 	}
 
