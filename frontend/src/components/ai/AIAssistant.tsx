@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   AlertCircle,
   HelpCircle,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { sendAIChat } from '@/lib/api/ai';
@@ -79,6 +81,7 @@ export function AIAssistant() {
   const currentLang = (['en', 'am', 'ti', 'or'].includes(locale) ? locale : 'en') as 'en' | 'am' | 'ti' | 'or';
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -235,27 +238,27 @@ export function AIAssistant() {
   return (
     <>
       {/* ── FLOATING AI BUTTON (Bottom-Right) ───────────────────────────── */}
-      {/* Positioned at bottom-[76px] on mobile (above 56px bottom nav) and bottom-6 on desktop */}
-      <div className="fixed z-40 bottom-[76px] right-4 md:bottom-6 md:right-6 select-none print:hidden">
+      {/* Positioned above the 2-item mobile bottom nav (bottom-[72px]) and bottom-6 on desktop */}
+      <div className="fixed z-40 bottom-[72px] right-3.5 sm:bottom-[76px] sm:right-4 md:bottom-6 md:right-6 select-none print:hidden">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? 'Close HUNTIQ AI' : 'Open HUNTIQ AI Assistant'}
-          className={`group relative flex items-center justify-center transition-all duration-300 ease-out active:scale-90 ${
+          className={`group relative flex items-center justify-center transition-all duration-300 ease-out active:scale-90 touch-manipulation ${
             isOpen
-              ? 'w-12 h-12 md:w-14 md:h-14 bg-slate-800 dark:bg-slate-700 text-white shadow-lg ring-2 ring-slate-400/20'
-              : 'w-13 h-13 md:w-14 md:h-14 bg-gradient-to-tr from-[#1769E0] via-[#207bf8] to-[#38A5FF] text-white shadow-xl shadow-[#1769E0]/35 hover:shadow-2xl hover:shadow-[#1769E0]/50 hover:scale-105 ring-4 ring-white/90 dark:ring-[#091426]/90'
+              ? 'w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-slate-800 dark:bg-slate-700 text-white shadow-lg ring-2 ring-slate-400/20'
+              : 'w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-gradient-to-tr from-[#1769E0] via-[#207bf8] to-[#38A5FF] text-white shadow-lg shadow-[#1769E0]/30 hover:shadow-xl hover:shadow-[#1769E0]/45 hover:scale-105 ring-2 sm:ring-4 ring-white/95 dark:ring-[#091426]/95'
           } rounded-full`}
         >
           {isOpen ? (
-            <X size={24} className="stroke-[2.5px] transition-transform duration-200 group-hover:rotate-90" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5px] transition-transform duration-200 group-hover:rotate-90" />
           ) : (
             <>
-              <Sparkles size={24} className="stroke-[2.2px] animate-pulse" />
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2px] animate-pulse" />
               {/* Pulsing online indicator dot */}
-              <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
+              <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 sm:h-3.5 sm:w-3.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white dark:border-[#091426]"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 sm:h-3.5 sm:w-3.5 bg-emerald-500 border-2 border-white dark:border-[#091426]"></span>
               </span>
 
               {/* Unread message badge */}
@@ -277,29 +280,40 @@ export function AIAssistant() {
         </button>
       </div>
 
+      {/* ── Mobile Backdrop (Tap outside to minimize/close so content is instantly accessible) ── */}
+      {isOpen && (
+        <div
+          onClick={() => setIsOpen(false)}
+          className="sm:hidden fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px] animate-in fade-in duration-200"
+          aria-hidden="true"
+        />
+      )}
+
       {/* ── CHATBOT POPUP DIALOG / DRAWER ─────────────────────────────────── */}
-      {/* Small screens: nicely contained card floating above bottom nav & below header */}
-      {/* Large screens: docked card at bottom-24 right-6 (420px x 620px) */}
+      {/* Small screens: Non-blocking auto-reducing height (default 48dvh, leaving top half visible) */}
+      {/* Large screens: Docked 420px card at bottom-24 right-6 */}
       {isOpen && (
         <div
           role="dialog"
           aria-labelledby="huntiq-ai-title"
-          className="fixed z-50 transition-all duration-300 ease-out flex flex-col overflow-hidden bg-white/98 dark:bg-[#0c182c]/98 backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xl
-            inset-x-2 bottom-[76px] top-16 rounded-3xl
-            sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[420px] sm:max-w-[calc(100vw-3rem)] sm:h-[620px] sm:max-h-[calc(100vh-8rem)] sm:rounded-3xl animate-in fade-in zoom-in-95"
+          className={`fixed z-50 transition-all duration-300 ease-out flex flex-col overflow-hidden bg-white/98 dark:bg-[#0c182c]/98 backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-2xl rounded-2xl sm:rounded-3xl animate-in fade-in zoom-in-95 ${
+            isExpanded
+              ? 'inset-x-2 bottom-[72px] h-[calc(100dvh-5.5rem)] max-h-[calc(100dvh-5.5rem)] sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[460px] sm:max-w-[calc(100vw-3rem)] sm:h-[720px] sm:max-h-[calc(100vh-6rem)]'
+              : 'inset-x-2.5 bottom-[72px] max-w-[440px] mx-auto h-[48dvh] min-h-[320px] max-h-[58dvh] sm:inset-auto sm:mx-0 sm:bottom-24 sm:right-6 sm:w-[420px] sm:max-w-[calc(100vw-3rem)] sm:h-[620px] sm:max-h-[calc(100vh-8rem)]'
+          }`}
         >
           {/* ── Top Header ── */}
-          <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-slate-50 via-white to-slate-50 dark:from-[#091426] dark:via-[#0c182c] dark:to-[#091426] border-b border-slate-200/80 dark:border-slate-800/80 select-none">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#1769E0] to-[#38A5FF] flex items-center justify-center text-white shadow-md shadow-[#1769E0]/20">
-                <Sparkles size={16} className="stroke-[2.5px]" />
+          <div className="flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3 bg-gradient-to-r from-slate-50 via-white to-slate-50 dark:from-[#091426] dark:via-[#0c182c] dark:to-[#091426] border-b border-slate-200/80 dark:border-slate-800/80 select-none">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-[#1769E0] to-[#38A5FF] flex items-center justify-center text-white shadow-md shadow-[#1769E0]/20 flex-shrink-0">
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5px]" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 id="huntiq-ai-title" className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white">
+                  <h3 id="huntiq-ai-title" className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white truncate">
                     HUNTIQ AI
                   </h3>
-                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border ${
+                  <span className={`px-1.5 py-0.2 rounded text-[8px] sm:text-[9px] font-black uppercase tracking-wider border flex-shrink-0 ${
                     isOnline
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                       : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
@@ -307,22 +321,33 @@ export function AIAssistant() {
                     {isOnline ? 'Live' : 'Offline'}
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                  Ethiopia Broker & Marketplace Advisor
+                <p className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                  Broker & Advisor
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 text-slate-400 dark:text-slate-500">
+            <div className="flex items-center gap-0.5 sm:gap-1 text-slate-400 dark:text-slate-500 flex-shrink-0">
+              {/* Expand / Compact view toggle */}
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                title={isExpanded ? 'Compact mode' : 'Full view'}
+                className="p-1 sm:p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                aria-label={isExpanded ? 'Switch to compact view' : 'Switch to expanded view'}
+              >
+                {isExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
+
               {/* Clear conversation */}
               <button
                 type="button"
                 onClick={handleClearChat}
                 title="Clear conversation"
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                className="p-1 sm:p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
                 aria-label="Restart chat"
               >
-                <RotateCcw size={15} />
+                <RotateCcw size={14} />
               </button>
 
               {/* Close/Minimize */}
@@ -330,10 +355,10 @@ export function AIAssistant() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 title="Minimize chat"
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                className="p-1 sm:p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
                 aria-label="Close chat"
               >
-                <ChevronDown size={18} />
+                <ChevronDown size={17} />
               </button>
             </div>
           </div>
@@ -347,15 +372,15 @@ export function AIAssistant() {
           )}
 
           {/* ── Messages Scroll Area ── */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3.5 overscroll-contain text-slate-800 dark:text-slate-200">
+          <div className="flex-1 overflow-y-auto p-2.5 sm:p-4 space-y-2.5 sm:space-y-3.5 overscroll-contain text-slate-800 dark:text-slate-200">
             {messages.length === 0 && (
-              <div className="h-full min-h-[220px] flex flex-col items-center justify-center text-center p-6 text-slate-400 dark:text-slate-500 space-y-3 my-auto">
-                <div className="w-12 h-12 rounded-2xl bg-[#1769E0]/10 dark:bg-[#38A5FF]/10 text-[#1769E0] dark:text-[#38A5FF] flex items-center justify-center shadow-inner">
-                  <Sparkles size={24} />
+              <div className="h-full min-h-[160px] sm:min-h-[220px] flex flex-col items-center justify-center text-center p-4 sm:p-6 text-slate-400 dark:text-slate-500 space-y-2 sm:space-y-3 my-auto">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#1769E0]/10 dark:bg-[#38A5FF]/10 text-[#1769E0] dark:text-[#38A5FF] flex items-center justify-center shadow-inner">
+                  <Sparkles size={20} className="sm:w-6 sm:h-6" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">HUNTIQ AI</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[260px]">
+                  <h4 className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">HUNTIQ AI</h4>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 max-w-[260px]">
                     {currentLang === 'am' ? 'የሚፈልጉትን እቃ፣ መኪና፣ ቤት ወይም ማንኛውንም ጥያቄ ይጠይቁ' :
                      currentLang === 'ti' ? 'ዝደልይዎ ንብረት፣ መኪና፣ ገዛ ወይ ዝኾነ ሕቶ ሕተቱ' :
                      currentLang === 'or' ? 'Meeshaa, konkolaataa, mana ykn gaaffii kamiyyuu gaafadhaa' :
@@ -434,7 +459,7 @@ export function AIAssistant() {
                                 className="group/item flex items-center gap-2.5 p-2 rounded-xl bg-white dark:bg-[#091426] border border-slate-200 dark:border-slate-700/70 hover:border-[#1769E0] dark:hover:border-[#38A5FF] transition-all shadow-sm"
                               >
                                 {/* Thumbnail */}
-                                <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-200/60 dark:border-slate-700/60">
+                                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-200/60 dark:border-slate-700/60">
                                   {prod.image_url ? (
                                     <img
                                       src={prod.image_url}
@@ -534,13 +559,13 @@ export function AIAssistant() {
           </div>
 
           {/* ── Input Bar ── */}
-          <div className="p-2.5 sm:p-3 bg-white dark:bg-[#0c182c] border-t border-slate-200/80 dark:border-slate-800/80">
+          <div className="p-2 sm:p-3 bg-white dark:bg-[#0c182c] border-t border-slate-200/80 dark:border-slate-800/80">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSend();
               }}
-              className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-2xl px-3 py-1.5 border border-slate-200/60 dark:border-slate-700/60 focus-within:border-[#1769E0] dark:focus-within:border-[#38A5FF] focus-within:ring-2 focus-within:ring-[#1769E0]/15 transition-all"
+              className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 border border-slate-200/60 dark:border-slate-700/60 focus-within:border-[#1769E0] dark:focus-within:border-[#38A5FF] focus-within:ring-2 focus-within:ring-[#1769E0]/15 transition-all"
             >
               <input
                 ref={inputRef}
@@ -565,18 +590,18 @@ export function AIAssistant() {
                 type="submit"
                 disabled={!input.trim() || isLoading}
                 aria-label="Send inquiry"
-                className="w-8 h-8 rounded-xl bg-[#1769E0] hover:bg-[#1359c4] disabled:opacity-40 disabled:hover:bg-[#1769E0] text-white flex items-center justify-center transition-all flex-shrink-0 active:scale-95 shadow-sm"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#1769E0] hover:bg-[#1359c4] disabled:opacity-40 disabled:hover:bg-[#1769E0] text-white flex items-center justify-center transition-all flex-shrink-0 active:scale-95 shadow-sm"
               >
-                <Send size={14} className="stroke-[2.5px]" />
+                <Send size={13} className="stroke-[2.5px] sm:w-3.5 sm:h-3.5" />
               </button>
             </form>
 
-            <div className="flex items-center justify-between px-1 mt-1.5 text-[10px] text-slate-400 dark:text-slate-500">
+            <div className="flex items-center justify-between px-1 mt-1 text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500">
               <span className="flex items-center gap-1">
                 <ShieldCheck size={11} className="text-emerald-500" />
                 Verified Broker AI
               </span>
-              <span>HUNTIQ Marketplace v1.0</span>
+              <span>HUNTIQ v1.0</span>
             </div>
           </div>
         </div>
