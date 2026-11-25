@@ -213,7 +213,10 @@ def run_tests():
             "region": "Addis Ababa"
         }
         status, res = api_call("POST", "/api/seller/products", valid_desc_payload, token=token)
+        prod_b_id = res.get("data", {}).get("id") or res.get("id")
         record("Listing creation with valid >= 30 chars description SUCCEEDS", status == 201)
+        if prod_b_id:
+            api_call("DELETE", f"/api/seller/products/{prod_b_id}", token=token)
 
         # C. Rental listing validation: Missing rental_price -> MUST FAIL
         rental_missing_price = {
@@ -248,7 +251,10 @@ def run_tests():
             "region": "Addis Ababa"
         }
         status, res = api_call("POST", "/api/seller/products", rental_valid, token=token)
+        rental_prod_id = res.get("data", {}).get("id") or res.get("id")
         record("Valid rental listing creation SUCCEEDS", status == 201)
+        if rental_prod_id:
+            api_call("DELETE", f"/api/seller/products/{rental_prod_id}", token=token)
 
     print("\n" + "="*80)
     print("PHASE 5: MULTILINGUAL & LATIN AMHARIC AI QUERY CLASSIFICATION")

@@ -516,7 +516,8 @@ RE_SMALLTALK = re.compile(
     r"how\s+are\s+you|how\s+are\s+you\s+doing|what'?s\s+up|how\s+is\s+it\s+going|how\s+do\s+you\s+do|"
     r"dehna\s+neh|dehna\s+nesh|dehna\s+nachihu|endemin\s+neh|endemin\s+nesh|endiet\s+neh|endet\s+neh|"
     r"ደህና\s+ነህ|ደህና\s+ነሽ|እንዴት\s+ነህ|እንዴት\s+ነሽ|እንዴት\s+ናችሁ|ሰላም\s+ነህ|ሰላም\s+ነሽ|"
-    r"ከመይ\s+ኣለኻ|ከመይ\s+ኣለኺ|akkam\s+jirta|akkam\s+jirtu"
+    r"እንደምን\s+(?:አለህ|አለሽ|አላችሁ|ነህ|ነሽ|ኖት)|"
+    r"ከመይ\s+ኣለኻ|ከመይ\s+ኣለኺ|ከመይ\s+ቀኒኹም|ደሓን\s+ዶ|akkam\s+jirta|akkam\s+jirtu|fayyaa\s+qabdaa"
     r")\b"
 )
 

@@ -898,10 +898,12 @@ func (r *CategoryHierarchyRepo) ResolveCategoryIntent(ctx context.Context, term 
 	var confidenceTier string
 	var discoveryPaths []models.EntityDiscoveryPath
 
+	var topMatchScore float64
 	entRepo := NewEntityRepo(r.db)
 	entityResults, errEnt := entRepo.ResolveCanonicalEntity(ctx, clean, lang, 5)
 	if errEnt == nil && len(entityResults) > 0 {
 		topMatch := entityResults[0]
+		topMatchScore = topMatch.Score
 		if topMatch.Score >= 65.0 {
 			suggestedCorrection = topMatch.SuggestedCorrection
 			confidenceTier = topMatch.ConfidenceTier
@@ -940,7 +942,18 @@ func (r *CategoryHierarchyRepo) ResolveCategoryIntent(ctx context.Context, term 
 	}
 
 	var primaryID int
-	if matchedEntity != nil && matchedEntity.PrimaryCategoryID != nil && *matchedEntity.PrimaryCategoryID > 0 {
+	// If a candidate category has a high/exact match score (>= 90.0) that beats or matches the entity score,
+	// or if the entity match was not HIGH confidence, prefer the direct category candidate.
+	if len(candidates) > 0 && candidates[0].score >= 90.0 && (matchedEntity == nil || confidenceTier != "HIGH" || candidates[0].score > topMatchScore) {
+		primaryID = candidates[0].categoryID
+		// If the category is an exact match (>= 95.0) and beats the entity match, clear the noisy fuzzy entity suggestion
+		if candidates[0].score >= 95.0 && candidates[0].score > topMatchScore {
+			matchedEntity = nil
+			suggestedCorrection = ""
+			confidenceTier = ""
+			discoveryPaths = nil
+		}
+	} else if matchedEntity != nil && matchedEntity.PrimaryCategoryID != nil && *matchedEntity.PrimaryCategoryID > 0 {
 		primaryID = *matchedEntity.PrimaryCategoryID
 	} else if len(candidates) > 0 {
 		primaryID = candidates[0].categoryID

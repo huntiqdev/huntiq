@@ -76,15 +76,14 @@ def run_qa_suite():
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
     """)
     table_count = cur.fetchone()[0]
-    test("Database Schema", "Base Table Count (Target: >= 76, Enterprise: 80)", table_count in (76, 80), f"Count: {table_count}")
+    test("Database Schema", "Base Table Count (Target: 80-83 Enterprise Tables)", table_count in (76, 80, 83), f"Count: {table_count}")
 
-    # Check unreferenced legacy tables do not exist
+    # Check unreferenced legacy tables do not exist (excluding active 071 Universal Entity Engine tables)
     cur.execute("""
         SELECT table_name FROM information_schema.tables 
         WHERE table_schema = 'public' AND table_name IN (
             'brand_dictionary', 'synonym_dictionary', 'category_redirects',
             'collection_memberships', 'discovery_collections', 'entity_lifecycle_audit_logs',
-            'entity_relationships', 'canonical_entities', 'entity_types',
             'merchant_inventory', 'invoices', 'service_appointments',
             'merchant_analytics_events', 'referral_fraud_evaluations'
         );
