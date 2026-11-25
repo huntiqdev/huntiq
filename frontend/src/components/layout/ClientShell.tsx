@@ -31,7 +31,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main className="min-h-screen">{children}</main>
+      <main className="min-h-screen pt-[104px] md:pt-[88px]">{children}</main>
       <Footer />
       {mounted && <AIAssistant />}
     </>

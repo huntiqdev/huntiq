@@ -167,6 +167,14 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+// ── Short 2-3 char locale labels for compact header display ──────────────────
+const SHORT_LOCALE_LABELS: Record<string, string> = {
+  en: 'LN',
+  am: 'ቋንቋ', // "kuankua" (Amharic)
+  or: 'ORO',
+  ti: 'ትግ',
+};
+
 // ── Header ───────────────────────────────────────────────────────────────────
 export function Header() {
   const { t, locale, setLocale, locales, localeLabels } = useLocale();
@@ -195,12 +203,12 @@ export function Header() {
     <>
       {helpOpen && <HelpPanel onClose={() => setHelpOpen(false)} />}
 
-      <header className="sticky top-0 z-50 w-full border-b backdrop-blur-xl bg-white/95 dark:bg-[#091426]/95 border-slate-200 dark:border-slate-800 transition-colors">
+      <header className="fixed top-0 left-0 right-0 z-50 w-full border-b backdrop-blur-xl bg-[#D8E4F2] dark:bg-[#07101E] border-slate-300 dark:border-slate-800 shadow-md transition-colors">
         
         {/* ── MOBILE FIXED MULTI-LAYER HEADER (md:hidden) ────────────────── */}
         <div className="md:hidden flex flex-col">
           {/* Layer 1: Logo, Home, Login/Profile, Language Toggle, Theme Toggle */}
-          <div className="px-3 h-13 flex items-center justify-between gap-1 border-b border-slate-100 dark:border-slate-800/60">
+          <div className="px-3 h-13 flex items-center justify-between gap-1.5 border-b border-slate-300/80 dark:border-slate-800/80 bg-[#DCE7F3] dark:bg-[#081222]">
             {/* Left: Logo & Home */}
             <div className="flex items-center gap-1.5 shrink-0">
               <HuntiqLogo
@@ -212,11 +220,11 @@ export function Header() {
               />
               <Link
                 href="/"
-                className="p-1 rounded-lg text-slate-700 dark:text-slate-200 hover:text-[#1769E0] dark:hover:text-[#38A5FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 font-bold text-xs shrink-0"
+                className="p-1 px-2 rounded-lg text-slate-800 dark:text-slate-100 hover:text-[#1769E0] dark:hover:text-[#38A5FF] bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs transition-colors flex items-center gap-1 font-bold text-xs shrink-0"
                 aria-label="Home"
               >
-                <Home size={17} className="text-[#1769E0] dark:text-[#38A5FF]" />
-                <span className="text-[11px] font-bold">Home</span>
+                <Home size={15} className="text-[#1769E0] dark:text-[#38A5FF]" />
+                <span className="text-[10px] font-extrabold uppercase tracking-wider">Home</span>
               </Link>
             </div>
 
@@ -224,20 +232,20 @@ export function Header() {
             <div className="flex items-center gap-1 shrink-0">
               <UserAccountMenu />
 
-              {/* Language Selector */}
+              {/* Language Selector (At most 3 characters, e.g. LN, ቋንቋ, ORO, ትግ) */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setLangOpen(v => !v)}
-                  className="flex items-center gap-0.5 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-1 px-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
+                  className="flex items-center gap-1 text-slate-800 dark:text-slate-100 hover:text-[#1769E0] dark:hover:text-[#38A5FF] font-black uppercase text-[10px] py-1 px-2 rounded-lg bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs cursor-pointer shrink-0 transition-colors"
                   aria-label="Select language"
                 >
-                  <Globe size={13} className="text-[#1769E0]" />
-                  <span>{localeLabels[locale] ?? locale.toUpperCase()}</span>
-                  <ChevronDown size={8} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
+                  <Globe size={12} className="text-[#1769E0] dark:text-[#38A5FF] shrink-0" />
+                  <span className="font-extrabold">{SHORT_LOCALE_LABELS[locale] || locale.toUpperCase().slice(0, 3)}</span>
+                  <ChevronDown size={8} className={`transition-transform duration-200 shrink-0 ${langOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {langOpen && (
-                  <div className="absolute right-0 mt-1 w-32 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                  <div className="absolute right-0 mt-1 w-36 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
                     {locales.map((l: string) => (
                       <button
                         key={l}
@@ -246,7 +254,7 @@ export function Header() {
                           locale === l ? 'text-[#1769E0] dark:text-[#38A5FF]' : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        {localeLabels[l] ?? l.toUpperCase()}
+                        <span>{SHORT_LOCALE_LABELS[l] || l.toUpperCase()} • {localeLabels[l] ?? l}</span>
                         {locale === l && <span className="w-1.5 h-1.5 rounded-full bg-[#1769E0] inline-block" />}
                       </button>
                     ))}
@@ -258,16 +266,16 @@ export function Header() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="p-1 rounded-md hover:text-[#1769E0] transition-colors flex items-center justify-center text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-800 dark:text-slate-100 hover:text-[#1769E0] dark:hover:text-[#38A5FF] bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs transition-colors flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Toggle dark mode"
               >
-                {mounted ? (isDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-slate-600" />) : <span className="w-3.5 h-3.5 block" />}
+                {mounted ? (isDark ? <Sun size={13} className="text-amber-400" /> : <Moon size={13} className="text-slate-600" />) : <span className="w-3.5 h-3.5 block" />}
               </button>
             </div>
           </div>
 
           {/* Layer 2: Full-Width Search Bar */}
-          <div className="px-3 pt-1.5 pb-2 bg-slate-50/70 dark:bg-[#070F1E]/70">
+          <div className="px-3 pt-1.5 pb-2 bg-[#D0DFEF] dark:bg-[#050C16] border-t border-slate-300/60 dark:border-slate-800/60">
             <SearchBar />
           </div>
         </div>
@@ -275,24 +283,24 @@ export function Header() {
         {/* ── DESKTOP HEADER (hidden md:block — preserves large screen UX) ── */}
         <div className="hidden md:block">
           {/* Top Utility Row */}
-          <div className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/90 dark:bg-[#070F1E]/90 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="border-b border-slate-300/80 dark:border-slate-800/80 bg-[#DCE7F3] dark:bg-[#081222] text-[11px] text-slate-700 dark:text-slate-300">
             <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-7 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
                 <Shield size={11} className="text-[#16A36A] shrink-0" />
                 <span className="truncate">{(t.nav as any)?.verified_ethiopian_listings ?? 'Verified Marketplace • 100% Ethiopian Listings'}</span>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0 ml-2">
+              <div className="flex items-center gap-2.5 shrink-0 ml-2">
                 {/* Language Selector */}
                 <div className="relative">
                   <button
                     type="button"
                     onClick={() => setLangOpen(v => !v)}
-                    className="flex items-center gap-1 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-0.5 px-1.5 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer"
+                    className="flex items-center gap-1 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-0.5 px-2 rounded-md bg-white/90 dark:bg-slate-800/90 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs cursor-pointer"
                     aria-label="Select language"
                   >
                     <Globe size={11} className="text-[#1769E0]" />
-                    <span>{localeLabels[locale] ?? locale.toUpperCase()}</span>
+                    <span>{SHORT_LOCALE_LABELS[locale] || locale.toUpperCase()}</span>
                     <ChevronDown size={9} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {langOpen && (
@@ -305,7 +313,7 @@ export function Header() {
                             locale === l ? 'text-[#1769E0] dark:text-[#38A5FF]' : 'text-slate-700 dark:text-slate-300'
                           }`}
                         >
-                          {localeLabels[l] ?? l.toUpperCase()}
+                          <span>{SHORT_LOCALE_LABELS[l] || l.toUpperCase()} • {localeLabels[l] ?? l}</span>
                           {locale === l && <span className="w-1.5 h-1.5 rounded-full bg-[#1769E0] inline-block" />}
                         </button>
                       ))}
@@ -327,7 +335,7 @@ export function Header() {
           </div>
 
           {/* Main Header Row */}
-          <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-15 py-2 flex items-center gap-4">
+          <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-15 py-2 flex items-center gap-4 bg-[#D0DFEF] dark:bg-[#050C16]">
             {/* Logo */}
             <HuntiqLogo
               size="header"

@@ -551,7 +551,7 @@ function ProductsContent() {
   return (
     <>
       {/* ── Progressive Drill-Down Category Bar (Sticky) ── */}
-      <div className="sticky top-14 z-30 bg-white/95 dark:bg-[#091426]/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="sticky top-[104px] md:top-[88px] z-30 bg-white/95 dark:bg-[#091426]/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
         <div className="px-[2%] sm:px-[4%] lg:px-[6%] py-2">
           {activeNode ? (
             <div className="flex flex-col gap-2">
