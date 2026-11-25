@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -80,6 +80,8 @@ function ProductsContent() {
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [categoryIntent, setCategoryIntent] = useState<CategoryIntentData | null>(null);
+  const [isAutoCategoryDismissed, setIsAutoCategoryDismissed] = useState(false);
+  const prevSearchRef = useRef<string | null>(null);
 
   // Slide-over Filter Drawer State & Drafts
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
@@ -117,6 +119,10 @@ function ProductsContent() {
     if (categories.length === 0) return;
     const f: ProductFilters = {};
     const search = searchParams.get('search') || searchParams.get('q');
+    if (prevSearchRef.current !== (search || '')) {
+      prevSearchRef.current = search || '';
+      setIsAutoCategoryDismissed(false);
+    }
     const catId = searchParams.get('category_id');
     const catHierarchyId = searchParams.get('category_hierarchy_id');
     const catSlugParam = searchParams.get('cat');
@@ -279,7 +285,9 @@ function ProductsContent() {
   }, [filters, activeCondition, listingType, activeMinPrice, activeMaxPrice, userCoords, sortBy, maxDistance, locale, retryKey]);
 
   // Active category lineage: full path from root down to currently active node
-  const activeTargetKey = activeItem || activeSub || activeCatId || searchParams.get('item') || searchParams.get('subcategory') || searchParams.get('category_hierarchy_id') || searchParams.get('category_id') || searchParams.get('cat');
+  const explicitCategoryKey = activeItem || activeSub || activeCatId || searchParams.get('item') || searchParams.get('subcategory') || searchParams.get('category_hierarchy_id') || searchParams.get('category_id') || searchParams.get('cat');
+  const autoDetectedCategoryKey = (!explicitCategoryKey && !isAutoCategoryDismissed && categoryIntent?.has_intent && categoryIntent.category?.id) ? categoryIntent.category.id : undefined;
+  const activeTargetKey = explicitCategoryKey || autoDetectedCategoryKey;
   const activePath = useMemo(() => {
     return findCategoryPath(categories, activeTargetKey);
   }, [categories, activeTargetKey]);
@@ -416,6 +424,7 @@ function ProductsContent() {
   };
 
   const clearCategorySelection = () => {
+    setIsAutoCategoryDismissed(true);
     setActiveCatId(undefined);
     setActiveSub(undefined);
     setActiveItem(undefined);
@@ -640,11 +649,56 @@ function ProductsContent() {
                       )}
                     </button>
                   ))}
+                  {/* Inline alternative suggestions if search was ambiguous */}
+                  {categoryIntent?.is_ambiguous && categoryIntent?.alternatives && categoryIntent.alternatives.length > 0 && (
+                    <div className="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200 dark:border-slate-700">
+                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 shrink-0">
+                        Also:
+                      </span>
+                      {categoryIntent.alternatives.slice(0, 3).map(alt => (
+                        <button
+                          key={alt.id}
+                          type="button"
+                          onClick={() => {
+                            const altPath = findCategoryPath(categories, alt.id);
+                            const altNode = altPath.length > 0 ? altPath[altPath.length - 1] : undefined;
+                            if (altNode) navigateToCategory(altNode);
+                            else router.push(`/products?category_hierarchy_id=${alt.id}&cat=${alt.slug}`);
+                          }}
+                          className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-colors shrink-0"
+                        >
+                          <span>{alt.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="flex items-center gap-2 py-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                  <span>Browsing verified listings under <strong>{getCatDisplayName(activeNode)}</strong></span>
+                <div className="flex items-center justify-between gap-2 py-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                    <span>Browsing verified listings under <strong>{getCatDisplayName(activeNode)}</strong></span>
+                  </div>
+                  {categoryIntent?.is_ambiguous && categoryIntent?.alternatives && categoryIntent.alternatives.length > 0 && (
+                    <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
+                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 shrink-0">Also:</span>
+                      {categoryIntent.alternatives.slice(0, 3).map(alt => (
+                        <button
+                          key={alt.id}
+                          type="button"
+                          onClick={() => {
+                            const altPath = findCategoryPath(categories, alt.id);
+                            const altNode = altPath.length > 0 ? altPath[altPath.length - 1] : undefined;
+                            if (altNode) navigateToCategory(altNode);
+                            else router.push(`/products?category_hierarchy_id=${alt.id}&cat=${alt.slug}`);
+                          }}
+                          className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition-colors shrink-0"
+                        >
+                          <span>{alt.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -676,118 +730,6 @@ function ProductsContent() {
 
       {/* Tier banner */}
       <TierBanner />
-
-      {/* Category Intent Auto-Discovery Ribbon (When searching terms like "phone", "electronics", "drill") */}
-      {categoryIntent && categoryIntent.has_intent && categoryIntent.category && (
-        <div className="mx-[2%] sm:mx-[4%] lg:mx-[6%] mt-3 p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 to-indigo-50/90 dark:from-blue-950/40 dark:to-indigo-950/40 border border-blue-200 dark:border-blue-900/60 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <LayoutGrid size={16} />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                  {categoryIntent.is_ambiguous ? 'Multi-Branch Category Intent' : 'Department Intent Auto-Browsing'}
-                </span>
-                <h2 className="text-base font-extrabold text-zinc-900 dark:text-zinc-100 truncate">
-                  {categoryIntent.breadcrumbs && categoryIntent.breadcrumbs.length > 0
-                    ? categoryIntent.breadcrumbs.map(b => b.name).join(' › ')
-                    : categoryIntent.category.name_en}
-                </h2>
-              </div>
-            </div>
-
-            {/* Quick Mode Filter: All / Buy / Rent */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => { setListingType('all'); router.push(buildUrl({ overrideType: 'all' })); }}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  listingType === 'all'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-blue-400'
-                }`}
-              >
-                All
-              </button>
-              <button
-                type="button"
-                onClick={() => { setListingType('sale'); router.push(buildUrl({ overrideType: 'sale' })); }}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  listingType === 'sale'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-blue-400'
-                }`}
-              >
-                🛍️ Buy
-              </button>
-              <button
-                type="button"
-                onClick={() => { setListingType('rent'); router.push(buildUrl({ overrideType: 'rent' })); }}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                  listingType === 'rent'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-blue-400'
-                }`}
-              >
-                🔑 Rent
-              </button>
-            </div>
-          </div>
-
-          {/* 1-Tap Subcategories inside this category */}
-          {categoryIntent.children && categoryIntent.children.length > 0 && (
-            <div className="mt-3 pt-2.5 border-t border-blue-200/60 dark:border-blue-900/40">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 shrink-0 mr-1 flex items-center gap-1">
-                  <Layers size={12} className="text-blue-500" />
-                  <span>Inside {categoryIntent.category.name_en}:</span>
-                </span>
-                {categoryIntent.children.map(ch => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    onClick={() => {
-                      router.push(`/products?category_hierarchy_id=${ch.id}&cat=${ch.slug}`);
-                    }}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full whitespace-nowrap text-xs font-semibold bg-white dark:bg-zinc-800 hover:bg-blue-100 dark:hover:bg-blue-950/60 text-zinc-800 dark:text-zinc-200 hover:text-blue-700 dark:hover:text-blue-300 border border-zinc-200 dark:border-zinc-700 shadow-2xs transition-all shrink-0"
-                  >
-                    <span>{ch.name}</span>
-                    {ch.product_count !== undefined && ch.product_count > 0 && (
-                      <span className="text-[10px] text-zinc-400">({ch.product_count})</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Ambiguous Multi-Branch Disambiguation (e.g. 'drill' in tools vs mining) */}
-          {categoryIntent.is_ambiguous && categoryIntent.alternatives && categoryIntent.alternatives.length > 0 && (
-            <div className="mt-2.5 pt-2 border-t border-amber-200/80 dark:border-amber-900/40 flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 shrink-0 flex items-center gap-1">
-                <Sparkles size={12} className="text-amber-500" />
-                <span>Did you mean:</span>
-              </span>
-              {categoryIntent.alternatives.slice(0, 4).map(alt => (
-                <button
-                  key={alt.id}
-                  type="button"
-                  onClick={() => {
-                    router.push(`/products?category_hierarchy_id=${alt.id}&cat=${alt.slug}`);
-                  }}
-                  className="px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-100/70 dark:bg-amber-950/50 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-800 transition-colors shrink-0 flex items-center gap-1"
-                >
-                  <span className="font-bold">{alt.name}</span>
-                  {alt.hierarchy && (
-                    <span className="text-[10px] opacity-75">({alt.hierarchy})</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* ── Page body ── */}
       <div className="max-w-screen-2xl mx-auto px-[2%] sm:px-[4%] lg:px-[6%] py-4">
