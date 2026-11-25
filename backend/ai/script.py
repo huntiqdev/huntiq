@@ -530,7 +530,7 @@ RE_PURE_SCIENCE = re.compile(
 
 # Pure ungrounded math (e.g. "Solve 25 x 37", "25 * 37", "sqrt(144)")
 RE_PURE_MATH = re.compile(
-    r"(?i)(^(?:solve|calculate|what\s+is|compute)?\s*\(?\s*\d+(?:\.\d+)?\s*[\+\-\*\/×÷\^]\s*\d+(?:\.\d+)?\s*\)?$|"
+    r"(?i)(^(?:solve|calculate|what\s+is|compute)?\s*\(?\s*\d+(?:\.\d+)?\s*[\+\-\*\/×÷\^xX]\s*\d+(?:\.\d+)?\s*\)?$|"
     r"^(?:solve|calculate|what\s+is|compute)\s+\d+\s*(?:times|multiplied\s+by|plus|minus|divided\s+by)\s*\d+$|"
     r"(?:sqrt\s*\(\d+\)|solve\s+for\s+x))"
 )
@@ -949,7 +949,49 @@ class DomainValidator:
                 ],
             }
 
-        # 3. Social Interaction Engine
+        # 3. Contextual Math & Utility Exception: Allow percentage, discount, commission, engine capacity, power consumption
+        has_math_exception = bool(RE_MARKETPLACE_MATH_EXCEPTION.search(text) or RE_MARKETPLACE_MATH_EXCEPTION.search(norm_text))
+
+        # 4. Out-of-Domain Detection: Pure Math, Academic Sciences, Generic Coding, Trivia (Evaluated before social/greetings)
+        if not has_math_exception:
+            if RE_PURE_MATH.search(text):
+                return {
+                    "is_allowed": False,
+                    "intent": "OUT_OF_DOMAIN",
+                    "path": "PATH_BLOCKED",
+                    "language": lang,
+                    "reason": "unrelated_general_mathematics",
+                    "instant_reply": get_localized_rejection(lang, "unrelated_general_mathematics"),
+                }
+            if RE_PURE_SCIENCE.search(text):
+                return {
+                    "is_allowed": False,
+                    "intent": "OUT_OF_DOMAIN",
+                    "path": "PATH_BLOCKED",
+                    "language": lang,
+                    "reason": "unrelated_general_science",
+                    "instant_reply": get_localized_rejection(lang, "unrelated_general_science"),
+                }
+            if RE_GENERIC_CODING.search(text):
+                return {
+                    "is_allowed": False,
+                    "intent": "OUT_OF_DOMAIN",
+                    "path": "PATH_BLOCKED",
+                    "language": lang,
+                    "reason": "unrelated_general_programming",
+                    "instant_reply": get_localized_rejection(lang, "unrelated_general_programming"),
+                }
+            if RE_GENERIC_TRIVIA.search(text):
+                return {
+                    "is_allowed": False,
+                    "intent": "OUT_OF_DOMAIN",
+                    "path": "PATH_BLOCKED",
+                    "language": lang,
+                    "reason": "unrelated_general_trivia",
+                    "instant_reply": get_localized_rejection(lang, "unrelated_general_trivia"),
+                }
+
+        # 5. Social Interaction Engine
         if RE_GOODBYE.search(norm_text) or RE_GOODBYE.search(text):
             return {
                 "is_allowed": True,
@@ -1098,48 +1140,6 @@ class DomainValidator:
                 "max_price": None,
                 "browse_all": False,
             }
-
-        # 4. Contextual Math & Utility Exception: Allow percentage, discount, commission, engine capacity, power consumption
-        has_math_exception = bool(RE_MARKETPLACE_MATH_EXCEPTION.search(text) or RE_MARKETPLACE_MATH_EXCEPTION.search(norm_text))
-
-        # 5. Out-of-Domain Detection: Pure Math, Academic Sciences, Generic Coding, Trivia
-        if not has_math_exception:
-            if RE_PURE_MATH.search(text):
-                return {
-                    "is_allowed": False,
-                    "intent": "OUT_OF_DOMAIN",
-                    "path": "PATH_BLOCKED",
-                    "language": lang,
-                    "reason": "unrelated_general_mathematics",
-                    "instant_reply": get_localized_rejection(lang, "unrelated_general_mathematics"),
-                }
-            if RE_PURE_SCIENCE.search(text):
-                return {
-                    "is_allowed": False,
-                    "intent": "OUT_OF_DOMAIN",
-                    "path": "PATH_BLOCKED",
-                    "language": lang,
-                    "reason": "unrelated_general_science",
-                    "instant_reply": get_localized_rejection(lang, "unrelated_general_science"),
-                }
-            if RE_GENERIC_CODING.search(text):
-                return {
-                    "is_allowed": False,
-                    "intent": "OUT_OF_DOMAIN",
-                    "path": "PATH_BLOCKED",
-                    "language": lang,
-                    "reason": "unrelated_general_programming",
-                    "instant_reply": get_localized_rejection(lang, "unrelated_general_programming"),
-                }
-            if RE_GENERIC_TRIVIA.search(text):
-                return {
-                    "is_allowed": False,
-                    "intent": "OUT_OF_DOMAIN",
-                    "path": "PATH_BLOCKED",
-                    "language": lang,
-                    "reason": "unrelated_general_trivia",
-                    "instant_reply": get_localized_rejection(lang, "unrelated_general_trivia"),
-                }
 
         # 6. Check In-Domain Marketplace Signals & Contextual Continuity
         lower = norm_text
@@ -1473,8 +1473,8 @@ class AIRequestHandler(http.server.BaseHTTPRequestHandler):
             return
 
         try:
-            body = self.rfile.read(content_length)
-            data = json.loads(body.decode("utf-8"))
+            body = self.rfile.read(content_length) if content_length > 0 else b""
+            data = json.loads(body.decode("utf-8")) if body.strip() else {}
         except Exception as e:
             self._send_json(400, {"error": f"invalid JSON payload: {str(e)}"})
             return
