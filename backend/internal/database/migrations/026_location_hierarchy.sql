@@ -105,3 +105,60 @@ DO $$ BEGIN
 END $$;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_loc_hier_slug ON location_hierarchy (slug);
+
+-- Recursive Hierarchical Location Functions
+-- Function: get_location_descendants
+CREATE OR REPLACE FUNCTION public.get_location_descendants(p_location_id integer)
+RETURNS TABLE(id integer, name_en character varying, slug character varying, level integer)
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    RETURN QUERY
+    WITH RECURSIVE descendants AS (
+        SELECT lh.id, lh.parent_id, lh.name_en, lh.slug, lh.level
+        FROM location_hierarchy lh
+        WHERE lh.id = p_location_id
+        
+        UNION ALL
+        
+        SELECT lh.id, lh.parent_id, lh.name_en, lh.slug, lh.level
+        FROM location_hierarchy lh
+        JOIN descendants d ON lh.parent_id = d.id
+        WHERE lh.is_active = true
+    )
+    SELECT d.id, d.name_en, d.slug, d.level
+    FROM descendants d
+    ORDER BY d.level;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.get_location_descendants(integer) IS
+'Recursive location hierarchy resolver: retrieves all descendant zones, subcities, and woredas for a given region or city ID.';
+
+-- Function: get_location_ancestors
+CREATE OR REPLACE FUNCTION public.get_location_ancestors(p_location_id integer)
+RETURNS TABLE(id integer, name_en character varying, slug character varying, level integer, location_type character varying)
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    RETURN QUERY
+    WITH RECURSIVE ancestors AS (
+        SELECT lh.id, lh.parent_id, lh.name_en, lh.slug, lh.level, lh.location_type
+        FROM location_hierarchy lh
+        WHERE lh.id = p_location_id
+        
+        UNION ALL
+        
+        SELECT lh.id, lh.parent_id, lh.name_en, lh.slug, lh.level, lh.location_type
+        FROM location_hierarchy lh
+        JOIN ancestors a ON lh.id = a.parent_id
+    )
+    SELECT a.id, a.name_en, a.slug, a.level, a.location_type
+    FROM ancestors a
+    ORDER BY a.level;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.get_location_ancestors(integer) IS
+'Breadcrumb path resolver: traverses ancestors from the specified location back up to country level for precise location mapping.';
+
