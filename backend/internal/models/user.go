@@ -27,6 +27,9 @@ type User struct {
 	OrganizationID     *int      `json:"organization_id,omitempty"`
 	SellerPreference   string    `json:"seller_preference,omitempty"` // 'sale', 'rent', or 'both'
 	Capabilities       []string  `json:"capabilities,omitempty"`      // additive: 'buyer', 'seller', 'landlord', 'renter'
+	ScopeType          string    `json:"scope_type,omitempty"`        // 'national' or 'regional'
+	ScopeRegion        string    `json:"scope_region,omitempty"`      // 'ALL' or Ethiopian Region
+	ParentAdminID      *int      `json:"parent_admin_id,omitempty"`
 	SaleProductCount   int       `json:"sale_product_count"`
 	RentProductCount   int       `json:"rent_product_count"`
 	CreatedAt          time.Time `json:"created_at"`

@@ -10,6 +10,7 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/config"
 	handlers "github.com/your-org/used-tools-marketplace/internal/handler"
 	"github.com/your-org/used-tools-marketplace/internal/middleware"
+	"github.com/your-org/used-tools-marketplace/internal/models"
 )
 
 type AppDeps struct {
@@ -23,6 +24,7 @@ type AppDeps struct {
 	AuthHandler           *handlers.AuthHandler
 	AdminAuthHandler      *handlers.AdminAuthHandler
 	AdminHandler          *handlers.AdminHandler
+	AdminHierarchyHandler *handlers.AdminHierarchyHandler
 	SellerHandler         *handlers.SellerHandler
 	BuyerHandler          *handlers.BuyerHandler
 	TransactionHandler    *handlers.TransactionHandler
@@ -494,12 +496,35 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	admin.Get("/masterdata/export/locations", d.MW.RequirePermission("locations"), d.MasterDataHandler.ExportLocations)
 	admin.Get("/masterdata/export/categories", d.MW.RequirePermission("categories"), d.MasterDataHandler.ExportCategories)
 
-	admin.Get("/admins", middleware.RequirePlatformOwner, d.AdminHandler.ListAdmins)
-	admin.Post("/admins", middleware.RequirePlatformOwner, d.AdminHandler.CreateAdmin)
+	admin.Get("/admins", middleware.RequireExplicitAdminRole(
+		models.RolePlatformOwner, models.LegacyRoleSuper,
+		models.RoleCISO, models.RoleSecurityAdmin,
+		models.RoleOperationsAdmin, models.RolePlatformAdmin,
+		models.RoleFinanceDirector, models.RoleVIPAccountDirector,
+	), d.AdminHandler.ListAdmins)
+	admin.Post("/admins", middleware.RequireExplicitAdminRole(
+		models.RolePlatformOwner, models.LegacyRoleSuper,
+		models.RoleCISO, models.RoleSecurityAdmin,
+		models.RoleOperationsAdmin, models.RolePlatformAdmin,
+		models.RoleFinanceDirector, models.RoleVIPAccountDirector,
+	), d.AdminHandler.CreateAdmin)
 	admin.Put("/admins/:id/role", middleware.RequirePlatformOwner, d.AdminHandler.UpdateAdminRole)
 	admin.Delete("/admins/:id", middleware.RequirePlatformOwner, d.AdminHandler.DeleteAdmin)
 	admin.Get("/admins/:id/permissions", middleware.RequirePlatformOwner, d.AdminHandler.GetAdminPermissions)
 	admin.Put("/admins/:id/permissions", middleware.RequirePlatformOwner, d.AdminHandler.SetAdminPermissions)
+
+	// ── Admin Hierarchy & Regional Scoping ────────────────────────────────────
+	admin.Post("/hierarchy/create", d.AdminHierarchyHandler.CreateSubAdmin)
+	admin.Post("/hierarchy/suspend", d.AdminHierarchyHandler.SuspendAdmin)
+	admin.Post("/hierarchy/reactivate/:targetId", d.AdminHierarchyHandler.ReactivateAdmin)
+	admin.Get("/hierarchy/subordinates", d.AdminHierarchyHandler.GetSubordinates)
+	admin.Get("/hierarchy/tree", d.AdminHierarchyHandler.GetHierarchyTree)
+	admin.Get("/hierarchy/regions", d.AdminHierarchyHandler.GetMyRegions)
+	admin.Get("/hierarchy/regions/:region/admins", d.AdminHierarchyHandler.GetRegionAdmins)
+	admin.Get("/hierarchy/regions/:region/check", d.AdminHierarchyHandler.CheckRegionPermission)
+	admin.Put("/hierarchy/regions", d.AdminHierarchyHandler.UpdateAdminRegions)
+	admin.Get("/hierarchy/history", d.AdminHierarchyHandler.GetCreationHistory)
+	admin.Get("/hierarchy/level", d.AdminHierarchyHandler.GetMyLevel)
 
 	admin.Get("/banners", d.MW.RequirePermission("banners"), d.BannerHandler.ListAll)
 	admin.Post("/banners", d.MW.RequirePermission("banners"), d.BannerHandler.Create)

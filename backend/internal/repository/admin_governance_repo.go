@@ -16,7 +16,10 @@ func (r *AdminRepo) ListAdmins(ctx context.Context) ([]models.User, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
 		SELECT id, name, phone, COALESCE(email,''), COALESCE(admin_role::text,'normal') AS admin_role,
-		       is_active, created_at, updated_at
+		       is_active, created_at, updated_at,
+		       COALESCE(scope_type, 'national') AS scope_type,
+		       COALESCE(scope_region, 'ALL') AS scope_region,
+		       parent_admin_id
 		FROM users WHERE role='admin'
 		ORDER BY created_at ASC`)
 	if err != nil {
@@ -27,7 +30,8 @@ func (r *AdminRepo) ListAdmins(ctx context.Context) ([]models.User, error) {
 	for rows.Next() {
 		var u models.User
 		if err := rows.Scan(&u.ID, &u.Name, &u.Phone, &u.Email, &u.AdminRole,
-			&u.IsActive, &u.CreatedAt, &u.UpdatedAt); err != nil {
+			&u.IsActive, &u.CreatedAt, &u.UpdatedAt,
+			&u.ScopeType, &u.ScopeRegion, &u.ParentAdminID); err != nil {
 			return nil, err
 		}
 		u.Role = "admin"
@@ -56,20 +60,26 @@ func (r *AdminRepo) ListAdmins(ctx context.Context) ([]models.User, error) {
 	return users, nil
 }
 
-func (r *AdminRepo) CreateAdmin(ctx context.Context, name, phone, email, passwordHash, adminRole string) (int, error) {
+func (r *AdminRepo) CreateAdmin(ctx context.Context, name, phone, email, passwordHash, adminRole, scopeType, scopeRegion string, parentAdminID *int) (int, error) {
 	var id int
 	var emailVal interface{}
 	if email != "" {
 		emailVal = email
 	}
+	if scopeType == "" {
+		scopeType = "national"
+	}
+	if scopeRegion == "" {
+		scopeRegion = "ALL"
+	}
 	err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.QueryRow(ctx, `
-		INSERT INTO users (name, phone, email, password_hash, role, admin_role, is_active, referral_code)
-		VALUES ($1, $2, $3, $4, 'admin', $5::admin_role, true,
-		  'REF' || translate(upper(substring(md5(random()::text || $6::text), 1, 8)), 'IO01', 'ABCD')
+		INSERT INTO users (name, phone, email, password_hash, role, admin_role, is_active, scope_type, scope_region, parent_admin_id, referral_code)
+		VALUES ($1, $2, $3, $4, 'admin', $5::admin_role, true, $6, $7, $8,
+		  'REF' || translate(upper(substring(md5(random()::text || $9::text), 1, 8)), 'IO01', 'ABCD')
 		)
 		RETURNING id`,
-			name, phone, emailVal, passwordHash, adminRole, phone).Scan(&id)
+			name, phone, emailVal, passwordHash, adminRole, scopeType, scopeRegion, parentAdminID, phone).Scan(&id)
 	return id, err
 }
 

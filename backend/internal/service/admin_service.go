@@ -355,7 +355,7 @@ func (s *AdminService) ListAdmins(ctx context.Context) ([]models.User, error) {
 	return s.repo.ListAdmins(ctx)
 }
 
-func (s *AdminService) CreateAdmin(ctx context.Context, name, phone, email, password, adminRole string) (int, error) {
+func (s *AdminService) CreateAdmin(ctx context.Context, name, phone, email, password, adminRole, scopeType, scopeRegion string, parentAdminID *int) (int, error) {
 	if name == "" || phone == "" || password == "" {
 		return 0, errors.New("name, phone, and password are required")
 	}
@@ -377,11 +377,18 @@ func (s *AdminService) CreateAdmin(ctx context.Context, name, phone, email, pass
 		return 0, errors.New("invalid admin_role: must be a recognized enterprise administrative role")
 	}
 
+	if scopeType == "" {
+		scopeType = "national"
+	}
+	if scopeRegion == "" {
+		scopeRegion = "ALL"
+	}
+
 	hash, err := security.HashPassword(password)
 	if err != nil {
 		return 0, fmt.Errorf("failed to hash password: %w", err)
 	}
-	id, err := s.repo.CreateAdmin(ctx, name, phone, email, hash, adminRole)
+	id, err := s.repo.CreateAdmin(ctx, name, phone, email, hash, adminRole, scopeType, scopeRegion, parentAdminID)
 	if err != nil {
 		return 0, err
 	}

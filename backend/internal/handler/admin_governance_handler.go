@@ -92,14 +92,80 @@ func (h *AdminHandler) ListAdmins(c *fiber.Ctx) error {
 	return response.OKList(c, admins)
 }
 
+// ValidEthiopianRegions enumerates the 9 national regional states and 2 chartered cities
+var ValidEthiopianRegions = map[string]bool{
+	"ALL":                true,
+	"Addis Ababa":        true,
+	"Dire Dawa":          true,
+	"Oromia":             true,
+	"Amhara":             true,
+	"Tigray":             true,
+	"Somali":             true,
+	"Afar":               true,
+	"Benishangul-Gumuz":  true,
+	"Southern Nations":   true,
+	"Gambela":            true,
+	"Harari":             true,
+}
+
+// DepartmentRoleHierarchy defines which lead roles can provision sub-admins within their domain
+var DepartmentRoleHierarchy = map[string][]string{
+	models.RoleCISO: {
+		models.RoleSecurityAdmin,
+		models.RoleSOCAnalyst,
+		models.RoleFraudInvestigator,
+		models.RoleComplianceAuditor,
+	},
+	models.RoleSecurityAdmin: {
+		models.RoleSOCAnalyst,
+		models.RoleFraudInvestigator,
+		models.RoleComplianceAuditor,
+	},
+	models.RoleOperationsAdmin: {
+		models.RoleKYCVerificationOfficer,
+		models.RoleProductInspectionOfficer,
+		models.RoleDisputeRefundOfficer,
+		models.RoleAppealsOfficer,
+		models.RoleContentModerator,
+		models.RoleModerator,
+		models.RoleSupportAgent,
+	},
+	models.RolePlatformAdmin: {
+		models.RoleTaxonomyArchitect,
+		models.RoleGISLocationSpecialist,
+		models.RoleContentModerator,
+		models.RoleModerator,
+	},
+	models.RoleFinanceDirector: {
+		models.RoleTransactionAuditor,
+		models.RoleTaxController,
+		models.RoleEscrowReconciler,
+		models.RoleFinanceSupportAgent,
+	},
+	models.RoleVIPAccountDirector: {
+		models.RoleGoldConcierge,
+		models.RolePremiumConcierge,
+		models.RoleReferralDirector,
+		models.RoleRetentionSpecialist,
+	},
+}
+
 // POST /api/admin/admins
 func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
+	callerID, err := mustUserID(c)
+	if err != nil {
+		return err
+	}
+	callerRole := adminRole(c)
+
 	var body struct {
-		Name      string `json:"name"`
-		Phone     string `json:"phone"`
-		Email     string `json:"email"`
-		Password  string `json:"password"`
-		AdminRole string `json:"admin_role"`
+		Name        string `json:"name"`
+		Phone       string `json:"phone"`
+		Email       string `json:"email"`
+		Password    string `json:"password"`
+		AdminRole   string `json:"admin_role"`
+		ScopeType   string `json:"scope_type"`   // 'national' or 'regional'
+		ScopeRegion string `json:"scope_region"` // 'Addis Ababa', 'Dire Dawa', 'Oromia', etc.
 	}
 	if err := c.BodyParser(&body); err != nil {
 		return response.BadRequest(c, "invalid request body")
@@ -130,7 +196,50 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 		return response.BadRequest(c, "invalid admin_role: must be a recognized enterprise administrative role")
 	}
 
-	id, err := h.svc.CreateAdmin(c.Context(), body.Name, body.Phone, body.Email, body.Password, role)
+	// Sub-Admin Delegation Check:
+	// Platform Owner and Super Admin can create any admin role.
+	// Departmental Leads can only create sub-roles within their assigned department.
+	if callerRole != models.RolePlatformOwner && callerRole != models.LegacyRoleSuper {
+		allowedSubRoles, ok := DepartmentRoleHierarchy[callerRole]
+		if !ok {
+			return response.Forbidden(c, "your administrative role does not have delegation authority to provision sub-admins")
+		}
+		isPermitted := false
+		for _, subRole := range allowedSubRoles {
+			if subRole == role {
+				isPermitted = true
+				break
+			}
+		}
+		if !isPermitted {
+			return response.Forbidden(c, fmt.Sprintf("role %s cannot provision sub-admin of type %s; permitted sub-roles are: %v", callerRole, role, allowedSubRoles))
+		}
+	}
+
+	// Validate Jurisdictional Scope
+	scopeType := strings.ToLower(strings.TrimSpace(body.ScopeType))
+	if scopeType == "" {
+		scopeType = "national"
+	}
+	if scopeType != "national" && scopeType != "regional" {
+		return response.BadRequest(c, "invalid scope_type: must be 'national' or 'regional'")
+	}
+
+	scopeRegion := strings.TrimSpace(body.ScopeRegion)
+	if scopeType == "national" || scopeRegion == "" {
+		scopeRegion = "ALL"
+	} else {
+		if !ValidEthiopianRegions[scopeRegion] {
+			return response.BadRequest(c, fmt.Sprintf("invalid scope_region '%s': must be one of the 9 Ethiopian regions or 2 chartered cities", scopeRegion))
+		}
+	}
+
+	var parentAdminID *int
+	if callerID > 0 {
+		parentAdminID = &callerID
+	}
+
+	id, err := h.svc.CreateAdmin(c.Context(), body.Name, body.Phone, body.Email, body.Password, role, scopeType, scopeRegion, parentAdminID)
 	if err != nil {
 		errMsg := err.Error()
 		if strings.Contains(errMsg, "users_phone_role_key") ||
@@ -144,17 +253,26 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 		}
 		return response.BadRequest(c, errMsg)
 	}
-	callerID, _ := mustUserID(c)
+
 	h.svc.InsertAdminLog(c.Context(), models.AdminLog{
 		AdminID:      callerID,
 		TargetUserID: &id,
 		Action:       "ADMIN_CREATED",
-		Notes:        fmt.Sprintf("Created administrator id=%d, role=%s, email=%s", id, role, body.Email),
+		Notes:        fmt.Sprintf("Created administrator id=%d, role=%s, email=%s, scope=%s:%s, parent_admin_id=%d", id, role, body.Email, scopeType, scopeRegion, callerID),
 		IPAddress:    c.IP(),
 	})
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
 		"success": true,
-		"data":    fiber.Map{"id": id, "name": body.Name, "phone": body.Phone, "email": body.Email, "admin_role": role},
+		"data": fiber.Map{
+			"id":              id,
+			"name":            body.Name,
+			"phone":           body.Phone,
+			"email":           body.Email,
+			"admin_role":      role,
+			"scope_type":      scopeType,
+			"scope_region":    scopeRegion,
+			"parent_admin_id": parentAdminID,
+		},
 	})
 }
 

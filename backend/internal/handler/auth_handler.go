@@ -3,6 +3,11 @@
 // route level in cmd/api/main.go via fiber/v2/middleware/limiter, keyed by client IP:
 //   - authLimiter: 10 req/min for login and register endpoints
 //   - otpLimiter:  5 req/min for OTP send and verify endpoints
+// 
+// ADDITIONAL OTP PHONE-LEVEL SECURITY:
+//   - Maximum 5 OTP attempts per phone number
+//   - Automatic 24-hour block after 5 failed attempts
+//   - Tracked in otp_attempt_tracking table
 package handlers
 
 import (
@@ -12,6 +17,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/repository"
 	"github.com/your-org/used-tools-marketplace/internal/security"
@@ -36,11 +42,15 @@ type AuthHandler struct {
 	svc        *service.AuthService
 	sessionSvc *service.SessionService
 	adminSvc   *service.AdminService
+	db         *pgxpool.Pool
 	devMode    bool
 }
 
-func NewAuthHandler(svc *service.AuthService) *AuthHandler {
-	return &AuthHandler{svc: svc}
+func NewAuthHandler(svc *service.AuthService, db *pgxpool.Pool) *AuthHandler {
+	return &AuthHandler{
+		svc: svc,
+		db:  db,
+	}
 }
 
 func (h *AuthHandler) WithSessionService(s *service.SessionService) *AuthHandler {
@@ -291,13 +301,42 @@ func (h *AuthHandler) SendOTP(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.BadRequest(c, "invalid request body")
 	}
+	
+	// Validate phone number
+	phoneResult := validations.ValidateEthiopianPhone(req.Phone)
+	if !phoneResult.Valid {
+		return response.AppError(c, errors.ValPhoneInvalid())
+	}
+	req.Phone = phoneResult.Normalized
+	
+	// Check OTP rate limit
+	status, err := validations.CheckOTPLimit(c.Context(), h.db, req.Phone)
+	if err != nil {
+		return response.InternalError(c, err)
+	}
+	
+	if status.IsBlocked {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+			"success": false,
+			"error":   "PHONE_BLOCKED_OTP_LIMIT",
+			"message": "This phone number has been temporarily blocked due to too many failed OTP attempts. Please try again later.",
+			"blocked_until": status.BlockedUntil,
+			"code":    "OTP_LIMIT_EXCEEDED",
+		})
+	}
+	
 	if req.Purpose == "" {
 		req.Purpose = "login"
 	}
+	
 	if err := h.svc.SendOTP(c.Context(), req); err != nil {
 		return response.BadRequest(c, err.Error())
 	}
-	return response.OK(c, fiber.Map{"message": "OTP sent"})
+	
+	return response.OK(c, fiber.Map{
+		"message": "OTP sent",
+		"remaining_attempts": status.RemainingAttempts,
+	})
 }
 
 // GET /api/admin/activity-logs  — super admin only
@@ -410,9 +449,56 @@ func (h *AuthHandler) VerifyOTP(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.BadRequest(c, "invalid request body")
 	}
-	if err := h.svc.VerifyOTP(c.Context(), req); err != nil {
+	
+	// Validate phone number
+	phoneResult := validations.ValidateEthiopianPhone(req.Phone)
+	if !phoneResult.Valid {
+		return response.AppError(c, errors.ValPhoneInvalid())
+	}
+	req.Phone = phoneResult.Normalized
+	
+	// Check if phone is blocked
+	status, err := validations.CheckOTPLimit(c.Context(), h.db, req.Phone)
+	if err != nil {
+		return response.InternalError(c, err)
+	}
+	
+	if status.IsBlocked {
+		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+			"success": false,
+			"error":   "PHONE_BLOCKED_OTP_LIMIT",
+			"message": "This phone number has been temporarily blocked due to too many failed OTP attempts.",
+			"blocked_until": status.BlockedUntil,
+			"code":    "OTP_LIMIT_EXCEEDED",
+		})
+	}
+	
+	// Attempt verification
+	err = h.svc.VerifyOTP(c.Context(), req)
+	
+	// Record the attempt
+	if err != nil {
+		// Failed verification - record and check if should block
+		_ = validations.RecordOTPAttempt(c.Context(), h.db, req.Phone, false)
+		
+		// Check if this failure caused a block
+		newStatus, _ := validations.CheckOTPLimit(c.Context(), h.db, req.Phone)
+		if newStatus != nil && newStatus.IsBlocked {
+			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
+				"success": false,
+				"error":   "PHONE_BLOCKED_OTP_LIMIT",
+				"message": "Too many failed attempts. This phone number has been blocked for 24 hours.",
+				"blocked_until": newStatus.BlockedUntil,
+				"code":    "OTP_LIMIT_EXCEEDED",
+			})
+		}
+		
 		return response.BadRequest(c, err.Error())
 	}
+	
+	// Success - reset counter
+	_ = validations.RecordOTPAttempt(c.Context(), h.db, req.Phone, true)
+	
 	return response.OK(c, fiber.Map{"verified": true})
 }
 

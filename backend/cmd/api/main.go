@@ -163,6 +163,7 @@ func main() {
 	userRepo := repository.NewUserRepo(db).WithOTPCrypto(otpCrypto)
 	txRepo := repository.NewTransactionRepo(db)
 	adminRepo := repository.NewAdminRepo(db)
+	adminHierarchyRepo := repository.NewAdminHierarchyRepo(db)
 	sellerRepo := repository.NewSellerRepo(db)
 	bannerRepo := repository.NewBannerRepo(db)
 	referralRepo := repository.NewReferralRepo(db)
@@ -224,6 +225,7 @@ func main() {
 	authSvc.WithSessionRevoker(sessionSvc.RevokeAllUserSessions)
 	txSvc := service.NewTransactionService(txRepo, productRepo, userRepo)
 	adminSvc := service.NewAdminService(adminRepo)
+	adminHierarchySvc := service.NewAdminHierarchyService(adminHierarchyRepo)
 	sellerSvc := service.NewSellerService(sellerRepo)
 	ledgerSvc := service.NewLedgerService(ledgerRepo)
 	smsMgr := service.NewSMSManager(smsRepo, cfg.DevMode)
@@ -355,10 +357,11 @@ func main() {
 		adminSvc.InsertAdminLog(ctx, models.AdminLog{AdminID: adminID, Action: action, Notes: notes})
 	})
 	attributeHandler := handlers.NewAttributeHandler(attributeSvc).WithProductService(productSvc)
-	authHandler := handlers.NewAuthHandler(authSvc).WithSessionService(sessionSvc).WithAdminService(adminSvc).WithDevMode(cfg.DevMode)
+	authHandler := handlers.NewAuthHandler(authSvc, db).WithSessionService(sessionSvc).WithAdminService(adminSvc).WithDevMode(cfg.DevMode)
 	adminAuthHandler := handlers.NewAdminAuthHandler(adminAuthSvc, authSvc, adminSvc, !cfg.DevMode)
 	txHandler := handlers.NewTransactionHandler(txSvc)
 	adminHandler := handlers.NewAdminHandler(adminSvc, authSvc).WithCategoryRepo(categoryRepo).WithProductRepo(productRepo)
+	adminHierarchyHandler := handlers.NewAdminHierarchyHandler(adminHierarchySvc)
 	sellerHandler := handlers.NewSellerHandler(sellerSvc).WithAdminService(adminSvc)
 	bannerHandler := handlers.NewBannerHandler(bannerRepo)
 	buyerHandler := handlers.NewBuyerHandler(authSvc).WithAdminService(adminSvc)
@@ -476,6 +479,7 @@ func main() {
 		AuthHandler:           authHandler,
 		AdminAuthHandler:      adminAuthHandler,
 		AdminHandler:          adminHandler,
+		AdminHierarchyHandler: adminHierarchyHandler,
 		SellerHandler:         sellerHandler,
 		BuyerHandler:          buyerHandler,
 		TransactionHandler:    txHandler,

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, Shield, ShieldAlert, Check, UserPlus, Key, Mail, Phone, Lock, Sparkles, CheckSquare, Square, Building2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { X, Shield, ShieldAlert, Check, UserPlus, Key, Mail, Phone, Lock, Sparkles, CheckSquare, Square, Building2, Globe, MapPin } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 
@@ -10,6 +10,20 @@ interface AdminRoleManagerModalProps {
   onClose: () => void;
   onSuccess: () => void;
 }
+
+export const ETHIOPIAN_JURISDICTIONS = [
+  { id: 'Addis Ababa', name: 'Addis Ababa (Chartered City)', type: 'city' },
+  { id: 'Dire Dawa', name: 'Dire Dawa (Chartered City)', type: 'city' },
+  { id: 'Oromia', name: 'Oromia National Regional State', type: 'region' },
+  { id: 'Amhara', name: 'Amhara National Regional State', type: 'region' },
+  { id: 'Tigray', name: 'Tigray National Regional State', type: 'region' },
+  { id: 'Somali', name: 'Somali National Regional State', type: 'region' },
+  { id: 'Afar', name: 'Afar National Regional State', type: 'region' },
+  { id: 'Benishangul-Gumuz', name: 'Benishangul-Gumuz Regional State', type: 'region' },
+  { id: 'Southern Nations', name: 'Southern Nations (SNNPR / Sidama / South West)', type: 'region' },
+  { id: 'Gambela', name: 'Gambela National Regional State', type: 'region' },
+  { id: 'Harari', name: 'Harari People National Regional State', type: 'region' },
+];
 
 interface RoleOption {
   id: string;
@@ -110,6 +124,8 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([
     'dashboard', 'operations', 'seller_verification', 'refunds', 'appeals', 'pending', 'products', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'transactions'
   ]);
+  const [scopeType, setScopeType] = useState<'national' | 'regional'>('national');
+  const [scopeRegion, setScopeRegion] = useState<string>('Addis Ababa');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,7 +154,15 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
 
     try {
       const created = await api.adminCreateAdmin(
-        { name, phone, email, password, admin_role: adminRole },
+        {
+          name,
+          phone,
+          email,
+          password,
+          admin_role: adminRole,
+          scope_type: scopeType,
+          scope_region: scopeType === 'regional' ? scopeRegion : 'ALL',
+        },
         user.token
       );
 
@@ -313,11 +337,99 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
             </div>
           </div>
 
+          {/* Jurisdictional Scoping ("Divide and Conquer") */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                4. Jurisdictional Scope & Regional Assignment:
+              </label>
+              <span className="text-[10px] text-zinc-500 font-mono">
+                9 Regions + 2 Chartered Cities
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div
+                onClick={() => setScopeType('national')}
+                className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
+                  scopeType === 'national'
+                    ? 'bg-orange-950/20 border-orange-500 text-white'
+                    : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-850'
+                }`}
+              >
+                <div className="p-2 rounded-lg bg-orange-600/10 text-orange-400 shrink-0">
+                  <Globe size={18} />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                    🌐 National Scope (Pan-Ethiopia)
+                  </div>
+                  <div className="text-[10px] text-zinc-400 mt-0.5 leading-snug">
+                    Full countrywide operational authority across all 9 regions and 2 city administrations.
+                  </div>
+                </div>
+              </div>
+
+              <div
+                onClick={() => setScopeType('regional')}
+                className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
+                  scopeType === 'regional'
+                    ? 'bg-orange-950/20 border-orange-500 text-white'
+                    : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-850'
+                }`}
+              >
+                <div className="p-2 rounded-lg bg-blue-600/10 text-blue-400 shrink-0">
+                  <MapPin size={18} />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                    📍 Regional Desk Scope
+                  </div>
+                  <div className="text-[10px] text-zinc-400 mt-0.5 leading-snug">
+                    Partitioned authority dedicated to a specific regional state or city administration.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {scopeType === 'regional' && (
+              <div className="p-3 bg-zinc-900/90 border border-zinc-800 rounded-xl space-y-2 animate-fadeIn">
+                <label className="block text-xs font-semibold text-zinc-300">
+                  Select Regional Administrative Jurisdiction:
+                </label>
+                <select
+                  value={scopeRegion}
+                  onChange={(e) => setScopeRegion(e.target.value)}
+                  className="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-orange-500 font-medium"
+                >
+                  <optgroup label="Chartered City Administrations">
+                    <option value="Addis Ababa">Addis Ababa City Administration</option>
+                    <option value="Dire Dawa">Dire Dawa City Administration</option>
+                  </optgroup>
+                  <optgroup label="National Regional States">
+                    <option value="Oromia">Oromia National Regional State</option>
+                    <option value="Amhara">Amhara National Regional State</option>
+                    <option value="Tigray">Tigray National Regional State</option>
+                    <option value="Somali">Somali National Regional State</option>
+                    <option value="Afar">Afar National Regional State</option>
+                    <option value="Benishangul-Gumuz">Benishangul-Gumuz Regional State</option>
+                    <option value="Southern Nations">Southern Nations (SNNPR / Sidama / South West)</option>
+                    <option value="Gambela">Gambela National Regional State</option>
+                    <option value="Harari">Harari People National Regional State</option>
+                  </optgroup>
+                </select>
+                <p className="text-[10px] text-zinc-400">
+                  * All listing reviews, seller KYC, and dispute resolution will be automatically scoped to <strong>{scopeRegion}</strong>.
+                </p>
+              </div>
+            )}
+          </div>
+
           {/* RBAC Permissions Grid */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                4. Granular RBAC Permissions ({selectedPermissions.length} Active):
+                5. Granular RBAC Permissions ({selectedPermissions.length} Active):
               </label>
               <button
                 type="button"

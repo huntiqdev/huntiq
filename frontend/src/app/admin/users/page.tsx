@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
-import { Users, ShieldAlert, Check, X, Shield, RefreshCw, UserPlus } from 'lucide-react';
+import { Users, ShieldAlert, Check, X, Shield, RefreshCw, UserPlus, Globe, MapPin, Filter } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { AdminRoleManagerModal } from '@/components/admin/enterprise/AdminRoleManagerModal';
+import { AdminRoleManagerModal, ETHIOPIAN_JURISDICTIONS } from '@/components/admin/enterprise/AdminRoleManagerModal';
 
 interface RoleMeta {
   name: string;
@@ -62,13 +62,14 @@ const ROLE_DICTIONARY: Record<string, RoleMeta> = {
 };
 
 export default function AdminUsersPage() {
-  const { user, isSuperAdmin, isPlatformOwner, loading: authLoading } = useAuth();
-  const canManageAdmins = isPlatformOwner || isSuperAdmin;
+  const { user, isSuperAdmin, isPlatformOwner, isSecurityAdmin, isOperationsAdmin, isPlatformAdmin, loading: authLoading } = useAuth();
+  const canManageAdmins = isPlatformOwner || isSuperAdmin || isSecurityAdmin || isOperationsAdmin || isPlatformAdmin;
   const router = useRouter();
 
   const [admins, setAdmins] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedRegionFilter, setSelectedRegionFilter] = useState<string>('ALL');
 
   const loadAdmins = useCallback(async () => {
     if (!user) return;
@@ -82,6 +83,12 @@ export default function AdminUsersPage() {
       setLoading(false);
     }
   }, [user]);
+
+  const filteredAdmins = useMemo(() => {
+    if (selectedRegionFilter === 'ALL') return admins;
+    if (selectedRegionFilter === 'national') return admins.filter(a => a.scope_type === 'national');
+    return admins.filter(a => a.scope_region === selectedRegionFilter);
+  }, [admins, selectedRegionFilter]);
 
   useEffect(() => {
     if (!authLoading && !canManageAdmins) {
@@ -118,7 +125,30 @@ export default function AdminUsersPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Regional Filter Dropdown */}
+          <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5">
+            <Filter size={14} className="text-zinc-400" />
+            <span className="text-[11px] text-zinc-400 font-bold uppercase tracking-wider">Scope:</span>
+            <select
+              value={selectedRegionFilter}
+              onChange={(e) => setSelectedRegionFilter(e.target.value)}
+              className="bg-transparent text-xs text-white font-bold focus:outline-none cursor-pointer"
+            >
+              <option value="ALL" className="bg-zinc-900 text-white">All Jurisdictions ({admins.length})</option>
+              <option value="national" className="bg-zinc-900 text-white">🌐 Pan-Ethiopia (National)</option>
+              <optgroup label="Chartered Cities" className="bg-zinc-900 text-zinc-400">
+                <option value="Addis Ababa" className="bg-zinc-900 text-white">📍 Addis Ababa City</option>
+                <option value="Dire Dawa" className="bg-zinc-900 text-white">📍 Dire Dawa City</option>
+              </optgroup>
+              <optgroup label="Regional States" className="bg-zinc-900 text-zinc-400">
+                {ETHIOPIAN_JURISDICTIONS.filter(j => j.type === 'region').map(j => (
+                  <option key={j.id} value={j.id} className="bg-zinc-900 text-white">📍 {j.id}</option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
+
           <button
             onClick={() => setIsModalOpen(true)}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-orange-600/20 transition-all"
@@ -147,8 +177,8 @@ export default function AdminUsersPage() {
         
         {loading ? (
           <div className="h-40 flex items-center justify-center"><Spinner /></div>
-        ) : admins.length === 0 ? (
-          <div className="p-8 text-center text-zinc-500 font-bold">No admin accounts registered yet.</div>
+        ) : filteredAdmins.length === 0 ? (
+          <div className="p-8 text-center text-zinc-500 font-bold">No admin accounts found matching selected jurisdiction.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
@@ -158,11 +188,12 @@ export default function AdminUsersPage() {
                   <th className="px-6 py-4">Admin Name</th>
                   <th className="px-6 py-4">Email / Phone Contact</th>
                   <th className="px-6 py-4">Role Classification</th>
+                  <th className="px-6 py-4">Jurisdictional Scope</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/80">
-                {admins.map((a) => (
+                {filteredAdmins.map((a) => (
                   <tr key={a.id} className="hover:bg-zinc-800/50 transition-colors">
                     <td className="px-6 py-4 font-mono text-zinc-400">#ADM-{a.id}</td>
                     <td className="px-6 py-4 font-bold text-white">{a.name}</td>
@@ -191,6 +222,19 @@ export default function AdminUsersPage() {
                           </div>
                         );
                       })()}
+                    </td>
+                    <td className="px-6 py-4">
+                      {a.scope_type === 'regional' ? (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] font-bold">
+                          <MapPin size={12} />
+                          <span>{a.scope_region || 'Regional Desk'}</span>
+                        </div>
+                      ) : (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-bold">
+                          <Globe size={12} />
+                          <span>National (Pan-Ethiopia)</span>
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-right">
                       {user?.id !== a.id ? (

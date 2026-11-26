@@ -124,7 +124,15 @@ export const adminApi = {
     fetchAPI<any>(`/admin/banners/${id}`, { method: 'DELETE', headers: authHeaders(token) }),
   adminListAdmins: (token: string) =>
     fetchAPI<any[]>('/admin/admins', { headers: authHeaders(token) }).then(r => r ?? []),
-  adminCreateAdmin: (data: { name: string; phone: string; email: string; password: string; admin_role: string }, token: string) =>
+  adminCreateAdmin: (data: {
+    name: string;
+    phone: string;
+    email: string;
+    password: string;
+    admin_role: string;
+    scope_type?: string;
+    scope_region?: string;
+  }, token: string) =>
     fetchAPI<any>('/admin/admins', { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
   adminDeleteAdmin: (id: number, token: string) =>
     fetchAPI<any>(`/admin/admins/${id}`, { method: 'DELETE', headers: authHeaders(token) }),
