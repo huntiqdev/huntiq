@@ -1,3 +1,15 @@
+-- 060_classification_attribute_rules_columns.sql
+-- Fix missing columns on classification_attribute_rules required by GetEffectiveAttributes and SaveAttributeRule
+
+ALTER TABLE classification_attribute_rules 
+  ADD COLUMN IF NOT EXISTS concept_id INT,
+  ADD COLUMN IF NOT EXISTS is_inherited BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS override_validation_rules JSONB,
+  ADD COLUMN IF NOT EXISTS override_unit VARCHAR(50);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_classification_attr_rules ON classification_attribute_rules (placement_id, attribute_id);
+
+
 -- ============================================================================
 -- 061_classification_placements_instead_of_triggers.sql
 -- Enable INSERT, UPDATE, and DELETE on classification_placements view
@@ -121,3 +133,37 @@ DROP TRIGGER IF EXISTS trg_classification_placements_io_delete ON classification
 CREATE TRIGGER trg_classification_placements_io_delete
 INSTEAD OF DELETE ON classification_placements
 FOR EACH ROW EXECUTE FUNCTION trg_classification_placements_delete();
+
+
+-- ============================================================================
+-- 065_optimize_database_tables_and_cross_discovery.sql
+-- Database Table Optimization: Prune legacy synthetic unused tables
+-- Strengthen cross-category discovery indexes on classification_relationships
+-- Dedicated single migration (HUNTIQ Enterprise Architecture)
+-- ============================================================================
+
+-- 1. Remove dangling foreign key column from products table
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_canonical_entity_id_fkey;
+ALTER TABLE products DROP COLUMN IF EXISTS canonical_entity_id;
+
+-- 2. Safely drop unreferenced, empty synthetic/legacy tables
+DROP TABLE IF EXISTS brand_dictionary CASCADE;
+DROP TABLE IF EXISTS synonym_dictionary CASCADE;
+DROP TABLE IF EXISTS category_redirects CASCADE;
+DROP TABLE IF EXISTS collection_memberships CASCADE;
+DROP TABLE IF EXISTS discovery_collections CASCADE;
+DROP TABLE IF EXISTS entity_lifecycle_audit_logs CASCADE;
+DROP TABLE IF EXISTS entity_relationships CASCADE;
+DROP TABLE IF EXISTS canonical_entities CASCADE;
+DROP TABLE IF EXISTS entity_types CASCADE;
+DROP TABLE IF EXISTS merchant_inventory CASCADE;
+DROP TABLE IF EXISTS invoices CASCADE;
+DROP TABLE IF EXISTS service_appointments CASCADE;
+DROP TABLE IF EXISTS merchant_analytics_events CASCADE;
+DROP TABLE IF EXISTS referral_fraud_evaluations CASCADE;
+
+-- 3. Ensure performance indexes for normalized cross-category discovery
+CREATE INDEX IF NOT EXISTS idx_classif_rel_source ON classification_relationships (source_concept_id);
+CREATE INDEX IF NOT EXISTS idx_classif_rel_target ON classification_relationships (target_concept_id);
+CREATE INDEX IF NOT EXISTS idx_classif_rel_type ON classification_relationships (relationship_type_id);
+CREATE INDEX IF NOT EXISTS idx_classif_rel_status ON classification_relationships (status);

@@ -1,0 +1,764 @@
+-- ============================================================================
+-- 058_resolve_category_by_alias.sql
+-- Missing Stored Function & Multilingual Core Category Aliases
+-- ============================================================================
+
+-- 1. Create or replace public.resolve_category_by_alias function
+CREATE OR REPLACE FUNCTION public.resolve_category_by_alias(p_term text)
+RETURNS integer
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+    v_clean text;
+    v_cat_id integer;
+BEGIN
+    IF p_term IS NULL THEN
+        RETURN NULL;
+    END IF;
+    
+    v_clean := TRIM(LOWER(p_term));
+    IF v_clean = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- 1. Exact match in category_aliases
+    SELECT category_id INTO v_cat_id
+    FROM category_aliases
+    WHERE LOWER(alias) = v_clean
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 2. Exact match in category_hierarchy (slug or localized names)
+    SELECT id INTO v_cat_id
+    FROM category_hierarchy
+    WHERE is_active = true
+      AND (
+          LOWER(slug) = v_clean
+          OR LOWER(name_en) = v_clean
+          OR LOWER(COALESCE(name_am, '')) = v_clean
+          OR LOWER(COALESCE(name_om, '')) = v_clean
+          OR LOWER(COALESCE(name_ti, '')) = v_clean
+      )
+    ORDER BY level ASC, display_order ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 3. Check category_redirects
+    SELECT destination_id INTO v_cat_id
+    FROM category_redirects
+    WHERE LOWER(source_slug) = v_clean
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 4. Trigram / Substring match in category_aliases
+    SELECT category_id INTO v_cat_id
+    FROM category_aliases
+    WHERE alias ILIKE '%' || v_clean || '%'
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 5. Substring match in category_hierarchy name
+    SELECT id INTO v_cat_id
+    FROM category_hierarchy
+    WHERE is_active = true
+      AND (
+          name_en ILIKE '%' || v_clean || '%'
+          OR COALESCE(name_am, '') LIKE '%' || p_term || '%'
+      )
+    ORDER BY level ASC
+    LIMIT 1;
+
+    RETURN v_cat_id;
+END;
+$$;
+
+-- 2. Seed High-Frequency Ethiopian Commercial Category Aliases
+INSERT INTO category_aliases (category_id, alias, language)
+VALUES
+    -- Electronics & Phones (Category 21)
+    (21, 'phone', 'en'),
+    (21, 'phones', 'en'),
+    (21, 'mobile', 'en'),
+    (21, 'mobiles', 'en'),
+    (21, 'smartphone', 'en'),
+    (21, 'smartphones', 'en'),
+    (21, 'cellphone', 'en'),
+    (21, 'cellphones', 'en'),
+    (21, 'tablet', 'en'),
+    (21, 'tablets', 'en'),
+    (21, 'ipad', 'en'),
+    (21, 'iphone', 'en'),
+    (21, 'samsung', 'en'),
+    (21, 'ስልክ', 'am'),
+    (21, 'ስልኮች', 'am'),
+    (21, 'ስማርትፎን', 'am'),
+    (21, 'ስማርትፎኖች', 'am'),
+    (21, 'ሞባይል', 'am'),
+    (21, 'ታብሌት', 'am'),
+    (21, 'bilbila', 'or'),
+    (21, 'bilbilootaa', 'or'),
+    (21, 'ስልኪ', 'ti'),
+    (21, 'ስልክታት', 'ti'),
+
+    -- Vehicles & Automotive (Category 76 / 5)
+    (76, 'car', 'en'),
+    (76, 'cars', 'en'),
+    (76, 'vehicle', 'en'),
+    (76, 'vehicles', 'en'),
+    (76, 'automobile', 'en'),
+    (76, 'automobiles', 'en'),
+    (76, 'motorcycle', 'en'),
+    (76, 'motorcycles', 'en'),
+    (76, 'bajaj', 'en'),
+    (76, 'truck', 'en'),
+    (76, 'trucks', 'en'),
+    (76, 'መኪና', 'am'),
+    (76, 'መኪኖች', 'am'),
+    (76, 'ተሽከርካሪ', 'am'),
+    (76, 'ተሽከርካሪዎች', 'am'),
+    (76, 'ባጃጅ', 'am'),
+    (76, 'ሞተርሳይክል', 'am'),
+    (76, 'konkolaataa', 'or'),
+    (76, 'መኪናታት', 'ti'),
+
+    -- Property & Accommodation (Category 60 / 1)
+    (60, 'property', 'en'),
+    (60, 'house', 'en'),
+    (60, 'houses', 'en'),
+    (60, 'apartment', 'en'),
+    (60, 'apartments', 'en'),
+    (60, 'condo', 'en'),
+    (60, 'condos', 'en'),
+    (60, 'condominium', 'en'),
+    (60, 'villa', 'en'),
+    (60, 'villas', 'en'),
+    (60, 'real estate', 'en'),
+    (60, 'land', 'en'),
+    (60, 'plot', 'en'),
+    (60, 'ቤት', 'am'),
+    (60, 'ቤቶች', 'am'),
+    (60, 'ኮንዶሚኒየም', 'am'),
+    (60, 'ቪላ', 'am'),
+    (60, 'አፓርታማ', 'am'),
+    (60, 'ቦታ', 'am'),
+    (60, 'መሬት', 'am'),
+    (60, 'mana', 'or'),
+    (60, 'ገዛ', 'ti'),
+    (60, 'ገዛውቲ', 'ti'),
+
+    -- Computers & Laptops (Category 18)
+    (18, 'laptop', 'en'),
+    (18, 'computer', 'en'),
+    (18, 'macbook', 'en'),
+    (18, 'desktop', 'en'),
+    (18, 'monitor', 'en'),
+    (18, 'ኮምፒውተር', 'am'),
+    (18, 'ላፕቶፕ', 'am'),
+    (18, 'ዴስክቶፕ', 'am'),
+    (18, 'kompiitara', 'or'),
+
+    -- Clothing & Fashion (Category 15)
+    (15, 'clothes', 'en'),
+    (15, 'clothing', 'en'),
+    (15, 'shoes', 'en'),
+    (15, 'dress', 'en'),
+    (15, 'suit', 'en'),
+    (15, 'jacket', 'en'),
+    (15, 'አልባሳት', 'am'),
+    (15, 'ቀሚስ', 'am'),
+    (15, 'የሀበሻ ቀሚስ', 'am'),
+    (15, 'ጫማ', 'am'),
+    (15, 'ጃኬት', 'am'),
+    (15, 'ሱፍ', 'am'),
+    (15, 'uffata', 'or'),
+    (15, 'ክዳን', 'ti'),
+
+    -- Books & Education (Category 9)
+    (9, 'book', 'en'),
+    (9, 'books', 'en'),
+    (9, 'textbook', 'en'),
+    (9, 'dictionary', 'en'),
+    (9, 'መጽሐፍ', 'am'),
+    (9, 'መጽሐፍት', 'am'),
+    (9, 'መዝገበ ቃላት', 'am'),
+    (9, 'ትምህርት', 'am'),
+    (9, 'kitaaba', 'or'),
+    (9, 'መጽሓፍ', 'ti'),
+
+    -- Furniture & Home (Category 31)
+    (31, 'furniture', 'en'),
+    (31, 'sofa', 'en'),
+    (31, 'bed', 'en'),
+    (31, 'table', 'en'),
+    (31, 'chair', 'en'),
+    (31, 'wardrobe', 'en'),
+    (31, 'ፈርኒቸር', 'am'),
+    (31, 'ሶፋ', 'am'),
+    (31, 'አልጋ', 'am'),
+    (31, 'ወንበር', 'am'),
+    (31, 'ጠረጴዛ', 'am'),
+    (31, 'ቁምሳጥን', 'am'),
+    (31, 'teessoo', 'or'),
+    (31, 'ኮፍመቻ', 'ti'),
+
+    -- Tools & Equipment (Category 71)
+    (71, 'tool', 'en'),
+    (71, 'tools', 'en'),
+    (71, 'drill', 'en'),
+    (71, 'grinder', 'en'),
+    (71, 'generator', 'en'),
+    (71, 'pump', 'en'),
+    (71, 'መሳሪያ', 'am'),
+    (71, 'መሳሪያዎች', 'am'),
+    (71, 'ማሽነሪ', 'am'),
+    (71, 'meeshaalee', 'or'),
+    (71, 'መሳርሒ', 'ti')
+ON CONFLICT DO NOTHING;
+
+
+-- ============================================================================
+-- 069_category_intelligence_and_intent_search.sql
+-- Unified Hierarchical Intent Search, Category Descendant Resolution & Alias Engine
+-- Consolidates get_category_descendants_by_term(), resolve_category_by_alias(),
+-- and multi-source intent disambiguation with full Ge'ez / Latin synonym mapping.
+-- ============================================================================
+
+-- Function 1: get_category_descendants_by_term
+-- Recursively finds all descendant category IDs and slugs matching a search term across all 4 languages.
+CREATE OR REPLACE FUNCTION public.get_category_descendants_by_term(p_term text)
+RETURNS TABLE(id integer, name_en character varying, slug character varying, level integer)
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_clean_term text;
+BEGIN
+    v_clean_term := TRIM(COALESCE(p_term, ''));
+    IF v_clean_term = '' THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    WITH RECURSIVE matched_roots AS (
+        SELECT ch.id, ch.parent_id, ch.name_en, ch.slug, ch.level
+        FROM category_hierarchy ch
+        WHERE ch.is_active = true
+          AND (
+              ch.name_en ILIKE '%' || v_clean_term || '%'
+              OR ch.name_am ILIKE '%' || v_clean_term || '%'
+              OR ch.name_om ILIKE '%' || v_clean_term || '%'
+              OR ch.name_ti ILIKE '%' || v_clean_term || '%'
+              OR ch.slug ILIKE '%' || v_clean_term || '%'
+              OR ch.id IN (
+                  SELECT ca.category_id
+                  FROM category_aliases ca
+                  WHERE ca.alias ILIKE '%' || v_clean_term || '%'
+                     OR v_clean_term ILIKE '%' || ca.alias || '%'
+              )
+          )
+    ),
+    descendants AS (
+        SELECT m.id, m.parent_id, m.name_en, m.slug, m.level
+        FROM matched_roots m
+
+        UNION
+
+        SELECT ch.id, ch.parent_id, ch.name_en, ch.slug, ch.level
+        FROM category_hierarchy ch
+        JOIN descendants d ON ch.parent_id = d.id
+        WHERE ch.is_active = true
+    )
+    SELECT DISTINCT d.id, d.name_en, d.slug, d.level
+    FROM descendants d
+    ORDER BY d.level;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.get_category_descendants_by_term(text) IS 
+'Hierarchical category resolver: returns matching category tree and all active descendant branches across English, Amharic, Oromo, and Tigrinya.';
+
+-- Function 2: resolve_category_by_alias
+-- Matches user search keywords or URLs against category taxonomy with English stemming and hierarchy weighting.
+CREATE OR REPLACE FUNCTION public.resolve_category_by_alias(p_term text)
+RETURNS integer
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    v_clean text;
+    v_singular text;
+    v_plural text;
+    v_cat_id integer;
+BEGIN
+    IF p_term IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    v_clean := TRIM(LOWER(p_term));
+    IF v_clean = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- Compute singular/plural variants for English words
+    v_singular := v_clean;
+    v_plural := v_clean;
+    IF v_clean LIKE '%ies' AND length(v_clean) > 4 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 3) || 'y';
+    ELSIF v_clean LIKE '%es' AND length(v_clean) > 3 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 2);
+    ELSIF v_clean LIKE '%s' AND length(v_clean) > 2 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 1);
+    ELSE
+        v_plural := v_clean || 's';
+    END IF;
+
+    -- 1. Exact match in category_hierarchy (slug or localized names), prioritizing top-level categories
+    SELECT c.id INTO v_cat_id
+    FROM category_hierarchy c
+    WHERE c.is_active = true
+      AND (
+          LOWER(c.slug) IN (v_clean, v_singular, v_plural)
+          OR LOWER(c.name_en) IN (v_clean, v_singular, v_plural)
+          OR LOWER(COALESCE(c.name_am, '')) IN (v_clean, v_singular, v_plural)
+          OR LOWER(COALESCE(c.name_om, '')) IN (v_clean, v_singular, v_plural)
+          OR LOWER(COALESCE(c.name_ti, '')) IN (v_clean, v_singular, v_plural)
+      )
+    ORDER BY c.level ASC, c.display_order ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 2. Exact match in category_aliases joined with category_hierarchy, prioritizing lower level
+    SELECT a.category_id INTO v_cat_id
+    FROM category_aliases a
+    JOIN category_hierarchy c ON a.category_id = c.id
+    WHERE c.is_active = true
+      AND (
+          LOWER(a.alias) IN (v_clean, v_singular, v_plural)
+          OR v_clean = LOWER(a.alias)
+      )
+    ORDER BY c.level DESC, c.display_order ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 3. Whole-word match in category_hierarchy name
+    SELECT c.id INTO v_cat_id
+    FROM category_hierarchy c
+    WHERE c.is_active = true
+      AND (
+          LOWER(c.name_en) ~ ('(^|[^a-z0-9])' || v_clean || '([^a-z0-9]|$)')
+          OR LOWER(COALESCE(c.name_am, '')) ~ ('(^|[^a-z0-9])' || v_clean || '([^a-z0-9]|$)')
+      )
+    ORDER BY c.level DESC, c.display_order ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 4. Prefix match in category_aliases
+    SELECT a.category_id INTO v_cat_id
+    FROM category_aliases a
+    JOIN category_hierarchy c ON a.category_id = c.id
+    WHERE c.is_active = true
+      AND (
+          LOWER(a.alias) LIKE v_clean || '%'
+          OR v_clean LIKE LOWER(a.alias) || '%'
+      )
+    ORDER BY length(a.alias) ASC, c.level DESC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 5. Substring match in category_hierarchy name_en (min 3 chars)
+    IF length(v_clean) >= 3 THEN
+        SELECT c.id INTO v_cat_id
+        FROM category_hierarchy c
+        WHERE c.is_active = true
+          AND (
+              LOWER(c.name_en) LIKE '%' || v_clean || '%'
+              OR LOWER(c.slug) LIKE '%' || v_clean || '%'
+          )
+        ORDER BY c.level DESC, c.display_order ASC
+        LIMIT 1;
+
+        IF v_cat_id IS NOT NULL THEN
+            RETURN v_cat_id;
+        END IF;
+    END IF;
+
+    -- 6. Substring match in category_aliases (min 3 chars)
+    IF length(v_clean) >= 3 THEN
+        SELECT a.category_id INTO v_cat_id
+        FROM category_aliases a
+        JOIN category_hierarchy c ON a.category_id = c.id
+        WHERE c.is_active = true
+          AND (
+              LOWER(a.alias) LIKE '%' || v_clean || '%'
+              OR v_clean LIKE '%' || LOWER(a.alias) || '%'
+          )
+        ORDER BY length(a.alias) ASC, c.level DESC
+        LIMIT 1;
+
+        IF v_cat_id IS NOT NULL THEN
+            RETURN v_cat_id;
+        END IF;
+    END IF;
+
+    RETURN NULL;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.resolve_category_by_alias(text) IS
+'Disambiguation resolver: converts any search keyword or localized alias into its best-matching category ID with stemming and priority sorting.';
+
+
+-- Migration 070: Smart Category Intent & Disambiguation Resolution
+-- Author: Principal Database Architect, Taxonomy Architect & Search Engineer
+-- Description: Completely overhauls resolve_category_by_alias() without legacy table dependencies,
+-- adds resolve_category_intent_multisource() for intelligent multi-branch disambiguation (e.g. 'drill'
+-- in tools vs construction), and seeds high-frequency Latin/Ge'ez aliases for effortless user discovery.
+
+-- 1. Upgrade resolve_category_by_alias with hierarchy level prioritization & stemming
+CREATE OR REPLACE FUNCTION public.resolve_category_by_alias(p_term text)
+RETURNS integer
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    v_clean text;
+    v_singular text;
+    v_plural text;
+    v_cat_id integer;
+BEGIN
+    IF p_term IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    v_clean := TRIM(LOWER(p_term));
+    IF v_clean = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- Compute singular/plural variants for English words
+    v_singular := v_clean;
+    v_plural := v_clean;
+    IF v_clean LIKE '%ies' AND length(v_clean) > 4 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 3) || 'y';
+    ELSIF v_clean LIKE '%es' AND length(v_clean) > 3 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 2);
+    ELSIF v_clean LIKE '%s' AND length(v_clean) > 2 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 1);
+    ELSE
+        v_plural := v_clean || 's';
+    END IF;
+
+    -- 1. Exact match in category_hierarchy (slug or localized names), prioritizing top-level categories
+    SELECT c.id INTO v_cat_id
+    FROM category_hierarchy c
+    WHERE c.is_active = true
+      AND (
+          LOWER(c.slug) IN (v_clean, v_singular, v_plural)
+          OR LOWER(c.name_en) IN (v_clean, v_singular, v_plural)
+          OR LOWER(COALESCE(c.name_am, '')) IN (v_clean, v_singular, v_plural)
+          OR LOWER(COALESCE(c.name_om, '')) IN (v_clean, v_singular, v_plural)
+          OR LOWER(COALESCE(c.name_ti, '')) IN (v_clean, v_singular, v_plural)
+      )
+    ORDER BY c.level ASC, c.display_order ASC, c.id ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 2. Exact match in category_aliases joined with category_hierarchy, prioritizing lower level
+    SELECT a.category_id INTO v_cat_id
+    FROM category_aliases a
+    JOIN category_hierarchy c ON a.category_id = c.id
+    WHERE c.is_active = true
+      AND LOWER(a.alias) IN (v_clean, v_singular, v_plural)
+    ORDER BY c.level ASC, c.display_order ASC, c.id ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 3. Prefix match in category_hierarchy
+    SELECT c.id INTO v_cat_id
+    FROM category_hierarchy c
+    WHERE c.is_active = true
+      AND (
+          c.name_en ILIKE v_clean || '%'
+          OR c.slug ILIKE v_clean || '%'
+          OR COALESCE(c.name_am, '') LIKE p_term || '%'
+      )
+    ORDER BY c.level ASC, c.display_order ASC, c.id ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 4. Prefix match in category_aliases
+    SELECT a.category_id INTO v_cat_id
+    FROM category_aliases a
+    JOIN category_hierarchy c ON a.category_id = c.id
+    WHERE c.is_active = true
+      AND a.alias ILIKE v_clean || '%'
+    ORDER BY c.level ASC, c.display_order ASC, c.id ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 5. Substring / Word-boundary match in category_hierarchy
+    SELECT c.id INTO v_cat_id
+    FROM category_hierarchy c
+    WHERE c.is_active = true
+      AND (
+          c.name_en ILIKE '% ' || v_clean || '%'
+          OR c.name_en ILIKE '%' || v_clean || '%'
+          OR COALESCE(c.name_am, '') LIKE '%' || p_term || '%'
+      )
+    ORDER BY c.level ASC, c.display_order ASC, c.id ASC
+    LIMIT 1;
+
+    IF v_cat_id IS NOT NULL THEN
+        RETURN v_cat_id;
+    END IF;
+
+    -- 6. Substring match in category_aliases
+    SELECT a.category_id INTO v_cat_id
+    FROM category_aliases a
+    JOIN category_hierarchy c ON a.category_id = c.id
+    WHERE c.is_active = true
+      AND a.alias ILIKE '%' || v_clean || '%'
+    ORDER BY c.level ASC, c.display_order ASC, c.id ASC
+    LIMIT 1;
+
+    RETURN v_cat_id;
+END;
+$function$;
+
+
+-- 2. Multi-Source Intent Disambiguation Function
+-- When terms like 'drill' match multiple branches (Tools vs Industrial vs Mining),
+-- this function returns all viable candidates ranked by relevancy, depth, and popularity.
+DROP FUNCTION IF EXISTS public.resolve_category_intent_multisource(text, integer);
+CREATE OR REPLACE FUNCTION public.resolve_category_intent_multisource(p_term text, p_limit int DEFAULT 5)
+RETURNS TABLE (
+    out_category_id integer,
+    out_name_en character varying,
+    out_name_am character varying,
+    out_slug character varying,
+    out_level integer,
+    out_path text,
+    out_score double precision,
+    out_match_source text
+)
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    v_clean text;
+    v_singular text;
+    v_plural text;
+    v_like text;
+BEGIN
+    v_clean := TRIM(LOWER(COALESCE(p_term, '')));
+    IF v_clean = '' THEN
+        RETURN;
+    END IF;
+
+    IF p_limit <= 0 OR p_limit > 20 THEN
+        p_limit := 5;
+    END IF;
+
+    v_singular := v_clean;
+    v_plural := v_clean;
+    IF v_clean LIKE '%ies' AND length(v_clean) > 4 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 3) || 'y';
+    ELSIF v_clean LIKE '%es' AND length(v_clean) > 3 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 2);
+    ELSIF v_clean LIKE '%s' AND length(v_clean) > 2 THEN
+        v_singular := substring(v_clean from 1 for length(v_clean) - 1);
+    ELSE
+        v_plural := v_clean || 's';
+    END IF;
+    v_like := '%' || v_clean || '%';
+
+    RETURN QUERY
+    WITH candidate_matches AS (
+        -- Exact name matches (Score: 100)
+        SELECT c.id, c.name_en, c.name_am, c.slug, c.level, c.path,
+               100.0::double precision as score,
+               'exact_category_name'::text as match_source
+        FROM category_hierarchy c
+        WHERE c.is_active = true
+          AND (
+              LOWER(c.name_en) IN (v_clean, v_singular, v_plural)
+              OR LOWER(COALESCE(c.name_am, '')) IN (v_clean, v_singular, v_plural)
+              OR LOWER(c.slug) IN (v_clean, v_singular, v_plural)
+          )
+
+        UNION ALL
+
+        -- Exact alias matches (Score: 90)
+        SELECT c.id, c.name_en, c.name_am, c.slug, c.level, c.path,
+               90.0::double precision as score,
+               'exact_alias'::text as match_source
+        FROM category_aliases a
+        JOIN category_hierarchy c ON a.category_id = c.id
+        WHERE c.is_active = true
+          AND LOWER(a.alias) IN (v_clean, v_singular, v_plural)
+
+        UNION ALL
+
+        -- Prefix matches (Score: 75)
+        SELECT c.id, c.name_en, c.name_am, c.slug, c.level, c.path,
+               75.0::double precision as score,
+               'prefix_match'::text as match_source
+        FROM category_hierarchy c
+        WHERE c.is_active = true
+          AND (c.name_en ILIKE v_clean || '%' OR c.slug ILIKE v_clean || '%')
+
+        UNION ALL
+
+        -- Substring matches in category names & aliases (Score: 50)
+        SELECT c.id, c.name_en, c.name_am, c.slug, c.level, c.path,
+               50.0::double precision as score,
+               'substring_match'::text as match_source
+        FROM category_hierarchy c
+        WHERE c.is_active = true
+          AND (c.name_en ILIKE v_like OR COALESCE(c.name_am, '') LIKE '%' || p_term || '%')
+    ),
+    deduped AS (
+        SELECT cm.id, cm.name_en, cm.name_am, cm.slug, cm.level, cm.path,
+               MIN(cm.match_source) as match_source,
+               -- Adjust score: boost shallower levels (roots & category families) for broader discovery
+               MAX(cm.score) - (cm.level * 2.0) as effective_score
+        FROM candidate_matches cm
+        GROUP BY cm.id, cm.name_en, cm.name_am, cm.slug, cm.level, cm.path
+    )
+    SELECT d.id, d.name_en, d.name_am, d.slug, d.level, d.path::text,
+           d.effective_score, d.match_source
+    FROM deduped d
+    ORDER BY d.effective_score DESC, d.level ASC, d.id ASC
+    LIMIT p_limit;
+END;
+$function$;
+
+
+-- 3. Seed authoritative aliases for common colloquial terms, Ethiopian Latin/Amharic, and key categories
+INSERT INTO category_aliases (category_id, alias, language)
+VALUES
+    -- Phones (Category 9 & 1425)
+    (9, 'phone', 'en'),
+    (9, 'phones', 'en'),
+    (9, 'mobile phone', 'en'),
+    (9, 'mobile phones', 'en'),
+    (9, 'cellphone', 'en'),
+    (9, 'cellphones', 'en'),
+    (9, 'smartphone', 'en'),
+    (9, 'smartphones', 'en'),
+    (9, 'silk', 'en'),
+    (9, 'ስልክ', 'am'),
+    (9, 'ስልኮች', 'am'),
+    (9, 'ሞባይል', 'am'),
+    (9, 'ስማርትፎን', 'am'),
+    (9, 'bilbila', 'om'),
+    (9, 'ቴሌፎን', 'am'),
+
+    -- Cars / Vehicles (Category 14 & 2)
+    (14, 'car', 'en'),
+    (14, 'cars', 'en'),
+    (14, 'automobile', 'en'),
+    (14, 'automobiles', 'en'),
+    (14, 'auto', 'en'),
+    (14, 'motor car', 'en'),
+    (14, 'sedan', 'en'),
+    (14, 'sedans', 'en'),
+    (14, 'vitz', 'en'),
+    (14, 'toyota', 'en'),
+    (14, 'mekena', 'en'),
+    (14, 'mekina', 'en'),
+    (14, 'መኪና', 'am'),
+    (14, 'መኪኖች', 'am'),
+    (14, 'ተሽከርካሪ', 'am'),
+    (14, 'konkolaataa', 'om'),
+
+    -- Electronics (Category 1)
+    (1, 'electronics', 'en'),
+    (1, 'electronic', 'en'),
+    (1, 'electronic devices', 'en'),
+    (1, 'ኤሌክትሮኒክስ', 'am'),
+    (1, 'ኤሌክትሮኒክ', 'am'),
+
+    -- Construction (Category 1201)
+    (1201, 'construction', 'en'),
+    (1201, 'construction equipment', 'en'),
+    (1201, 'building materials', 'en'),
+    (1201, 'cement', 'en'),
+    (1201, 'rebar', 'en'),
+    (1201, 'ግንባታ', 'am'),
+    (1201, 'የግንባታ እቃዎች', 'am'),
+    (1201, 'ኮንስትራክሽን', 'am'),
+    (1201, 'ijaarsa', 'om'),
+
+    -- Drills & Power Tools (Category 3623 & 2376)
+    (3623, 'drill', 'en'),
+    (3623, 'drills', 'en'),
+    (3623, 'cordless drill', 'en'),
+    (3623, 'power drill', 'en'),
+    (3623, 'መሰርሰሪያ', 'am'),
+    (3623, 'ድሪል', 'am'),
+    (2376, 'power drills', 'en'),
+    (2376, 'industrial drill', 'en'),
+    (2376, 'የኃይል መሰርሰሪያ', 'am'),
+
+    -- Computers & Laptops (Category 10)
+    (10, 'computer', 'en'),
+    (10, 'computers', 'en'),
+    (10, 'laptop', 'en'),
+    (10, 'laptops', 'en'),
+    (10, 'pc', 'en'),
+    (10, 'desktop', 'en'),
+    (10, 'ኮምፒውተር', 'am'),
+    (10, 'ላፕቶፕ', 'am'),
+
+    -- Real Estate / Property (Category 3)
+    (3, 'house', 'en'),
+    (3, 'houses', 'en'),
+    (3, 'home', 'en'),
+    (3, 'homes', 'en'),
+    (3, 'apartment', 'en'),
+    (3, 'apartments', 'en'),
+    (3, 'condo', 'en'),
+    (3, 'condominium', 'en'),
+    (3, 'rent house', 'en'),
+    (3, 'ቤት', 'am'),
+    (3, 'ቤቶች', 'am'),
+    (3, 'ኪራይ ቤት', 'am'),
+    (3, 'ኮንዶሚኒየም', 'am')
+ON CONFLICT (category_id, alias) DO NOTHING;
