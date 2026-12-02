@@ -67,6 +67,20 @@ const (
 	ErrPayInvalidMethod           ErrorCode = "PAY_INVALID_METHOD"
 	ErrPayRejectionReasonRequired ErrorCode = "PAY_REJECTION_REASON_REQUIRED"
 	ErrPayReferenceRequired       ErrorCode = "PAY_REFERENCE_REQUIRED"
+	ErrPayReuploadPaymentRequired ErrorCode = "REUPLOAD_PAYMENT_REQUIRED"
+
+	// Identity / KYC errors (KYC_xxx)
+	ErrKYCNationalIDRequired      ErrorCode = "NATIONAL_ID_REQUIRED"
+	ErrKYCIntegratedPhoneRequired ErrorCode = "INTEGRATED_PHONE_VERIFICATION_REQUIRED"
+	ErrNIDPUnavailable            ErrorCode = "NIDP_PROVIDER_UNAVAILABLE"
+	ErrPhoneReconRequired         ErrorCode = "PHONE_RECONCILIATION_REQUIRED"
+	ErrDuplicatePhoneConflict     ErrorCode = "DUPLICATE_PHONE_CONFLICT"
+
+	// Membership / Progressive Hierarchy errors (MEM_xxx)
+	ErrProgressiveTierSkip ErrorCode = "PROGRESSIVE_TIER_SKIP_PROHIBITED"
+	ErrUpgradeInFlight     ErrorCode = "UPGRADE_ALREADY_IN_PROGRESS"
+	ErrEntitlementDenied   ErrorCode = "MEMBERSHIP_ENTITLEMENT_DENIED"
+	ErrOTPWrongSystem      ErrorCode = "OTP_SYSTEM_MISMATCH"
 
 	// Product errors (PROD_xxx)
 	ErrProdNotAvailable   ErrorCode = "PROD_NOT_AVAILABLE"
@@ -227,6 +241,66 @@ func UploadWrongType() *AppError {
 func PayInsufficientBalance(required string) *AppError {
 	return New(ErrPayInsufficientBalance, fmt.Sprintf("insufficient balance — ETB %s required", required), 400).
 		WithContext("amount", required)
+}
+
+func PayReuploadPaymentRequired() *AppError {
+	return New(
+		ErrPayReuploadPaymentRequired,
+		"Upload payment required: you previously deleted a listing. Pay the upload fee to unlock publishing again (applies across Normal, Gold, and Premium accounts).",
+		402,
+	)
+}
+
+func KYCNationalIDRequired(targetTier string) *AppError {
+	return New(
+		ErrKYCNationalIDRequired,
+		fmt.Sprintf("National ID verification (Fayda FIN) is required before upgrading to %s tier.", targetTier),
+		400,
+	).WithContext("target_tier", targetTier)
+}
+
+func KYCIntegratedPhoneRequired() *AppError {
+	return New(
+		ErrKYCIntegratedPhoneRequired,
+		"Official National ID provider OTP verification is required to complete this identity check.",
+		400,
+	)
+}
+
+func ProgressiveTierSkip(fromTier, toTier, requiredNext string) *AppError {
+	return New(
+		ErrProgressiveTierSkip,
+		fmt.Sprintf("progressive membership upgrade required: %s cannot skip directly to %s (next allowed tier: %s)", fromTier, toTier, requiredNext),
+		400,
+	).WithContext("from_tier", fromTier).WithContext("to_tier", toTier).WithContext("next_tier", requiredNext)
+}
+
+func OTPWrongSystem(msg string) *AppError {
+	return New(ErrOTPWrongSystem, msg, 400)
+}
+
+func NIDPUnavailable(msg string) *AppError {
+	return New(ErrNIDPUnavailable, msg, 503)
+}
+
+func PhoneReconciliationRequired(msg string) *AppError {
+	return New(ErrPhoneReconRequired, msg, 409)
+}
+
+func DuplicatePhoneConflict(msg string) *AppError {
+	return New(ErrDuplicatePhoneConflict, msg, 409)
+}
+
+func UpgradeInFlight(msg string) *AppError {
+	return New(ErrUpgradeInFlight, msg, 409)
+}
+
+func EntitlementDenied(featureKey, requiredTier string) *AppError {
+	return New(
+		ErrEntitlementDenied,
+		fmt.Sprintf("your current membership does not include %s — upgrade progressively toward %s to unlock", featureKey, requiredTier),
+		403,
+	).WithContext("feature_key", featureKey).WithContext("required_tier", requiredTier)
 }
 
 func ProdNotFound() *AppError {

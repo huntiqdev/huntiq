@@ -39,6 +39,8 @@ type AppDeps struct {
 	OrganizationHandler   *handlers.OrganizationHandler
 	MasterDataHandler     *handlers.MasterDataHandler
 	PaymentHandler        *handlers.PaymentHandler
+	MembershipHandler     *handlers.MembershipHandler
+	UltraHandler          *handlers.UltraHandler
 	UploadHandler         *handlers.UploadHandler
 	AIHandler             *handlers.AIHandler
 	EntityHandler         *handlers.EntityHandler
@@ -58,6 +60,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 			"/api/chapa/webhook",
 			"/api/cbe/webhook",
 			"/api/payments/webhook",
+			"/api/identity/callback",
 		},
 	}))
 	api.Use(middleware.CSRFProtect(middleware.CSRFConfig{
@@ -70,6 +73,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 			"/api/cbe/webhook",
 			"/api/webhooks",
 			"/api/payments/webhook",
+			"/api/identity/callback",
 			"/api/ai/chat",     // AI chat should work for anonymous users
 			"/api/ai/translate", // Multilingual translation for listing creation
 			"/api/ai/health",   // Health check is read-only
@@ -174,11 +178,13 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Get("/categories/roots", d.CategoryHandler.GetRoots)
 	api.Get("/categories/tree", d.CategoryHandler.GetCategoryTree)
 	api.Get("/categories/search", d.CategoryHandler.SearchCategories)
+	api.Get("/categories/catalog", d.CategoryHandler.BrowseCatalog)
 	api.Get("/categories/resolve", d.CategoryHandler.ResolveCategory)
 	api.Get("/categories/intent", d.CategoryHandler.ResolveCategoryIntent)
 	api.Get("/categories/popular", d.ProductHandler.PopularCategories)
 	api.Get("/categories/check-slug", d.CategoryHandler.CheckSlug)
 	api.Get("/categories/slug/:slug", d.CategoryHandler.GetCategoryBySlug)
+	api.Get("/categories/:id/aliases", d.CategoryHandler.ListCategoryAliases)
 	api.Get("/categories/:id", d.CategoryHandler.GetCategory)
 	api.Get("/categories/:id/children", d.CategoryHandler.GetCategoryChildren)
 	api.Get("/categories/:id/related", d.CategoryHandler.GetCategoryRelated)
@@ -189,6 +195,8 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	d.EntityHandler.RegisterRoutes(api)
 
 	// Universal Classification (Public)
+	api.Get("/classification/classify", d.ClassificationHandler.ClassifyListing)
+	api.Post("/classification/classify", d.ClassificationHandler.ClassifyListing)
 	api.Get("/classification/schemes", d.ClassificationHandler.ListSchemes)
 	api.Get("/classification/schemes/:code", d.ClassificationHandler.GetScheme)
 	api.Get("/classification/schemes/:code/tree", d.ClassificationHandler.GetTree)
@@ -263,13 +271,54 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Post("/auth/verify-recovery-otp", authLimiter, d.AuthHandler.VerifyRecoveryOTP)
 	api.Post("/auth/reset-password", authLimiter, d.AuthHandler.UnifiedResetPassword)
 
-	// ── National Identity Verification (Fayda eKYC) ──────────────────────────
+	// ── National Identity Verification (Official NIDP Adapter & Phone Reconciliation) ──
 	api.Post("/identity/verify", d.MW.RequireAuth, d.IdentityHandler.VerifyIdentity)
 	api.Get("/identity/status", d.MW.RequireAuth, d.IdentityHandler.GetMyIdentityStatus)
+	api.Post("/identity/callback", d.MembershipHandler.NIDPCallback)
+	api.Post("/identity/otp/verify", otpLimiter, d.MW.RequireAuth, d.MembershipHandler.VerifyNationalIDOTP)
+	api.Post("/identity/reconciliation/verify", otpLimiter, d.MW.RequireAuth, d.MembershipHandler.VerifyPhoneReconciliation)
+
+	// ── Centralized Entitlements, Progressive Membership (NORMAL -> GOLD -> PREMIUM -> ULTRA) & Profile Display Name ──
+	api.Get("/membership/plans", d.MembershipHandler.ListPlans)
+	api.Get("/entitlements/me", d.MW.RequireAuth, d.MembershipHandler.GetMyEntitlements)
+	api.Put("/profile/display-name", d.MW.RequireAuth, d.MembershipHandler.UpdateDisplayName)
+	api.Put("/membership/badge-visibility", d.MW.RequireAuth, d.MembershipHandler.SetBadgeVisibility)
+	api.Post("/membership/upgrades", d.MW.RequireAuth, d.MembershipHandler.InitiateUpgrade)
+	api.Get("/membership/upgrades", d.MW.RequireAuth, d.MembershipHandler.ListMyUpgrades)
+	api.Post("/membership/upgrades/:uid/cancel", d.MW.RequireAuth, d.MembershipHandler.CancelUpgrade)
+
+	// ── ULTRA Enterprise Workspaces, Domains, Staff, API Keys, Webhooks, CRM, Billing, Delivery & Audit ──
+	ultra := api.Group("/ultra", d.MW.RequireAuth)
+	ultra.Get("/workspaces", d.UltraHandler.ListWorkspaces)
+	ultra.Post("/workspaces", d.UltraHandler.CreateWorkspace)
+	ultra.Get("/workspaces/:id/domains", d.UltraHandler.ListDomains)
+	ultra.Post("/workspaces/:id/domains", d.UltraHandler.AddDomain)
+	ultra.Post("/workspaces/:id/domains/:domainId/verify", d.UltraHandler.VerifyDomain)
+	ultra.Get("/workspaces/:id/staff", d.UltraHandler.ListStaff)
+	ultra.Post("/workspaces/:id/staff", d.UltraHandler.AddStaff)
+	ultra.Delete("/workspaces/:id/staff/:userId", d.UltraHandler.RevokeStaff)
+	ultra.Get("/workspaces/:id/api-keys", d.UltraHandler.ListAPIKeys)
+	ultra.Post("/workspaces/:id/api-keys", d.UltraHandler.CreateAPIKey)
+	ultra.Delete("/workspaces/:id/api-keys/:keyId", d.UltraHandler.RevokeAPIKey)
+	ultra.Get("/workspaces/:id/webhooks", d.UltraHandler.ListWebhooks)
+	ultra.Post("/workspaces/:id/webhooks", d.UltraHandler.CreateWebhook)
+	ultra.Get("/workspaces/:id/payment-requests", d.UltraHandler.ListPaymentRequests)
+	ultra.Post("/workspaces/:id/payment-requests", d.UltraHandler.CreatePaymentRequest)
+	ultra.Get("/workspaces/:id/delivery-integrations", d.UltraHandler.ListDeliveryIntegrations)
+	ultra.Post("/workspaces/:id/delivery-integrations", d.UltraHandler.CreateDeliveryIntegration)
+	ultra.Get("/workspaces/:id/crm", d.UltraHandler.ListCRMCustomers)
+	ultra.Post("/workspaces/:id/crm", d.UltraHandler.CreateCRMCustomer)
+	ultra.Get("/workspaces/:id/automations", d.UltraHandler.ListAutomations)
+	ultra.Post("/workspaces/:id/automations", d.UltraHandler.CreateAutomation)
+	ultra.Get("/workspaces/:id/audit-logs", d.UltraHandler.ListAuditLogs)
 
 	// ── Business & Government Organizations ─────────────────────────────────
 	api.Post("/organizations", d.MW.RequireAuth, d.OrganizationHandler.RegisterOrganization)
 	api.Get("/organizations/me", d.MW.RequireAuth, d.OrganizationHandler.GetMyOrganization)
+	api.Get("/organizations/me/members", d.MW.RequireAuth, d.OrganizationHandler.ListMyMembers)
+	api.Post("/organizations/me/members", d.MW.RequireAuth, d.OrganizationHandler.AddMember)
+	api.Put("/organizations/me/members/:memberId", d.MW.RequireAuth, d.OrganizationHandler.UpdateMemberRole)
+	api.Delete("/organizations/me/members/:memberId", d.MW.RequireAuth, d.OrganizationHandler.RemoveMember)
 
 	api.Post("/seller/register", authLimiter, d.AuthHandler.Register)
 	api.Post("/seller/login", authLimiter, d.AuthHandler.Login)
@@ -309,6 +358,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	seller := api.Group("/seller", d.MW.RequireAuth, middleware.RequireRole("seller"))
 	seller.Get("/stats", d.SellerHandler.GetStats)
 	seller.Get("/fee-preview", d.ProductHandler.FeePreview)
+	seller.Get("/upload-eligibility", d.ProductHandler.UploadEligibility)
 	seller.Get("/products", d.ProductHandler.SellerList)
 	seller.Get("/products/detailed", d.SellerHandler.ListProductsDetailed)
 	seller.Post("/products", d.ProductHandler.SellerCreate)
@@ -344,6 +394,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 
 	// ── Unified FinTech Payments & Membership Upgrades ─────────────────────────
 	api.Get("/payments/pricing", d.PaymentHandler.GetPricing)
+	api.Get("/payments/upgrade-requirements", d.MW.RequireAuth, d.PaymentHandler.GetUpgradeRequirements)
 	api.Post("/payments/checkout", d.MW.RequireAuth, d.PaymentHandler.Checkout)
 	api.Get("/payments/orders/:orderId", d.MW.RequireAuth, d.PaymentHandler.GetOrder)
 	api.Post("/payments/verify/:orderId", d.MW.RequireAuth, d.PaymentHandler.VerifyOrder)
@@ -485,6 +536,8 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 
 	admin.Get("/attributes", d.MW.RequirePermission("categories"), d.AttributeHandler.ListAttributeDefinitions)
 	admin.Post("/attributes", d.MW.RequirePermission("categories"), d.AttributeHandler.CreateAttributeDefinition)
+	admin.Post("/categories/:id/aliases", d.MW.RequirePermission("categories"), d.CategoryHandler.AddCategoryAlias)
+	admin.Delete("/categories/:id/aliases/:alias_id", d.MW.RequirePermission("categories"), d.CategoryHandler.DeleteCategoryAlias)
 	admin.Post("/categories/:id/attributes", d.MW.RequirePermission("categories"), d.AttributeHandler.AssignAttributeToCategory)
 	admin.Delete("/categories/:id/attributes/:attribute_id", d.MW.RequirePermission("categories"), d.AttributeHandler.RemoveAttributeFromCategory)
 
@@ -608,6 +661,14 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	admin.Put("/payments/providers/:code", middleware.RequirePlatformOwner, d.PaymentHandler.AdminUpdateProvider)
 	admin.Post("/payments/switch-mode", middleware.RequirePlatformOwner, d.PaymentHandler.AdminSwitchOperatingMode)
 	admin.Get("/sms/test-otp", d.MW.RequirePermission("otp_logs"), d.PaymentHandler.AdminTestOTP)
+
+	// ── Membership Plans, Entitlements, Upgrade & Identity Governance ──────
+	admin.Get("/membership/plans", d.MW.RequireAnyPermission("settings", "finance", "seller_upgrades", "buyer_upgrades"), d.MembershipHandler.AdminListPlans)
+	admin.Put("/membership/plans/:tier", d.MW.RequireAnyPermission("settings", "finance:manage"), d.MembershipHandler.AdminUpdatePlan)
+	admin.Put("/membership/entitlements", d.MW.RequireAnyPermission("settings", "finance:manage"), d.MembershipHandler.AdminUpsertEntitlement)
+	admin.Get("/membership/upgrades", d.MW.RequireAnyPermission("seller_upgrades", "buyer_upgrades", "finance"), d.MembershipHandler.AdminListUpgrades)
+	admin.Get("/membership/identity-sessions", d.MW.RequireAnyPermission("seller_verification", "trust_safety", "operations"), d.MembershipHandler.AdminListIdentitySessions)
+	admin.Put("/membership/accounts/:id/status", d.MW.RequireAnyPermission("sellers", "trust_safety", "operations"), d.MembershipHandler.AdminSetAccountStatus)
 
 	if d.Config.DevMode {
 		log.Println("ℹ️  DEV MODE active: synthetic test OTP lookups restricted to authenticated admins via /api/admin/otp-logs")

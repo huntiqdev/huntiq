@@ -447,9 +447,12 @@ func (h *AdminHandler) GetPublicPaymentSettings(c *fiber.Ctx) error {
 	publicKeys := []string{
 		// Payment methods
 		"telebirr_merchant_phone", "telebirr_app_id", "hourly_rate_percentile",
-		// Tier upgrade costs
+		// Tier upgrade costs & listing fee
 		"gold_upgrade_price", "premium_upgrade_price",
 		"buyer_gold_upgrade_price", "buyer_premium_upgrade_price",
+		"seller_gold_price_etb", "seller_premium_price_etb",
+		"buyer_gold_price_etb", "buyer_premium_price_etb",
+		"listing_fee_etb",
 		// Tier thresholds
 		"gold_threshold", "premium_threshold",
 		// Fee rates (public info - users need to see fees before listing)

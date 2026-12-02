@@ -12,6 +12,7 @@ const (
 	TierNormal  SellerTier = "normal"
 	TierGold    SellerTier = "gold"
 	TierPremium SellerTier = "premium"
+	TierUltra   SellerTier = "ultra"
 )
 
 // TierRank maps tier names to a numeric rank for hierarchy comparisons.
@@ -36,14 +37,16 @@ const (
 // DEPRECATED: Use constants.ListingDurations instead.
 var ListingDurations = constants.ListingDurations
 
-// FeeSettings holds all configurable fee parameters loaded from platform_settings.
+// FeeSettings holds all configurable fee parameters loaded from entitlements / platform_settings.
 type FeeSettings struct {
 	NormalStartupFee       float64 // default from constants.DefaultNormalStartupFee
 	GoldStartupFee         float64 // default from constants.DefaultGoldStartupFee
 	PremiumStartupFee      float64 // default from constants.DefaultPremiumStartupFee
+	UltraStartupFee        float64 // default 0.75% from membership_entitlements
 	NormalWeeklyIncrement  float64 // default from constants.DefaultNormalWeeklyIncrement
 	GoldWeeklyIncrement    float64 // default from constants.DefaultGoldWeeklyIncrement
 	PremiumWeeklyIncrement float64 // default from constants.DefaultPremiumWeeklyIncrement
+	UltraWeeklyIncrement   float64 // default 0.05% from membership_entitlements
 	FreeWeeks              int     // default from constants.DefaultListingFreeWeeks
 }
 
@@ -53,9 +56,11 @@ func DefaultFeeSettings() FeeSettings {
 		NormalStartupFee:       constants.DefaultNormalStartupFee,
 		GoldStartupFee:         constants.DefaultGoldStartupFee,
 		PremiumStartupFee:      constants.DefaultPremiumStartupFee,
+		UltraStartupFee:        0.75,
 		NormalWeeklyIncrement:  constants.DefaultNormalWeeklyIncrement,
 		GoldWeeklyIncrement:    constants.DefaultGoldWeeklyIncrement,
 		PremiumWeeklyIncrement: constants.DefaultPremiumWeeklyIncrement,
+		UltraWeeklyIncrement:   0.05,
 		FreeWeeks:              constants.DefaultListingFreeWeeks,
 	}
 }
@@ -104,6 +109,17 @@ func CalculateListingFeeWithSettings(tier SellerTier, productValue float64, dura
 	case TierPremium:
 		startupPct = s.PremiumStartupFee
 		weeklyPct = s.PremiumWeeklyIncrement
+	case TierUltra:
+		if s.UltraStartupFee > 0 {
+			startupPct = s.UltraStartupFee
+		} else {
+			startupPct = math.Max(0.1, math.Round((s.PremiumStartupFee*0.625)*100)/100)
+		}
+		if s.UltraWeeklyIncrement > 0 {
+			weeklyPct = s.UltraWeeklyIncrement
+		} else {
+			weeklyPct = math.Max(0.05, math.Round((s.PremiumWeeklyIncrement*0.5)*100)/100)
+		}
 	default:
 		startupPct = s.NormalStartupFee
 		weeklyPct = s.NormalWeeklyIncrement

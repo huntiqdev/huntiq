@@ -34,13 +34,24 @@ type Config struct {
 	RedisDB       int    // Redis database index (default: 0)
 	EnableEthiopiaGeoBlock bool // Restrict foreign public IP access
 
-	// Telebirr payment integration
+	// Telebirr payment integration (empty in unconfigured environments -> fails closed / unavailable)
 	TelebirrAppID       string
 	TelebirrAppKey      string
 	TelebirrShortCode   string
 	TelebirrAPIEndpoint string
 	TelebirrNotifyURL   string
 	TelebirrReturnURL   string
+
+	// Official National ID Provider (NIDP / Fayda eKYC)
+	NIDPEnabled       bool
+	NIDPEndpoint      string
+	NIDPClientID      string
+	NIDPClientSecret  string
+	NIDPWebhookSecret string
+	NIDPTimeoutSec    int
+
+	// Enterprise custom domain routing target
+	UltraBaseCNAME string
 
 	// AI Engine configuration
 	GeminiAPIKey string
@@ -115,12 +126,21 @@ func Load() *Config {
 		RedisDB:       getEnvInt("REDIS_DB", 0),
 		EnableEthiopiaGeoBlock: getEnvBool("ENABLE_ETHIOPIA_GEOBLOCK", false),
 
-		TelebirrAppID:       getEnv("TELEBIRR_APP_ID", "HUNTIQ_TELEBIRR_APP"),
-		TelebirrAppKey:      getEnv("TELEBIRR_APP_KEY", "dev_telebirr_secret_key_2026"),
-		TelebirrShortCode:   getEnv("TELEBIRR_SHORT_CODE", "100200"),
-		TelebirrAPIEndpoint: getEnv("TELEBIRR_API_ENDPOINT", "https://app.telebirr.et/payment"),
-		TelebirrNotifyURL:   getEnv("TELEBIRR_NOTIFY_URL", appBaseURL+"/api/telebirr/webhook"),
+		TelebirrAppID:       getEnv("TELEBIRR_APP_ID", ""),
+		TelebirrAppKey:      getEnv("TELEBIRR_APP_KEY", ""),
+		TelebirrShortCode:   getEnv("TELEBIRR_SHORT_CODE", ""),
+		TelebirrAPIEndpoint: getEnv("TELEBIRR_API_ENDPOINT", ""),
+		TelebirrNotifyURL:   getEnv("TELEBIRR_NOTIFY_URL", appBaseURL+"/api/payments/webhook/telebirr"),
 		TelebirrReturnURL:   getEnv("TELEBIRR_RETURN_URL", frontendURL+"/payment/callback"),
+
+		NIDPEnabled:       getEnvBool("NIDP_ENABLED", false),
+		NIDPEndpoint:      getEnv("NIDP_ENDPOINT", ""),
+		NIDPClientID:      getEnv("NIDP_CLIENT_ID", ""),
+		NIDPClientSecret:  getEnv("NIDP_CLIENT_SECRET", ""),
+		NIDPWebhookSecret: getEnv("NIDP_WEBHOOK_SECRET", ""),
+		NIDPTimeoutSec:    getEnvInt("NIDP_TIMEOUT_SEC", 15),
+
+		UltraBaseCNAME: getEnv("ULTRA_BASE_CNAME", "domains.huntiq.et"),
 
 		GeminiAPIKey: getEnv("GEMINI_API_KEY", ""),
 		GeminiModel:  getEnv("GEMINI_MODEL", "gemini-3.5-flash"),

@@ -166,7 +166,14 @@ export function ProductAttributes({
               <ArrowRight size={13} />
             </Link>
             <span className="text-[11px] text-zinc-500">
-              Current: <strong className="capitalize">{buyerTier || 'Normal'}</strong>
+              {(t.ui as any).current_label ?? 'Current:'}{' '}
+              <strong className="capitalize">
+                {buyerTier === 'gold'
+                  ? (t.tier?.gold ?? 'Gold')
+                  : buyerTier === 'premium'
+                    ? (t.tier?.premium ?? 'Premium')
+                    : (t.tier?.normal ?? 'Normal')}
+              </strong>
             </span>
           </div>
         )}
@@ -182,7 +189,9 @@ export function ProductAttributes({
 
     switch (def.data_type) {
       case 'boolean':
-        return attr.value_boolean ? 'Yes' : 'No';
+        return attr.value_boolean
+          ? ((t.ui as any).yes_label ?? 'Yes')
+          : ((t.ui as any).no_label ?? 'No');
       case 'number':
       case 'range':
         if (attr.value_number === undefined || attr.value_number === null) return '—';
@@ -215,14 +224,14 @@ export function ProductAttributes({
           {(t.ui as any).specifications ?? 'Specifications'}
         </h3>
         <span className="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-500/10 px-2 py-0.5 rounded-full flex items-center gap-1">
-          <Shield size={10} /> Verified Specs
+          <Shield size={10} /> {(t.ui as any).verified_specs_label ?? 'Verified Specs'}
         </span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {attributes.map(attr => (
           <div
             key={attr.id}
-            className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-850 rounded-xl border border-zinc-100 dark:border-zinc-800"
+            className="flex items-center justify-between px-3.5 py-2.5 hq-surface-subtle rounded-xl"
           >
             <span className="text-xs text-zinc-500 font-semibold">{getAttrName(attr)}</span>
             <span className="text-xs font-bold text-zinc-900 dark:text-white">

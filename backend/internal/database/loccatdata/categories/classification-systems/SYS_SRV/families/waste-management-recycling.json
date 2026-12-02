@@ -1,30 +1,19 @@
 {
   "classification_system": "SYS_SRV",
-  "family_slug": "waste-management-recycling",
   "categories": [
     {
       "id": 3309,
-      "parent_id": null,
-      "parent_code": null,
-      "classification_system_code": "SYS_SRV",
       "slug": "waste-management-recycling",
       "names": {
-        "en": "Waste Management",
-        "am": "የቆሻሻ አስተዳደር",
-        "om": "Qulqullina",
-        "ti": "ኣስተዳደር ቆሻሻ"
+        "en": "Utilities, Water & Waste Management",
+        "am": "የውሃ፣ የቆሻሻ አያያዝ እና መገልገያ አገልግሎቶች",
+        "om": "Tajaajila Bishaanii fi Bulchiinsa Qoshaa",
+        "ti": "ኣገልግሎታት ማይ፣ ቆሻሻን መሰረተ-ልምዓትን"
       },
-      "description": "Waste collection, recycling equipment, waste processing, and resource recovery services.",
-      "level": 0,
-      "path": "/3309/",
-      "display_order": 42,
-      "icon": "Recycle",
-      "image_url": null,
-      "is_active": true,
       "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
+      "display_order": 220,
+      "description": "Waste collection, recycling equipment, waste processing, and resource recovery services.",
+      "icon": "Recycle",
       "aliases": [
         "Qulqullina fi Dhiyeessituu",
         "Recycling",
@@ -32,1360 +21,2053 @@
         "ኣስተዳደር ቆሻሻን እንዳግም ምጥቃምን",
         "የቆሻሻ አስተዳደርና እንደገና ጥቅም ላይ ማዋል"
       ],
-      "redirects": []
-    },
-    {
-      "id": 3310,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "compost-organic-waste",
-      "names": {
-        "en": "Compost",
-        "am": "የኮምፖስት",
-        "om": "Compost",
-        "ti": "ምስራዕ ኮምፖስት"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3310/",
-      "display_order": 0,
-      "icon": "Recycle",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Compost & Organic Waste Processing",
-        "Compost fi Qulqullina",
-        "Organic Waste Processing",
-        "ምስራዕ ኮምፖስትን ኦርጋኒክን",
-        "የኮምፖስትና ኦርጋኒክ ቆሻሻ አያያዥ"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3315,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "electronic-waste-recycling",
-      "names": {
-        "en": "Electronic Waste Recycling",
-        "am": "ኤሌክትሮኒክስ ቆሻሻ ማዳን",
-        "om": "Recycling Elektirooniksii",
-        "ti": "ምዳን ቆሻሻ ኤሌክትሮኒክስ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3315/",
-      "display_order": 0,
-      "icon": "Recycle",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3320,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "hazardous-waste-disposal",
-      "names": {
-        "en": "Hazardous Waste Disposal",
-        "am": "የአደገኛ ቆሻሻ አስወገድ",
-        "om": "Balleessuu Qulqullina Balaa",
-        "ti": "ምእካብ ቆሻሻ ኣደጋ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3320/",
-      "display_order": 0,
-      "icon": "AlertTriangle",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3325,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "medical-waste-management",
-      "names": {
-        "en": "Medical Waste Management",
-        "am": "የህክምና ቆሻሻ አስተዳደር",
-        "om": "Bulchiinsa Qulqullina Fayyaa",
-        "ti": "ኣስተዳደር ቆሻሻ ሕክምና"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3325/",
-      "display_order": 0,
-      "icon": "Trash2",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3330,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "recycling-equipment-services",
-      "names": {
-        "en": "Recycling Equipment",
-        "am": "የእንደገ",
-        "om": "Meeshaalee",
-        "ti": "ናይ እንዳግም ምጥቃም ኣቑሑ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3330/",
-      "display_order": 0,
-      "icon": "Recycle",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Meeshaalee fi Tajaajila Dhiyeessituu",
-        "Recycling Equipment & Services",
-        "Services",
-        "ናይ እንዳግም ምጥቃም ኣቑሑን ኣገልግሎትን",
-        "የእንደገና ጥቅም ማዋል መሳሪያዎችና አገልግሎት"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3335,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "resource-recovery-services",
-      "names": {
-        "en": "Resource Recovery Services",
-        "am": "የሀብት መልስ አገልግሎት",
-        "om": "Deebi'aa Qabeenya",
-        "ti": "ኣገልግሎት ምልሓው �ሀብት"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3335/",
-      "display_order": 0,
-      "icon": "Recycle",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3340,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "waste-collection-services",
-      "names": {
-        "en": "Waste Collection Services",
-        "am": "የቆሻሻ መሰብ አገልግሎት",
-        "om": "Tajaajila Qulqullinaa",
-        "ti": "ኣገልግሎት ምልማዕ ቆሻሻ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3340/",
-      "display_order": 0,
-      "icon": "Trash2",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3345,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "waste-processing-treatment",
-      "names": {
-        "en": "Waste Processing",
-        "am": "የቆሻሻ አያያዝ",
-        "om": "Qopheessituu Qulqullinaa",
-        "ti": "ምስራዕ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3309/3345/",
-      "display_order": 0,
-      "icon": "Trash2",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Treatment",
-        "Waste Processing & Treatment",
-        "ምስራዕን ምክልኻስን ቆሻሻ",
-        "የቆሻሻ አያያዝና አያያዝ"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013034,
-      "parent_id": 3309,
-      "parent_code": "waste-management-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-waste-management-recycling",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 1,
-      "path": "/3309/1013034/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Waste Management",
-        "Kan Addaa fi Filatamaa Waste Management & Recycling",
-        "Recycling",
-        "Specialized & Custom Waste Management & Recycling",
-        "ልዩና ብጁ Waste Management & Recycling",
-        "ፍሉይን ዝተዳለወን Waste Management & Recycling"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3311,
-      "parent_id": 3310,
-      "parent_code": "compost-organic-waste",
-      "classification_system_code": "SYS_SRV",
-      "slug": "agricultural-compost",
-      "names": {
-        "en": "Agricultural Compost",
-        "am": "ሕ ኮ",
-        "om": "Composting Qonnaa",
-        "ti": "ኮ ሕ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3310/3311/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3312,
-      "parent_id": 3310,
-      "parent_code": "compost-organic-waste",
-      "classification_system_code": "SYS_SRV",
-      "slug": "food-waste-compost",
-      "names": {
-        "en": "Food Waste Composting",
-        "am": "ምግ ኮ",
-        "om": "Composting Nyaataa",
-        "ti": "ኮ ምግ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3310/3312/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3313,
-      "parent_id": 3310,
-      "parent_code": "compost-organic-waste",
-      "classification_system_code": "SYS_SRV",
-      "slug": "municipal-compost",
-      "names": {
-        "en": "Municipal Compost",
-        "am": "ከ ኮ",
-        "om": "Composting Magaalaa",
-        "ti": "ኮ ከ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3310/3313/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3314,
-      "parent_id": 3310,
-      "parent_code": "compost-organic-waste",
-      "classification_system_code": "SYS_SRV",
-      "slug": "vermicompost-svc",
-      "names": {
-        "en": "Vermicompost Service",
-        "am": "ቨ ኮ",
-        "om": "Vermicompost",
-        "ti": "ኮ ቨ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3310/3314/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3316,
-      "parent_id": 3315,
-      "parent_code": "electronic-waste-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "appliance-recycling",
-      "names": {
-        "en": "Appliance Recycling",
-        "am": "ሰ ዲ",
-        "om": "Dabeessuu Meeshaalee",
-        "ti": "ዲ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3315/3316/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3317,
-      "parent_id": 3315,
-      "parent_code": "electronic-waste-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "battery-recycling",
-      "names": {
-        "en": "Battery Recycling",
-        "am": "ባ ዲ",
-        "om": "Dabeessuu Baatirii",
-        "ti": "ዲ ባ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3315/3317/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3318,
-      "parent_id": 3315,
-      "parent_code": "electronic-waste-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "computer-recycling",
-      "names": {
-        "en": "Computer Recycling",
-        "am": "ፒ ዲ",
-        "om": "Dabeessuu Kompiyuutaraa",
-        "ti": "ዲ ፒ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3315/3318/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3319,
-      "parent_id": 3315,
-      "parent_code": "electronic-waste-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "mobile-recycling",
-      "names": {
-        "en": "Mobile Recycling",
-        "am": "ሞ ዲ",
-        "om": "Dabeessuu Moobaayilii",
-        "ti": "ዲ ሞ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3315/3319/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3321,
-      "parent_id": 3320,
-      "parent_code": "hazardous-waste-disposal",
-      "classification_system_code": "SYS_SRV",
-      "slug": "chemical-waste",
-      "names": {
-        "en": "Chemical Waste",
-        "am": "ኬ ምፋ",
-        "om": "Baasuu Keemikaalaa",
-        "ti": "ምፋ ኬ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3320/3321/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3322,
-      "parent_id": 3320,
-      "parent_code": "hazardous-waste-disposal",
-      "classification_system_code": "SYS_SRV",
-      "slug": "electronic-waste-dis",
-      "names": {
-        "en": "Electronic Waste",
-        "am": "ኤ ምፋ",
-        "om": "Baasuu Elektirooniksii",
-        "ti": "ምፋ ኤ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3320/3322/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3323,
-      "parent_id": 3320,
-      "parent_code": "hazardous-waste-disposal",
-      "classification_system_code": "SYS_SRV",
-      "slug": "industrial-hazardous",
-      "names": {
-        "en": "Industrial Hazardous",
-        "am": "ኢ ምፋ",
-        "om": "Baasuu Qulqullina Industirii",
-        "ti": "ምፋ ኢ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3320/3323/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3324,
-      "parent_id": 3320,
-      "parent_code": "hazardous-waste-disposal",
-      "classification_system_code": "SYS_SRV",
-      "slug": "medical-hazardous",
-      "names": {
-        "en": "Medical Hazardous Waste",
-        "am": "ሕ ምፋ",
-        "om": "Baasuu Qulqullina Fayyaa",
-        "ti": "ምፋ ሕ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3320/3324/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3326,
-      "parent_id": 3325,
-      "parent_code": "medical-waste-management",
-      "classification_system_code": "SYS_SRV",
-      "slug": "medical-containers",
-      "names": {
-        "en": "Medical Containers",
-        "am": "ሕ ሳ",
-        "om": "Sandaqa Fayyaa",
-        "ti": "ሳ ሕ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3325/3326/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3327,
-      "parent_id": 3325,
-      "parent_code": "medical-waste-management",
-      "classification_system_code": "SYS_SRV",
-      "slug": "pathological-disposal",
-      "names": {
-        "en": "Pathological Disposal",
-        "am": "ፓ ምፋ",
-        "om": "Baasuu Patooloojii",
-        "ti": "ምፋ ፓ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3325/3327/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3328,
-      "parent_id": 3325,
-      "parent_code": "medical-waste-management",
-      "classification_system_code": "SYS_SRV",
-      "slug": "pharmaceutical-disposal",
-      "names": {
-        "en": "Pharmaceutical Disposal",
-        "am": "ፋ ምፋ",
-        "om": "Baasuu Farmaasiitii",
-        "ti": "ምፋ ፋ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3325/3328/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3329,
-      "parent_id": 3325,
-      "parent_code": "medical-waste-management",
-      "classification_system_code": "SYS_SRV",
-      "slug": "sharps-management",
-      "names": {
-        "en": "Sharps Management",
-        "am": "ስ ምዳ",
-        "om": "Bulchiinsa Meeshaa Qaxxee",
-        "ti": "ምዳ ስ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3325/3329/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3331,
-      "parent_id": 3330,
-      "parent_code": "recycling-equipment-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "glass-recycling",
-      "names": {
-        "en": "Glass Recycling",
-        "am": "ሳ ምዳ",
-        "om": "Dabeessuu Gilaasiitii",
-        "ti": "ምዳ ሳ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3330/3331/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3332,
-      "parent_id": 3330,
-      "parent_code": "recycling-equipment-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "metal-recycling",
-      "names": {
-        "en": "Metal Recycling",
-        "am": "ብ ምዳ",
-        "om": "Dabeessuu Metaalii",
-        "ti": "ምዳ ብ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3330/3332/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3333,
-      "parent_id": 3330,
-      "parent_code": "recycling-equipment-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "paper-recycling",
-      "names": {
-        "en": "Paper Recycling",
-        "am": "ወ ምዳ",
-        "om": "Dabeessuu Waraqaa",
-        "ti": "ምዳ ወ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3330/3333/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3334,
-      "parent_id": 3330,
-      "parent_code": "recycling-equipment-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "plastic-recycling-svc",
-      "names": {
-        "en": "Plastic Recycling",
-        "am": "ፕ ምዳ",
-        "om": "Dabeessuu Plastiikii",
-        "ti": "ምዳ ፕ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3330/3334/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3336,
-      "parent_id": 3335,
-      "parent_code": "resource-recovery-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "energy-recovery",
-      "names": {
-        "en": "Energy Recovery",
-        "am": "ጸ ሰ",
-        "om": "Deebi'uu Annisa",
-        "ti": "ሰ ጸ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3335/3336/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3337,
-      "parent_id": 3335,
-      "parent_code": "resource-recovery-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "material-recovery",
-      "names": {
-        "en": "Material Recovery",
-        "am": "ቁ ሰ",
-        "om": "Deebi'uu Galteewwan",
-        "ti": "ሰ ቁ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3335/3337/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3338,
-      "parent_id": 3335,
-      "parent_code": "resource-recovery-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "scrap-metal",
-      "names": {
-        "en": "Scrap Metal",
-        "am": "ሰ ሸ",
-        "om": "Deebi'uu Metaalii",
-        "ti": "ሸ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3335/3338/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3339,
-      "parent_id": 3335,
-      "parent_code": "resource-recovery-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "upcycling",
-      "names": {
-        "en": "Upcycling",
-        "am": "ሰ ምዳ",
-        "om": "Dabaltuu Dabeessuu",
-        "ti": "ምዳ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3335/3339/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3341,
-      "parent_id": 3340,
-      "parent_code": "waste-collection-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "commercial-collection",
-      "names": {
-        "en": "Commercial Collection",
-        "am": "ን ሰ",
-        "om": "Funaacha Qulqullina Daldalaa",
-        "ti": "ሰ ን"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3340/3341/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3342,
-      "parent_id": 3340,
-      "parent_code": "waste-collection-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "household-collection",
-      "names": {
-        "en": "Household Collection",
-        "am": "ቤ ሰ",
-        "om": "Funaacha Qulqullina Mana",
-        "ti": "ሰ ቤ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3340/3342/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3343,
-      "parent_id": 3340,
-      "parent_code": "waste-collection-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "industrial-collection",
-      "names": {
-        "en": "Industrial Collection",
-        "am": "ኢ ሰ",
-        "om": "Funaacha Qulqullina Industirii",
-        "ti": "ሰ ኢ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3340/3343/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3344,
-      "parent_id": 3340,
-      "parent_code": "waste-collection-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "medical-waste-collection",
-      "names": {
-        "en": "Medical Waste Collection",
-        "am": "ሕ ሰ",
-        "om": "Funaacha Qulqullina Fayyaa",
-        "ti": "ሰ ሕ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3340/3344/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3346,
-      "parent_id": 3345,
-      "parent_code": "waste-processing-treatment",
-      "classification_system_code": "SYS_SRV",
-      "slug": "composting-treatment",
-      "names": {
-        "en": "Composting Treatment",
-        "am": "ኮ ምር",
-        "om": "Composting",
-        "ti": "ምር ኮ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3345/3346/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3347,
-      "parent_id": 3345,
-      "parent_code": "waste-processing-treatment",
-      "classification_system_code": "SYS_SRV",
-      "slug": "incineration",
-      "names": {
-        "en": "Incineration",
-        "am": "ት ምር",
-        "om": "Ibidda Qulqullina",
-        "ti": "ምር ት"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3345/3347/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3348,
-      "parent_id": 3345,
-      "parent_code": "waste-processing-treatment",
-      "classification_system_code": "SYS_SRV",
-      "slug": "sorting-treatment",
-      "names": {
-        "en": "Sorting",
-        "am": "ሰ ምር",
-        "om": "Saruu",
-        "ti": "ምር ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3345/3348/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Saruu fi Yaalii",
-        "Sorting & Treatment",
-        "Treatment"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3349,
-      "parent_id": 3345,
-      "parent_code": "waste-processing-treatment",
-      "classification_system_code": "SYS_SRV",
-      "slug": "waste-to-energy",
-      "names": {
-        "en": "Waste-to-Energy",
-        "am": "ቆ ጸ",
-        "om": "Annisa Qulqullina",
-        "ti": "ጸ ቆ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3309/3345/3349/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 1013147,
-      "parent_id": 3335,
-      "parent_code": "resource-recovery-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-resource-recovery-services",
-      "names": {
-        "en": "Specialized Services",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3335/1013147/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Resource Recovery Services",
-        "Kan Addaa fi Filatamaa Resource Recovery Services",
-        "Specialized & Custom Resource Recovery Services",
-        "ልዩና ብጁ Resource Recovery Services",
-        "ፍሉይን ዝተዳለወን Resource Recovery Services"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013148,
-      "parent_id": 3345,
-      "parent_code": "waste-processing-treatment",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-waste-processing-treatment",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3345/1013148/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Waste Processing",
-        "Kan Addaa fi Filatamaa Waste Processing & Treatment",
-        "Specialized & Custom Waste Processing & Treatment",
-        "Treatment",
-        "ልዩና ብጁ Waste Processing & Treatment",
-        "ፍሉይን ዝተዳለወን Waste Processing & Treatment"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013357,
-      "parent_id": 3310,
-      "parent_code": "compost-organic-waste",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-compost-organic-waste-processing",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3310/1013357/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Compost",
-        "Kan Addaa fi Filatamaa Compost & Organic Waste Processing",
-        "Organic Waste Processing",
-        "Specialized & Custom Compost & Organic Waste Processing",
-        "ልዩና ብጁ Compost & Organic Waste Processing",
-        "ፍሉይን ዝተዳለወን Compost & Organic Waste Processing"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013358,
-      "parent_id": 3315,
-      "parent_code": "electronic-waste-recycling",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-electronic-waste-recycling",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3315/1013358/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Electronic Waste Recycling",
-        "Kan Addaa fi Filatamaa Electronic Waste Recycling",
-        "Specialized & Custom Electronic Waste Recycling",
-        "ልዩና ብጁ Electronic Waste Recycling",
-        "ፍሉይን ዝተዳለወን Electronic Waste Recycling"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013359,
-      "parent_id": 3320,
-      "parent_code": "hazardous-waste-disposal",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-hazardous-waste-disposal",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3320/1013359/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Hazardous Waste Disposal",
-        "Kan Addaa fi Filatamaa Hazardous Waste Disposal",
-        "Specialized & Custom Hazardous Waste Disposal",
-        "ልዩና ብጁ Hazardous Waste Disposal",
-        "ፍሉይን ዝተዳለወን Hazardous Waste Disposal"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013360,
-      "parent_id": 3325,
-      "parent_code": "medical-waste-management",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-medical-waste-management",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3325/1013360/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Medical Waste Management",
-        "Kan Addaa fi Filatamaa Medical Waste Management",
-        "Specialized & Custom Medical Waste Management",
-        "ልዩና ብጁ Medical Waste Management",
-        "ፍሉይን ዝተዳለወን Medical Waste Management"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013361,
-      "parent_id": 3330,
-      "parent_code": "recycling-equipment-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-recycling-equipment-services",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3330/1013361/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Recycling Equipment",
-        "Kan Addaa fi Filatamaa Recycling Equipment & Services",
-        "Services",
-        "Specialized & Custom Recycling Equipment & Services",
-        "ልዩና ብጁ Recycling Equipment & Services",
-        "ፍሉይን ዝተዳለወን Recycling Equipment & Services"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013362,
-      "parent_id": 3340,
-      "parent_code": "waste-collection-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-waste-collection-services",
-      "names": {
-        "en": "Specialized Services",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3309/3340/1013362/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Waste Collection Services",
-        "Kan Addaa fi Filatamaa Waste Collection Services",
-        "Specialized & Custom Waste Collection Services",
-        "ልዩና ብጁ Waste Collection Services",
-        "ፍሉይን ዝተዳለወን Waste Collection Services"
-      ],
-      "redirects": []
+      "children": [
+        {
+          "id": 1503,
+          "slug": "utility-billing-services",
+          "names": {
+            "en": "Utility Billing Services",
+            "am": "የመገልገያ ክፍያ አገልግሎት",
+            "om": "Kaffaltii Tajaajila",
+            "ti": "ኣገልግሎት ክፍሊት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Receipt",
+          "aliases": [
+            "Payment Services",
+            "Utility Billing & Payment Services",
+            "ኣገልግሎት ክፍሊትን ክፍያን መገልገያ"
+          ],
+          "children": [
+            {
+              "id": 1504,
+              "slug": "electricity-billing",
+              "names": {
+                "en": "Electricity Billing",
+                "am": "ኤ ክ",
+                "om": "Kaffaltii Elektirikii",
+                "ti": "ክ ኤ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1505,
+              "slug": "gas-billing",
+              "names": {
+                "en": "Gas Billing",
+                "am": "ጋ ክ",
+                "om": "Kaffaltii Gaazii",
+                "ti": "ክ ጋ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1506,
+              "slug": "prepaid-utilities",
+              "names": {
+                "en": "Prepaid Utilities",
+                "am": "ቅ ክ",
+                "om": "Kaffaltii Duraa",
+                "ti": "ክ ቅ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1507,
+              "slug": "water-billing",
+              "names": {
+                "en": "Water Billing",
+                "am": "ማ ክ",
+                "om": "Kaffaltii Bishaanii",
+                "ti": "ክ ማ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013570,
+              "slug": "specialized-custom-utility-billing-payment-services",
+              "names": {
+                "en": "Specialized Services",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": false,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Utility Billing",
+                "Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                "Payment Services",
+                "Specialized & Custom Utility Billing & Payment Services",
+                "ልዩና ብጁ Utility Billing & Payment Services",
+                "ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+              ],
+              "children": [
+                {
+                  "id": 1028999,
+                  "slug": "premium-grade-certified-specialized-custom-utility-billing-payment-services-unit",
+                  "names": {
+                    "en": "Premium Grade Certified Specialized",
+                    "am": "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩ",
+                    "om": "Kan Qulqullina Olaanaa Kan Addaa",
+                    "ti": "ብሉጽ ዝተረጋገጸ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Kan Qulqullina Olaanaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Unit",
+                    "Premium Grade Certified Specialized & Custom Utility Billing & Payment Services Unit",
+                    "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
+                    "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029000,
+                  "slug": "heavy-duty-commercial-specialized-custom-utility-billing-payment-services-component",
+                  "names": {
+                    "en": "Heavy-Duty Commercial Specialized",
+                    "am": "ጠንካራ የንግድ ልዩ",
+                    "om": "Meeshaa Hojii Cimaa Kan Addaa",
+                    "ti": "ከቢድ ናይ ንግዲ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Heavy-Duty Commercial Specialized & Custom Utility Billing & Payment Services Component",
+                    "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Component",
+                    "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
+                    "ጠንካራ የንግድ ልዩና ብጁ Utility Billing & Payment Services መለዋወጫ"
+                  ]
+                },
+                {
+                  "id": 1029001,
+                  "slug": "eco-friendly-energy-saving-specialized-custom-utility-billing-payment-services-model",
+                  "names": {
+                    "en": "Eco-Friendly Energy-Saving Specialized",
+                    "am": "ኃይል ቆጣቢ",
+                    "om": "Qusataa Humnaa Kan Addaa",
+                    "ti": "ሓይሊ ዝቑጥብ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Eco-Friendly Energy-Saving Specialized & Custom Utility Billing & Payment Services Model",
+                    "Payment Services Model",
+                    "Qusataa Humnaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
+                    "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029002,
+                  "slug": "standard-industrial-specialized-custom-utility-billing-payment-services-assembly",
+                  "names": {
+                    "en": "Standard Industrial Specialized",
+                    "am": "መደበኛ የኢንዱስትሪ ልዩ",
+                    "om": "Asambilii Indaastirii Kan Addaa",
+                    "ti": "ስሩዕ ናይ ኢንዱስትሪ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Asambilii Indaastirii Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Custom Utility Billing",
+                    "Payment Services Assembly",
+                    "Standard Industrial Specialized & Custom Utility Billing & Payment Services Assembly",
+                    "መደበኛ የኢንዱስትሪ ልዩና ብጁ Utility Billing & Payment Services ስብስብ",
+                    "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029003,
+                  "slug": "compact-portable-specialized-custom-utility-billing-payment-services-system",
+                  "names": {
+                    "en": "Compact Portable Specialized",
+                    "am": "ቀላል",
+                    "om": "Sirna Salphaa",
+                    "ti": "ተንቀሳቓሲ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Compact Portable Specialized & Custom Utility Billing & Payment Services System",
+                    "Custom Utility Billing",
+                    "Payment Services System",
+                    "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Utility Billing & Payment Services ስርዓት",
+                    "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029004,
+                  "slug": "digital-automated-specialized-custom-utility-billing-payment-services-module",
+                  "names": {
+                    "en": "Digital Automated Specialized",
+                    "am": "ዲጂታል አውቶሜትድ ልዩ",
+                    "om": "Moojiyulii Dijitaalaa Kan Addaa",
+                    "ti": "ዲጂታል ኣውቶሜትድ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Digital Automated Specialized & Custom Utility Billing & Payment Services Module",
+                    "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Module",
+                    "ዲጂታል አውቶሜትድ ልዩና ብጁ Utility Billing & Payment Services ሞጁል",
+                    "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029005,
+                  "slug": "high-capacity-multi-function-specialized-custom-utility-billing-payment-services-device",
+                  "names": {
+                    "en": "High-Capacity Multi-Function Specialized",
+                    "am": "ከፍተኛ አቅም ያለው ሁለገብ ልዩ",
+                    "om": "Meeshaa Dandeettii Guddaa Kan Addaa",
+                    "ti": "ዓብዪ ዓቕሚ ዘለዎ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "High-Capacity Multi-Function Specialized & Custom Utility Billing & Payment Services Device",
+                    "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Device",
+                    "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Utility Billing & Payment Services",
+                    "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029006,
+                  "slug": "reinforced-weatherproof-specialized-custom-utility-billing-payment-services-fixture",
+                  "names": {
+                    "en": "Reinforced Weatherproof Specialized",
+                    "am": "አየር የማይበግረው የተጠናከረ ልዩ",
+                    "om": "Kan Qilleensa Dandamatu Kan Addaa",
+                    "ti": "ንኵነታት ኣየር ዝጻወር ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Kan Qilleensa Dandamatu Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Fixture",
+                    "Reinforced Weatherproof Specialized & Custom Utility Billing & Payment Services Fixture",
+                    "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
+                    "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029007,
+                  "slug": "precision-engineered-specialized-custom-utility-billing-payment-services-hardware",
+                  "names": {
+                    "en": "Precision Engineered Specialized",
+                    "am": "በትክክለኛነት የተሰራ ልዩ",
+                    "om": "Haardiweerii Qulqullinaa Kan Addaa",
+                    "ti": "ብልክዕ ዝተሰርሐ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Haardiweerii Qulqullinaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Hardware",
+                    "Precision Engineered Specialized & Custom Utility Billing & Payment Services Hardware",
+                    "በትክክለኛነት የተሰራ ልዩና ብጁ Utility Billing & Payment Services ሃርድዌር",
+                    "ብልክዕ ዝተሰርሐ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029008,
+                  "slug": "custom-fabricated-specialized-custom-utility-billing-payment-services-pack",
+                  "names": {
+                    "en": "Custom Fabricated Specialized",
+                    "am": "ብጁ የተዘጋጀ የልዩ",
+                    "om": "Paakii Addaa Kan Addaa",
+                    "ti": "ብፍሉይ ዝተዳለወ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Fabricated Specialized & Custom Utility Billing & Payment Services Pack",
+                    "Custom Utility Billing",
+                    "Paakii Addaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Pack",
+                    "ብጁ የተዘጋጀ የልዩና ብጁ Utility Billing & Payment Services ጥቅል",
+                    "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029009,
+                  "slug": "universal-compatible-specialized-custom-utility-billing-payment-services-kit",
+                  "names": {
+                    "en": "Universal Compatible Specialized",
+                    "am": "ሁለንተናዊ የሚስማማ የልዩ",
+                    "om": "Kiitii Waliigalaa Kan Addaa",
+                    "ti": "ንኹሉ ዝሰማማዕ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Kiitii Waliigalaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Kit",
+                    "Universal Compatible Specialized & Custom Utility Billing & Payment Services Kit",
+                    "ሁለንተናዊ የሚስማማ የልዩና ብጁ Utility Billing & Payment Services ኪት",
+                    "ንኹሉ ዝሰማማዕ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029010,
+                  "slug": "professional-grade-specialized-custom-utility-billing-payment-services-tooling",
+                  "names": {
+                    "en": "Professional Grade Specialized",
+                    "am": "ሙያዊ ደረጃ ያለው የልዩ",
+                    "om": "Meeshaa Ogummaa Kan Addaa",
+                    "ti": "ሞያዊ ደረጃ ዘለዎ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Meeshaa Ogummaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Tooling",
+                    "Professional Grade Specialized & Custom Utility Billing & Payment Services Tooling",
+                    "ሙያዊ ደረጃ ያለው የልዩና ብጁ Utility Billing & Payment Services መሣሪያ",
+                    "ሞያዊ ደረጃ ዘለዎ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029011,
+                  "slug": "specialized-laboratory-specialized-custom-utility-billing-payment-services-tester",
+                  "names": {
+                    "en": "Specialized Laboratory Specialized",
+                    "am": "ልዩ የላቦራቶሪ ልዩ",
+                    "om": "Meeshaa Qorannoo Kan Addaa",
+                    "ti": "ናይ ላቦራቶሪ መመርመሪ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Meeshaa Qorannoo Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Tester",
+                    "Specialized Laboratory Specialized & Custom Utility Billing & Payment Services Tester",
+                    "ልዩ የላቦራቶሪ ልዩና ብጁ Utility Billing & Payment Services መመርመሪያ",
+                    "ናይ ላቦራቶሪ መመርመሪ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029012,
+                  "slug": "high-speed-synchronized-specialized-custom-utility-billing-payment-services-unit",
+                  "names": {
+                    "en": "High-Speed Synchronized Specialized",
+                    "am": "ከፍተኛ ፍጥነት ያለው ልዩ",
+                    "om": "Yuunitii Saffisa Ol'aanaa Kan Addaa",
+                    "ti": "ልዑል ቅልጣፈ ዘለዎ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "High-Speed Synchronized Specialized & Custom Utility Billing & Payment Services Unit",
+                    "Payment Services Unit",
+                    "Yuunitii Saffisa Ol'aanaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "ልዑል ቅልጣፈ ዘለዎ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
+                    "ከፍተኛ ፍጥነት ያለው ልዩና ብጁ Utility Billing & Payment Services ክፍል"
+                  ]
+                },
+                {
+                  "id": 1029013,
+                  "slug": "stainless-steel-corrosion-resistant-specialized-custom-utility-billing-payment-services",
+                  "names": {
+                    "en": "Stainless Steel Corrosion-Resistant Specialized Services",
+                    "am": "ከማይዝግ ብረት የተሰራ ልዩ",
+                    "om": "Sibila Hin Xuraofne Kan Addaa",
+                    "ti": "ዘይመጽእ ሓጺ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Payment Services",
+                    "Sibila Hin Xuraofne Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Stainless Steel Corrosion-Resistant Specialized & Custom Utility Billing & Payment Services",
+                    "ከማይዝግ ብረት የተሰራ ልዩና ብጁ Utility Billing & Payment Services",
+                    "ዘይመጽእ ሓጺን ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029014,
+                  "slug": "thermal-insulated-specialized-custom-utility-billing-payment-services-panel",
+                  "names": {
+                    "en": "Thermal Insulated Specialized",
+                    "am": "ሙቀት መከላከያ ያለው የልዩ",
+                    "om": "Paanaalii Ho'a Ittisu Kan Addaa",
+                    "ti": "ሙቐት መከላኸሊ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Paanaalii Ho'a Ittisu Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Panel",
+                    "Thermal Insulated Specialized & Custom Utility Billing & Payment Services Panel",
+                    "ሙቀት መከላከያ ያለው የልዩና ብጁ Utility Billing & Payment Services ፓነል",
+                    "ሙቐት መከላኸሊ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029015,
+                  "slug": "wireless-smart-integrated-specialized-custom-utility-billing-payment-services",
+                  "names": {
+                    "en": "Wireless Smart Integrated Specialized Services",
+                    "am": "ሽቦ አልባ ዘመናዊ የተቀናጀ ልዩ",
+                    "om": "Kan Qunnamtii Shiboo Hin Qabne Kan Addaa",
+                    "ti": "ዘይብሉ ሽቦ ዘመናዊ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Kan Qunnamtii Shiboo Hin Qabne Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services",
+                    "Wireless Smart Integrated Specialized & Custom Utility Billing & Payment Services",
+                    "ሽቦ አልባ ዘመናዊ የተቀናጀ ልዩና ብጁ Utility Billing & Payment Services",
+                    "ዘይብሉ ሽቦ ዘመናዊ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029016,
+                  "slug": "heavy-mechanical-calibration-specialized-custom-utility-billing-payment-services",
+                  "names": {
+                    "en": "Heavy Mechanical Calibration Specialized Services",
+                    "am": "ከባድ መካኒካል ማስተካከያ ልዩ",
+                    "om": "Sirreeffama Mekaaniikaa Kan Addaa",
+                    "ti": "ናይ መካኒካል ምዕራይ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Heavy Mechanical Calibration Specialized & Custom Utility Billing & Payment Services",
+                    "Payment Services",
+                    "Sirreeffama Mekaaniikaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "ናይ መካኒካል ምዕራይ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
+                    "ከባድ መካኒካል ማስተካከያ ልዩና ብጁ Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029017,
+                  "slug": "ergonomic-safety-specialized-custom-utility-billing-payment-services-gear",
+                  "names": {
+                    "en": "Ergonomic Safety Specialized Gear",
+                    "am": "ምቹ",
+                    "om": "Meeshaa Eegumsaa Mijaawaa Kan Addaa",
+                    "ti": "ምቹእ ናይ ድሕንነት ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Utility Billing",
+                    "Ergonomic Safety Specialized & Custom Utility Billing & Payment Services Gear",
+                    "Meeshaa Eegumsaa Mijaawaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Payment Services Gear",
+                    "ምቹና ደህንነቱ የተጠበቀ ልዩና ብጁ Utility Billing & Payment Services",
+                    "ምቹእ ናይ ድሕንነት ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                },
+                {
+                  "id": 1029018,
+                  "slug": "modular-expandable-specialized-custom-utility-billing-payment-services-station",
+                  "names": {
+                    "en": "Modular Expandable Specialized",
+                    "am": "ተገጣጣሚ",
+                    "om": "Buufata Babal'ifamu Kan Addaa",
+                    "ti": "ክሰፍሕ ዝኽእል ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Buufata Babal'ifamu Kan Addaa fi Filatamaa Utility Billing & Payment Services",
+                    "Custom Utility Billing",
+                    "Modular Expandable Specialized & Custom Utility Billing & Payment Services Station",
+                    "Payment Services Station",
+                    "ተገጣጣሚና የሚሰፋ የልዩና ብጁ Utility Billing & Payment Services ጣቢያ",
+                    "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3310,
+          "slug": "compost-organic-waste",
+          "names": {
+            "en": "Compost",
+            "am": "የኮምፖስት",
+            "om": "Compost",
+            "ti": "ምስራዕ ኮምፖስት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Recycle",
+          "aliases": [
+            "Compost & Organic Waste Processing",
+            "Compost fi Qulqullina",
+            "Organic Waste Processing",
+            "ምስራዕ ኮምፖስትን ኦርጋኒክን",
+            "የኮምፖስትና ኦርጋኒክ ቆሻሻ አያያዥ"
+          ],
+          "children": [
+            {
+              "id": 3311,
+              "slug": "agricultural-compost",
+              "names": {
+                "en": "Agricultural Compost",
+                "am": "ሕ ኮ",
+                "om": "Composting Qonnaa",
+                "ti": "ኮ ሕ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3312,
+              "slug": "food-waste-compost",
+              "names": {
+                "en": "Food Waste Composting",
+                "am": "ምግ ኮ",
+                "om": "Composting Nyaataa",
+                "ti": "ኮ ምግ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3313,
+              "slug": "municipal-compost",
+              "names": {
+                "en": "Municipal Compost",
+                "am": "ከ ኮ",
+                "om": "Composting Magaalaa",
+                "ti": "ኮ ከ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3314,
+              "slug": "vermicompost-svc",
+              "names": {
+                "en": "Vermicompost Service",
+                "am": "ቨ ኮ",
+                "om": "Vermicompost",
+                "ti": "ኮ ቨ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013357,
+              "slug": "specialized-custom-compost-organic-waste-processing",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Compost",
+                "Kan Addaa fi Filatamaa Compost & Organic Waste Processing",
+                "Organic Waste Processing",
+                "Specialized & Custom Compost & Organic Waste Processing",
+                "ልዩና ብጁ Compost & Organic Waste Processing",
+                "ፍሉይን ዝተዳለወን Compost & Organic Waste Processing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3315,
+          "slug": "electronic-waste-recycling",
+          "names": {
+            "en": "Electronic Waste Recycling",
+            "am": "ኤሌክትሮኒክስ ቆሻሻ ማዳን",
+            "om": "Recycling Elektirooniksii",
+            "ti": "ምዳን ቆሻሻ ኤሌክትሮኒክስ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Recycle",
+          "children": [
+            {
+              "id": 3316,
+              "slug": "appliance-recycling",
+              "names": {
+                "en": "Appliance Recycling",
+                "am": "ሰ ዲ",
+                "om": "Dabeessuu Meeshaalee",
+                "ti": "ዲ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3317,
+              "slug": "battery-recycling",
+              "names": {
+                "en": "Battery Recycling",
+                "am": "ባ ዲ",
+                "om": "Dabeessuu Baatirii",
+                "ti": "ዲ ባ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3318,
+              "slug": "computer-recycling",
+              "names": {
+                "en": "Computer Recycling",
+                "am": "ፒ ዲ",
+                "om": "Dabeessuu Kompiyuutaraa",
+                "ti": "ዲ ፒ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3319,
+              "slug": "mobile-recycling",
+              "names": {
+                "en": "Mobile Recycling",
+                "am": "ሞ ዲ",
+                "om": "Dabeessuu Moobaayilii",
+                "ti": "ዲ ሞ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013358,
+              "slug": "specialized-custom-electronic-waste-recycling",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Electronic Waste Recycling",
+                "Kan Addaa fi Filatamaa Electronic Waste Recycling",
+                "Specialized & Custom Electronic Waste Recycling",
+                "ልዩና ብጁ Electronic Waste Recycling",
+                "ፍሉይን ዝተዳለወን Electronic Waste Recycling"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3320,
+          "slug": "hazardous-waste-disposal",
+          "names": {
+            "en": "Hazardous Waste Disposal",
+            "am": "የአደገኛ ቆሻሻ አስወገድ",
+            "om": "Balleessuu Qulqullina Balaa",
+            "ti": "ምእካብ ቆሻሻ ኣደጋ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "AlertTriangle",
+          "children": [
+            {
+              "id": 3321,
+              "slug": "chemical-waste",
+              "names": {
+                "en": "Chemical Waste",
+                "am": "ኬ ምፋ",
+                "om": "Baasuu Keemikaalaa",
+                "ti": "ምፋ ኬ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3322,
+              "slug": "electronic-waste-dis",
+              "names": {
+                "en": "Electronic Waste",
+                "am": "ኤ ምፋ",
+                "om": "Baasuu Elektirooniksii",
+                "ti": "ምፋ ኤ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3323,
+              "slug": "industrial-hazardous",
+              "names": {
+                "en": "Industrial Hazardous",
+                "am": "ኢ ምፋ",
+                "om": "Baasuu Qulqullina Industirii",
+                "ti": "ምፋ ኢ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3324,
+              "slug": "medical-hazardous",
+              "names": {
+                "en": "Medical Hazardous Waste",
+                "am": "ሕ ምፋ",
+                "om": "Baasuu Qulqullina Fayyaa",
+                "ti": "ምፋ ሕ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013359,
+              "slug": "specialized-custom-hazardous-waste-disposal",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Hazardous Waste Disposal",
+                "Kan Addaa fi Filatamaa Hazardous Waste Disposal",
+                "Specialized & Custom Hazardous Waste Disposal",
+                "ልዩና ብጁ Hazardous Waste Disposal",
+                "ፍሉይን ዝተዳለወን Hazardous Waste Disposal"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3325,
+          "slug": "medical-waste-management",
+          "names": {
+            "en": "Medical Waste Management",
+            "am": "የህክምና ቆሻሻ አስተዳደር",
+            "om": "Bulchiinsa Qulqullina Fayyaa",
+            "ti": "ኣስተዳደር ቆሻሻ ሕክምና"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Trash2",
+          "children": [
+            {
+              "id": 3326,
+              "slug": "medical-containers",
+              "names": {
+                "en": "Medical Containers",
+                "am": "ሕ ሳ",
+                "om": "Sandaqa Fayyaa",
+                "ti": "ሳ ሕ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3327,
+              "slug": "pathological-disposal",
+              "names": {
+                "en": "Pathological Disposal",
+                "am": "ፓ ምፋ",
+                "om": "Baasuu Patooloojii",
+                "ti": "ምፋ ፓ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3328,
+              "slug": "pharmaceutical-disposal",
+              "names": {
+                "en": "Pharmaceutical Disposal",
+                "am": "ፋ ምፋ",
+                "om": "Baasuu Farmaasiitii",
+                "ti": "ምፋ ፋ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3329,
+              "slug": "sharps-management",
+              "names": {
+                "en": "Sharps Management",
+                "am": "የሕክምና ስለታማ ቆሻሻ አያያዝ",
+                "om": "Bulchiinsa Meeshaa Qaxxee",
+                "ti": "ኣተሓሕዛ በሊሕ ቆሻሻ ሕክምና"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013360,
+              "slug": "specialized-custom-medical-waste-management",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Medical Waste Management",
+                "Kan Addaa fi Filatamaa Medical Waste Management",
+                "Specialized & Custom Medical Waste Management",
+                "ልዩና ብጁ Medical Waste Management",
+                "ፍሉይን ዝተዳለወን Medical Waste Management"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3330,
+          "slug": "recycling-equipment-services",
+          "names": {
+            "en": "Recycling Equipment",
+            "am": "የእንደገ",
+            "om": "Meeshaalee",
+            "ti": "ናይ እንዳግም ምጥቃም ኣቑሑ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Recycle",
+          "aliases": [
+            "Meeshaalee fi Tajaajila Dhiyeessituu",
+            "Recycling Equipment & Services",
+            "Services",
+            "ናይ እንዳግም ምጥቃም ኣቑሑን ኣገልግሎትን",
+            "የእንደገና ጥቅም ማዋል መሳሪያዎችና አገልግሎት"
+          ],
+          "children": [
+            {
+              "id": 3331,
+              "slug": "glass-recycling",
+              "names": {
+                "en": "Glass Recycling",
+                "am": "የመስታወት እንደገና ጥቅም",
+                "om": "Dabeessuu Gilaasiitii",
+                "ti": "ምድጋም ብርሌ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3332,
+              "slug": "metal-recycling",
+              "names": {
+                "en": "Metal Recycling",
+                "am": "የብረት እንደገና ጥቅም",
+                "om": "Dabeessuu Metaalii",
+                "ti": "ምድጋም ብረት"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3333,
+              "slug": "paper-recycling",
+              "names": {
+                "en": "Paper Recycling",
+                "am": "የወረቀት እንደገና ጥቅም",
+                "om": "Dabeessuu Waraqaa",
+                "ti": "ምድጋም ወረቐት"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3334,
+              "slug": "plastic-recycling-svc",
+              "names": {
+                "en": "Plastic Recycling",
+                "am": "የፕላስቲክ እንደገና ጥቅም",
+                "om": "Dabeessuu Plastiikii",
+                "ti": "ምድጋም ፕላስቲክ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013361,
+              "slug": "specialized-custom-recycling-equipment-services",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Recycling Equipment",
+                "Kan Addaa fi Filatamaa Recycling Equipment & Services",
+                "Services",
+                "Specialized & Custom Recycling Equipment & Services",
+                "ልዩና ብጁ Recycling Equipment & Services",
+                "ፍሉይን ዝተዳለወን Recycling Equipment & Services"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3335,
+          "slug": "resource-recovery-services",
+          "names": {
+            "en": "Resource Recovery Services",
+            "am": "የሀብት መልስ አገልግሎት",
+            "om": "Deebi'aa Qabeenya",
+            "ti": "ኣገልግሎት ምልሓው �ሀብት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Recycle",
+          "children": [
+            {
+              "id": 3336,
+              "slug": "energy-recovery",
+              "names": {
+                "en": "Energy Recovery",
+                "am": "ጸ ሰ",
+                "om": "Deebi'uu Annisa",
+                "ti": "ሰ ጸ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3337,
+              "slug": "material-recovery",
+              "names": {
+                "en": "Material Recovery",
+                "am": "ቁ ሰ",
+                "om": "Deebi'uu Galteewwan",
+                "ti": "ሰ ቁ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3338,
+              "slug": "scrap-metal",
+              "names": {
+                "en": "Scrap Metal",
+                "am": "ሰ ሸ",
+                "om": "Deebi'uu Metaalii",
+                "ti": "ሸ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3339,
+              "slug": "upcycling",
+              "names": {
+                "en": "Upcycling",
+                "am": "ዕቃዎችን አሻሽሎ እንደገና መጠቀም",
+                "om": "Dabaltuu Dabeessuu",
+                "ti": "ኣመሓይሽካ ዳግማይ ምጥቃም"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013147,
+              "slug": "specialized-custom-resource-recovery-services",
+              "names": {
+                "en": "Specialized Services",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Resource Recovery Services",
+                "Kan Addaa fi Filatamaa Resource Recovery Services",
+                "Specialized & Custom Resource Recovery Services",
+                "ልዩና ብጁ Resource Recovery Services",
+                "ፍሉይን ዝተዳለወን Resource Recovery Services"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3340,
+          "slug": "waste-collection-services",
+          "names": {
+            "en": "Waste Collection Services",
+            "am": "የቆሻሻ መሰብ አገልግሎት",
+            "om": "Tajaajila Qulqullinaa",
+            "ti": "ኣገልግሎት ምልማዕ ቆሻሻ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Trash2",
+          "children": [
+            {
+              "id": 3341,
+              "slug": "commercial-collection",
+              "names": {
+                "en": "Commercial Collection",
+                "am": "ን ሰ",
+                "om": "Funaacha Qulqullina Daldalaa",
+                "ti": "ሰ ን"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3342,
+              "slug": "household-collection",
+              "names": {
+                "en": "Household Collection",
+                "am": "ቤ ሰ",
+                "om": "Funaacha Qulqullina Mana",
+                "ti": "ሰ ቤ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3343,
+              "slug": "industrial-collection",
+              "names": {
+                "en": "Industrial Collection",
+                "am": "ኢ ሰ",
+                "om": "Funaacha Qulqullina Industirii",
+                "ti": "ሰ ኢ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3344,
+              "slug": "medical-waste-collection",
+              "names": {
+                "en": "Medical Waste Collection",
+                "am": "ሕ ሰ",
+                "om": "Funaacha Qulqullina Fayyaa",
+                "ti": "ሰ ሕ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013362,
+              "slug": "specialized-custom-waste-collection-services",
+              "names": {
+                "en": "Specialized Services",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Waste Collection Services",
+                "Kan Addaa fi Filatamaa Waste Collection Services",
+                "Specialized & Custom Waste Collection Services",
+                "ልዩና ብጁ Waste Collection Services",
+                "ፍሉይን ዝተዳለወን Waste Collection Services"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3345,
+          "slug": "waste-processing-treatment",
+          "names": {
+            "en": "Waste Processing",
+            "am": "የቆሻሻ አያያዝ",
+            "om": "Qopheessituu Qulqullinaa",
+            "ti": "ምስራዕ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Trash2",
+          "aliases": [
+            "Treatment",
+            "Waste Processing & Treatment",
+            "ምስራዕን ምክልኻስን ቆሻሻ",
+            "የቆሻሻ አያያዝና አያያዝ"
+          ],
+          "children": [
+            {
+              "id": 3346,
+              "slug": "composting-treatment",
+              "names": {
+                "en": "Composting Treatment",
+                "am": "ኮ ምር",
+                "om": "Composting",
+                "ti": "ምር ኮ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3347,
+              "slug": "incineration",
+              "names": {
+                "en": "Incineration",
+                "am": "ት ምር",
+                "om": "Ibidda Qulqullina",
+                "ti": "ምር ት"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3348,
+              "slug": "sorting-treatment",
+              "names": {
+                "en": "Sorting",
+                "am": "ሰ ምር",
+                "om": "Saruu",
+                "ti": "ምር ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0,
+              "aliases": [
+                "Saruu fi Yaalii",
+                "Sorting & Treatment",
+                "Treatment"
+              ]
+            },
+            {
+              "id": 3349,
+              "slug": "waste-to-energy",
+              "names": {
+                "en": "Waste-to-Energy",
+                "am": "ቆ ጸ",
+                "om": "Annisa Qulqullina",
+                "ti": "ጸ ቆ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013148,
+              "slug": "specialized-custom-waste-processing-treatment",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Waste Processing",
+                "Kan Addaa fi Filatamaa Waste Processing & Treatment",
+                "Specialized & Custom Waste Processing & Treatment",
+                "Treatment",
+                "ልዩና ብጁ Waste Processing & Treatment",
+                "ፍሉይን ዝተዳለወን Waste Processing & Treatment"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3350,
+          "slug": "water-sanitation",
+          "names": {
+            "en": "Water",
+            "am": "ውሃ",
+            "om": "Bishaan",
+            "ti": "ማይ"
+          },
+          "is_leaf": false,
+          "display_order": 41,
+          "description": "Water treatment, purification, sanitation, wastewater management, and water supply.",
+          "icon": "Droplets",
+          "aliases": [
+            "Bishaan fi Qulqullina",
+            "Sanitation",
+            "Water & Sanitation",
+            "ማይን ጽናሕን",
+            "ውሃና ጽንፈት"
+          ],
+          "children": [
+            {
+              "id": 3351,
+              "slug": "borehole-drilling-services",
+              "names": {
+                "en": "Borehole Services",
+                "am": "የጉድጓድ",
+                "om": "Qoduu Bishaanii",
+                "ti": "ኣገልግሎት መቕደድ ቦርሆል"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Drill",
+              "aliases": [
+                "Borehole & Well Drilling Services",
+                "Well Drilling Services",
+                "የጉድጓድና ቦርሆል መቅደድ"
+              ],
+              "children": [
+                {
+                  "id": 3352,
+                  "slug": "borehole-rehabilitation",
+                  "names": {
+                    "en": "Borehole Rehabilitation",
+                    "am": "ቦ ሳ",
+                    "om": "Haaromsa Boora",
+                    "ti": "ሳ ቦ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3353,
+                  "slug": "borehole-testing",
+                  "names": {
+                    "en": "Borehole Testing",
+                    "am": "ቦ ምር",
+                    "om": "Qorannoo Boora",
+                    "ti": "ምር ቦ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3354,
+                  "slug": "pump-installation",
+                  "names": {
+                    "en": "Pump Installation",
+                    "am": "ፓ ምምካ",
+                    "om": "Dhabbii Pampii",
+                    "ti": "ምምካ ፓ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3355,
+                  "slug": "water-well-drilling",
+                  "names": {
+                    "en": "Water Well Drilling",
+                    "am": "ቦ ስ",
+                    "om": "Qoduu Boora",
+                    "ti": "ስ ቦ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013363,
+                  "slug": "specialized-custom-borehole-well-drilling-services",
+                  "names": {
+                    "en": "Specialized Services",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Borehole",
+                    "Kan Addaa fi Filatamaa Borehole & Well Drilling Services",
+                    "Specialized & Custom Borehole & Well Drilling Services",
+                    "Well Drilling Services",
+                    "ልዩና ብጁ Borehole & Well Drilling Services",
+                    "ፍሉይን ዝተዳለወን Borehole & Well Drilling Services"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3356,
+              "slug": "rainwater-harvesting-services",
+              "names": {
+                "en": "Rainwater Harvesting Services",
+                "am": "የዝና ውሃ ስብሰባ",
+                "om": "Tajaajila Qabannaa Roobaa",
+                "ti": "ኣገልግሎት ምልካዕ ማይ ዝና"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Droplets",
+              "children": [
+                {
+                  "id": 3357,
+                  "slug": "rainwater-collection",
+                  "names": {
+                    "en": "Rainwater Collection Systems",
+                    "am": "ዝ ሰ",
+                    "om": "Sistimii Qabannaa Roobaa",
+                    "ti": "ሰ ዝ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3358,
+                  "slug": "rainwater-treatment",
+                  "names": {
+                    "en": "Rainwater Treatment",
+                    "am": "ዝ ስ",
+                    "om": "Yaalii Bishaan Roobaa",
+                    "ti": "ስ ዝ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3359,
+                  "slug": "roof-catchment",
+                  "names": {
+                    "en": "Roof Catchment",
+                    "am": "ጣ ሰ",
+                    "om": "Qabannaa Rafa",
+                    "ti": "ሰ ጣ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3360,
+                  "slug": "storage-tanks",
+                  "names": {
+                    "en": "Storage Tanks",
+                    "am": "ታ ሰ",
+                    "om": "Tankii Kuusaa",
+                    "ti": "ሰ ታ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013149,
+                  "slug": "specialized-custom-rainwater-harvesting-services",
+                  "names": {
+                    "en": "Specialized Services",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Rainwater Harvesting Services",
+                    "Kan Addaa fi Filatamaa Rainwater Harvesting Services",
+                    "Specialized & Custom Rainwater Harvesting Services",
+                    "ልዩና ብጁ Rainwater Harvesting Services",
+                    "ፍሉይን ዝተዳለወን Rainwater Harvesting Services"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3361,
+              "slug": "sanitation-supplies-equipment",
+              "names": {
+                "en": "Sanitation Supplies",
+                "am": "የጽንፈት እቃዎች",
+                "om": "Meeshaalee Qulqullinaa",
+                "ti": "ናይ ጽናሕ ኣቑሑ"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Droplets",
+              "aliases": [
+                "Equipment",
+                "Sanitation Supplies & Equipment",
+                "ናይ ጽናሕ ኣቑሑን መሳርሒታትን",
+                "የጽንፈት እቃዎችና መሳሪያዎች"
+              ],
+              "children": [
+                {
+                  "id": 3362,
+                  "slug": "handwashing-stations",
+                  "names": {
+                    "en": "Handwashing Stations",
+                    "am": "ሸ ስ",
+                    "om": "Stashionii Dhiqaa Harka",
+                    "ti": "ስ ሸ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3363,
+                  "slug": "hygiene-kits",
+                  "names": {
+                    "en": "Hygiene Kits",
+                    "am": "ጽ ስ",
+                    "om": "Kitii Qulqullina",
+                    "ti": "ስ ጽ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3364,
+                  "slug": "latrines",
+                  "names": {
+                    "en": "Latrines",
+                    "am": "መጸዳጃ ቤቶች",
+                    "om": "Dhoqqee Finca'ii",
+                    "ti": "ሽቓቓት"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3365,
+                  "slug": "toilets",
+                  "names": {
+                    "en": "Toilets",
+                    "am": "ሽ ስ",
+                    "om": "Mana Fincaa'ii",
+                    "ti": "ስ ሽ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013364,
+                  "slug": "specialized-custom-sanitation-supplies-equipment",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Sanitation Supplies",
+                    "Equipment",
+                    "Kan Addaa fi Filatamaa Sanitation Supplies & Equipment",
+                    "Specialized & Custom Sanitation Supplies & Equipment",
+                    "ልዩና ብጁ Sanitation Supplies & Equipment",
+                    "ፍሉይን ዝተዳለወን Sanitation Supplies & Equipment"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3366,
+              "slug": "smart-water-meters",
+              "names": {
+                "en": "Smart Water Meters",
+                "am": "ስማርት የውሃ ሜትሮች",
+                "om": "Meeerii Bishaanii Ismaartii",
+                "ti": "ስማርት ሜትሮ ማይ"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Gauge",
+              "children": [
+                {
+                  "id": 3367,
+                  "slug": "iot-water-meters",
+                  "names": {
+                    "en": "IoT Water Meters",
+                    "am": "ዮ ሜ",
+                    "om": "Miitaraa IoT",
+                    "ti": "ሜ ዮ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3368,
+                  "slug": "leak-detection",
+                  "names": {
+                    "en": "Leak Detection",
+                    "am": "ሰ ሜ",
+                    "om": "Argachuu Dhangala'aa",
+                    "ti": "ሜ ሰ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3369,
+                  "slug": "meter-reading",
+                  "names": {
+                    "en": "Meter Reading Services",
+                    "am": "ምላ ሜ",
+                    "om": "Dubbisuu Miitaraa",
+                    "ti": "ሜ ምላ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3370,
+                  "slug": "prepaid-water-meters",
+                  "names": {
+                    "en": "Prepaid Water Meters",
+                    "am": "ቅ ሜ",
+                    "om": "Miitaraa Bishaanii Kaffalame",
+                    "ti": "ሜ ቅ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013365,
+                  "slug": "specialized-custom-smart-water-meters",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Smart Water Meters",
+                    "Kan Addaa fi Filatamaa Smart Water Meters",
+                    "Specialized & Custom Smart Water Meters",
+                    "ልዩና ብጁ Smart Water Meters",
+                    "ፍሉይን ዝተዳለወን Smart Water Meters"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3371,
+              "slug": "wastewater-treatment",
+              "names": {
+                "en": "Wastewater Treatment",
+                "am": "የመፍሰስ ውሃ አያያዝ",
+                "om": "Bishaan Bittaa",
+                "ti": "ምስራዕ ኣፍሳስ ማይ"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Droplets",
+              "children": [
+                {
+                  "id": 3372,
+                  "slug": "biodigestion",
+                  "names": {
+                    "en": "Biodigestion",
+                    "am": "ባ ስ",
+                    "om": "Bayoo-Finca'ii",
+                    "ti": "ስ ባ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3373,
+                  "slug": "constructed-wetlands",
+                  "names": {
+                    "en": "Constructed Wetlands",
+                    "am": "ሰው ሠራሽ ረግረግ ማጣሪያ",
+                    "om": "Hariiroo Ijaarsa",
+                    "ti": "ሰብ-ሰራሕ መጻረዪ ማይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3374,
+                  "slug": "industrial-effluent",
+                  "names": {
+                    "en": "Industrial Effluent",
+                    "am": "ኢ ስ",
+                    "om": "Finca'ii Industirii",
+                    "ti": "ስ ኢ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3375,
+                  "slug": "sewage-treatment",
+                  "names": {
+                    "en": "Sewage Treatment",
+                    "am": "ፍ ስ",
+                    "om": "Yaalii Finca'ii",
+                    "ti": "ስ ፍ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013366,
+                  "slug": "specialized-custom-wastewater-treatment",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Wastewater Treatment",
+                    "Kan Addaa fi Filatamaa Wastewater Treatment",
+                    "Specialized & Custom Wastewater Treatment",
+                    "ልዩና ብጁ Wastewater Treatment",
+                    "ፍሉይን ዝተዳለወን Wastewater Treatment"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3376,
+              "slug": "water-distribution-services",
+              "names": {
+                "en": "Piping",
+                "am": "የቦቴ ውሃ",
+                "om": "Raabsa Bishaan Boozarii",
+                "ti": "ስርጭት ቦቴ ማይ"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Network",
+              "aliases": [
+                "Bowsers",
+                "Distribution",
+                "Piping, Bowsers & Distribution",
+                "Raabsa Bishaan Boozarii fi Ujummoo",
+                "ስርጭት ቦቴ ማይን ሻምብቆታትን",
+                "የቦቴ ውሃና የቧንቧ ስርጭት"
+              ],
+              "children": [
+                {
+                  "id": 3377,
+                  "slug": "bottled-water-dist",
+                  "names": {
+                    "en": "Bottled Water Distribution",
+                    "am": "የታሸገ ውሃ ስርጭት",
+                    "om": "Raabsaa Bishaan Saamsame",
+                    "ti": "ምዝርጋሕ ዝተዓሸገ ማይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3378,
+                  "slug": "community-water-mgmt",
+                  "names": {
+                    "en": "Community Water Management",
+                    "am": "ም ስ",
+                    "om": "Bulchiinsa Bishaanii",
+                    "ti": "ስ ም"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3379,
+                  "slug": "water-kiosk",
+                  "names": {
+                    "en": "Water Kiosks",
+                    "am": "ኪ ስ",
+                    "om": "Kiiyooska Bishaanii",
+                    "ti": "ስ ኪ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3380,
+                  "slug": "water-trucking",
+                  "names": {
+                    "en": "Water Trucking",
+                    "am": "ት ስ",
+                    "om": "Geejjiba Bishaanii",
+                    "ti": "ስ ት"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013367,
+                  "slug": "specialized-custom-piping-bowsers-distribution",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Bowsers",
+                    "Custom Piping",
+                    "Distribution",
+                    "Kan Addaa fi Filatamaa Piping, Bowsers & Distribution",
+                    "Specialized & Custom Piping, Bowsers & Distribution",
+                    "ልዩና ብጁ Piping, Bowsers & Distribution",
+                    "ፍሉይን ዝተዳለወን Piping, Bowsers & Distribution"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3381,
+              "slug": "water-quality-testing",
+              "names": {
+                "en": "Microbiological",
+                "am": "የውሃ ንፅህና",
+                "om": "Qorannoo Qulqullina Bishaanii",
+                "ti": "መርመራ ጽሬት ማይ"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "FlaskConical",
+              "aliases": [
+                "Microbiological & Purity Testing",
+                "Purity Testing",
+                "መርመራ ጽሬት ማይን ላቦራቶሪን",
+                "የውሃ ንፅህናና የላቦራቶሪ ምርመራ"
+              ],
+              "children": [
+                {
+                  "id": 3382,
+                  "slug": "bacteria-testing",
+                  "names": {
+                    "en": "Bacteria Testing",
+                    "am": "ባ ምር",
+                    "om": "Qorannoo Baakteeriyaa",
+                    "ti": "ምር ባ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3383,
+                  "slug": "drinking-water-test",
+                  "names": {
+                    "en": "Drinking Water Test",
+                    "am": "ማ ምር",
+                    "om": "Qorannoo Bishaanii Dhugaatii",
+                    "ti": "ምር ማ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3384,
+                  "slug": "irrigation-water-test",
+                  "names": {
+                    "en": "Irrigation Water Test",
+                    "am": "ሰ ምር",
+                    "om": "Qorannoo Bishaanii Marree",
+                    "ti": "ምር ሰ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3385,
+                  "slug": "wastewater-analysis",
+                  "names": {
+                    "en": "Wastewater Analysis",
+                    "am": "ፍ ምር",
+                    "om": "Qorannoo Finca'ii",
+                    "ti": "ምር ፍ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013368,
+                  "slug": "specialized-custom-microbiological-purity-testing",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Microbiological",
+                    "Kan Addaa fi Filatamaa Microbiological & Purity Testing",
+                    "Purity Testing",
+                    "Specialized & Custom Microbiological & Purity Testing",
+                    "ልዩና ብጁ Microbiological & Purity Testing",
+                    "ፍሉይን ዝተዳለወን Microbiological & Purity Testing"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3386,
+              "slug": "water-supply-infrastructure",
+              "names": {
+                "en": "Boreholes",
+                "am": "ቦረሆል፣ ታንከሮች",
+                "om": "Boorii, Taankii",
+                "ti": "ዒላታት፣ ታንክታት"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Droplets",
+              "aliases": [
+                "Boorii, Taankii fi Dhaabbata Qulqulleessaa",
+                "Boreholes, Tanks & Treatment Plants",
+                "Tanks",
+                "Treatment Plants",
+                "ቦረሆል፣ ታንከሮችና የማጣሪያ ተቋማት",
+                "ዒላታት፣ ታንክታትን መጻረዪ ማይን"
+              ],
+              "children": [
+                {
+                  "id": 3387,
+                  "slug": "distribution-networks",
+                  "names": {
+                    "en": "Distribution Networks",
+                    "am": "ስ ስ",
+                    "om": "Neetwoorkii Raabsaa",
+                    "ti": "ስ ስ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3388,
+                  "slug": "piped-water",
+                  "names": {
+                    "en": "Piped Water Systems",
+                    "am": "ቧ ስ",
+                    "om": "Sistimii Paipii Bishaanii",
+                    "ti": "ስ ቧ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3389,
+                  "slug": "pumping-stations",
+                  "names": {
+                    "en": "Pumping Stations",
+                    "am": "ፓ ስ",
+                    "om": "Stashionii Pampii",
+                    "ti": "ስ ፓ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3390,
+                  "slug": "water-towers",
+                  "names": {
+                    "en": "Water Towers",
+                    "am": "ማ ስ",
+                    "om": "Taawara Bishaanii",
+                    "ti": "ስ ማ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013369,
+                  "slug": "specialized-custom-boreholes-tanks-treatment-plants",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Custom Boreholes",
+                    "Kan Addaa fi Filatamaa Boreholes, Tanks & Treatment Plants",
+                    "Specialized & Custom Boreholes, Tanks & Treatment Plants",
+                    "Tanks",
+                    "Treatment Plants",
+                    "ልዩና ብጁ Boreholes, Tanks & Treatment Plants",
+                    "ፍሉይን ዝተዳለወን Boreholes, Tanks & Treatment Plants"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3391,
+              "slug": "water-treatment-purification",
+              "names": {
+                "en": "Filters",
+                "am": "ማጣሪያዎች",
+                "om": "Fiiltara",
+                "ti": "መጻረዪታት"
+              },
+              "is_leaf": false,
+              "display_order": 0,
+              "icon": "Droplets",
+              "aliases": [
+                "Chemicals",
+                "Fiiltara fi Keemikaala Bishaan Qulqulleessu",
+                "Filters, Reverse Osmosis & Chemicals",
+                "Reverse Osmosis",
+                "መጻረዪታትን ከሚካላትን",
+                "ማጣሪያዎችና የውሃ ኬሚካሎች"
+              ],
+              "children": [
+                {
+                  "id": 3392,
+                  "slug": "chlorination",
+                  "names": {
+                    "en": "Chlorination",
+                    "am": "ክ ስ",
+                    "om": "Qulqullina Chlorin",
+                    "ti": "ስ ክ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3393,
+                  "slug": "filtration-systems",
+                  "names": {
+                    "en": "Filtration Systems",
+                    "am": "ሰ ስ",
+                    "om": "Sistimii Fiilatrashini",
+                    "ti": "ስ ሰ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3394,
+                  "slug": "reverse-osmosis",
+                  "names": {
+                    "en": "Reverse Osmosis",
+                    "am": "አ ስ",
+                    "om": "Osmosis Deebi'ee",
+                    "ti": "ስ አ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 3395,
+                  "slug": "uv-treatment",
+                  "names": {
+                    "en": "UV Treatment",
+                    "am": "ዩ ስ",
+                    "om": "Yaalii UV",
+                    "ti": "ስ ዩ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0
+                },
+                {
+                  "id": 1013459,
+                  "slug": "specialized-custom-filters-reverse-osmosis-chemicals",
+                  "names": {
+                    "en": "Specialized",
+                    "am": "ልዩ",
+                    "om": "Kan Addaa",
+                    "ti": "ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 999,
+                  "icon": "MoreHorizontal",
+                  "aliases": [
+                    "Chemicals",
+                    "Custom Filters",
+                    "Kan Addaa fi Filatamaa Filters, Reverse Osmosis & Chemicals",
+                    "Reverse Osmosis",
+                    "Specialized & Custom Filters, Reverse Osmosis & Chemicals",
+                    "ልዩና ብጁ Filters, Reverse Osmosis & Chemicals",
+                    "ፍሉይን ዝተዳለወን Filters, Reverse Osmosis & Chemicals"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 1013033,
+              "slug": "specialized-custom-water-sanitation",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Water",
+                "Kan Addaa fi Filatamaa Water & Sanitation",
+                "Sanitation",
+                "Specialized & Custom Water & Sanitation",
+                "ልዩና ብጁ Water & Sanitation",
+                "ፍሉይን ዝተዳለወን Water & Sanitation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1013034,
+          "slug": "specialized-custom-waste-management-recycling",
+          "names": {
+            "en": "Specialized",
+            "am": "ልዩ",
+            "om": "Kan Addaa",
+            "ti": "ፍሉይ"
+          },
+          "is_leaf": true,
+          "display_order": 999,
+          "icon": "MoreHorizontal",
+          "aliases": [
+            "Custom Waste Management",
+            "Kan Addaa fi Filatamaa Waste Management & Recycling",
+            "Recycling",
+            "Specialized & Custom Waste Management & Recycling",
+            "ልዩና ብጁ Waste Management & Recycling",
+            "ፍሉይን ዝተዳለወን Waste Management & Recycling"
+          ]
+        }
+      ]
     }
   ]
 }

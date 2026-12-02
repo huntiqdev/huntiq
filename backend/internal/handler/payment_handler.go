@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -9,12 +10,14 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/repository"
 	"github.com/your-org/used-tools-marketplace/internal/service"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 	"github.com/your-org/used-tools-marketplace/pkg/response"
 )
 
 type PaymentHandler struct {
 	paymentService *service.PaymentService
 	adminRepo      *repository.AdminRepo
+	memSvc         *service.MembershipService
 }
 
 func NewPaymentHandler(paymentService *service.PaymentService, adminRepo *repository.AdminRepo) *PaymentHandler {
@@ -22,6 +25,11 @@ func NewPaymentHandler(paymentService *service.PaymentService, adminRepo *reposi
 		paymentService: paymentService,
 		adminRepo:      adminRepo,
 	}
+}
+
+func (h *PaymentHandler) WithMembershipService(ms *service.MembershipService) *PaymentHandler {
+	h.memSvc = ms
+	return h
 }
 
 // GetPricing returns authoritative platform pricing and operating mode.
@@ -41,6 +49,34 @@ func (h *PaymentHandler) GetPricing(c *fiber.Ctx) error {
 	})
 }
 
+// GetUpgradeRequirements returns National ID, carry-over pass, and integrated phone KYC requirements for upgrading.
+// GET /api/payments/upgrade-requirements?target_tier=gold|premium&track=seller|buyer
+func (h *PaymentHandler) GetUpgradeRequirements(c *fiber.Ctx) error {
+	callerID, ok := c.Locals("userID").(int)
+	if !ok || callerID <= 0 {
+		return response.Unauthorized(c, "authentication required")
+	}
+	userRole, _ := c.Locals("role").(string)
+	track := strings.ToLower(strings.TrimSpace(c.Query("track", "")))
+	if userRole == "buyer" || (track != "buyer" && track != "seller") {
+		if userRole == "buyer" {
+			track = "buyer"
+		} else {
+			track = "seller"
+		}
+	}
+	targetTier := strings.ToLower(strings.TrimSpace(c.Query("target_tier", "gold")))
+	if targetTier != "gold" && targetTier != "premium" && targetTier != "ultra" {
+		targetTier = "gold"
+	}
+
+	req, err := h.paymentService.GetUpgradeRequirements(c.Context(), callerID, track, targetTier)
+	if err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, req)
+}
+
 // Checkout initiates a unified payment order.
 // POST /api/payments/checkout
 func (h *PaymentHandler) Checkout(c *fiber.Ctx) error {
@@ -52,13 +88,14 @@ func (h *PaymentHandler) Checkout(c *fiber.Ctx) error {
 	userRole, _ := c.Locals("role").(string)
 
 	var req struct {
-		OrderType    string  `json:"order_type"` // tier_upgrade, listing_fee
-		TargetTier   string  `json:"target_tier,omitempty"`
-		DurationDays int     `json:"duration_days,omitempty"`
-		ProductID    *int    `json:"product_id,omitempty"`
-		Provider     string  `json:"provider"` // demo_mock, telebirr, ethio_telecom
-		PayerPhone   string  `json:"payer_phone,omitempty"`
-		OTPVerified  bool    `json:"otp_verified,omitempty"`
+		OrderType    string `json:"order_type"` // tier_upgrade, listing_fee, reupload_fee
+		Track        string `json:"track,omitempty"`
+		TargetTier   string `json:"target_tier,omitempty"`
+		DurationDays int    `json:"duration_days,omitempty"`
+		ProductID    *int   `json:"product_id,omitempty"`
+		Provider     string `json:"provider"` // demo_mock, telebirr, ethio_telecom
+		PayerPhone   string `json:"payer_phone,omitempty"`
+		OTPVerified  bool   `json:"otp_verified,omitempty"`
 	}
 
 	if err := c.BodyParser(&req); err != nil {
@@ -68,6 +105,15 @@ func (h *PaymentHandler) Checkout(c *fiber.Ctx) error {
 	req.OrderType = strings.TrimSpace(req.OrderType)
 	if req.OrderType == "" {
 		req.OrderType = models.OrderTypeTierUpgrade
+	}
+
+	effectiveRole := userRole
+	if userRole == "buyer" {
+		effectiveRole = "buyer"
+	} else if strings.EqualFold(strings.TrimSpace(req.Track), "buyer") {
+		effectiveRole = "buyer"
+	} else if effectiveRole == "" {
+		effectiveRole = "seller"
 	}
 
 	switch req.OrderType {
@@ -82,7 +128,7 @@ func (h *PaymentHandler) Checkout(c *fiber.Ctx) error {
 		order, err := h.paymentService.InitiateUpgradePayment(
 			c.Context(),
 			callerID,
-			userRole,
+			effectiveRole,
 			req.TargetTier,
 			req.DurationDays,
 			req.Provider,
@@ -90,6 +136,10 @@ func (h *PaymentHandler) Checkout(c *fiber.Ctx) error {
 			req.OTPVerified,
 		)
 		if err != nil {
+			var appErr *apperrors.AppError
+			if errors.As(err, &appErr) {
+				return response.AppError(c, appErr)
+			}
 			return response.BadRequest(c, err.Error())
 		}
 		return response.OK(c, order)
@@ -103,6 +153,18 @@ func (h *PaymentHandler) Checkout(c *fiber.Ctx) error {
 			c.Context(),
 			callerID,
 			*req.ProductID,
+			req.Provider,
+			req.PayerPhone,
+		)
+		if err != nil {
+			return response.BadRequest(c, err.Error())
+		}
+		return response.OK(c, order)
+
+	case models.OrderTypeReuploadFee:
+		order, err := h.paymentService.InitiateReuploadFeePayment(
+			c.Context(),
+			callerID,
 			req.Provider,
 			req.PayerPhone,
 		)
@@ -174,40 +236,13 @@ func (h *PaymentHandler) VerifyOrder(c *fiber.Ctx) error {
 	return response.OK(c, updated)
 }
 
-// SimulateDemoOutcome allows simulated testing of outcomes in demo mode.
+// SimulateDemoOutcome is disabled — returns 410 Gone so fake upgrades can never be simulated.
 // POST /api/payments/demo/simulate
 func (h *PaymentHandler) SimulateDemoOutcome(c *fiber.Ctx) error {
-	callerID, ok := c.Locals("userID").(int)
-	if !ok || callerID <= 0 {
-		return response.Unauthorized(c, "authentication required")
-	}
-
-	role, _ := c.Locals("role").(string)
-
-	var req struct {
-		OrderID string `json:"order_id"`
-		Action  string `json:"action"` // success, failed, cancelled, expired
-	}
-
-	if err := c.BodyParser(&req); err != nil || req.OrderID == "" || req.Action == "" {
-		return response.BadRequest(c, "order_id and action (success, failed, cancelled, expired) are required")
-	}
-
-	order, err := h.paymentService.GetPaymentRepo().GetOrderByOrderID(c.Context(), req.OrderID)
-	if err != nil || order == nil {
-		return response.NotFound(c, "order not found")
-	}
-
-	if role != "admin" && order.UserID != callerID {
-		return response.Forbidden(c, "access denied")
-	}
-
-	updated, err := h.paymentService.SimulatePaymentAction(c.Context(), req.OrderID, req.Action)
-	if err != nil {
-		return response.BadRequest(c, err.Error())
-	}
-
-	return response.OK(c, updated)
+	return c.Status(fiber.StatusGone).JSON(fiber.Map{
+		"success": false,
+		"error":   "simulated payment approval is disabled — only verified provider callbacks can confirm payments",
+	})
 }
 
 // Webhook processes provider callback notifications.
@@ -218,6 +253,30 @@ func (h *PaymentHandler) Webhook(c *fiber.Ctx) error {
 	sig := c.Get("X-Signature")
 	if sig == "" {
 		sig = c.Get("Signature")
+	}
+
+	if h.memSvc != nil {
+		upg, err := h.memSvc.ProcessPaymentWebhook(c.Context(), providerCode, rawBody, sig)
+		if err == nil {
+			orderID := ""
+			if upg != nil {
+				orderID = upg.PaymentOrderID
+			}
+			return c.JSON(fiber.Map{
+				"success":  true,
+				"order_id": orderID,
+				"status":   "SUCCESSFUL",
+				"upgrade":  upg,
+			})
+		}
+		// Only fall back to generic listing_fee / reupload_fee webhook handling when the order does not belong to a membership upgrade.
+		errMsg := err.Error()
+		if !strings.Contains(errMsg, "not found") && !strings.Contains(errMsg, "no target_tier") {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"success": false,
+				"error":   errMsg,
+			})
+		}
 	}
 
 	order, err := h.paymentService.HandleWebhook(c.Context(), providerCode, rawBody, sig)

@@ -9,6 +9,7 @@ import { X, Check, Loader2, Phone, MessageCircle, AlertCircle, Star, Crown, Lock
 import Link from 'next/link';
 import { TIER_RANK } from '@/lib/constants/tiers';
 import { INPUT_CLS as inputClass } from '@/lib/constants/styles';
+import { fmtTpl } from '@/lib/i18n';
 
 interface Props {
   product: Product;
@@ -93,89 +94,87 @@ export function BuyModal({ product, onClose }: Props) {
   const tierLocked = buyerRank < requiredRank;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150">
       <div className="absolute inset-0" onClick={onClose} />
-      <div className="relative z-10 bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-sm max-h-[92vh] overflow-y-auto p-5 sm:p-6 pb-[max(24px,env(safe-area-inset-bottom,24px))] sm:pb-6">
+      <div className="relative z-10 bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-2xl shadow-xl border border-zinc-200/80 dark:border-zinc-800 w-full max-w-sm max-h-[75vh] overflow-y-auto p-4 sm:p-5 pb-[max(16px,env(safe-area-inset-bottom,16px))] sm:pb-5">
         {/* Mobile Grab Handle */}
-        <div className="pt-0.5 pb-2 flex justify-center sm:hidden shrink-0">
-          <div className="w-12 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full" />
+        <div className="pt-0 pb-1.5 flex justify-center sm:hidden shrink-0">
+          <div className="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isRental ? 'bg-teal-100 dark:bg-teal-900/30' : 'bg-[#1769E0]/10 dark:bg-[#1769E0]/20'}`}>
-              <Phone size={16} className={isRental ? 'text-teal-600' : 'text-[#1769E0]'} />
+            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${isRental ? 'bg-teal-100 dark:bg-teal-900/30' : 'bg-[#1769E0]/10 dark:bg-[#1769E0]/20'}`}>
+              <Phone size={14} className={isRental ? 'text-teal-600' : 'text-[#1769E0]'} />
             </div>
-            <h2 className="font-black text-base text-zinc-900 dark:text-white">
+            <h2 className="font-bold text-sm text-zinc-900 dark:text-white">
               {step === 'form' 
                 ? (isRental ? (u.contact_landlord ?? 'Contact Landlord') : (u.contact_seller ?? 'Contact Seller')) 
                 : (u.request_sent ?? 'Request Sent')}
             </h2>
           </div>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors tap-bounce active:scale-90" aria-label="Close">
-            <X size={18} />
+          <button type="button" onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors tap-bounce active:scale-90 text-zinc-400 hover:text-zinc-600" aria-label="Close">
+            <X size={16} />
           </button>
         </div>
 
         {/* Tier-locked warning */}
         {tierLocked && (
-          <div className="mb-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-2xl p-4 text-center space-y-2">
-            <div className="flex items-center justify-center gap-2">
-              <Lock size={16} className="text-yellow-600" />
-              <p className="font-black text-sm text-yellow-700 dark:text-yellow-400">
-                {requiredTier === 'gold' ? 'Gold' : 'Premium'} Buyer Required
+          <div className="mb-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-3 text-center space-y-1.5">
+            <div className="flex items-center justify-center gap-1.5">
+              <Lock size={14} className="text-yellow-600" />
+              <p className="font-black text-xs text-yellow-700 dark:text-yellow-400">
+                {(requiredTier === 'gold' ? (t.tier?.gold ?? 'Gold') : (t.tier?.premium ?? 'Premium'))}
               </p>
             </div>
-            <p className="text-xs text-yellow-600 dark:text-yellow-500">
-              This {isRental ? 'landlord' : 'seller'}&apos;s listings require a{' '}
-              {requiredTier === 'gold'
-                ? <><Star size={10} className="inline" /> Gold</>
-                : <><Crown size={10} className="inline" /> Premium</>}{' '}
-              buyer tier to view full details.
+            <p className="text-[11px] text-yellow-600 dark:text-yellow-500">
+              {fmtTpl((u as any).tier_locked_buyer_modal_tpl ?? '{tier} buyer tier required to contact sellers for this listing', {
+                tier: requiredTier === 'gold' ? (t.tier?.gold ?? 'Gold') : (t.tier?.premium ?? 'Premium'),
+              })}
             </p>
             <Link href={isBuyer ? '/buyer/upgrade' : '/auth?as=buyer'} onClick={onClose}
               className="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1.5 rounded-xl bg-yellow-500 hover:bg-yellow-600 text-white transition-colors">
               {requiredTier === 'gold' ? <Star size={11} /> : <Crown size={11} />}
-              Upgrade Now
+              {t.tier?.upgrade_now ?? 'Upgrade Now'}
             </Link>
           </div>
         )}
 
         {step === 'form' && !tierLocked ? (
           <>
-            {/* Product strip */}
-            <div className="bg-zinc-50 dark:bg-zinc-800 rounded-2xl px-4 py-3 mb-4 flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm truncate">{product.title}</p>
-                <p className={`font-black text-sm ${isRental ? 'text-teal-600' : 'text-[#1769E0]'}`}>
+            {/* Product compact strip */}
+            <div className="bg-zinc-50 dark:bg-zinc-800/80 rounded-xl px-3 py-2 mb-3 flex items-center justify-between gap-2 border border-zinc-100 dark:border-zinc-800">
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-xs truncate text-zinc-900 dark:text-zinc-100">{product.title}</p>
+                <p className={`font-black text-xs ${isRental ? 'text-teal-600' : 'text-[#1769E0]'}`}>
                   {isRental 
-                    ? `ETB ${product.rental_price != null ? product.rental_price.toLocaleString() : (product.price != null ? product.price.toLocaleString() : '—')} / month`
+                    ? `ETB ${product.rental_price != null ? product.rental_price.toLocaleString() : (product.price != null ? product.price.toLocaleString() : '—')} ${(u as any).per_month_short ?? '/ mo'}`
                     : `ETB ${product.price != null ? product.price.toLocaleString() : '—'}`}
                 </p>
               </div>
-              <div className="text-[10px] text-zinc-400 text-right leading-tight">
-                <p className="font-black text-zinc-500">{u.buy_modal_agreement ?? 'Agreement'}</p>
-                <p>{isRental ? (u.buy_modal_renter_landlord ?? 'Renter ↔ Landlord') : (u.buy_modal_buyer_seller ?? 'Buyer ↔ Seller')}</p>
+              <div className="text-[9px] text-zinc-400 text-right leading-tight shrink-0">
+                <p className="font-semibold text-zinc-500">{u.buy_modal_agreement ?? 'Agreement'}</p>
+                <p>{isRental ? (u.buy_modal_renter_landlord ?? 'Renter ↔ Landlord') : ((u as any).buyer_seller_pair ?? 'Buyer ↔ Seller')}</p>
               </div>
             </div>
 
             {/* Auto-call info for logged-in buyers */}
             {isBuyer && buyerPhone ? (
-              <div className="flex items-start gap-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl px-3 py-2.5 mb-4">
-                <Phone size={13} className="text-green-500 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-green-700 dark:text-green-300 leading-relaxed">
-                  The {isRental ? 'landlord' : 'seller'} will call you on your registered number:{' '}
-                  <span className="font-black">{buyerPhone}</span>
+              <div className="flex items-start gap-2 bg-green-50/80 dark:bg-green-900/20 border border-green-200/80 dark:border-green-800 rounded-xl px-2.5 py-2 mb-3">
+                <Phone size={12} className="text-green-600 shrink-0 mt-0.5" />
+                <p className="text-[11px] text-green-700 dark:text-green-300 leading-snug">
+                  The {isRental ? 'landlord' : 'seller'} will call your registered number:{' '}
+                  <span className="font-bold">{buyerPhone}</span>
                 </p>
               </div>
             ) : (
-              <div className="flex items-start gap-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2.5 mb-4">
-                <MessageCircle size={13} className="text-blue-500 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-blue-700 dark:text-blue-300 leading-relaxed">
+              <div className="flex items-start gap-2 bg-blue-50/80 dark:bg-blue-900/20 border border-blue-200/80 dark:border-blue-800 rounded-xl px-2.5 py-2 mb-3">
+                <MessageCircle size={12} className="text-blue-600 shrink-0 mt-0.5" />
+                <p className="text-[11px] text-blue-700 dark:text-blue-300 leading-snug">
                   {isRental 
-                    ? 'Central Announcement Platform: The landlord will call you directly to arrange property inspection, viewing, and agreement.' 
-                    : 'Central Announcement Platform: The seller will call or message you directly to arrange viewing, negotiation, and handover.'}
+                    ? 'The landlord will call you directly to arrange property inspection & agreement.' 
+                    : 'The seller will call or message you directly to arrange viewing & handover.'}
                 </p>
               </div>
             )}

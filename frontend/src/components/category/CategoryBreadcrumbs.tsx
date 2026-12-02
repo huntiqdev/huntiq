@@ -60,7 +60,7 @@ export default function CategoryBreadcrumbs({
   return (
     <nav className={`flex items-center gap-2 text-sm ${className}`} aria-label="Breadcrumb">
       <Link
-        href="/find"
+        href="/products"
         className="text-gray-500 hover:text-gray-700 flex items-center gap-1"
       >
         <Home className="w-4 h-4" />
@@ -74,7 +74,7 @@ export default function CategoryBreadcrumbs({
             <span className="text-gray-900 font-medium">{crumb.name}</span>
           ) : (
             <Link
-              href={`/find?category=${crumb.id}`}
+              href={`/products?category_hierarchy_id=${crumb.id}`}
               className="text-gray-500 hover:text-gray-700"
             >
               {crumb.name}

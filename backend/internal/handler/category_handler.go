@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -15,12 +16,18 @@ import (
 
 type CategoryHandler struct {
 	svc         *service.CategoryHierarchyService
+	classSvc    *service.ClassificationService
 	cache       cache.Cache
 	adminLogger func(ctx context.Context, adminID int, action, notes string)
 }
 
 func NewCategoryHandler(svc *service.CategoryHierarchyService) *CategoryHandler {
 	return &CategoryHandler{svc: svc}
+}
+
+func (h *CategoryHandler) WithClassificationService(c *service.ClassificationService) *CategoryHandler {
+	h.classSvc = c
+	return h
 }
 
 func (h *CategoryHandler) WithCache(c cache.Cache) *CategoryHandler {
@@ -145,17 +152,73 @@ func (h *CategoryHandler) ResolveCategory(c *fiber.Ctx) error {
 	})
 }
 
-// ResolveCategoryIntent resolves full hierarchical category intent with 1-tap subcategories & disambiguation
-// GET /api/categories/intent?q=phone&lang=en
+// ResolveCategoryIntent resolves full hierarchical category intent with 1-tap subcategories & shared classification intelligence
+// GET /api/categories/intent?q=phone&lang=en&activity=sale
 func (h *CategoryHandler) ResolveCategoryIntent(c *fiber.Ctx) error {
 	q := c.Query("q")
 	lang := c.Query("lang", "en")
+	activity := c.Query("activity", "sale")
 	intent, err := h.svc.ResolveCategoryIntent(c.Context(), q, lang)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"success": false,
 			"error":   "failed to resolve category intent",
 		})
+	}
+	if h.classSvc != nil && q != "" {
+		if cls, clsErr := h.classSvc.ClassifyListingInput(c.Context(), models.ClassifyProductRequest{
+			Query:    q,
+			Activity: activity,
+			Lang:     lang,
+		}); clsErr == nil && cls != nil {
+			intent.InputRole = cls.InputRole
+			intent.IsBrandOnly = cls.IsBrandOnly
+			intent.DetectedBrand = cls.DetectedBrand
+			intent.DetectedModel = cls.DetectedModel
+			intent.DetectedCondition = cls.DetectedCondition
+			intent.PrefilledAttributes = cls.PrefilledAttributes
+			intent.ClassificationHint = cls.ClassificationHint
+			intent.ClarificationPrompt = cls.ClarificationPrompt
+			if cls.SuggestedCorrection != "" {
+				intent.SuggestedCorrection = cls.SuggestedCorrection
+			}
+			if intent.SuggestedCorrection != "" && strings.EqualFold(strings.TrimSpace(intent.SuggestedCorrection), strings.TrimSpace(q)) {
+				intent.SuggestedCorrection = ""
+			}
+			if cls.ConfidenceTier != "" {
+				intent.ConfidenceTier = cls.ConfidenceTier
+			}
+
+			// Condition or technical attribute inputs (e.g. "Used", "256 GB") must NEVER be promoted into categories
+			if cls.InputRole == "condition" || cls.InputRole == "attribute" {
+				intent.HasIntent = true
+				intent.IsAmbiguous = false
+				intent.Category = nil
+				intent.Breadcrumbs = nil
+				intent.Children = nil
+				intent.Alternatives = nil
+				intent.CanonicalEntity = nil
+			} else if cls.HasMatch {
+				intent.HasIntent = true
+				if cls.PrimaryCategory != nil {
+					intent.Category = cls.PrimaryCategory
+					intent.Breadcrumbs = cls.PrimaryCategory.Breadcrumbs
+				}
+				intent.Children = cls.Subtypes
+				if len(cls.Candidates) > 0 {
+					intent.Alternatives = cls.Candidates
+				}
+				if cls.IsAmbiguous {
+					intent.IsAmbiguous = true
+				}
+				if cls.CanonicalEntity != nil {
+					intent.CanonicalEntity = cls.CanonicalEntity
+				}
+				if len(cls.DiscoveryPaths) > 0 {
+					intent.DiscoveryPaths = cls.DiscoveryPaths
+				}
+			}
+		}
 	}
 	return c.JSON(fiber.Map{
 		"success": true,
@@ -584,4 +647,80 @@ func (h *CategoryHandler) SetCategoryStatus(c *fiber.Ctx) error {
 		"success": true,
 		"message": "category status updated successfully",
 	})
+}
+
+// BrowseCatalog returns server-paginated alphabetical & localized categories across the full 20,500+ database catalog
+// GET /api/categories/catalog?q=&letter=&lang=en&root_id=0&page=1&limit=30
+func (h *CategoryHandler) BrowseCatalog(c *fiber.Ctx) error {
+	f := models.CatalogFilter{
+		Query:    c.Query("q"),
+		Letter:   c.Query("letter"),
+		Activity: c.Query("activity"),
+		Lang:     c.Query("lang", "en"),
+		RootID:   c.QueryInt("root_id", 0),
+		Page:     c.QueryInt("page", 1),
+		Limit:    c.QueryInt("limit", 30),
+	}
+	res, err := h.svc.BrowseCatalog(c.Context(), f)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "failed to browse category catalog",
+		})
+	}
+	return c.JSON(fiber.Map{
+		"success": true,
+		"data":    res,
+	})
+}
+
+// ListCategoryAliases returns registered synonyms & aliases for a category
+// GET /api/categories/:id/aliases
+func (h *CategoryHandler) ListCategoryAliases(c *fiber.Ctx) error {
+	id, err := strconv.Atoi(c.Params("id"))
+	if err != nil || id <= 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": "invalid category ID"})
+	}
+	aliases, err := h.svc.ListAliases(c.Context(), id)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"success": false, "error": err.Error()})
+	}
+	return c.JSON(fiber.Map{"success": true, "data": aliases})
+}
+
+// AddCategoryAlias adds a new synonym/translation alias (admin only)
+// POST /api/admin/categories/:id/aliases
+func (h *CategoryHandler) AddCategoryAlias(c *fiber.Ctx) error {
+	id, err := strconv.Atoi(c.Params("id"))
+	if err != nil || id <= 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": "invalid category ID"})
+	}
+	var body struct {
+		Alias    string `json:"alias"`
+		Language string `json:"language"`
+	}
+	if err := c.BodyParser(&body); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": "invalid request body"})
+	}
+	rec, err := h.svc.AddAlias(c.Context(), id, body.Alias, body.Language)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": err.Error()})
+	}
+	h.logAdminAction(c, "ADD_CATEGORY_ALIAS", fmt.Sprintf("Added alias '%s' (%s) to category ID=%d", rec.Alias, rec.Language, id))
+	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"success": true, "data": rec})
+}
+
+// DeleteCategoryAlias removes an alias (admin only)
+// DELETE /api/admin/categories/:id/aliases/:alias_id
+func (h *CategoryHandler) DeleteCategoryAlias(c *fiber.Ctx) error {
+	id, err := strconv.Atoi(c.Params("id"))
+	aliasID, err2 := strconv.Atoi(c.Params("alias_id"))
+	if err != nil || err2 != nil || id <= 0 || aliasID <= 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": "invalid ID"})
+	}
+	if err := h.svc.DeleteAlias(c.Context(), id, aliasID); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"success": false, "error": err.Error()})
+	}
+	h.logAdminAction(c, "DELETE_CATEGORY_ALIAS", fmt.Sprintf("Deleted alias ID=%d from category ID=%d", aliasID, id))
+	return c.JSON(fiber.Map{"success": true, "message": "alias deleted"})
 }

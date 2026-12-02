@@ -9,7 +9,7 @@ import {
   BadgeCheck, AlertTriangle, Scale, FolderTree, Tag, Search, MapPin,
   DollarSign, TrendingUp, Crown, ArrowUpCircle, Share2, Store, Receipt, X,
   ShieldAlert, ShieldCheck, Server, CreditCard, Headphones, ChevronDown,
-  Folder, FolderOpen, ChevronsUpDown, Filter
+  Folder, FolderOpen, ChevronsUpDown, Filter, KeyRound
 } from 'lucide-react';
 import { AdminHeaderTopBar } from '@/components/admin/enterprise/AdminHeaderTopBar';
 import { MultiStepListingWizard } from '@/components/admin/enterprise/MultiStepListingWizard';
@@ -78,6 +78,7 @@ function AdminSidebar({ onClose, className = '' }: AdminSidebarProps) {
       title: 'OPERATIONS & CONTROL',
       links: [
         { href: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, visible: true },
+        { href: '/admin/approvals', label: 'OTP & Payment Approvals', icon: KeyRound, visible: true },
         { href: '/admin/sellers', label: 'Sellers & Landlords', icon: Store, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('sellers') },
         { href: '/admin/operations', label: 'Operations Monitor', icon: Activity, visible: isPlatformOwner || isPlatformAdmin || isSecurityAdmin || isOperationsAdmin || hasAdminPermission('operations') },
       ],
@@ -204,7 +205,7 @@ function AdminSidebar({ onClose, className = '' }: AdminSidebarProps) {
   }, [navigationGroups, searchTerm]);
 
   return (
-    <aside className={`w-72 bg-[#060D1A] text-slate-300 min-h-screen flex flex-col shrink-0 border-r border-slate-800/80 ${className}`}>
+    <aside className={`adm-sidebar w-72 text-slate-300 min-h-screen flex flex-col shrink-0 border-r ${className}`}>
       {/* Header Branding */}
       <div className="p-4 sm:p-5 flex items-center justify-between border-b border-slate-800/80">
         <div className="flex items-center gap-3">
@@ -394,18 +395,18 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     }
   }, [user, loading, isAdmin, isLoginPage, pathname, router]);
 
-  if (loading) return <div className="h-screen flex items-center justify-center bg-slate-900"><Spinner /></div>;
+  if (loading) return <div className="adm-shell h-screen flex items-center justify-center"><Spinner /></div>;
 
   // Login pages render without the authenticated sidebar
   if (isLoginPage) {
-    return <div className="min-h-screen bg-[#091426] text-white">{children}</div>;
+    return <div className="adm-shell min-h-screen">{children}</div>;
   }
 
   // Must be logged in as admin for all other routes
   if (!user || !isAdmin) return null;
 
   return (
-    <div className="flex min-h-screen bg-[#091426] font-sans text-slate-100 selection:bg-[#1769E0] selection:text-white">
+    <div className="adm-shell flex min-h-screen font-sans selection:bg-[#2563EB] selection:text-white">
       {/* Desktop Persistent Sidebar */}
       <AdminSidebar className="hidden lg:flex" />
 
@@ -423,7 +424,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto admin-scrollbar">
+      <main className="adm-main flex-1 min-w-0 flex flex-col h-screen overflow-y-auto admin-scrollbar">
         <AdminHeaderTopBar
           onOpenWizard={() => setIsWizardOpen(true)}
           selectedBranch={selectedBranch}

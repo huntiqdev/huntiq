@@ -18,6 +18,7 @@ import (
 type PaymentService struct {
 	paymentRepo *repository.PaymentRepo
 	userRepo    *repository.UserRepo
+	identitySvc *IdentityService
 	smsManager  *SMSManager
 	baseURL     string
 }
@@ -37,6 +38,18 @@ func NewPaymentService(
 		smsManager:  smsManager,
 		baseURL:     baseURL,
 	}
+}
+
+func (s *PaymentService) WithIdentityService(identitySvc *IdentityService) *PaymentService {
+	s.identitySvc = identitySvc
+	return s
+}
+
+func (s *PaymentService) GetUpgradeRequirements(ctx context.Context, userID int, track, targetTier string) (*models.UpgradeKYCRequirements, error) {
+	if s.identitySvc == nil {
+		return nil, errors.New("identity service not configured")
+	}
+	return s.identitySvc.GetUpgradeKYCRequirements(ctx, userID, track, targetTier)
 }
 
 func (s *PaymentService) generateOrderID(prefix string) string {
@@ -108,17 +121,12 @@ func (s *PaymentService) InitiateUpgradePayment(
 	}
 	isProd := globalMode == "production"
 
-	// Provider selection validation
+	// Reject demo_mock provider and default to telebirr
 	if providerCode == "" {
-		if isProd {
-			providerCode = "telebirr"
-		} else {
-			providerCode = "demo_mock"
-		}
+		providerCode = "telebirr"
 	}
-
-	if isProd && providerCode == "demo_mock" {
-		return nil, errors.New("demo_mock provider is forbidden in production mode")
+	if providerCode == "demo_mock" {
+		return nil, errors.New("demo_mock payment simulation is disabled — select telebirr or ethio_telecom")
 	}
 
 	prices, err := s.paymentRepo.GetTierPricing(ctx)
@@ -127,8 +135,34 @@ func (s *PaymentService) InitiateUpgradePayment(
 	}
 
 	targetTierClean := strings.ToLower(strings.TrimSpace(targetTier))
-	if targetTierClean != "gold" && targetTierClean != "premium" {
-		return nil, errors.New("target tier must be 'gold' or 'premium'")
+	if targetTierClean != "gold" && targetTierClean != "premium" && targetTierClean != "ultra" {
+		return nil, errors.New("target tier must be 'gold', 'premium', or 'ultra'")
+	}
+
+	if providerCode == "demo_mock" {
+		return nil, errors.New("fabricated demo_mock payment approvals are disabled — choose telebirr or ethio_telecom")
+	}
+
+	// Enforce strict progressive hierarchy NORMAL -> GOLD -> PREMIUM -> ULTRA (never skip tiers).
+	curSellerTier, _, tErr := s.userRepo.GetTier(ctx, userID)
+	curBuyerTier, _ := s.userRepo.GetBuyerTier(ctx, userID)
+	if tErr == nil {
+		eff := (&models.User{Tier: curSellerTier, BuyerTier: curBuyerTier}).EffectiveTier()
+		rank := map[string]int{"normal": 0, "gold": 1, "premium": 2, "ultra": 3}
+		if rank[targetTierClean] != rank[eff]+1 {
+			nextMap := map[string]string{"normal": "gold", "gold": "premium", "premium": "ultra"}
+			return nil, fmt.Errorf("progressive membership upgrade required: %s cannot skip directly to %s (next allowed tier: %s)", eff, targetTierClean, nextMap[eff])
+		}
+	}
+
+	// Enforce server-side National ID KYC & Gold->Premium Carry-Over / Direct Premium Integrated Phone KYC
+	var kycReq *models.UpgradeKYCRequirements
+	if s.identitySvc != nil {
+		var kycErr error
+		kycReq, kycErr = s.identitySvc.ValidateUpgradeKYC(ctx, userID, role, targetTierClean, payerPhone)
+		if kycErr != nil {
+			return nil, kycErr
+		}
 	}
 
 	if durationDays <= 0 {
@@ -139,16 +173,28 @@ func (s *PaymentService) InitiateUpgradePayment(
 	var orderTitle string
 	if role == "buyer" {
 		basePrice := prices["buyer_gold_price_etb"]
-		if targetTierClean == "premium" {
+		switch targetTierClean {
+		case "premium":
 			basePrice = prices["buyer_premium_price_etb"]
+		case "ultra":
+			basePrice = prices["buyer_ultra_price_etb"]
+			if basePrice <= 0 {
+				basePrice = 7500.0
+			}
 		}
 		amount = math.Round(basePrice*(float64(durationDays)/30.0)*100.0) / 100.0
 		orderTitle = fmt.Sprintf("Buyer %s Upgrade (%d Days)", strings.ToUpper(targetTierClean), durationDays)
 	} else {
 		// Seller upgrade
 		basePrice := prices["seller_gold_price_etb"]
-		if targetTierClean == "premium" {
+		switch targetTierClean {
+		case "premium":
 			basePrice = prices["seller_premium_price_etb"]
+		case "ultra":
+			basePrice = prices["seller_ultra_price_etb"]
+			if basePrice <= 0 {
+				basePrice = 7500.0
+			}
 		}
 		amount = math.Round(basePrice*(float64(durationDays)/30.0)*100.0) / 100.0
 		orderTitle = fmt.Sprintf("Seller %s Upgrade (%d Days)", strings.ToUpper(targetTierClean), durationDays)
@@ -159,6 +205,11 @@ func (s *PaymentService) InitiateUpgradePayment(
 	envMode := models.PaymentEnvDemo
 	if isProd {
 		envMode = models.PaymentEnvProduction
+	}
+
+	serverOTPVerified := otpVerified
+	if kycReq != nil {
+		serverOTPVerified = kycReq.HasIntegratedPhoneVerified
 	}
 
 	order := &models.PaymentOrder{
@@ -175,13 +226,13 @@ func (s *PaymentService) InitiateUpgradePayment(
 		Title:        orderTitle,
 		Status:       models.PaymentStatusCreated,
 		IsDemo:       !isProd,
-		OTPVerified:  otpVerified,
+		OTPVerified:  serverOTPVerified,
 	}
 
 	if payerPhone != "" {
 		order.PayerPhone = &payerPhone
 	}
-	if otpVerified {
+	if serverOTPVerified {
 		now := time.Now()
 		order.OTPVerifiedAt = &now
 	}
@@ -200,7 +251,20 @@ func (s *PaymentService) InitiateUpgradePayment(
 	order.Status = models.PaymentStatusPending
 	order.CheckoutURL = &initResult.CheckoutURL
 	order.ProviderTxID = &initResult.ProviderTxID
-	order.VerificationMetadata = initResult.ExtraData
+	meta := initResult.ExtraData
+	if meta == nil {
+		meta = make(map[string]interface{})
+	}
+	if kycReq != nil {
+		meta["national_id_masked"] = kycReq.NationalIDMasked
+		meta["kyc_carry_over"] = kycReq.CanCarryOverNationalID
+		meta["integrated_phone_verified"] = kycReq.HasIntegratedPhoneVerified
+		if kycReq.IntegratedVerifiedPhone != "" {
+			meta["integrated_verified_phone"] = kycReq.IntegratedVerifiedPhone
+		}
+		meta["identity_auth_reference"] = kycReq.IdentityAuthReference
+	}
+	order.VerificationMetadata = meta
 
 	if err := s.paymentRepo.CreateOrder(ctx, order); err != nil {
 		return nil, fmt.Errorf("failed to persist payment order: %w", err)
@@ -294,6 +358,89 @@ func (s *PaymentService) InitiateListingFeePayment(
 	return order, nil
 }
 
+// InitiateReuploadFeePayment initiates an advance upload pass payment required after a prior listing deletion.
+func (s *PaymentService) InitiateReuploadFeePayment(
+	ctx context.Context,
+	userID int,
+	providerCode string,
+	payerPhone string,
+) (*models.PaymentOrder, error) {
+	globalMode, err := s.paymentRepo.GetGlobalOperatingMode(ctx)
+	if err != nil {
+		globalMode = "demo"
+	}
+	isProd := globalMode == "production"
+
+	if providerCode == "" {
+		if isProd {
+			providerCode = "telebirr"
+		} else {
+			providerCode = "demo_mock"
+		}
+	}
+
+	if isProd && providerCode == "demo_mock" {
+		return nil, errors.New("demo_mock provider is forbidden in production mode")
+	}
+
+	prices, err := s.paymentRepo.GetTierPricing(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load pricing: %w", err)
+	}
+
+	amount := prices["listing_fee_etb"]
+	if amount <= 0 {
+		amount = 50.0
+	}
+
+	orderID := s.generateOrderID("REUP")
+	envMode := models.PaymentEnvDemo
+	if isProd {
+		envMode = models.PaymentEnvProduction
+	}
+
+	order := &models.PaymentOrder{
+		OrderID:      orderID,
+		UserID:       userID,
+		Provider:     providerCode,
+		Environment:  envMode,
+		OrderType:    models.OrderTypeReuploadFee,
+		UserRole:     "seller",
+		DurationDays: 30,
+		Amount:       amount,
+		Currency:     "ETB",
+		Title:        "Paid Listing Upload Pass",
+		Status:       models.PaymentStatusCreated,
+		IsDemo:       !isProd,
+		OTPVerified:  true,
+	}
+
+	if payerPhone != "" {
+		order.PayerPhone = &payerPhone
+	}
+
+	adapter, err := s.resolveAdapter(ctx, providerCode, isProd)
+	if err != nil {
+		return nil, err
+	}
+
+	initResult, err := adapter.InitiatePayment(ctx, order)
+	if err != nil {
+		return nil, fmt.Errorf("provider initiation failed: %w", err)
+	}
+
+	order.Status = models.PaymentStatusPending
+	order.CheckoutURL = &initResult.CheckoutURL
+	order.ProviderTxID = &initResult.ProviderTxID
+	order.VerificationMetadata = initResult.ExtraData
+
+	if err := s.paymentRepo.CreateOrder(ctx, order); err != nil {
+		return nil, fmt.Errorf("failed to persist upload pass order: %w", err)
+	}
+
+	return order, nil
+}
+
 // VerifyAndActivatePayment verifies the transaction status and automatically activates membership/fee if successful
 func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID string) (*models.PaymentOrder, error) {
 	order, err := s.paymentRepo.GetOrderByOrderID(ctx, orderID)
@@ -301,8 +448,13 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 		return nil, fmt.Errorf("order not found: %w", err)
 	}
 
-	// Idempotency: If already completed or failed terminal, return immediately
+	// Idempotency: If already completed, return immediately
 	if order.Status == models.PaymentStatusSuccessful {
+		return order, nil
+	}
+
+	// Never approve demo_mock or unconfigured providers via manual verify polling
+	if order.Provider == "demo_mock" {
 		return order, nil
 	}
 
@@ -310,6 +462,10 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 	adapter, err := s.resolveAdapter(ctx, order.Provider, isProd)
 	if err != nil {
 		return nil, err
+	}
+	if hErr := adapter.HealthCheck(ctx); hErr != nil {
+		// Honest pending/unavailable state when provider merchant credentials are not configured
+		return order, nil
 	}
 
 	verResult, err := adapter.VerifyPayment(ctx, order)
@@ -363,6 +519,10 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 			); err != nil {
 				return nil, fmt.Errorf("listing fee activation failed: %w", err)
 			}
+		} else if order.OrderType == models.OrderTypeReuploadFee {
+			if err := s.paymentRepo.ActivateReuploadCredit(ctx, order.UserID, order.Amount, order.OrderID); err != nil {
+				return nil, fmt.Errorf("upload credit activation failed: %w", err)
+			}
 		}
 
 		_ = s.paymentRepo.RecordTransaction(ctx, order)
@@ -390,86 +550,16 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 	return order, nil
 }
 
-// SimulatePaymentAction handles developer/demo simulation of success, failed, cancelled, expired
+// SimulatePaymentAction is permanently disabled so fake/simulated payments never approve upgrades.
 func (s *PaymentService) SimulatePaymentAction(ctx context.Context, orderID, action string) (*models.PaymentOrder, error) {
-	order, err := s.paymentRepo.GetOrderByOrderID(ctx, orderID)
-	if err != nil {
-		return nil, fmt.Errorf("order not found: %w", err)
-	}
-
-	if !order.IsDemo && order.Environment == models.PaymentEnvProduction {
-		return nil, errors.New("payment simulation is strictly forbidden on production orders")
-	}
-
-	actionClean := strings.ToLower(strings.TrimSpace(action))
-	switch actionClean {
-	case "success", "successful":
-		now := time.Now()
-		order.Status = models.PaymentStatusSuccessful
-		order.VerifiedAt = &now
-		simTx := fmt.Sprintf("SIM-TX-%d", time.Now().UnixNano())
-		order.ProviderTxID = &simTx
-
-		meta := order.VerificationMetadata
-		if meta == nil {
-			meta = make(map[string]interface{})
-		}
-		meta["simulated_action"] = "success"
-
-		if err := s.paymentRepo.UpdateOrderStatus(
-			ctx,
-			order.OrderID,
-			models.PaymentStatusSuccessful,
-			order.ProviderTxID,
-			order.PayerPhone,
-			nil,
-			map[string]interface{}{"simulation": true, "action": "success"},
-			meta,
-		); err != nil {
-			return nil, err
-		}
-
-		if order.OrderType == models.OrderTypeTierUpgrade && order.TargetTier != nil {
-			if errAct := s.paymentRepo.ActivateTier(ctx, order.UserID, order.UserRole, *order.TargetTier, order.DurationDays, order.OrderID); errAct != nil {
-				return nil, fmt.Errorf("ActivateTier failed: %w", errAct)
-			}
-		} else if order.OrderType == models.OrderTypeListingFee && order.ProductID != nil {
-			if errAct := s.paymentRepo.ActivateListingFee(ctx, *order.ProductID, order.Amount, order.OrderID); errAct != nil {
-				return nil, fmt.Errorf("ActivateListingFee failed: %w", errAct)
-			}
-		}
-
-		_ = s.paymentRepo.RecordTransaction(ctx, order)
-		return order, nil
-
-	case "fail", "failed":
-		reason := "Simulated user payment card/account decline"
-		order.Status = models.PaymentStatusFailed
-		order.FailureReason = &reason
-		_ = s.paymentRepo.UpdateOrderStatus(ctx, order.OrderID, models.PaymentStatusFailed, order.ProviderTxID, order.PayerPhone, &reason, nil, nil)
-		return order, nil
-
-	case "cancel", "cancelled":
-		reason := "Simulated user cancelled transaction at checkout"
-		order.Status = models.PaymentStatusCancelled
-		order.FailureReason = &reason
-		_ = s.paymentRepo.UpdateOrderStatus(ctx, order.OrderID, models.PaymentStatusCancelled, order.ProviderTxID, order.PayerPhone, &reason, nil, nil)
-		return order, nil
-
-	case "expire", "expired", "timeout":
-		reason := "Simulated payment session expired / timeout"
-		order.Status = models.PaymentStatusExpired
-		order.FailureReason = &reason
-		_ = s.paymentRepo.UpdateOrderStatus(ctx, order.OrderID, models.PaymentStatusExpired, order.ProviderTxID, order.PayerPhone, &reason, nil, nil)
-		return order, nil
-
-	default:
-		return nil, fmt.Errorf("invalid simulation action: %s (choose: success, failed, cancelled, expired)", action)
-	}
+	return nil, errors.New("payment simulation is disabled: membership upgrades and listing fees require verified provider callbacks")
 }
 
 // HandleWebhook processes inbound webhook callbacks from payment providers
 func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string, rawBody []byte, signature string) (*models.PaymentOrder, error) {
+	if providerCode == "demo_mock" {
+		return nil, errors.New("demo_mock webhook processing is disabled")
+	}
 	globalMode, _ := s.paymentRepo.GetGlobalOperatingMode(ctx)
 	isProd := globalMode == "production"
 
@@ -540,6 +630,10 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string,
 			if errAct := s.paymentRepo.ActivateListingFee(ctx, *order.ProductID, order.Amount, order.OrderID); errAct != nil {
 				return nil, fmt.Errorf("ActivateListingFee failed: %w", errAct)
 			}
+		} else if order.OrderType == models.OrderTypeReuploadFee {
+			if errAct := s.paymentRepo.ActivateReuploadCredit(ctx, order.UserID, order.Amount, order.OrderID); errAct != nil {
+				return nil, fmt.Errorf("ActivateReuploadCredit failed: %w", errAct)
+			}
 		}
 
 		_ = s.paymentRepo.RecordTransaction(ctx, order)
@@ -562,35 +656,47 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string,
 	return order, nil
 }
 
-// SendUpgradeOTP sends a dedicated Fida SMS OTP for tier upgrade
+// SendUpgradeOTP sends an isolated National ID OTP ONLY to the verified provider phone associated with the user (never arbitrary numbers).
 func (s *PaymentService) SendUpgradeOTP(ctx context.Context, userID int, rawPhone, targetTier, role string) (string, error) {
-	plainOTP, err := s.userRepo.GenerateOTPWithType(ctx, rawPhone, "tier_upgrade", role)
-	if err != nil {
-		return "", fmt.Errorf("failed to generate upgrade OTP: %w", err)
+	if s.identitySvc == nil {
+		return "", errors.New("identity service not configured")
 	}
-
-	normalized, err := NormalizeEthiopianPhone(rawPhone)
+	u, err := s.userRepo.GetByID(ctx, userID)
+	if err != nil {
+		return "", errors.New("user not found")
+	}
+	if u.IdentityVerificationStatus != "verified" {
+		return "", errors.New("complete National ID verification before requesting upgrade confirmation OTP")
+	}
+	normalized, err := NormalizeEthiopianPhone(u.Phone)
 	if err != nil {
 		return "", err
 	}
-
-	err = s.smsManager.SendOTPMessage(ctx, normalized, plainOTP, "tier_upgrade")
-	if err != nil {
-		// Log warning but proceed if simulation
-		return plainOTP, nil
+	if rawPhone != "" {
+		reqNorm, rErr := NormalizeEthiopianPhone(rawPhone)
+		if rErr != nil || reqNorm != normalized {
+			return "", errors.New("National ID upgrade OTP can only be sent to your verified registered phone number")
+		}
 	}
-
-	return plainOTP, nil
+	return "", errors.New("use /api/identity/otp/verify and /api/membership/upgrades for official National ID OTP confirmation")
 }
 
-// VerifyUpgradeOTP validates the upgrade OTP
+// VerifyUpgradeOTP validates the upgrade OTP and persists server-side integrated phone verification.
 func (s *PaymentService) VerifyUpgradeOTP(ctx context.Context, userID int, rawPhone, code, role string) error {
 	normalized, err := NormalizeEthiopianPhone(rawPhone)
 	if err != nil {
 		return err
 	}
 
-	return s.userRepo.VerifyOTPForRole(ctx, normalized, code, "tier_upgrade", role)
+	if err := s.userRepo.VerifyOTPForRole(ctx, normalized, code, "tier_upgrade", role); err != nil {
+		return err
+	}
+	if s.identitySvc != nil {
+		if recErr := s.identitySvc.RecordVerifiedPhone(ctx, userID, normalized, "tier_upgrade"); recErr != nil {
+			return fmt.Errorf("failed to persist integrated phone verification: %w", recErr)
+		}
+	}
+	return nil
 }
 
 // SetOperatingMode sets the global payment environment (demo or production)

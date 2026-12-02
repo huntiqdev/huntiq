@@ -3,37 +3,78 @@ package models
 import "time"
 
 type User struct {
-	ID                 int       `json:"id"`
-	Name               string    `json:"name"`
-	Phone              string    `json:"phone"`
-	AdditionalPhones   []string  `json:"additional_phones,omitempty"`
-	BusinessName       string    `json:"business_name,omitempty"`
-	Email              string    `json:"email"`
-	PasswordHash       string    `json:"-"`
-	Rating             float64   `json:"rating"`
-	Role               string    `json:"role"`
-	AdminRole          string    `json:"admin_role,omitempty"`
-	Permissions        []string  `json:"permissions,omitempty"`
-	IsActive           bool      `json:"is_active"`
-	DeactivationReason string    `json:"deactivation_reason,omitempty"`
-	Tier               string    `json:"tier"`
-	TotalValueSold     float64   `json:"total_value_sold"`
-	NetProfit          float64   `json:"net_profit,omitempty"`
-	BuyerTier          string    `json:"buyer_tier"`
-	AvatarURL          *string   `json:"avatar_url,omitempty"`
-	OTPVerified        bool      `json:"otp_verified"`
-	IdentityVerified   bool      `json:"identity_verified"`
-	AccountEntityType  string    `json:"account_entity_type"` // INDIVIDUAL, COMPANY, GOVERNMENT, OTHER_LEGALLY_APPROVED_ENTITY
-	OrganizationID     *int      `json:"organization_id,omitempty"`
-	SellerPreference   string    `json:"seller_preference,omitempty"` // 'sale', 'rent', or 'both'
-	Capabilities       []string  `json:"capabilities,omitempty"`      // additive: 'buyer', 'seller', 'landlord', 'renter'
-	ScopeType          string    `json:"scope_type,omitempty"`        // 'national' or 'regional'
-	ScopeRegion        string    `json:"scope_region,omitempty"`      // 'ALL' or Ethiopian Region
-	ParentAdminID      *int      `json:"parent_admin_id,omitempty"`
-	SaleProductCount   int       `json:"sale_product_count"`
-	RentProductCount   int       `json:"rent_product_count"`
-	CreatedAt          time.Time `json:"created_at"`
-	UpdatedAt          time.Time `json:"updated_at"`
+	ID                         int        `json:"id"`
+	Name                       string     `json:"name"`
+	DisplayName                string     `json:"display_name"`
+	LegalName                  *string    `json:"legal_name,omitempty"`
+	LegalNameVerifiedAt        *time.Time `json:"legal_name_verified_at,omitempty"`
+	IdentityVerificationStatus string     `json:"identity_verification_status"`
+	IdentityProviderReference  *string    `json:"identity_provider_reference,omitempty"`
+	Phone                      string     `json:"phone"`
+	PhoneVerifiedAt            *time.Time `json:"phone_verified_at,omitempty"`
+	AdditionalPhones           []string   `json:"additional_phones,omitempty"`
+	BusinessName               string     `json:"business_name,omitempty"`
+	Email                      string     `json:"email"`
+	PasswordHash               string     `json:"-"`
+	Rating                     float64    `json:"rating"`
+	Role                       string     `json:"role"`
+	AdminRole                  string     `json:"admin_role,omitempty"`
+	Permissions                []string   `json:"permissions,omitempty"`
+	IsActive                   bool       `json:"is_active"`
+	DeactivationReason         string     `json:"deactivation_reason,omitempty"`
+	Tier                       string     `json:"tier"`
+	MembershipTier             string     `json:"membership_tier"`
+	MembershipPaidAt           *time.Time `json:"membership_paid_at,omitempty"`
+	MembershipExpiresAt        *time.Time `json:"membership_expires_at,omitempty"`
+	ShowMembershipBadge        bool       `json:"show_membership_badge"`
+	TotalValueSold             float64    `json:"total_value_sold"`
+	NetProfit                  float64    `json:"net_profit,omitempty"`
+	BuyerTier                  string     `json:"buyer_tier"`
+	AvatarURL                  *string    `json:"avatar_url,omitempty"`
+	OTPVerified                bool       `json:"otp_verified"`
+	IdentityVerified           bool       `json:"identity_verified"`
+	AccountEntityType          string     `json:"account_entity_type"` // INDIVIDUAL, COMPANY, GOVERNMENT, OTHER_LEGALLY_APPROVED_ENTITY
+	OrganizationID             *int       `json:"organization_id,omitempty"`
+	SellerPreference           string     `json:"seller_preference,omitempty"` // 'sale', 'rent', or 'both'
+	Capabilities               []string   `json:"capabilities,omitempty"`      // additive: 'buyer', 'seller', 'landlord', 'renter', 'service_provider', 'advertiser'
+	ScopeType                  string     `json:"scope_type,omitempty"`        // 'national' or 'regional'
+	ScopeRegion                string     `json:"scope_region,omitempty"`      // 'ALL' or Ethiopian Region
+	ParentAdminID              *int       `json:"parent_admin_id,omitempty"`
+	SaleProductCount           int        `json:"sale_product_count"`
+	RentProductCount           int        `json:"rent_product_count"`
+	CreatedAt                  time.Time  `json:"created_at"`
+	UpdatedAt                  time.Time  `json:"updated_at"`
+}
+
+// EffectiveTier returns the unified account membership tier across legacy/new columns.
+func (u *User) EffectiveTier() string {
+	rank := func(t string) int {
+		switch t {
+		case "ultra":
+			return 3
+		case "premium":
+			return 2
+		case "gold":
+			return 1
+		default:
+			return 0
+		}
+	}
+	best := "normal"
+	for _, cand := range []string{u.MembershipTier, u.Tier, u.BuyerTier} {
+		if rank(cand) > rank(best) {
+			best = cand
+		}
+	}
+	return best
+}
+
+// VisibleDisplayName returns the editable public display name safely without exposing LegalName.
+func (u *User) VisibleDisplayName() string {
+	if u.DisplayName != "" {
+		return u.DisplayName
+	}
+	return u.Name
 }
 
 // UserCapability represents an individual additive capability assigned to a user account
@@ -69,11 +110,11 @@ func (u *User) HasCapability(cap string) bool {
 
 // MaxAdditionalPhones returns the maximum number of additional phones allowed for a tier
 func (u *User) MaxAdditionalPhones() int {
-	switch u.Tier {
+	switch u.EffectiveTier() {
 	case "gold":
 		return 3
-	case "premium":
-		return -1 // unlimited
+	case "premium", "ultra":
+		return -1 // unlimited / high-quota
 	default:
 		return 0 // normal tier: no additional phones
 	}

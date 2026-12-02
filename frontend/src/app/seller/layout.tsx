@@ -10,27 +10,28 @@ import { useLocale } from '@/hooks/useLocale';
 import {
   LayoutDashboard, Package, DollarSign, User,
   LogOut, Menu, ChevronRight, ShoppingBag, HelpCircle,
-  ShoppingCart, BarChart2, Bell, Home, Layers, PhoneCall, Plus,
+  ShoppingCart, BarChart2, Bell, Home, Layers, PhoneCall, Plus, Briefcase,
 } from 'lucide-react';
 import { TIER_RANK, TIER_ICON, TIER_COLOR } from '@/lib/constants/tiers';
 
 // Each nav item has a minTier — only shown when seller's tier >= minTier
 const NAV_ITEMS = [
-  { href: '/seller/dashboard',    labelKey: 'nav_dashboard',    icon: LayoutDashboard, minTier: 0 },
-  { href: '/seller/products',     labelKey: 'nav_my_products',  icon: Package,         minTier: 0 },
-  { href: '/seller/orders',       labelKey: 'nav_orders',       icon: PhoneCall,       minTier: 1 }, // gold+
-  { href: '/seller/transactions', labelKey: 'nav_sales',        icon: DollarSign,      minTier: 1 }, // gold+
-  { href: '/seller/analytics',    labelKey: 'nav_analytics',    icon: BarChart2,       minTier: 2 }, // premium only
-  { href: '/seller/profile',      labelKey: 'nav_profile',      icon: User,            minTier: 0 },
+  { href: '/seller/dashboard', labelKey: 'nav_dashboard', icon: LayoutDashboard, minTier: 0 },
+  { href: '/seller/products', labelKey: 'nav_my_products', icon: Package, minTier: 0 },
+  { href: '/seller/orders', labelKey: 'nav_orders', icon: PhoneCall, minTier: 1 }, // gold+
+  { href: '/seller/transactions', labelKey: 'nav_sales', icon: DollarSign, minTier: 1 }, // gold+
+  { href: '/seller/analytics', labelKey: 'nav_analytics', icon: BarChart2, minTier: 2 }, // premium+
+  { href: '/seller/ultra', labelKey: 'nav_ultra', icon: Briefcase, minTier: 3 }, // ultra only
+  { href: '/seller/profile', labelKey: 'nav_profile', icon: User, minTier: 0 },
 ] as const;
 
 const NAV_LABELS: Record<string, string> = {
-  nav_dashboard:   'Dashboard',
+  nav_dashboard: 'Dashboard',
   nav_my_products: 'My Products',
-  nav_orders:      'Inquiries & Leads',
-  nav_sales:       'Sales',
-  nav_analytics:   'Analytics',
-  nav_profile:     'Profile',
+  nav_orders: 'Inquiries & Leads',
+  nav_sales: 'Sales',
+  nav_analytics: 'Analytics',
+  nav_profile: 'Profile',
 };
 
 // ── Sidebar content — defined outside render to prevent remount ───────────────
@@ -65,20 +66,20 @@ function SidebarContent({
   const panelSubtitle = isRentMode
     ? (sn?.landlord_console ?? 'Landlord Console')
     : isDualMode
-    ? (sn?.provider_studio ?? 'Provider Studio')
-    : (sn?.seller_studio ?? 'Seller Studio');
+      ? (sn?.provider_studio ?? 'Provider Studio')
+      : (sn?.seller_studio ?? 'Seller Studio');
 
   const activeColor = isRentMode
     ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20'
     : isDualMode
-    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-    : 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/25';
+      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+      : 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/25';
 
   const logoColor = isRentMode
     ? 'bg-teal-600 shadow-teal-600/20'
     : isDualMode
-    ? 'bg-indigo-600 shadow-indigo-600/20'
-    : 'bg-[#1769E0] shadow-[#1769E0]/25';
+      ? 'bg-indigo-600 shadow-indigo-600/20'
+      : 'bg-[#1769E0] shadow-[#1769E0]/25';
 
   const getNavLabel = (key: string) => {
     if (key === 'nav_my_products') {
@@ -92,6 +93,7 @@ function SidebarContent({
     }
     if (key === 'nav_dashboard') return sn?.dashboard ?? 'Dashboard';
     if (key === 'nav_analytics') return sn?.analytics ?? 'Analytics';
+    if (key === 'nav_ultra') return sn?.ultra_suite ?? 'ULTRA Enterprise';
     if (key === 'nav_profile') return sn?.profile ?? 'Profile';
     return NAV_LABELS[key] || key;
   };
@@ -143,11 +145,10 @@ function SidebarContent({
           const active = pathname === href;
           return (
             <Link key={href} href={href} onClick={onClose}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all group ${
-                active
-                  ? activeColor
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800'
-              }`}>
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all group ${active
+                ? activeColor
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}>
               <Icon size={16} className={active ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300'} />
               <span className="flex-1">{getNavLabel(labelKey)}</span>
               {active && <ChevronRight size={12} className="text-white/60" />}
@@ -166,12 +167,13 @@ function SidebarContent({
                 className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-zinc-300 dark:text-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-all">
                 <Icon size={16} className="text-zinc-300 dark:text-zinc-600" />
                 <span className="flex-1 line-through opacity-50">{getNavLabel(labelKey)}</span>
-                <span className={`text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0 ${
-                  minTier === 2
+                <span className={`text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0 ${minTier === 3
+                  ? 'bg-emerald-500/20 text-emerald-400'
+                  : minTier === 2
                     ? 'bg-purple-500/20 text-purple-400'
                     : 'bg-yellow-500/20 text-yellow-500'
-                }`}>
-                  {minTier === 2 ? 'Premium' : 'Gold'}
+                  }`}>
+                  {minTier === 3 ? 'Ultra' : minTier === 2 ? 'Premium' : 'Gold'}
                 </span>
               </Link>
             ))}
@@ -199,17 +201,31 @@ function SidebarContent({
 export default function SellerLayout({ children }: { children: React.ReactNode }) {
   const { t } = useLocale();
   const sn = t.seller_nav;
-  const { user, isSeller, isLandlord, sellerPreference, loading, logout, activateCapability } = useAuth();
+  const { user, isSeller, isLandlord, sellerPreference, membershipTier, displayName, loading, logout, activateCapability } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [sellerName, setSellerName] = useState<string | null>(null);
-  const [sellerTier, setSellerTier] = useState<string>('normal');
+  const [sellerName, setSellerName] = useState<string | null>(displayName || null);
+  const [sellerTier, setSellerTier] = useState<string>(membershipTier || 'normal');
   const [unreadCount, setUnreadCount] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (membershipTier) setSellerTier(membershipTier);
+    if (displayName) setSellerName(displayName);
+  }, [membershipTier, displayName]);
 
   const isProvider = isSeller || isLandlord;
   const sellerFetched = useRef(false);
+
+  useEffect(() => {
+    // keep hook slot count consistent; handled below
+  }, []);
 
   const isAuthPage = pathname === '/seller/login' || pathname === '/seller/register';
 
@@ -232,17 +248,17 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
         api.getSellerProfile(user.token).catch(() => null),
         api.sellerGetNotifications(user.token).catch(() => []),
       ]).then(([s, p, notifs]) => {
-        if (p?.name) setSellerName(p.name);
-        const tier = s?.tier || p?.tier || 'normal';
+        if (p?.display_name || p?.name) setSellerName(p.display_name || p.name);
+        const tier = membershipTier || s?.tier || p?.tier || 'normal';
         setSellerTier(tier);
         const unread = (notifs as any[]).filter((n: any) => !n.is_read).length;
         setUnreadCount(unread);
       });
     }
-  }, [user?.token, isProvider, pathname]);
+  }, [user?.token, isProvider, pathname, membershipTier]);
 
   if (isAuthPage) return <>{children}</>;
-  if (loading || !user) {
+  if (!mounted || loading || !user) {
     return (
       <div className="flex h-screen bg-inherit dark:bg-zinc-950 overflow-hidden items-center justify-center">
         <div className="w-8 h-8 border-2 border-[#1769E0] border-t-transparent rounded-full animate-spin" />
@@ -348,39 +364,39 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
   const tierRank = TIER_RANK[sellerTier] ?? 0;
 
   const visibleNav = NAV_ITEMS.filter(item => tierRank >= item.minTier);
-  const lockedNav  = NAV_ITEMS.filter(item => tierRank < item.minTier);
+  const lockedNav = NAV_ITEMS.filter(item => tierRank < item.minTier);
 
   const sidebarProps: SidebarProps = {
     sellerName, sellerTier, userId: user?.id, avatarURL: user?.avatarURL, pathname,
     visibleNav, lockedNav, sellerPreference, isLandlord,
-    onClose:  () => setSidebarOpen(false),
-    onHelp:   () => setHelpOpen(true),
+    onClose: () => setSidebarOpen(false),
+    onHelp: () => setHelpOpen(true),
     onLogout: () => { logout(); router.push('/auth'); },
   };
 
   const headerButtonText = isRentMode
     ? '+ Add Property'
     : isDualMode
-    ? '+ Add Listing'
-    : '+ Add Product';
+      ? '+ Add Listing'
+      : '+ Add Product';
 
   const headerAddHref = isRentMode
     ? '/seller/products?preference=rent&new=1'
     : isDualMode
-    ? '/seller/products?new=1'
-    : '/seller/products?preference=sale&new=1';
+      ? '/seller/products?new=1'
+      : '/seller/products?preference=sale&new=1';
 
   const headerColorClass = isRentMode
     ? 'bg-teal-600 hover:bg-teal-500'
     : isDualMode
-    ? 'bg-indigo-600 hover:bg-indigo-500'
-    : 'bg-[#1769E0] hover:bg-[#1055BD]';
+      ? 'bg-indigo-600 hover:bg-indigo-500'
+      : 'bg-[#1769E0] hover:bg-[#1055BD]';
 
   const headerTitle = isRentMode
     ? 'Landlord Console'
     : isDualMode
-    ? 'Provider Studio'
-    : 'Seller Panel';
+      ? 'Provider Studio'
+      : 'Seller Panel';
 
   return (
     <div className="flex h-screen bg-inherit dark:bg-zinc-950 overflow-hidden">

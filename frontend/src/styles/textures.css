@@ -1,0 +1,231 @@
+/* ============================================================================
+   HUNTIQ SMART MULTI-COLOR DOTTED TEXTURE & MULTI-HUE GRADIENTS (NON-ADMIN ONLY)
+   - CSS-only non-harmonic prime-pitched radial gradients (red, blue, black, green, amber, purple)
+   - Covers every public page canvas, Header, Footer, and cards systematically
+   - Non-blocking (pointer-events: none), clean inputs/text, reduced-motion safe
+   - Strictly excluded inside [data-theme-scope="admin"]
+   ============================================================================ */
+
+/* Apply cleanly whether [data-theme-scope="public"] and .huntiq-canvas are on the same node (ClientShell) or nested */
+[data-theme-scope="public"].huntiq-canvas,
+[data-theme-scope="public"] .huntiq-canvas {
+  position: relative;
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 10% 4%, rgba(250, 204, 21, 0.28), transparent 60%),
+    radial-gradient(ellipse 64% 46% at 88% 8%, rgba(37, 99, 235, 0.20), transparent 58%),
+    radial-gradient(ellipse 60% 48% at 86% 62%, rgba(16, 185, 129, 0.18), transparent 58%),
+    radial-gradient(ellipse 58% 46% at 14% 72%, rgba(239, 68, 68, 0.16), transparent 58%),
+    radial-gradient(ellipse 62% 48% at 52% 94%, rgba(139, 92, 246, 0.19), transparent 60%);
+  isolation: isolate;
+}
+
+html.dark [data-theme-scope="public"].huntiq-canvas,
+html.dark [data-theme-scope="public"] .huntiq-canvas {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 12% 6%, rgba(37, 99, 235, 0.26), transparent 62%),
+    radial-gradient(ellipse 62% 46% at 86% 14%, rgba(220, 38, 38, 0.16), transparent 58%),
+    radial-gradient(ellipse 64% 48% at 84% 66%, rgba(16, 185, 129, 0.17), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 14% 78%, rgba(139, 92, 246, 0.20), transparent 58%),
+    radial-gradient(circle at 50% 45%, rgba(2, 6, 18, 0.44), transparent 65%);
+}
+
+[data-theme-scope="public"].huntiq-canvas::before,
+[data-theme-scope="public"] .huntiq-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.96;
+  background-image:
+    radial-gradient(circle, var(--dot-red) 0.65px, transparent 0.95px),
+    radial-gradient(circle, var(--dot-blue) 0.7px, transparent 1px),
+    radial-gradient(circle, var(--dot-black) 0.6px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-green) 0.65px, transparent 0.95px),
+    radial-gradient(circle, var(--dot-purple) 0.6px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-amber) 0.6px, transparent 0.9px);
+  background-size:
+    131px 131px,
+    103px 103px,
+    83px 83px,
+    157px 157px,
+    181px 181px,
+    211px 211px;
+  background-position:
+    17px 23px,
+    53px 11px,
+    7px 41px,
+    89px 67px,
+    31px 113px,
+    119px 37px;
+}
+
+html.dark [data-theme-scope="public"].huntiq-canvas::before,
+html.dark [data-theme-scope="public"] .huntiq-canvas::before {
+  opacity: 0.95;
+  background-image:
+    radial-gradient(circle, var(--dot-red) 0.65px, transparent 0.95px),
+    radial-gradient(circle, var(--dot-blue) 0.7px, transparent 1px),
+    radial-gradient(circle, var(--dot-black) 0.65px, transparent 0.95px),
+    radial-gradient(circle, var(--dot-green) 0.6px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-purple) 0.6px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-grey) 0.55px, transparent 0.85px);
+  background-size:
+    131px 131px,
+    103px 103px,
+    83px 83px,
+    157px 157px,
+    181px 181px,
+    211px 211px;
+  background-position:
+    17px 23px,
+    53px 11px,
+    7px 41px,
+    89px 67px,
+    31px 113px,
+    119px 37px;
+}
+
+/* Header & Footer across ALL non-admin routes inherit multi-hue gradients + airy micro-dots */
+[data-theme-scope="public"] header,
+[data-theme-scope="public"] .hq-site-header {
+  background-image:
+    radial-gradient(circle, var(--dot-red) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-blue) 0.55px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-black) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-green) 0.5px, transparent 0.85px),
+    var(--grad-header);
+  background-size: 113px 113px, 89px 89px, 73px 73px, 137px 137px, 100% 100%;
+  background-position: 14px 18px, 47px 9px, 6px 34px, 79px 41px, 0 0;
+}
+
+[data-theme-scope="public"] .hq-site-header-sub {
+  background-image: var(--grad-header-sub);
+}
+
+[data-theme-scope="public"] footer,
+[data-theme-scope="public"] .hq-site-footer {
+  background-image:
+    radial-gradient(circle, var(--dot-red) 0.55px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-blue) 0.55px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-black) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-green) 0.55px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-purple) 0.5px, transparent 0.85px),
+    var(--grad-footer);
+  background-size: 127px 127px, 97px 97px, 79px 79px, 149px 149px, 173px 173px, 100% 100%;
+  background-position: 19px 23px, 59px 13px, 11px 43px, 83px 71px, 37px 109px, 0 0;
+}
+
+/* Soft dotted card/panel overlays across every public section */
+[data-theme-scope="public"] .surface-dots-soft {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(circle, var(--dot-red) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-blue) 0.55px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-black) 0.45px, transparent 0.8px),
+    radial-gradient(circle, var(--dot-green) 0.5px, transparent 0.85px),
+    var(--grad-card);
+  background-size: 109px 109px, 83px 83px, 67px 67px, 131px 131px, 100% 100%;
+  background-position: 12px 18px, 41px 9px, 5px 31px, 73px 57px, 0 0;
+}
+
+html.dark [data-theme-scope="public"] .surface-dots-soft {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(circle, var(--dot-red) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-blue) 0.55px, transparent 0.9px),
+    radial-gradient(circle, var(--dot-black) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-green) 0.5px, transparent 0.85px),
+    var(--grad-card);
+  background-size: 109px 109px, 83px 83px, 67px 67px, 131px 131px, 100% 100%;
+  background-position: 12px 18px, 41px 9px, 5px 31px, 73px 57px, 0 0;
+}
+
+/* Atmospheric hero panel surface */
+[data-theme-scope="public"] .surface-dots-hero {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.18), transparent 46%),
+    radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.14), transparent 44%),
+    radial-gradient(circle at 70% 15%, rgba(139, 92, 246, 0.14), transparent 40%),
+    radial-gradient(circle, var(--dot-red) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-blue) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-black) 0.45px, transparent 0.8px),
+    radial-gradient(circle, var(--dot-green) 0.45px, transparent 0.8px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 109px 109px, 83px 83px, 67px 67px, 131px 131px;
+  background-position: 0 0, 0 0, 0 0, 14px 18px, 43px 11px, 9px 33px, 77px 59px;
+}
+
+html.dark [data-theme-scope="public"] .surface-dots-hero {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(56, 165, 255, 0.18), transparent 50%),
+    radial-gradient(circle at 88% 85%, rgba(34, 197, 94, 0.12), transparent 46%),
+    radial-gradient(circle at 72% 15%, rgba(248, 113, 113, 0.1), transparent 42%),
+    radial-gradient(circle, var(--dot-red) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-blue) 0.5px, transparent 0.85px),
+    radial-gradient(circle, var(--dot-black) 0.45px, transparent 0.8px),
+    radial-gradient(circle, var(--dot-green) 0.45px, transparent 0.8px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 109px 109px, 83px 83px, 67px 67px, 131px 131px;
+  background-position: 0 0, 0 0, 0 0, 14px 18px, 43px 11px, 9px 33px, 77px 59px;
+}
+
+/* Wider mobile separation so dots never feel close/crowded on small screens */
+@media (max-width: 767px) {
+  [data-theme-scope="public"].huntiq-canvas::before,
+  [data-theme-scope="public"] .huntiq-canvas::before,
+  html.dark [data-theme-scope="public"].huntiq-canvas::before,
+  html.dark [data-theme-scope="public"] .huntiq-canvas::before {
+    background-size:
+      229px 229px,
+      181px 181px,
+      149px 149px,
+      271px 271px,
+      313px 313px,
+      359px 359px;
+  }
+
+  [data-theme-scope="public"] header,
+  [data-theme-scope="public"] .hq-site-header {
+    background-size: 181px 181px, 149px 149px, 127px 127px, 211px 211px, 100% 100%;
+  }
+
+  [data-theme-scope="public"] footer,
+  [data-theme-scope="public"] .hq-site-footer {
+    background-size: 211px 211px, 167px 167px, 137px 137px, 241px 241px, 277px 277px, 100% 100%;
+  }
+
+  [data-theme-scope="public"] .surface-dots-soft,
+  html.dark [data-theme-scope="public"] .surface-dots-soft {
+    background-size: 179px 179px, 149px 149px, 127px 127px, 211px 211px, 100% 100%;
+  }
+
+  [data-theme-scope="public"] .surface-dots-hero,
+  html.dark [data-theme-scope="public"] .surface-dots-hero {
+    background-size: 100% 100%, 100% 100%, 100% 100%, 179px 179px, 149px 149px, 127px 127px, 211px 211px;
+  }
+}
+
+/* Explicit safety clamp: Admin scope never displays public dot matrices or public gradients */
+[data-theme-scope="admin"].huntiq-canvas::before,
+[data-theme-scope="admin"] .huntiq-canvas::before,
+[data-theme-scope="admin"] .surface-dots-soft,
+[data-theme-scope="admin"] .surface-dots-hero,
+[data-theme-scope="admin"] header,
+[data-theme-scope="admin"] footer,
+[data-theme-scope="admin"] .hq-site-header,
+[data-theme-scope="admin"] .hq-site-footer {
+  background-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme-scope="public"] .huntiq-canvas,
+  [data-theme-scope="public"] .surface-dots-soft,
+  [data-theme-scope="public"] .surface-dots-hero,
+  [data-theme-scope="public"] header,
+  [data-theme-scope="public"] footer {
+    scroll-behavior: auto;
+  }
+}

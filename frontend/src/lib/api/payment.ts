@@ -8,7 +8,7 @@ export interface PaymentOrder {
   user_phone?: string;
   provider: string;
   environment: 'demo' | 'production';
-  order_type: 'tier_upgrade' | 'listing_fee' | 'membership';
+  order_type: 'tier_upgrade' | 'listing_fee' | 'reupload_fee' | 'membership';
   target_tier?: string;
   user_role: string;
   duration_days: number;
@@ -53,13 +53,45 @@ export interface PaymentProviderConfig {
   return_url: string;
 }
 
+export interface UpgradeKYCRequirements {
+  track: 'seller' | 'buyer';
+  current_tier: string;
+  target_tier: 'gold' | 'premium';
+  account_phone: string;
+  requires_national_id: boolean;
+  has_verified_national_id: boolean;
+  can_carry_over_national_id: boolean;
+  national_id_masked?: string;
+  full_legal_name?: string;
+  identity_auth_reference?: string;
+  identity_provider_code?: string;
+  identity_verified_at?: string;
+  requires_integrated_phone: boolean;
+  has_integrated_phone_verified: boolean;
+  integrated_verified_phone?: string;
+  is_eligible_to_checkout: boolean;
+  missing_requirements: string[];
+}
+
 export const paymentApi = {
   getPaymentPricing: () =>
     fetchAPI<PaymentPricing>('/payments/pricing'),
 
+  getUpgradeRequirements: (
+    params: { target_tier: 'gold' | 'premium' | 'ultra'; track?: 'seller' | 'buyer' },
+    token?: string
+  ) => {
+    const qs = new URLSearchParams({ target_tier: params.target_tier });
+    if (params.track) qs.set('track', params.track);
+    return fetchAPI<UpgradeKYCRequirements>(`/payments/upgrade-requirements?${qs.toString()}`, {
+      headers: token ? authHeaders(token) : undefined,
+    });
+  },
+
   checkoutPayment: (
     data: {
       order_type?: string;
+      track?: 'seller' | 'buyer';
       target_tier?: string;
       duration_days?: number;
       product_id?: number;

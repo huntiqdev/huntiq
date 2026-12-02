@@ -7,7 +7,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import {
   User, Phone, Mail, Building2, Star, CheckCircle, AlertCircle,
   Lock, Eye, EyeOff, TrendingUp, Plus, X, Info,
-  ShoppingBag, Home, ArrowUpRight, Camera,
+  ShoppingBag, Home, ArrowUpRight, Camera, ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { SellerTier, getTierThresholds, getTierFeeParams } from '@/lib/constants/fees';
@@ -17,7 +17,7 @@ import { ImageCropperModal } from '@/components/ui/ImageCropperModal';
 import PasswordStrength, { validatePasswordStrength } from '@/components/forms/PasswordStrength';
 
 export default function SellerProfilePage() {
-  const { user, isSeller, isLandlord, updateUserProfile } = useAuth();
+  const { user, isSeller, isLandlord, membershipTier, entitlements, updateUserProfile } = useAuth();
   const { t, locale } = useLocale();
   const u = (t as any)?.ui ?? {};
   const [profile, setProfile] = useState<any>(null);
@@ -58,16 +58,18 @@ export default function SellerProfilePage() {
     api.getPublicPaymentSettings().then(setSettings).catch(() => {});
   }, [user]);
 
-  const tier = (profile?.tier ?? 'normal') as SellerTier;
+  const tier = (membershipTier || profile?.tier || 'normal') as SellerTier;
   const thresholds = getTierThresholds(settings);
   const normalParams = getTierFeeParams('normal', settings);
   const goldParams = getTierFeeParams('gold', settings);
   const premiumParams = getTierFeeParams('premium', settings);
-  
-  const TIER_INFO = {
-    normal:  { label: 'Normal',  color: 'text-zinc-600',   bg: 'bg-zinc-100 dark:bg-zinc-800',        bar: 'bg-zinc-400',   desc: `${normalParams.startupPct}% startup · +${normalParams.weeklyIncrementPct}%/week`, maxPhones: 0 },
-    gold:    { label: 'Gold',    color: 'text-yellow-600', bg: 'bg-yellow-100 dark:bg-yellow-900/30', bar: 'bg-yellow-500', desc: `${goldParams.startupPct}% startup · +${goldParams.weeklyIncrementPct}%/week`, maxPhones: 3 },
-    premium: { label: 'Premium', color: 'text-purple-600', bg: 'bg-purple-100 dark:bg-purple-900/30', bar: 'bg-purple-500', desc: `${premiumParams.startupPct}% startup · +${premiumParams.weeklyIncrementPct}%/week`,  maxPhones: -1 },
+  const ultraParams = getTierFeeParams('ultra', settings);
+
+  const TIER_INFO: Record<string, { label: string; color: string; bg: string; bar: string; desc: string; maxPhones: number }> = {
+    normal:  { label: 'Normal',  color: 'text-zinc-600',    bg: 'bg-zinc-100 dark:bg-zinc-800',         bar: 'bg-zinc-400',    desc: `${normalParams.startupPct}% startup · +${normalParams.weeklyIncrementPct}%/week`, maxPhones: 0 },
+    gold:    { label: 'Gold',    color: 'text-yellow-600',  bg: 'bg-yellow-100 dark:bg-yellow-900/30',  bar: 'bg-yellow-500',  desc: `${goldParams.startupPct}% startup · +${goldParams.weeklyIncrementPct}%/week`, maxPhones: 3 },
+    premium: { label: 'Premium', color: 'text-purple-600',  bg: 'bg-purple-100 dark:bg-purple-900/30',  bar: 'bg-purple-500',  desc: `${premiumParams.startupPct}% startup · +${premiumParams.weeklyIncrementPct}%/week`,  maxPhones: -1 },
+    ultra:   { label: 'Ultra',   color: 'text-emerald-600', bg: 'bg-emerald-100 dark:bg-emerald-900/30', bar: 'bg-emerald-500', desc: `${ultraParams.startupPct}% startup · Enterprise RBAC`, maxPhones: -1 },
   };
 
   const tierCfg = TIER_INFO[tier] ?? TIER_INFO.normal;
@@ -120,7 +122,7 @@ export default function SellerProfilePage() {
         additional_phones: additionalPhones.filter(p => p.trim()),
         avatar_url: profile.avatar_url,
       }, user.token);
-      updateUserProfile({ name: profile.name, avatarURL: profile.avatar_url });
+      updateUserProfile({ name: profile.name, displayName: profile.name, avatarURL: profile.avatar_url });
       setSuccess('Profile updated successfully!');
     } catch (err: any) { setError(err.message); }
     finally { setSaving(false); }
@@ -210,9 +212,22 @@ export default function SellerProfilePage() {
 
         <form onSubmit={handleProfileSubmit} className="p-5 space-y-4">
           <div>
-            <label className={lbl}><User size={11} className="inline mr-1" />{u.full_name || 'Full Name'}</label>
+            <label className={lbl}><User size={11} className="inline mr-1" />{u.display_name || 'Display Name (Public Identity)'}</label>
             <input value={profile.name} onChange={e => setProfile((p: any) => ({ ...p, name: e.target.value }))}
-              className={cls} placeholder="Your name" />
+              className={cls} placeholder="Your public display name" />
+          </div>
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className={lbl + ' mb-0'}><ShieldCheck size={11} className="inline mr-1" />Verified Legal Name (Official National ID)</label>
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                {entitlements?.identity_verification_status ?? 'unverified'}
+              </span>
+            </div>
+            <input
+              value={entitlements?.legal_name || 'Not yet retrieved from official NIDP'}
+              disabled
+              className={cls + ' opacity-60 cursor-not-allowed'}
+            />
           </div>
           <div>
             <label className={lbl}><Building2 size={11} className="inline mr-1" />{u.business_name || 'Business Name'}</label>
@@ -314,7 +329,7 @@ export default function SellerProfilePage() {
         {(() => {
           const sold = profile?.total_value_sold ?? 0;
           const nextTier = tier === 'normal' ? 'gold' : tier === 'gold' ? 'premium' : null;
-          const nextThreshold = nextTier ? thresholds[nextTier as keyof typeof thresholds] : 0;
+          const nextThreshold = nextTier ? thresholds[nextTier] : 0;
           const progress = nextTier ? Math.min(100, (sold / nextThreshold) * 100) : 100;
           return (
             <div className="space-y-3">
@@ -346,14 +361,14 @@ export default function SellerProfilePage() {
                   </p>
                 </div>
               )}
-              {tier === 'premium' && (
-                <p className="text-xs text-purple-600 dark:text-purple-400 font-bold">
-                  ✦ You are at the highest tier — enjoy the lowest fees and unlimited contact phones!
+              {tier === 'ultra' && (
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">
+                  ✦ You are at the highest ULTRA Enterprise tier — all modules and lowest fees unlocked!
                 </p>
               )}
               {/* Phone perks summary */}
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-center text-[10px]">
-                {(['normal', 'gold', 'premium'] as const).map(t => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-center text-[10px]">
+                {(['normal', 'gold', 'premium', 'ultra'] as const).map(t => (
                   <div key={t} className={`rounded-xl p-2 ${t === tier ? TIER_INFO[t].bg : 'bg-zinc-50 dark:bg-zinc-800/50 opacity-50'}`}>
                     <p className={`font-black ${t === tier ? TIER_INFO[t].color : 'text-zinc-500'}`}>{TIER_INFO[t].label}</p>
                     <p className="text-zinc-500 mt-0.5">

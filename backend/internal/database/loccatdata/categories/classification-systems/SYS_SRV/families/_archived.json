@@ -1,0 +1,26 @@
+{
+  "classification_system": "SYS_SRV",
+  "categories": [
+    {
+      "id": 7,
+      "slug": "services",
+      "names": {
+        "en": "Services",
+        "am": "አገልግሎቶች",
+        "om": "Tajaajiloota",
+        "ti": "ኣገልግሎታት"
+      },
+      "is_leaf": true,
+      "display_order": 7,
+      "is_archived": true,
+      "is_active": false,
+      "icon": "Wrench",
+      "aliases": [
+        "Contractors",
+        "Services & Trades",
+        "Technicians",
+        "Trades"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"path/filepath"
 	"strings"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/service"
 	"github.com/your-org/used-tools-marketplace/pkg/dto"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 	"github.com/your-org/used-tools-marketplace/pkg/response"
 	"github.com/your-org/used-tools-marketplace/pkg/validations"
 )
@@ -292,6 +294,10 @@ func (h *SellerHandler) RequestUpgrade(c *fiber.Ctx) error {
 		body.RequestedTier, body.PaymentMethod, body.PayerPhone,
 		body.Reference, body.Notes, body.Amount)
 	if err != nil {
+		var appErr *apperrors.AppError
+		if errors.As(err, &appErr) {
+			return response.AppError(c, appErr)
+		}
 		return response.BadRequest(c, err.Error())
 	}
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{

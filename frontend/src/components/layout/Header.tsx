@@ -204,12 +204,12 @@ export function Header() {
     <>
       {helpOpen && <HelpPanel onClose={() => setHelpOpen(false)} />}
 
-      <header className="fixed top-0 left-0 right-0 z-50 w-full border-b backdrop-blur-xl bg-[#D8E4F2] dark:bg-[#07101E] border-slate-300 dark:border-slate-800 shadow-md transition-colors">
+      <header className="hq-site-header fixed top-0 left-0 right-0 z-50 w-full border-b backdrop-blur-xl border-[var(--color-border)] shadow-sm transition-colors">
         
         {/* ── MOBILE FIXED MULTI-LAYER HEADER (md:hidden) ────────────────── */}
         <div className="md:hidden flex flex-col">
           {/* Layer 1: Logo, Home, Login/Profile, Language Toggle, Theme Toggle */}
-          <div className="px-3 h-13 flex items-center justify-between gap-1.5 border-b border-slate-300/80 dark:border-slate-800/80 bg-[#DCE7F3] dark:bg-[#081222]">
+          <div className="hq-site-header-sub px-3 min-h-[52px] py-1 flex items-center justify-between gap-1.5 border-b border-[var(--color-border)]">
             {/* Left: Logo & Home */}
             <div className="flex items-center gap-1.5 shrink-0">
               <HuntiqLogo
@@ -276,7 +276,7 @@ export function Header() {
           </div>
 
           {/* Layer 2: Full-Width Search Bar */}
-          <div className="px-3 pt-1.5 pb-2 bg-[#D0DFEF] dark:bg-[#050C16] border-t border-slate-300/60 dark:border-slate-800/60">
+          <div className="px-3 pt-1.5 pb-2 bg-transparent border-t border-[var(--color-border)]">
             <SearchBar />
           </div>
         </div>
@@ -284,7 +284,7 @@ export function Header() {
         {/* ── DESKTOP HEADER (hidden md:block — preserves large screen UX) ── */}
         <div className="hidden md:block">
           {/* Top Utility Row */}
-          <div className="border-b border-slate-300/80 dark:border-slate-800/80 bg-[#DCE7F3] dark:bg-[#081222] text-[11px] text-slate-700 dark:text-slate-300">
+          <div className="hq-site-header-sub border-b border-[var(--color-border)] text-[11px] text-[var(--color-text-secondary)]">
             <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-7 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate">
                 <Shield size={11} className="text-[#16A36A] shrink-0" />
@@ -336,7 +336,7 @@ export function Header() {
           </div>
 
           {/* Main Header Row */}
-          <div className="max-w-[1520px] mx-auto px-6 lg:px-8 h-15 py-2 flex items-center gap-4 bg-[#D0DFEF] dark:bg-[#050C16]">
+          <div className="max-w-[1520px] mx-auto px-6 lg:px-8 min-h-[60px] py-2 flex items-center gap-4 bg-transparent">
             {/* Logo */}
             <HuntiqLogo
               size="header"

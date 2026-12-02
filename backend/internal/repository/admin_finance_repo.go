@@ -577,7 +577,7 @@ func (r *AdminRepo) AnnualProfitTrend(ctx context.Context) ([]map[string]interfa
 func (r *AdminRepo) ListPendingFeePayments(ctx context.Context) ([]map[string]interface{}, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT p.id, p.title, p.price, p.total_fee_amount, p.status,
+		SELECT p.id, p.title, COALESCE(p.price, 0), COALESCE(p.total_fee_amount, 0), p.status,
 		       COALESCE(p.admin_notes,'') AS payment_claim,
 		       u.id AS seller_id, u.name AS seller_name, u.phone AS seller_phone,
 		       p.created_at, p.updated_at
@@ -616,7 +616,8 @@ func (r *AdminRepo) ListPendingFeePayments(ctx context.Context) ([]map[string]in
 
 // VerifyListingFeePayment marks a seller's payment claim as verified.
 // Sets fee_paid=TRUE and fee_payment_pending=FALSE.
-// Only then does the payment count as collected revenue in profit reports.
+// Also allows admin to directly verify and approve a product's fee regardless of whether
+// the seller manually clicked "Submit Claim" beforehand.
 func (r *AdminRepo) VerifyListingFeePayment(ctx context.Context, productID, adminID int) error {
 	tag, err := r.db.Exec(ctx, `
 		UPDATE products
@@ -625,13 +626,13 @@ func (r *AdminRepo) VerifyListingFeePayment(ctx context.Context, productID, admi
 		    fee_payment_pending = FALSE,
 		    reviewed_by = $2,
 		    updated_at = NOW()
-		WHERE id = $1 AND fee_payment_pending = TRUE AND fee_paid = FALSE`,
+		WHERE id = $1 AND fee_paid = FALSE`,
 		productID, adminID)
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("product not found or payment already verified/rejected")
+		return fmt.Errorf("product not found or payment already verified")
 	}
 	return nil
 }

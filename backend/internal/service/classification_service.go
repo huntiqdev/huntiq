@@ -16,11 +16,29 @@ var (
 )
 
 type ClassificationService struct {
-	repo *repository.ClassificationRepo
+	repo          *repository.ClassificationRepo
+	hierarchyRepo *repository.CategoryHierarchyRepo
+	entityRepo    *repository.EntityRepo
+	attributeRepo *repository.AttributeRepo
 }
 
 func NewClassificationService(repo *repository.ClassificationRepo) *ClassificationService {
 	return &ClassificationService{repo: repo}
+}
+
+func (s *ClassificationService) WithHierarchyRepo(r *repository.CategoryHierarchyRepo) *ClassificationService {
+	s.hierarchyRepo = r
+	return s
+}
+
+func (s *ClassificationService) WithEntityRepo(r *repository.EntityRepo) *ClassificationService {
+	s.entityRepo = r
+	return s
+}
+
+func (s *ClassificationService) WithAttributeRepo(r *repository.AttributeRepo) *ClassificationService {
+	s.attributeRepo = r
+	return s
 }
 
 // ── Schemes ──────────────────────────────────────────────────────────────────

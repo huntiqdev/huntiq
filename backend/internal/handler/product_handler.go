@@ -15,6 +15,7 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/cache"
 	"github.com/your-org/used-tools-marketplace/internal/service"
 	"github.com/your-org/used-tools-marketplace/pkg/dto"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 	"github.com/your-org/used-tools-marketplace/pkg/response"
 	"github.com/your-org/used-tools-marketplace/pkg/search"
 )
@@ -101,6 +102,7 @@ func isTierAuthorized(userTier, requiredTier string, isAdmin bool) bool {
 		"normal":  1,
 		"gold":    2,
 		"premium": 3,
+		"ultra":   4,
 	}
 	return tierRank[userTier] >= tierRank[requiredTier]
 }
@@ -202,7 +204,7 @@ func (h *ProductHandler) List(c *fiber.Ctx) error {
 		if lt == "buy" {
 			lt = "sale"
 		}
-		if lt == "sale" || lt == "rent" {
+		if lt == "sale" || lt == "rent" || lt == "announce" {
 			f.ListingType = &lt
 		}
 	}
@@ -423,7 +425,7 @@ func (h *ProductHandler) FeeOptions(c *fiber.Ctx) error {
 		return response.BadRequest(c, "invalid price")
 	}
 	tierStr := c.Query("tier", "normal")
-	validTiers := map[string]bool{"normal": true, "gold": true, "premium": true}
+	validTiers := map[string]bool{"normal": true, "gold": true, "premium": true, "ultra": true}
 	if !validTiers[tierStr] {
 		tierStr = "normal"
 	}
@@ -454,12 +456,29 @@ func (h *ProductHandler) SellerCreate(c *fiber.Ctx) error {
 	}
 	product, err := h.svc.CreateForSeller(c.Context(), sellerID, req)
 	if err != nil {
+		var appErr *apperrors.AppError
+		if errors.As(err, &appErr) {
+			return response.AppError(c, appErr)
+		}
 		return response.BadRequest(c, err.Error())
 	}
 	if h.cache != nil {
 		_ = h.cache.Delete(c.Context(), fmt.Sprintf("cache:product:%d", product.ID))
 	}
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"success": true, "data": product})
+}
+
+// GET /api/seller/upload-eligibility
+func (h *ProductHandler) UploadEligibility(c *fiber.Ctx) error {
+	sellerID, err := mustUserID(c)
+	if err != nil {
+		return err
+	}
+	el, err := h.svc.GetUploadEligibility(c.Context(), sellerID)
+	if err != nil {
+		return response.InternalError(c, err)
+	}
+	return response.OK(c, el)
 }
 
 // PUT /api/seller/products/:id

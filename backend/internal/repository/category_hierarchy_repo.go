@@ -145,7 +145,7 @@ func (r *CategoryHierarchyRepo) GetRoots(ctx context.Context, lang string) ([]mo
 		       COALESCE(meta_title, ''), COALESCE(meta_description, ''),
 		       created_at, updated_at
 		FROM category_hierarchy
-		WHERE parent_id IS NULL AND is_active = true
+		WHERE parent_id IS NULL AND is_active = true AND is_archived = false
 		ORDER BY display_order ASC, id ASC`
 
 	rows, err := r.db.Query(ctx, query)
@@ -336,7 +336,7 @@ func (r *CategoryHierarchyRepo) GetCategoryTreeWithDepth(ctx context.Context, la
 			WHERE status = 'approved' AND category_hierarchy_id IS NOT NULL
 			GROUP BY category_hierarchy_id
 		) s ON s.category_hierarchy_id = c.id
-		WHERE c.is_active = true AND ($1 <= 0 OR c.level < $1)
+		WHERE c.is_active = true AND c.is_archived = false AND ($1 <= 0 OR c.level < $1)
 		ORDER BY c.level ASC, c.id ASC`
 
 	rows, err := r.db.Query(ctx, query, maxDepth)
@@ -563,7 +563,7 @@ func (r *CategoryHierarchyRepo) CheckSlugExists(ctx context.Context, slug string
 
 // ValidateCategory checks if a category exists and whether it is active
 func (r *CategoryHierarchyRepo) ValidateCategory(ctx context.Context, categoryID int) (exists bool, isActive bool, err error) {
-	query := `SELECT is_active FROM category_hierarchy WHERE id = $1`
+	query := `SELECT (is_active = true AND is_archived = false) FROM category_hierarchy WHERE id = $1`
 	err = r.db.QueryRow(ctx, query, categoryID).Scan(&isActive)
 	if err != nil {
 		if strings.Contains(err.Error(), "no rows") {
@@ -768,7 +768,7 @@ func (r *CategoryHierarchyRepo) GetChildrenChips(ctx context.Context, categoryID
 			WHERE status = 'approved'
 			GROUP BY category_hierarchy_id
 		) cnt ON c.id = cnt.category_hierarchy_id
-		WHERE c.parent_id = $1 AND c.is_active = true
+		WHERE c.parent_id = $1 AND c.is_active = true AND c.is_archived = false
 		ORDER BY c.display_order ASC, c.name_en ASC
 		LIMIT 30
 	`
@@ -826,7 +826,7 @@ func (r *CategoryHierarchyRepo) GetSiblingChips(ctx context.Context, parentID, e
 			WHERE status = 'approved'
 			GROUP BY category_hierarchy_id
 		) cnt ON c.id = cnt.category_hierarchy_id
-		WHERE c.parent_id = $1 AND c.id != $2 AND c.is_active = true
+		WHERE c.parent_id = $1 AND c.id != $2 AND c.is_active = true AND c.is_archived = false
 		ORDER BY c.display_order ASC, c.name_en ASC
 		LIMIT 30
 	`
@@ -899,11 +899,13 @@ func (r *CategoryHierarchyRepo) ResolveCategoryIntent(ctx context.Context, term 
 	var discoveryPaths []models.EntityDiscoveryPath
 
 	var topMatchScore float64
+	var topMatchMethod string
 	entRepo := NewEntityRepo(r.db)
 	entityResults, errEnt := entRepo.ResolveCanonicalEntity(ctx, clean, lang, 5)
 	if errEnt == nil && len(entityResults) > 0 {
 		topMatch := entityResults[0]
 		topMatchScore = topMatch.Score
+		topMatchMethod = topMatch.MatchMethod
 		if topMatch.Score >= 65.0 {
 			suggestedCorrection = topMatch.SuggestedCorrection
 			confidenceTier = topMatch.ConfidenceTier
@@ -942,11 +944,12 @@ func (r *CategoryHierarchyRepo) ResolveCategoryIntent(ctx context.Context, term 
 	}
 
 	var primaryID int
-	// If a candidate category has a high/exact match score (>= 90.0) that beats or matches the entity score,
-	// or if the entity match was not HIGH confidence, prefer the direct category candidate.
-	if len(candidates) > 0 && candidates[0].score >= 90.0 && (matchedEntity == nil || confidenceTier != "HIGH" || candidates[0].score > topMatchScore) {
+	// Unify exact canonical entity identity across all languages (e.g., "Phone", "ስልክ", "Bilbila" all -> Entity primary category 1425)
+	if matchedEntity != nil && matchedEntity.PrimaryCategoryID != nil && *matchedEntity.PrimaryCategoryID > 0 &&
+		(topMatchMethod == "EXACT_CANONICAL" || topMatchMethod == "EXACT_ALIAS" || confidenceTier == "HIGH") && topMatchScore >= 90.0 {
+		primaryID = *matchedEntity.PrimaryCategoryID
+	} else if len(candidates) > 0 && candidates[0].score >= 90.0 && (matchedEntity == nil || confidenceTier != "HIGH" || candidates[0].score > topMatchScore) {
 		primaryID = candidates[0].categoryID
-		// If the category is an exact match (>= 95.0) and beats the entity match, clear the noisy fuzzy entity suggestion
 		if candidates[0].score >= 95.0 && candidates[0].score > topMatchScore {
 			matchedEntity = nil
 			suggestedCorrection = ""
@@ -958,7 +961,6 @@ func (r *CategoryHierarchyRepo) ResolveCategoryIntent(ctx context.Context, term 
 	} else if len(candidates) > 0 {
 		primaryID = candidates[0].categoryID
 	} else {
-		// Fallback to ResolveCategoryByAlias
 		catID, _ := r.ResolveCategoryByAlias(ctx, clean)
 		if catID != nil && *catID > 0 {
 			primaryID = *catID
@@ -987,9 +989,6 @@ func (r *CategoryHierarchyRepo) ResolveCategoryIntent(ctx context.Context, term 
 	}
 
 	chips, _ := r.GetChildrenChips(ctx, primaryID, lang)
-	if len(chips) == 0 && primaryCat.ParentID != nil && *primaryCat.ParentID > 0 {
-		chips, _ = r.GetSiblingChips(ctx, *primaryCat.ParentID, primaryCat.ID, lang)
-	}
 
 	isAmbiguous := false
 	var alternatives []models.CategoryIntentCandidate
@@ -1066,8 +1065,10 @@ func extractRootFromPath(path string) string {
 }
 
 // ResolveLegacyCategoryID resolves the legacy category ID dynamically from PostgreSQL.
-// It checks if rootID exists in the categories table, or looks up by slug in the categories table,
-// or falls back to the default/other category directly from the categories table.
+// It checks the category_hierarchy table (via the categories compatibility view) by ID
+// then slug. If nothing matches it returns 0 (uncategorised) rather than silently
+// assigning the first available row or the "other" bucket — the caller decides how to
+// handle an unresolvable category.
 func (r *CategoryHierarchyRepo) ResolveLegacyCategoryID(ctx context.Context, rootSlug string, rootID int) int {
 	if rootID > 0 {
 		var existsID int
@@ -1078,31 +1079,23 @@ func (r *CategoryHierarchyRepo) ResolveLegacyCategoryID(ctx context.Context, roo
 	}
 	if rootSlug != "" {
 		var legacyID int
-		// Try exact slug match in categories table
+		// Try exact slug match in category_hierarchy
 		err := r.db.QueryRow(ctx, `SELECT id FROM categories WHERE slug = $1 LIMIT 1`, rootSlug).Scan(&legacyID)
 		if err == nil && legacyID > 0 {
 			return legacyID
 		}
-		// Try prefix match in categories table (e.g. "electronics-mobile" -> "electronics")
+		// Try first path-segment prefix (e.g. "electronics-mobile" → "electronics")
 		prefix := strings.Split(rootSlug, "-")[0]
-		err = r.db.QueryRow(ctx, `SELECT id FROM categories WHERE slug = $1 LIMIT 1`, prefix).Scan(&legacyID)
-		if err == nil && legacyID > 0 {
-			return legacyID
+		if prefix != rootSlug {
+			err = r.db.QueryRow(ctx, `SELECT id FROM categories WHERE slug = $1 LIMIT 1`, prefix).Scan(&legacyID)
+			if err == nil && legacyID > 0 {
+				return legacyID
+			}
 		}
 	}
-	// Fallback to 'other' category from categories table
-	var otherID int
-	err := r.db.QueryRow(ctx, `SELECT id FROM categories WHERE slug = 'other' LIMIT 1`).Scan(&otherID)
-	if err == nil && otherID > 0 {
-		return otherID
-	}
-	// Fallback to the first available category in database
-	var firstID int
-	err = r.db.QueryRow(ctx, `SELECT id FROM categories ORDER BY id ASC LIMIT 1`).Scan(&firstID)
-	if err == nil && firstID > 0 {
-		return firstID
-	}
-	return 1
+	// Return 0 so callers can treat this as "uncategorised" rather than silently
+	// mis-assigning to the "other" bucket or the lowest-id row in the table.
+	return 0
 }
 
 // SearchCategories performs an ultra-fast, index-accelerated hierarchical search across all active branches
@@ -1132,7 +1125,7 @@ func (r *CategoryHierarchyRepo) SearchCategories(ctx context.Context, term strin
 			           ELSE 40.0
 			       END as score
 			FROM category_hierarchy c
-			WHERE c.is_active = true
+			WHERE c.is_active = true AND c.is_archived = false
 			  AND (
 			      c.name_en ILIKE $2
 			   OR c.name_am ILIKE $2
@@ -1155,7 +1148,7 @@ func (r *CategoryHierarchyRepo) SearchCategories(ctx context.Context, term strin
 			       END as score
 			FROM category_aliases a
 			JOIN category_hierarchy c ON a.category_id = c.id
-			WHERE c.is_active = true
+			WHERE c.is_active = true AND c.is_archived = false
 			  AND a.alias ILIKE $2
 		)
 		SELECT id, parent_id, name_en, name_am, name_om, name_ti, slug, level, path, is_leaf, icon, score, i18n
@@ -1253,7 +1246,7 @@ func (r *CategoryHierarchyRepo) GetRelatedCategories(ctx context.Context, catego
 			UNION
 			SELECT source_concept_id FROM classification_relationships WHERE target_concept_id = $1 AND status = 'ACTIVE'
 		)
-		  AND c.is_active = true
+		  AND c.is_active = true AND c.is_archived = false
 		ORDER BY c.display_order ASC, c.name_en ASC
 	`
 	rows, err := r.db.Query(ctx, query, categoryID)
@@ -1289,4 +1282,189 @@ func (r *CategoryHierarchyRepo) GetRelatedCategories(ctx context.Context, catego
 	}
 
 	return categories, nil
+}
+
+// BrowseCatalog provides server-paginated alphabetical & multilingual browsing across ALL 20,500+ categories
+func (r *CategoryHierarchyRepo) BrowseCatalog(ctx context.Context, f models.CatalogFilter) (*models.CatalogPageResponse, error) {
+	if f.Page < 1 {
+		f.Page = 1
+	}
+	if f.Limit <= 0 || f.Limit > 100 {
+		f.Limit = 30
+	}
+	if f.Lang == "" {
+		f.Lang = "en"
+	}
+
+	nameExpr := "COALESCE(c.name_en, '')"
+	switch f.Lang {
+	case "am":
+		nameExpr = "COALESCE(NULLIF(c.name_am, ''), c.name_en, '')"
+	case "om", "or":
+		nameExpr = "COALESCE(NULLIF(c.name_om, ''), c.name_en, '')"
+	case "ti":
+		nameExpr = "COALESCE(NULLIF(c.name_ti, ''), c.name_en, '')"
+	}
+
+	whereParts := []string{"c.is_active = true", "c.is_archived = false"}
+	args := []interface{}{}
+	idx := 1
+
+	if f.RootID > 0 {
+		whereParts = append(whereParts, fmt.Sprintf("c.path LIKE '/%d/%%'", f.RootID))
+	}
+	if f.Letter != "" {
+		letterClean := strings.TrimSpace(f.Letter)
+		whereParts = append(whereParts, fmt.Sprintf("(%s ILIKE $%d OR c.name_en ILIKE $%d)", nameExpr, idx, idx))
+		args = append(args, letterClean+"%")
+		idx++
+	}
+	if qClean := strings.TrimSpace(f.Query); qClean != "" {
+		whereParts = append(whereParts, fmt.Sprintf(`(
+			c.name_en ILIKE $%d OR COALESCE(c.name_am,'') ILIKE $%d OR COALESCE(c.name_om,'') ILIKE $%d OR COALESCE(c.name_ti,'') ILIKE $%d OR c.slug ILIKE $%d
+			OR EXISTS (SELECT 1 FROM category_aliases a WHERE a.category_id = c.id AND a.alias ILIKE $%d)
+		)`, idx, idx, idx, idx, idx, idx))
+		args = append(args, "%"+qClean+"%")
+		idx++
+	}
+
+	whereSQL := strings.Join(whereParts, " AND ")
+
+	var total int
+	countSQL := fmt.Sprintf("SELECT COUNT(*) FROM category_hierarchy c WHERE %s", whereSQL)
+	if err := r.db.QueryRow(ctx, countSQL, args...).Scan(&total); err != nil {
+		return nil, err
+	}
+
+	offset := (f.Page - 1) * f.Limit
+	dataSQL := fmt.Sprintf(`
+		SELECT c.id, c.parent_id,
+		       COALESCE(c.name_en,''), COALESCE(c.name_am,''), COALESCE(c.name_om,''), COALESCE(c.name_ti,''),
+		       COALESCE(c.slug,''), c.level, COALESCE(c.path,''), c.is_leaf, COALESCE(c.icon,''),
+		       %s AS localized_name
+		FROM category_hierarchy c
+		WHERE %s
+		ORDER BY LOWER(TRIM(%s)) ASC, c.level ASC, c.id ASC
+		LIMIT $%d OFFSET $%d
+	`, nameExpr, whereSQL, nameExpr, idx, idx+1)
+
+	queryArgs := append(args, f.Limit, offset)
+	rows, err := r.db.Query(ctx, dataSQL, queryArgs...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	items := make([]models.CategorySearchResult, 0, f.Limit)
+	for rows.Next() {
+		var item models.CategorySearchResult
+		if err := rows.Scan(
+			&item.ID, &item.ParentID,
+			&item.NameEn, &item.NameAm, &item.NameOm, &item.NameTi,
+			&item.Slug, &item.Level, &item.Path, &item.IsLeaf, &item.Icon,
+			&item.Name,
+		); err != nil {
+			continue
+		}
+		items = append(items, item)
+	}
+
+	for i := range items {
+		if bcs, err := r.GetBreadcrumbs(ctx, items[i].ID, f.Lang); err == nil && len(bcs) > 0 {
+			items[i].Breadcrumbs = bcs
+			names := make([]string, len(bcs))
+			for j, b := range bcs {
+				names[j] = b.Name
+			}
+			items[i].Hierarchy = strings.Join(names, " › ")
+		} else {
+			items[i].Hierarchy = items[i].Name
+		}
+	}
+
+	totalPages := (total + f.Limit - 1) / f.Limit
+	if totalPages < 1 {
+		totalPages = 1
+	}
+
+	return &models.CatalogPageResponse{
+		Items:      items,
+		Total:      total,
+		Page:       f.Page,
+		Limit:      f.Limit,
+		TotalPages: totalPages,
+		Letter:     f.Letter,
+	}, nil
+}
+
+// CategoryAliasRecord represents a row from category_aliases
+type CategoryAliasRecord struct {
+	ID         int       `json:"id"`
+	CategoryID int       `json:"category_id"`
+	Alias      string    `json:"alias"`
+	Language   string    `json:"language"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+func (r *CategoryHierarchyRepo) ListAliases(ctx context.Context, categoryID int) ([]CategoryAliasRecord, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, category_id, alias, COALESCE(language, 'en'), created_at
+		FROM category_aliases
+		WHERE category_id = $1
+		ORDER BY language ASC, alias ASC
+	`, categoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []CategoryAliasRecord{}
+	for rows.Next() {
+		var a CategoryAliasRecord
+		if err := rows.Scan(&a.ID, &a.CategoryID, &a.Alias, &a.Language, &a.CreatedAt); err == nil {
+			out = append(out, a)
+		}
+	}
+	return out, rows.Err()
+}
+
+func (r *CategoryHierarchyRepo) AddAlias(ctx context.Context, categoryID int, alias, lang string) (*CategoryAliasRecord, error) {
+	clean := strings.TrimSpace(alias)
+	if clean == "" {
+		return nil, fmt.Errorf("alias text is required")
+	}
+	if lang == "" {
+		lang = "en"
+	}
+	var rec CategoryAliasRecord
+	err := r.db.QueryRow(ctx, `
+		INSERT INTO category_aliases (category_id, alias, language)
+		VALUES ($1, $2, $3)
+		RETURNING id, category_id, alias, language, created_at
+	`, categoryID, clean, lang).Scan(&rec.ID, &rec.CategoryID, &rec.Alias, &rec.Language, &rec.CreatedAt)
+	if err != nil {
+		return nil, err
+	}
+	// Mirror to classification_aliases for universal sync
+	_, _ = r.db.Exec(ctx, `
+		INSERT INTO classification_aliases (concept_id, alias, language)
+		VALUES ($1, $2, $3)
+		ON CONFLICT DO NOTHING
+	`, categoryID, clean, lang)
+	return &rec, nil
+}
+
+func (r *CategoryHierarchyRepo) DeleteAlias(ctx context.Context, categoryID, aliasID int) error {
+	var aliasText string
+	_ = r.db.QueryRow(ctx, `SELECT alias FROM category_aliases WHERE id = $1 AND category_id = $2`, aliasID, categoryID).Scan(&aliasText)
+	res, err := r.db.Exec(ctx, `DELETE FROM category_aliases WHERE id = $1 AND category_id = $2`, aliasID, categoryID)
+	if err != nil {
+		return err
+	}
+	if res.RowsAffected() == 0 {
+		return fmt.Errorf("alias not found")
+	}
+	if aliasText != "" {
+		_, _ = r.db.Exec(ctx, `DELETE FROM classification_aliases WHERE concept_id = $1 AND alias = $2`, categoryID, aliasText)
+	}
+	return nil
 }

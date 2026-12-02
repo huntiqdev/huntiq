@@ -98,14 +98,6 @@ export default function SecurityConsolePage() {
     }
   }, [user, authLoading, isPlatformOwner, isSuperAdmin, isSecurityAdmin, adminRole, router]);
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-
   const fetchSubSecurityData = () => {
     if (!user?.token) return;
     api.adminListSecurityZones(user.token)
@@ -204,9 +196,7 @@ export default function SecurityConsolePage() {
   const [manualIp, setManualIp] = useState('');
   const [manualDuration, setManualDuration] = useState('24h');
   const [manualReason, setManualReason] = useState('Manual SOC Threat Quarantine');
-  const [blockedIps, setBlockedIps] = useState<string[]>([
-    '185.220.101.44', '45.154.255.89', '194.26.29.112', '195.123.210.15'
-  ]);
+  const [blockedIps, setBlockedIps] = useState<string[]>([]);
 
   // Killswitch state
   const [killswitchActive, setKillswitchActive] = useState<boolean>(false);
@@ -222,6 +212,14 @@ export default function SecurityConsolePage() {
       return true;
     });
   }, [attacks, severityFilter, vectorFilter]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
 
   const handleManualBan = (e: React.FormEvent) => {
     e.preventDefault();

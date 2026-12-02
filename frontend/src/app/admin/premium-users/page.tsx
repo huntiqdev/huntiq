@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { Crown, Star, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Crown, Star, Gem, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 
 export default function AdminPremiumUsersPage() {
@@ -42,8 +42,8 @@ export default function AdminPremiumUsersPage() {
             <Crown size={22} className="text-yellow-400" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-white">Premium Users</h1>
-            <p className="text-xs text-zinc-400">Gold and premium tier accounts</p>
+            <h1 className="text-xl font-black text-white">Paid & Enterprise Members</h1>
+            <p className="text-xs text-zinc-400">Gold, Premium, and ULTRA tier master accounts</p>
           </div>
         </div>
         <button onClick={load} className="flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-sm font-bold transition-colors">
@@ -64,12 +64,12 @@ export default function AdminPremiumUsersPage() {
         </div>
         <div className="flex bg-zinc-900 border border-zinc-800 rounded-xl p-1 gap-1">
           <span className="text-xs font-bold text-zinc-500 px-2 flex items-center">Tier:</span>
-          {['gold', 'premium'].map(t => (
+          {['gold', 'premium', 'ultra'].map(t => (
             <button key={t} onClick={() => setTier(t)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${tier === t
-                ? t === 'gold' ? 'bg-yellow-500 text-white' : 'bg-purple-600 text-white'
+                ? t === 'gold' ? 'bg-yellow-500 text-white' : t === 'ultra' ? 'bg-emerald-600 text-white' : 'bg-purple-600 text-white'
                 : 'text-zinc-400 hover:text-white'}`}>
-              {t === 'gold' ? <><Star size={10} className="inline mr-1" />Gold</> : <><Crown size={10} className="inline mr-1" />Premium</>}
+              {t === 'gold' ? <><Star size={10} className="inline mr-1" />Gold</> : t === 'ultra' ? <><Gem size={10} className="inline mr-1" />Ultra</> : <><Crown size={10} className="inline mr-1" />Premium</>}
             </button>
           ))}
         </div>
@@ -106,11 +106,13 @@ export default function AdminPremiumUsersPage() {
                   <td className="px-5 py-3 font-mono text-xs text-zinc-400">{u.phone}</td>
                   <td className="px-5 py-3">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-bold capitalize ${
-                      (u.tier === 'premium' || u.buyer_tier === 'premium')
+                      (u.tier === 'ultra' || u.membership_tier === 'ultra')
+                        ? 'bg-emerald-900/40 text-emerald-400 border border-emerald-500/20'
+                        : (u.tier === 'premium' || u.buyer_tier === 'premium')
                         ? 'bg-purple-900/40 text-purple-400 border border-purple-500/20'
                         : 'bg-yellow-900/40 text-yellow-400 border border-yellow-500/20'
                     }`}>
-                      {u.tier || u.buyer_tier}
+                      {u.membership_tier || u.tier || u.buyer_tier}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-right font-mono text-emerald-400">

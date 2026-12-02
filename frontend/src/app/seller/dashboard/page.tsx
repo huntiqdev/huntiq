@@ -7,36 +7,21 @@ import Link from 'next/link';
 import {
   Package, Clock, CheckCircle, TrendingUp, Plus, ArrowUpRight,
   AlertCircle, ShoppingCart, Star, AlertTriangle, DollarSign,
-  Crown, Lock, Images, PhoneCall, BarChart2, Sparkles,
+  Crown, Gem, Lock, Images, PhoneCall, BarChart2, Sparkles,
   Gift, Users, Copy, CheckCircle2, Wallet, ChevronRight,
 } from 'lucide-react';
 import { DEFAULT_TIER_THRESHOLDS } from '@/lib/constants/fees';
 import { TierUpgradeModal } from '@/components/seller/TierUpgradeModal';
+import { MasterAccountPanels } from '@/components/shared/MasterAccountPanels';
 import { useLocale } from '@/hooks/useLocale';
+import { usePaymentSettings } from '@/hooks/usePaymentSettings';
+import { fmtTpl } from '@/lib/i18n';
 
 const TIER_CONFIG = {
   normal:  { label: 'Normal',  gradient: 'from-zinc-500 to-zinc-600',           bar: 'bg-zinc-400',   glow: '' },
   gold:    { label: 'Gold',    gradient: 'from-yellow-400 via-amber-400 to-orange-400', bar: 'bg-yellow-500', glow: 'shadow-yellow-500/20' },
   premium: { label: 'Premium', gradient: 'from-purple-500 via-violet-500 to-indigo-500', bar: 'bg-purple-500', glow: 'shadow-purple-500/20' },
-} as const;
-
-// Features locked per tier — shown as upgrade hints
-const LOCKED_FEATURES = {
-  normal: [
-    { icon: ShoppingCart, text: 'Order Requests',    unlockAt: 'Gold',    color: 'text-yellow-400' },
-    { icon: DollarSign,   text: 'Sales & Transactions', unlockAt: 'Gold', color: 'text-yellow-400' },
-    { icon: Images,       text: 'Up to 7 images',    unlockAt: 'Gold',    color: 'text-yellow-400' },
-    { icon: PhoneCall,    text: '3 extra phones',     unlockAt: 'Gold',    color: 'text-yellow-400' },
-    { icon: BarChart2,    text: 'Analytics',          unlockAt: 'Premium', color: 'text-purple-400' },
-    { icon: Sparkles,     text: 'Unlimited images',   unlockAt: 'Premium', color: 'text-purple-400' },
-  ],
-  gold: [
-    { icon: BarChart2,  text: 'Analytics dashboard', unlockAt: 'Premium', color: 'text-purple-400' },
-    { icon: Images,     text: 'Unlimited images',    unlockAt: 'Premium', color: 'text-purple-400' },
-    { icon: PhoneCall,  text: 'Unlimited phones',    unlockAt: 'Premium', color: 'text-purple-400' },
-    { icon: Sparkles,   text: 'Top listing priority + dedicated support', unlockAt: 'Premium', color: 'text-purple-400' },
-  ],
-  premium: [],
+  ultra:   { label: 'Ultra',   gradient: 'from-emerald-500 via-teal-500 to-cyan-500',   bar: 'bg-emerald-500', glow: 'shadow-emerald-500/20' },
 } as const;
 
 function KPI({ icon: Icon, label, value, color, href, alert }: {
@@ -61,23 +46,53 @@ function KPI({ icon: Icon, label, value, color, href, alert }: {
 
 function TierCard({ stats, upgradePrices, tierThresholds, onUpgrade }: {
   stats: any;
-  upgradePrices: { gold: number; premium: number };
+  upgradePrices: { gold: number; premium: number; ultra?: number };
   tierThresholds: { gold: number; premium: number };
-  onUpgrade: (target: 'gold' | 'premium') => void;
+  onUpgrade: (target: 'gold' | 'premium' | 'ultra') => void;
 }) {
+  const { membershipTier } = useAuth();
   const { t } = useLocale();
+  const { settings } = usePaymentSettings();
   const d = (t as any).dashboard ?? {};
-  const tier = (stats?.tier ?? 'normal') as keyof typeof TIER_CONFIG;
+  const u = (t as any).ui ?? {};
+  const tierDict = (t as any).tier ?? {};
+  const tier = (membershipTier || stats?.tier || 'normal') as keyof typeof TIER_CONFIG;
   const cfg  = TIER_CONFIG[tier] ?? TIER_CONFIG.normal;
+  const localizedTierLabel = tierDict[tier] ?? cfg.label;
+  const goldLabel = tierDict.gold ?? 'Gold';
+  const premLabel = tierDict.premium ?? 'Premium';
+  const ultraLabel = tierDict.ultra ?? 'Ultra';
   const sold = stats?.total_value_sold ?? 0;
-  const locked = LOCKED_FEATURES[tier] ?? [];
+
+  const lockedMap = {
+    normal: [
+      { icon: ShoppingCart, text: u.locked_feature_orders ?? 'Order Requests', unlockAt: goldLabel, color: 'text-yellow-400' },
+      { icon: DollarSign, text: u.locked_feature_sales ?? 'Sales & Transactions', unlockAt: goldLabel, color: 'text-yellow-400' },
+      { icon: Images, text: fmtTpl(u.locked_feature_images_tpl ?? 'Up to {count} images', { count: settings.gold_max_images }), unlockAt: goldLabel, color: 'text-yellow-400' },
+      { icon: PhoneCall, text: u.locked_feature_phones_gold ?? '3 extra phones', unlockAt: goldLabel, color: 'text-yellow-400' },
+      { icon: BarChart2, text: u.locked_feature_analytics ?? 'Analytics', unlockAt: premLabel, color: 'text-purple-400' },
+      { icon: Sparkles, text: 'Enterprise Workspaces & RBAC', unlockAt: ultraLabel, color: 'text-emerald-400' },
+    ],
+    gold: [
+      { icon: BarChart2, text: u.locked_feature_analytics ?? 'Analytics dashboard', unlockAt: premLabel, color: 'text-purple-400' },
+      { icon: Images, text: fmtTpl(u.locked_feature_images_tpl ?? 'Up to {count} images', { count: settings.premium_max_images }), unlockAt: premLabel, color: 'text-purple-400' },
+      { icon: PhoneCall, text: u.locked_feature_phones_premium ?? 'Unlimited phones', unlockAt: premLabel, color: 'text-purple-400' },
+      { icon: Sparkles, text: 'Enterprise Workspaces & Domains', unlockAt: ultraLabel, color: 'text-emerald-400' },
+    ],
+    premium: [
+      { icon: Sparkles, text: 'Multi-Branch Enterprise Workspaces', unlockAt: ultraLabel, color: 'text-emerald-400' },
+      { icon: Gem, text: 'Custom Domains, API Keys & Webhooks', unlockAt: ultraLabel, color: 'text-emerald-400' },
+    ],
+    ultra: [],
+  } as const;
+  const locked = lockedMap[tier] ?? [];
 
   let nextTier = '', nextThreshold = 0, progress = 100;
   if (tier === 'normal') {
-    nextTier = 'Gold'; nextThreshold = tierThresholds.gold;
+    nextTier = goldLabel; nextThreshold = tierThresholds.gold;
     progress = Math.min(100, (sold / nextThreshold) * 100);
   } else if (tier === 'gold') {
-    nextTier = 'Premium'; nextThreshold = tierThresholds.premium;
+    nextTier = premLabel; nextThreshold = tierThresholds.premium;
     progress = Math.min(100, (sold / nextThreshold) * 100);
   }
 
@@ -91,11 +106,11 @@ function TierCard({ stats, upgradePrices, tierThresholds, onUpgrade }: {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${cfg.gradient} flex items-center justify-center shadow-lg ${cfg.glow}`}>
-              {tier === 'premium' ? <Crown size={16} className="text-white" /> : <Star size={16} className="text-white" />}
+              {tier === 'ultra' ? <Gem size={16} className="text-white" /> : tier === 'premium' ? <Crown size={16} className="text-white" /> : <Star size={16} className="text-white" />}
             </div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-white/30">{d.seller_tier ?? 'Seller Tier'}</p>
-              <p className="text-sm font-black text-white">{cfg.label}</p>
+              <p className="text-sm font-black text-white">{localizedTierLabel}</p>
             </div>
           </div>
           <div className="text-right">
@@ -108,15 +123,18 @@ function TierCard({ stats, upgradePrices, tierThresholds, onUpgrade }: {
         {nextTier && (
           <div>
             <div className="flex justify-between text-[10px] text-white/30 mb-1.5">
-              <span>{cfg.label}</span>
-              <span>{nextTier} at ETB {nextThreshold.toLocaleString()}</span>
+              <span>{localizedTierLabel}</span>
+              <span>{nextTier}: ETB {nextThreshold.toLocaleString()}</span>
             </div>
             <div className="h-2 bg-white/5 rounded-full overflow-hidden">
               <div className={`h-full rounded-full bg-gradient-to-r ${cfg.gradient} transition-all duration-700`}
                 style={{ width: `${Math.max(2, progress)}%` }} />
             </div>
             <p className="text-[10px] text-white/20 mt-1">
-              ETB {Math.max(0, nextThreshold - sold).toLocaleString()} more to reach {nextTier} automatically
+              {fmtTpl(u.tier_progress_more_tpl ?? '{amount} more to {tier}', {
+                amount: `ETB ${Math.max(0, nextThreshold - sold).toLocaleString()}`,
+                tier: nextTier,
+              })}
             </p>
           </div>
         )}
@@ -138,36 +156,44 @@ function TierCard({ stats, upgradePrices, tierThresholds, onUpgrade }: {
           </div>
         )}
 
-        {/* Premium max tier message */}
-        {tier === 'premium' && (
-          <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-xl px-3 py-2.5">
-            <Sparkles size={13} className="text-purple-400 shrink-0" />
-            <p className="text-xs text-purple-300 font-semibold">{d.max_tier_unlocked ?? 'Maximum tier — all features unlocked'}</p>
+        {/* Ultra max tier message */}
+        {tier === 'ultra' && (
+          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2.5">
+            <Gem size={13} className="text-emerald-400 shrink-0" />
+            <p className="text-xs text-emerald-300 font-semibold">{d.max_tier_unlocked ?? 'Maximum ULTRA Enterprise tier — all features unlocked'}</p>
           </div>
         )}
 
-        {/* Upgrade buttons — normal sees both Gold & Premium, gold sees only Premium */}
-        {tier !== 'premium' && (
-          <div className={`grid gap-2 ${tier === 'normal' ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            {tier === 'normal' && (
-              <button onClick={() => onUpgrade('gold')}
-                className="flex flex-col items-center gap-1 py-3 px-2 rounded-xl bg-gradient-to-br from-yellow-400 via-amber-400 to-orange-400 text-white font-black shadow-lg shadow-yellow-500/20 hover:opacity-90 active:scale-[0.98] transition-all">
-                <div className="flex items-center gap-1.5">
-                  <Star size={13} />
-                  <span className="text-xs">Gold</span>
-                </div>
-                <span className="text-[10px] font-bold opacity-80">ETB {upgradePrices.gold.toLocaleString()}</span>
-              </button>
-            )}
-            <button onClick={() => onUpgrade('premium')}
-              className={`flex flex-col items-center gap-1 py-3 px-2 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-500 text-white font-black shadow-lg shadow-purple-500/20 hover:opacity-90 active:scale-[0.98] transition-all ${tier === 'gold' ? 'col-span-1' : ''}`}>
-              <div className="flex items-center gap-1.5">
-                <Crown size={13} />
-                <span className="text-xs">Premium</span>
-              </div>
-              <span className="text-[10px] font-bold opacity-80">ETB {upgradePrices.premium.toLocaleString()}</span>
-            </button>
-          </div>
+        {/* Strict Progressive Upgrade Button */}
+        {tier === 'normal' && (
+          <button onClick={() => onUpgrade('gold')}
+            className="w-full flex flex-col items-center gap-1 py-3 px-2 rounded-xl bg-gradient-to-br from-yellow-400 via-amber-400 to-orange-400 text-white font-black shadow-lg shadow-yellow-500/20 hover:opacity-90 active:scale-[0.98] transition-all">
+            <div className="flex items-center gap-1.5">
+              <Star size={13} />
+              <span className="text-xs">Upgrade to {goldLabel}</span>
+            </div>
+            <span className="text-[10px] font-bold opacity-80">ETB {upgradePrices.gold.toLocaleString()}</span>
+          </button>
+        )}
+        {tier === 'gold' && (
+          <button onClick={() => onUpgrade('premium')}
+            className="w-full flex flex-col items-center gap-1 py-3 px-2 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-indigo-500 text-white font-black shadow-lg shadow-purple-500/20 hover:opacity-90 active:scale-[0.98] transition-all">
+            <div className="flex items-center gap-1.5">
+              <Crown size={13} />
+              <span className="text-xs">Upgrade to {premLabel}</span>
+            </div>
+            <span className="text-[10px] font-bold opacity-80">ETB {upgradePrices.premium.toLocaleString()}</span>
+          </button>
+        )}
+        {tier === 'premium' && (
+          <button onClick={() => onUpgrade('ultra')}
+            className="w-full flex flex-col items-center gap-1 py-3 px-2 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white font-black shadow-lg shadow-emerald-500/20 hover:opacity-90 active:scale-[0.98] transition-all">
+            <div className="flex items-center gap-1.5">
+              <Gem size={13} />
+              <span className="text-xs">Upgrade to {ultraLabel}</span>
+            </div>
+            <span className="text-[10px] font-bold opacity-80">ETB {(upgradePrices.ultra ?? 7500).toLocaleString()}</span>
+          </button>
         )}
       </div>
     </div>
@@ -304,8 +330,8 @@ export default function SellerDashboardPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showUpgrade, setShowUpgrade] = useState(false);
-  const [upgradeTo, setUpgradeTo]     = useState<'gold' | 'premium'>('gold');
-  const [upgradePrices, setUpgradePrices] = useState({ gold: 500, premium: 2000 });
+  const [upgradeTo, setUpgradeTo]     = useState<'gold' | 'premium' | 'ultra'>('gold');
+  const [upgradePrices, setUpgradePrices] = useState({ gold: 500, premium: 2000, ultra: 7500 });
   const [tierThresholds, setTierThresholds] = useState<{ gold: number; premium: number }>({ gold: DEFAULT_TIER_THRESHOLDS.gold, premium: DEFAULT_TIER_THRESHOLDS.premium });
 
   // Context-aware labels based on seller_preference
@@ -346,6 +372,7 @@ export default function SellerDashboardPage() {
         setUpgradePrices({
           gold:    Number(s.gold_upgrade_price)    || 500,
           premium: Number(s.premium_upgrade_price) || 2000,
+          ultra:   7500,
         });
         setTierThresholds({
           gold:    Number(s.gold_threshold)    || DEFAULT_TIER_THRESHOLDS.gold,
@@ -370,23 +397,33 @@ export default function SellerDashboardPage() {
   return (
     <div className="space-y-5 max-w-4xl">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-black text-zinc-900 dark:text-white">{labels.dashboard}</h1>
           <p className="text-xs text-zinc-500 mt-0.5">
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </p>
         </div>
-        <Link
-          href={sellerPreference === 'rent' ? '/seller/products?preference=rent&new=1' : '/seller/products?new=1'}
-          className={`flex items-center gap-2 text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors shadow-md ${
-            sellerPreference === 'rent'
-              ? 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20'
-              : 'bg-orange-600 hover:bg-orange-700 shadow-orange-600/20'
-          }`}
-        >
-          <Plus size={15} /> {labels.addButton}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/seller/product/new?type=sale"
+            className="flex items-center gap-1.5 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shadow-sm bg-[#1769E0] hover:bg-[#1055BD]"
+          >
+            <Plus size={14} /> {(t.ui as any)?.sell_product_btn?.replace(/^\+\s*/, '') ?? 'Sell Product'}
+          </Link>
+          <Link
+            href="/seller/product/new?type=rent"
+            className="flex items-center gap-1.5 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shadow-sm bg-teal-600 hover:bg-teal-700"
+          >
+            <Plus size={14} /> {(t.ui as any)?.rent_asset_btn?.replace(/^\+\s*/, '') ?? 'Rent Asset'}
+          </Link>
+          <Link
+            href="/seller/product/new?type=announce"
+            className="flex items-center gap-1.5 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-colors shadow-sm bg-indigo-600 hover:bg-indigo-700"
+          >
+            <Plus size={14} /> {(t.ui as any)?.announce_btn?.replace(/^\+\s*/, '') ?? 'Announce'}
+          </Link>
+        </div>
       </div>
 
       {/* Alerts */}
@@ -394,9 +431,9 @@ export default function SellerDashboardPage() {
         <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl px-4 py-3">
           <ShoppingCart size={16} className="text-blue-500 shrink-0" />
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
-            {pendingOrders.length} new order request{pendingOrders.length > 1 ? 's' : ''} waiting for your response.
+            {fmtTpl((t.ui as any)?.new_orders_alert_tpl ?? '{count} new order request(s) waiting for your response', { count: pendingOrders.length })}
           </p>
-          <Link href="/seller/orders" className="ml-auto text-xs font-bold text-blue-600 hover:underline shrink-0">Review →</Link>
+          <Link href="/seller/orders" className="ml-auto text-xs font-bold text-blue-600 hover:underline shrink-0">{(t.ui as any)?.review_arrow ?? 'Review →'}</Link>
         </div>
       )}
       {unpaidFees > 0 && (
@@ -404,20 +441,20 @@ export default function SellerDashboardPage() {
           <AlertTriangle size={16} className="text-red-500 shrink-0" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-red-700 dark:text-red-300">
-              Outstanding listing fees: <strong>ETB {unpaidFees.toLocaleString()}</strong>
+              {d.unpaid_listing_fees ?? 'Unpaid Listing Fees'}: <strong>ETB {unpaidFees.toLocaleString()}</strong>
             </p>
-            <p className="text-xs text-red-500/70 mt-0.5">Unpaid listings may be delisted. Pay to keep them active.</p>
+            <p className="text-xs text-red-500/70 mt-0.5">{(t.ui as any)?.unpaid_fees_sub ?? 'Admin verifies payments and unlocks listings'}</p>
           </div>
-          <Link href="/seller/transactions" className="ml-auto text-xs font-bold text-red-600 hover:underline shrink-0">Pay now →</Link>
+          <Link href="/seller/transactions" className="ml-auto text-xs font-bold text-red-600 hover:underline shrink-0">{(t.ui as any)?.pay_now_arrow ?? 'Pay now →'}</Link>
         </div>
       )}
       {(stats?.rejected ?? 0) > 0 && (
         <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl px-4 py-3">
           <AlertCircle size={16} className="text-amber-500 shrink-0" />
           <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-            {stats.rejected} product{stats.rejected > 1 ? 's were' : ' was'} rejected. Check admin notes and resubmit.
+            {fmtTpl((t.ui as any)?.rejected_alert_tpl ?? '{count} product(s) rejected', { count: stats.rejected })}
           </p>
-          <Link href="/seller/products" className="ml-auto text-xs font-bold text-amber-600 hover:underline shrink-0">View →</Link>
+          <Link href="/seller/products" className="ml-auto text-xs font-bold text-amber-600 hover:underline shrink-0">{(t.ui as any)?.view_all ?? 'View →'}</Link>
         </div>
       )}
 
@@ -448,7 +485,7 @@ export default function SellerDashboardPage() {
           </div>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="opacity-50">Total Revenue (Gross)</span>
+              <span className="opacity-50">{(t.ui as any)?.total_revenue ?? 'Total Revenue'}</span>
               <span className="font-black text-green-600">ETB {(stats?.total_revenue ?? 0).toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
@@ -461,7 +498,7 @@ export default function SellerDashboardPage() {
             </div>
             {(stats?.pending_revenue ?? 0) > 0 && (
               <div className="flex justify-between text-xs pt-1">
-                <span className="opacity-50">Pending (in transit)</span>
+                <span className="opacity-50">{(t.ui as any)?.pending ?? 'Pending'}</span>
                 <span className="font-black text-yellow-500">ETB {(stats.pending_revenue).toLocaleString()}</span>
               </div>
             )}
@@ -474,13 +511,16 @@ export default function SellerDashboardPage() {
           </div>
           <Link href="/seller/transactions"
             className="mt-3 flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline">
-            <TrendingUp size={11} /> View full payment history
+            <TrendingUp size={11} /> {(t.ui as any)?.full_details ?? 'View full payment history'}
           </Link>
         </div>
       </div>
 
       {/* Referral summary — full width below tier/fee row */}
       <ReferralSummary />
+
+      {/* Unified Master Account & Progressive Membership Suite */}
+      <MasterAccountPanels />
 
       {/* Active listings with time remaining — or empty state if no products */}
       {products.length === 0 ? (
@@ -489,14 +529,14 @@ export default function SellerDashboardPage() {
           <p className="text-sm font-semibold">{d.no_listings_yet ?? 'No listings yet'}</p>
           <Link href="/seller/products"
             className="flex items-center gap-1.5 bg-[#1769E0] hover:bg-[#1055BD] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all tap-bounce active:scale-95 shadow-md shadow-[#1769E0]/20">
-            <Plus size={13} /> Add your first product
+            <Plus size={13} /> {(t.ui as any)?.add_product?.replace(/^\+\s*/, '') ?? 'Add product'}
           </Link>
         </div>
       ) : products.filter(p => p.status === 'approved' && p.expires_at).length > 0 ? (
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
             <h2 className="font-bold text-zinc-900 dark:text-white">{d.active_listings_remaining ?? 'Active Listings — Time Remaining'}</h2>
-            <Link href="/seller/products" className="text-xs text-[#1769E0] font-bold hover:underline">View all →</Link>
+            <Link href="/seller/products" className="text-xs text-[#1769E0] font-bold hover:underline">{(t.ui as any)?.view_all ?? 'View all →'}</Link>
           </div>
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {products.filter(p => p.status === 'approved').slice(0, 5).map(p => {
@@ -511,14 +551,14 @@ export default function SellerDashboardPage() {
                   <div className="text-right shrink-0">
                     {days !== null ? (
                       <p className={`text-xs font-black ${urgent ? 'text-red-500' : 'text-green-600'}`}>
-                        {days === 0 ? 'Expires today' : `${days}d left`}
+                        {days === 0 ? ((t.ui as any)?.expires_today ?? 'Expires today') : fmtTpl((t.ui as any)?.days_left_tpl ?? '{days}d left', { days })}
                       </p>
                     ) : (
                       <p className="text-xs text-zinc-400">{d.no_expiry ?? 'No expiry'}</p>
                     )}
                     {p.total_fee_amount && (
                       <p className={`text-[10px] ${p.fee_paid ? 'text-green-500' : 'text-red-400'}`}>
-                        Fee: ETB {Number(p.total_fee_amount).toLocaleString()} {p.fee_paid ? '✓' : '(unpaid)'}
+                        ETB {Number(p.total_fee_amount).toLocaleString()} {p.fee_paid ? '✓' : ''}
                       </p>
                     )}
                   </div>
@@ -534,7 +574,7 @@ export default function SellerDashboardPage() {
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
             <h2 className="font-bold text-zinc-900 dark:text-white">{d.recent_orders ?? 'Recent Order Requests'}</h2>
-            <Link href="/seller/orders" className="text-xs text-[#1769E0] font-bold hover:underline">View all →</Link>
+            <Link href="/seller/orders" className="text-xs text-[#1769E0] font-bold hover:underline">{(t.ui as any)?.view_all ?? 'View all →'}</Link>
           </div>
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {orders.slice(0, 4).map(o => (

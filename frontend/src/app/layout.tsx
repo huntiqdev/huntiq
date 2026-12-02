@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from 'next';
+import '../styles/tokens.css';
 import './globals.css';
+import '../styles/textures.css';
+import '../styles/components.css';
+import '../styles/admin.css';
 import { ClientShell } from '@/components/layout/ClientShell';
 import { LocaleProvider } from '@/context/LocaleContext';
 import { AuthProvider } from '@/context/AuthContext';
-import Script from 'next/script';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { SettingsProvider } from '@/hooks/useSettings';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -40,19 +44,20 @@ const themeScript = `try{var t=localStorage.getItem('huntiq_theme')||localStorag
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
-        <Script
+        <script
           id="theme-script"
-          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
       </head>
-      <body className="bg-slate-50 dark:bg-[#091426] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+      <body className="bg-[var(--color-background)] text-[var(--color-text-primary)] antialiased transition-colors duration-200">
         <ThemeProvider>
           <LocaleProvider>
             <AuthProvider>
-              <ClientShell>{children}</ClientShell>
+              <SettingsProvider>
+                <ClientShell>{children}</ClientShell>
+              </SettingsProvider>
             </AuthProvider>
           </LocaleProvider>
         </ThemeProvider>

@@ -29,6 +29,7 @@ var (
 	nonTxConcurrentRegex = regexp.MustCompile(`(?i)(?:CREATE|DROP)\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY`)
 	nonTxVacuumRegex     = regexp.MustCompile(`(?i)\bVACUUM\b`)
 	nonTxClusterRegex    = regexp.MustCompile(`(?i)\bCLUSTER\s+[a-zA-Z0-9_]+\s+USING\b`)
+	nonTxAlterTypeRegex  = regexp.MustCompile(`(?i)ALTER\s+TYPE\s+.*ADD\s+VALUE`)
 )
 
 type MigrationValidationResult struct {
@@ -45,7 +46,8 @@ type MigrationValidationResult struct {
 func IsNonTransactionalStatement(sql string) bool {
 	return nonTxConcurrentRegex.MatchString(sql) ||
 		nonTxVacuumRegex.MatchString(sql) ||
-		nonTxClusterRegex.MatchString(sql)
+		nonTxClusterRegex.MatchString(sql) ||
+		nonTxAlterTypeRegex.MatchString(sql)
 }
 
 func ValidateMigrationFilenames(filenames []string) *MigrationValidationResult {
@@ -148,14 +150,14 @@ func ValidateMigrationSQL(filename string, content string) ([]string, []string, 
 
 	for _, line := range strippedLines {
 		if createTableRegex.MatchString(line) && !ifNotExistsRegex.MatchString(line) {
-			if prefixInt >= 77 {
+			if prefixInt >= 71 {
 				errs = append(errs, fmt.Sprintf("[IDEMPOTENCY] %q: table creation without IF NOT EXISTS: %s", filename, line))
 			} else {
 				warns = append(warns, fmt.Sprintf("[HISTORICAL] %q: historical table statement without IF NOT EXISTS: %s", filename, line))
 			}
 		}
 		if dropTableRegex.MatchString(line) && !ifExistsRegex.MatchString(line) {
-			if prefixInt >= 77 {
+			if prefixInt >= 71 {
 				errs = append(errs, fmt.Sprintf("[IDEMPOTENCY] %q: drop table without IF EXISTS: %s", filename, line))
 			} else {
 				warns = append(warns, fmt.Sprintf("[HISTORICAL] %q: historical drop table without IF EXISTS: %s", filename, line))

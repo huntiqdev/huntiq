@@ -18,6 +18,7 @@ import {
   Shield,
   Layers,
   HelpCircle,
+  Megaphone,
 } from 'lucide-react';
 
 export function UserAccountMenu() {
@@ -35,8 +36,13 @@ export function UserAccountMenu() {
   const u = ((t as any)?.ui ?? {}) as Record<string, string>;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [activationCap, setActivationCap] = useState<'seller' | 'landlord' | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Close on outside click
   useEffect(() => {
@@ -50,7 +56,7 @@ export function UserAccountMenu() {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isOpen]);
 
-  if (loading) {
+  if (!mounted || loading) {
     return <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 animate-pulse" />;
   }
 
@@ -205,7 +211,7 @@ export function UserAccountMenu() {
                       <span>{u.activate_seller_studio || 'Activate Seller Studio'}</span>
                     </div>
                     <span className="text-[9px] uppercase tracking-wider font-bold bg-[#1769E0] text-white px-1.5 py-0.5 rounded">
-                      Sale
+                      {(u as any).badge_sale ?? 'Sale'}
                     </span>
                   </button>
                 )}
@@ -237,7 +243,7 @@ export function UserAccountMenu() {
                       <span>{u.activate_landlord_console || 'Activate Landlord Console'}</span>
                     </div>
                     <span className="text-[9px] uppercase tracking-wider font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded">
-                      Rent
+                      {(u as any).badge_rent ?? 'Rent'}
                     </span>
                   </button>
                 )}
@@ -275,6 +281,14 @@ export function UserAccountMenu() {
               >
                 <PlusCircle size={15} />
                 <span>{u.create_new_listing || 'Create New Listing'}</span>
+              </Link>
+              <Link
+                href="/seller/product/new?type=announce"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 transition-colors"
+              >
+                <Megaphone size={15} />
+                <span>Post Announcement</span>
               </Link>
               <Link
                 href="/help"

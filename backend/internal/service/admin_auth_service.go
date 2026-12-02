@@ -213,8 +213,8 @@ func (s *AdminAuthService) BeginPasskeyLogin(ctx context.Context, identifier, po
 	if identifier != "" {
 		user, err = s.userRepo.GetAdminByEmail(ctx, identifier)
 		if err != nil {
-			// Try by phone
-			user, err = s.userRepo.GetByPhone(ctx, identifier)
+			// Try by admin phone strictly scoped to admin accounts
+			user, err = s.userRepo.GetByPhoneAndRole(ctx, identifier, "admin")
 			if err != nil {
 				user = nil
 			}
@@ -486,13 +486,13 @@ func ValidatePortalAccess(role, portal string) error {
 		}
 	case "security":
 		allowed := map[string]bool{
-			models.RolePlatformOwner:      true,
-			models.RoleCISO:               true,
-			models.RoleSecurityAdmin:      true,
-			models.RoleSOCAnalyst:         true,
-			models.RoleFraudInvestigator:  true,
-			models.RoleComplianceAuditor:  true,
-			models.LegacyRoleSuper:        true,
+			models.RolePlatformOwner:     true,
+			models.RoleCISO:              true,
+			models.RoleSecurityAdmin:     true,
+			models.RoleSOCAnalyst:        true,
+			models.RoleFraudInvestigator: true,
+			models.RoleComplianceAuditor: true,
+			models.LegacyRoleSuper:       true,
 		}
 		if !allowed[role] {
 			return errors.New("unauthorized: security console requires Security Administrator role")

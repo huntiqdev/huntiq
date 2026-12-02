@@ -2,18 +2,22 @@ package dto
 
 type RegisterRequest struct {
 	Name             string `json:"name"`
+	DisplayName      string `json:"display_name"`
 	Phone            string `json:"phone"`
 	BusinessName     string `json:"business_name"`
 	Email            string `json:"email"`
 	Password         string `json:"password"`
-	Role             string `json:"role"`              // seller | buyer
+	Role             string `json:"role"`              // master marketplace account
 	ReferralCode     string `json:"referral_code"`     // optional ?ref= code from registration link
-	SellerPreference string `json:"seller_preference"` // sale | rent | both (for sellers only)
-	BuyerTier        string `json:"buyer_tier"`        // gold | premium (required for buyers — normal is disabled)
-	PaymentMethod    string `json:"payment_method"`    // telebirr | cbe
-	PaymentRef       string `json:"payment_ref"`       // payment reference / transaction id
-	PayerPhone       string `json:"payer_phone"`       // phone used for payment
-	DurationDays     int    `json:"duration_days"`     // subscription duration (default 30)
+	SellerPreference string `json:"seller_preference"` // sale | rent | both
+	NationalID       string `json:"national_id,omitempty"`
+	FIN              string `json:"fin,omitempty"`
+	LegalName        string `json:"legal_name,omitempty"`
+	BuyerTier        string `json:"buyer_tier,omitempty"`
+	PaymentMethod    string `json:"payment_method,omitempty"`
+	PaymentRef       string `json:"payment_ref,omitempty"`
+	PayerPhone       string `json:"payer_phone,omitempty"`
+	DurationDays     int    `json:"duration_days,omitempty"`
 }
 
 type LoginRequest struct {

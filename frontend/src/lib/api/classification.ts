@@ -161,7 +161,115 @@ export interface ClassificationAuditLog {
   created_at: string;
 }
 
+export interface ClassifyProductResponse {
+  preserved_title: string;
+  normalized_query: string;
+  detected_language: string;
+  activity: 'sale' | 'rent' | 'announce';
+  has_match: boolean;
+  is_ambiguous: boolean;
+  clarification_prompt?: string;
+  suggested_correction?: string;
+  match_level: string;
+  confidence_tier: string;
+  canonical_entity?: {
+    id: number;
+    canonical_name_en: string;
+    canonical_name_am?: string;
+    canonical_name_om?: string;
+    canonical_name_ti?: string;
+    canonical_slug: string;
+    entity_nature: string;
+    entity_type: string;
+    short_definition_en: string;
+    short_definition_am?: string;
+    primary_category_id?: number;
+  };
+  primary_category?: {
+    id: number;
+    parent_id?: number | null;
+    name_en: string;
+    name_am?: string;
+    name_om?: string;
+    name_ti?: string;
+    slug: string;
+    level: number;
+    path?: string;
+    is_leaf?: boolean;
+    breadcrumbs?: Array<{ id: number; name: string; slug: string; level: number }>;
+  };
+  suggested_subtype?: {
+    id: number;
+    parent_id?: number;
+    name: string;
+    name_en: string;
+    name_am?: string;
+    slug: string;
+    level: number;
+    is_leaf: boolean;
+  };
+  subtypes?: Array<{
+    id: number;
+    parent_id?: number;
+    name: string;
+    name_en: string;
+    name_am?: string;
+    slug: string;
+    level: number;
+    is_leaf: boolean;
+  }>;
+  candidates?: Array<{
+    id: number;
+    name: string;
+    name_en: string;
+    name_am?: string;
+    slug: string;
+    level: number;
+    path: string;
+    hierarchy: string;
+    breadcrumbs: Array<{ id: number; name: string; slug: string; level: number }>;
+    score: number;
+    match_source: string;
+  }>;
+  discovery_paths?: Array<{
+    path_type: string;
+    target_id: number;
+    target_name: string;
+    relationship_type: string;
+    depth: number;
+    confidence: number;
+  }>;
+  detected_brand?: string;
+  detected_model?: string;
+  announcement_subtype?: string;
+  announcement_subtype_label?: string;
+  recommended_subtypes?: Array<{ code: string; label_en: string; label_am?: string }>;
+  prefilled_attributes?: Record<string, any>;
+  applicable_attributes?: Array<{
+    attribute_id: number;
+    name_en: string;
+    name_am?: string;
+    name_om?: string;
+    name_ti?: string;
+    slug: string;
+    data_type: string;
+    validation_rules?: Record<string, any>;
+    unit?: string;
+    is_required: boolean;
+    is_filterable: boolean;
+    is_searchable: boolean;
+    display_order: number;
+  }>;
+}
+
 export const classificationApi = {
+  // Product-first intelligent classification endpoint
+  classifyListing: (query: string, activity: 'sale' | 'rent' | 'announce' = 'sale', lang = 'en', subtype?: string) => {
+    const params = new URLSearchParams({ q: query, activity, lang });
+    if (subtype) params.set('subtype', subtype);
+    return fetchAPI<ClassifyProductResponse>(`/classification/classify?${params.toString()}`);
+  },
+
   // Public classification endpoints
   getSchemes: (status = 'ACTIVE') =>
     fetchAPI<ClassificationScheme[]>(`/classification/schemes?status=${encodeURIComponent(status)}`).then(r => r ?? []),

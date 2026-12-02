@@ -191,18 +191,16 @@ export function NearMeFindButton({
             }
           }}
           disabled={isLocating}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border ${
-            isActive
-              ? 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 shadow-md shadow-teal-600/20'
-              : 'bg-white dark:bg-zinc-800 hover:bg-teal-50 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-teal-500'
-          }`}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border ${isActive
+            ? 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 shadow-md shadow-teal-600/20'
+            : 'bg-white dark:bg-zinc-800 hover:bg-teal-50 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-teal-500'
+            }`}
           title="Find products nearest to your location"
         >
           <Navigation
             size={14}
-            className={`${
-              isLocating ? 'animate-spin text-teal-400' : isActive ? 'fill-white text-white' : 'text-teal-600'
-            }`}
+            className={`${isLocating ? 'animate-spin text-teal-400' : isActive ? 'fill-white text-white' : 'text-teal-600'
+              }`}
           />
           <span>
             {isLocating
@@ -210,10 +208,10 @@ export function NearMeFindButton({
                 ? 'በመፈለግ ላይ…'
                 : 'Locating…'
               : isActive
-              ? `${locale === 'am' ? 'አካባቢዬ:' : 'Near Me:'} ${activeLocationLabel || 'Active'} (${selectedRadius}km)`
-              : locale === 'am'
-              ? 'አካባቢዬ ፈልግ (Near Me Find)'
-              : 'Near Me Find'}
+                ? `${locale === 'am' ? 'አካባቢዬ:' : 'Near Me:'} ${activeLocationLabel || 'Active'} (${selectedRadius}km)`
+                : locale === 'am'
+                  ? 'አካባቢዬ ፈልግ (Near Me Find)'
+                  : 'Near Me Find'}
           </span>
 
           {/* If not active, show small chevron to open manual entry */}
@@ -246,7 +244,7 @@ export function NearMeFindButton({
       {dropdownOpen && (
         <div className="absolute left-0 sm:right-auto top-full mt-2 w-80 sm:w-96 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl z-50 p-3 text-xs animate-fade-in">
           {/* Header */}
-          <div className="flex items-center justify-between pb-2 border-b border-zinc-150 dark:border-zinc-800">
+          <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-1.5 font-black text-zinc-900 dark:text-white">
               <MapPin size={14} className="text-teal-600" />
               <span>{locale === 'am' ? 'በአካባቢ ፈልግ' : 'Find Listings Near Me'}</span>
@@ -283,8 +281,8 @@ export function NearMeFindButton({
                     ? 'በመፈለግ ላይ…'
                     : 'Detecting Location…'
                   : locale === 'am'
-                  ? 'የአሁን ጂፒኤስ ቦታዬን ተጠቀም (Auto GPS)'
-                  : 'Use Current Device Location (Auto GPS)'}
+                    ? 'የአሁን ጂፒኤስ ቦታዬን ተጠቀም (Auto GPS)'
+                    : 'Use Current Device Location (Auto GPS)'}
               </span>
             </button>
           </div>
@@ -348,11 +346,10 @@ export function NearMeFindButton({
                     key={km}
                     type="button"
                     onClick={() => setSelectedRadius(km)}
-                    className={`py-1 rounded-lg font-extrabold text-[11px] transition-all ${
-                      selectedRadius === km
-                        ? 'bg-teal-600 text-white shadow-xs'
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                    }`}
+                    className={`py-1 rounded-lg font-extrabold text-[11px] transition-all ${selectedRadius === km
+                      ? 'bg-teal-600 text-white shadow-xs'
+                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                      }`}
                   >
                     {km} km
                   </button>

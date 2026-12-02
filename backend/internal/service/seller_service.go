@@ -13,11 +13,17 @@ import (
 )
 
 type SellerService struct {
-	repo *repository.SellerRepoExport
+	repo        *repository.SellerRepoExport
+	identitySvc *IdentityService
 }
 
 func NewSellerService(repo *repository.SellerRepoExport) *SellerService {
 	return &SellerService{repo: repo}
+}
+
+func (s *SellerService) WithIdentityService(identitySvc *IdentityService) *SellerService {
+	s.identitySvc = identitySvc
+	return s
 }
 
 func (s *SellerService) GetStats(ctx context.Context, sellerID int) (*repository.SellerStats, error) {
@@ -133,14 +139,15 @@ func (s *SellerService) UpdateOrderStatus(ctx context.Context, orderID, sellerID
 
 // ── Tier Upgrade Requests ─────────────────────────────────────────────────────
 
-// SubmitUpgradeRequest validates and stores a seller's tier upgrade payment request.
+// SubmitUpgradeRequest validates and stores a progressive tier upgrade payment request.
 func (s *SellerService) SubmitUpgradeRequest(ctx context.Context, sellerID int, requestedTier, paymentMethod, payerPhone, reference, notes string, amount float64) (int, error) {
-	if requestedTier != "gold" && requestedTier != "premium" {
-		return 0, errors.New("requested_tier must be gold or premium")
+	requestedTier = strings.ToLower(strings.TrimSpace(requestedTier))
+	if requestedTier != "gold" && requestedTier != "premium" && requestedTier != "ultra" {
+		return 0, errors.New("requested_tier must be gold, premium, or ultra")
 	}
-	validMethods := map[string]bool{"telebirr": true}
+	validMethods := map[string]bool{"telebirr": true, "ethio_telecom": true}
 	if !validMethods[paymentMethod] {
-		return 0, errors.New("payment_method must be telebirr")
+		return 0, errors.New("payment_method must be telebirr or ethio_telecom")
 	}
 	if payerPhone == "" {
 		return 0, errors.New("payer_phone is required")
@@ -157,16 +164,29 @@ func (s *SellerService) SubmitUpgradeRequest(ctx context.Context, sellerID int, 
 	if amount <= 0 {
 		return 0, errors.New("amount must be greater than zero")
 	}
-	// Verify seller exists and check current tier
+	// Verify user exists and enforce progressive upgrade NORMAL -> GOLD -> PREMIUM -> ULTRA
 	profile, err := s.repo.GetProfile(ctx, sellerID)
 	if err != nil {
-		return 0, errors.New("seller not found")
+		return 0, errors.New("account not found")
 	}
-	// Prevent downgrade or same-tier request
-	if TierRank[requestedTier] <= TierRank[profile.Tier] {
-		return 0, fmt.Errorf("you are already on %s tier or higher", profile.Tier)
+	curTier := profile.EffectiveTier()
+	if TierRank[requestedTier] != TierRank[curTier]+1 {
+		return 0, fmt.Errorf("progressive membership upgrade required: %s cannot skip directly to %s", curTier, requestedTier)
 	}
-	return s.repo.SubmitUpgradeRequest(ctx, sellerID, requestedTier, paymentMethod, payerPhone, reference, notes, amount)
+	var maskedID string
+	var carryOver, phoneVerified bool
+	if s.identitySvc != nil {
+		kycReq, kycErr := s.identitySvc.ValidateUpgradeKYC(ctx, sellerID, "seller", requestedTier, payerPhone)
+		if kycErr != nil {
+			return 0, kycErr
+		}
+		if kycReq != nil {
+			maskedID = kycReq.NationalIDMasked
+			carryOver = kycReq.CanCarryOverNationalID
+			phoneVerified = kycReq.HasIntegratedPhoneVerified
+		}
+	}
+	return s.repo.SubmitUpgradeRequestWithKYC(ctx, sellerID, requestedTier, paymentMethod, payerPhone, reference, notes, amount, maskedID, carryOver, phoneVerified)
 }
 
 // GetUpgradeRequests returns the seller's upgrade request history.

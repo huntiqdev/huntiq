@@ -1,15 +1,14 @@
 {
   "code": "SYS_EMP",
   "names": {
-    "en": "Workforce & Employment",
-    "am": "የሰው ኃይልና ቅጥር",
-    "om": "Hojii fi Qacarricha",
-    "ti": "ስራሕን ስራሕተኛታትን"
+    "en": "Jobs & Workforce",
+    "am": "ሥራዎች እና የሥራ ዕድሎች",
+    "om": "Hojiiwwanii fi Carraa Hojii",
+    "ti": "ስራሕትን ዕድላት ስራሕን"
   },
-  "description": "Formal corporate employment, careers, recruitment and professional vacancies",
-  "icon": "Users",
-  "display_order": 2,
-  "primary_root_slug": "workforce-employment",
+  "description": "Full-time, part-time, and contract employment opportunities",
+  "display_order": 4,
+  "is_active": true,
   "total_families": 1,
   "total_categories": 174,
   "families": [

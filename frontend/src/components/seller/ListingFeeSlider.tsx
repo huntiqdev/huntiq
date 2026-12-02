@@ -23,6 +23,7 @@ const TIER_BADGE: Record<SellerTier, { label: string; color: string }> = {
   normal:  { label: 'Normal',  color: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300' },
   gold:    { label: 'Gold',    color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400' },
   premium: { label: 'Premium', color: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400' },
+  ultra:   { label: 'Ultra',   color: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' },
 };
 
 function resolveTier(tier: SellerTier): SellerTier { return tier; }

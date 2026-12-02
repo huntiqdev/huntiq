@@ -39,11 +39,16 @@ func (a *TelebirrAdapter) ProviderName() string {
 	return "Ethio Telecom Telebirr SuperApp"
 }
 
+func (a *TelebirrAdapter) IsConfigured() bool {
+	return a.config.AppID != "" && a.config.AppKey != "" && a.config.ShortCode != "" && a.config.APIEndpoint != ""
+}
+
 func (a *TelebirrAdapter) HealthCheck(ctx context.Context) error {
-	if a.config.IsProd {
-		if a.config.AppID == "" || a.config.AppKey == "" || a.config.ShortCode == "" {
+	if !a.IsConfigured() {
+		if a.config.IsProd {
 			return errors.New("telebirr production credentials incomplete (FAIL-CLOSED)")
 		}
+		return errors.New("telebirr merchant credentials not configured")
 	}
 	return nil
 }
@@ -122,15 +127,13 @@ func (a *TelebirrAdapter) ProcessWebhook(ctx context.Context, rawBody []byte, si
 		sigToVerify = payload.Signature
 	}
 
-	// Verify cryptographic signature
-	if a.config.IsProd && a.config.AppKey == "" {
-		return nil, errors.New("telebirr app key unconfigured in production: refusing unverified webhook")
+	// Verify cryptographic HMAC-SHA256 signature unconditionally (fail-closed if AppKey missing)
+	if a.config.AppKey == "" {
+		return nil, errors.New("telebirr app key unconfigured: refusing unverified webhook (FAIL-CLOSED)")
 	}
-	if a.config.AppKey != "" {
-		expectedSig := a.ComputeHMACSignature(rawBody)
-		if !hmac.Equal([]byte(sigToVerify), []byte(expectedSig)) {
-			return nil, errors.New("invalid telebirr cryptographic webhook signature")
-		}
+	expectedSig := a.ComputeHMACSignature(rawBody)
+	if !hmac.Equal([]byte(strings.ToLower(strings.TrimSpace(sigToVerify))), []byte(expectedSig)) {
+		return nil, errors.New("invalid telebirr cryptographic webhook signature")
 	}
 
 	status := models.PaymentStatusFailed

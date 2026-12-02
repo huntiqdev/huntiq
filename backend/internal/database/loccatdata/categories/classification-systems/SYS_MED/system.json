@@ -2,18 +2,16 @@
   "code": "SYS_MED",
   "names": {
     "en": "Healthcare & Medical",
-    "am": "የጤናና ሕክምና አገልግሎቶች",
-    "om": "Tajaajila Eegumsa Fayyaa",
+    "am": "ጤና እና ሕክምና",
+    "om": "Fayyaa fi Yaala",
     "ti": "ጥዕናን ሕክምናን"
   },
-  "description": "Medical clinics, pharmaceuticals, clinical testing, specialized healthcare and medical supplies",
-  "icon": "Activity",
-  "display_order": 4,
-  "primary_root_slug": "healthcare-medicine",
-  "total_families": 2,
-  "total_categories": 213,
+  "description": "Clinical healthcare, diagnostics, and pharmaceutical supply",
+  "display_order": 3,
+  "is_active": true,
+  "total_families": 1,
+  "total_categories": 230,
   "families": [
-    "healthcare-medicine",
-    "pharmaceuticals-drug-industry"
+    "healthcare-medicine"
   ]
 }

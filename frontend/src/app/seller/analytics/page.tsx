@@ -9,6 +9,9 @@ import {
   Crown, Lock, Zap, ArrowUpRight, Clock,
 } from 'lucide-react';
 import { TierUpgradeModal } from '@/components/seller/TierUpgradeModal';
+import { useLocale } from '@/hooks/useLocale';
+import { usePaymentSettings } from '@/hooks/usePaymentSettings';
+import { fmtTpl } from '@/lib/i18n';
 
 function StatCard({ icon: Icon, label, value, sub, color }: {
   icon: any; label: string; value: string | number; sub?: string; color: string;
@@ -27,6 +30,12 @@ function StatCard({ icon: Icon, label, value, sub, color }: {
 
 export default function SellerAnalyticsPage() {
   const { user } = useAuth();
+  const { t } = useLocale();
+  const { settings } = usePaymentSettings();
+  const u = (t as any).ui ?? {};
+  const tierDict = (t as any).tier ?? {};
+  const sn = (t as any).seller_nav ?? {};
+  const d = (t as any).dashboard ?? {};
   const [stats, setStats]       = useState<any>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -55,36 +64,43 @@ export default function SellerAnalyticsPage() {
           <Lock size={32} className="text-purple-400" />
         </div>
         <div>
-          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">Analytics</h1>
+          <h1 className="text-2xl font-black text-zinc-900 dark:text-white">{sn.analytics ?? 'Analytics'}</h1>
           <p className="text-sm text-zinc-500 mt-2">
-            Advanced analytics is a <span className="font-bold text-purple-600 dark:text-purple-400">Premium</span> feature.
-            Upgrade to unlock detailed insights about your listings, views, and revenue.
+            {u.analytics_locked_desc ?? 'Unlock full performance metrics, revenue vs fees trends, and conversion insights with Premium Tier.'}
           </p>
         </div>
 
         {/* Preview of what's inside */}
         <div className="grid grid-cols-2 gap-3 text-left">
           {[
-            { icon: TrendingUp,   label: 'Revenue trends',       desc: 'Weekly & monthly charts' },
-            { icon: Package,      label: 'Listing performance',  desc: 'Views, clicks, conversions' },
-            { icon: ShoppingCart, label: 'Order analytics',      desc: 'Acceptance rate & timing' },
-            { icon: BarChart2,    label: 'Category insights',    desc: 'Best performing categories' },
-          ].map(({ icon: Icon, label, desc }) => (
+            { icon: TrendingUp,   label: u.analytics_perk_1 ?? 'Daily revenue & order trends' },
+            { icon: Package,      label: u.analytics_perk_2 ?? 'Top products by net earnings' },
+            { icon: ShoppingCart, label: u.analytics_perk_3 ?? 'Conversion rate & pending requests' },
+            {
+              icon: BarChart2,
+              label: fmtTpl(u.analytics_perk_4 ?? 'Lowest startup fee ({rate}%) + {count} images + unlimited phones', {
+                rate: settings.premium_startup_fee,
+                count: settings.premium_max_images,
+              }),
+            },
+          ].map(({ icon: Icon, label }) => (
             <div key={label} className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 opacity-60">
               <Icon size={14} className="text-purple-400 mb-1.5" />
               <p className="text-xs font-bold text-zinc-700 dark:text-zinc-300">{label}</p>
-              <p className="text-[10px] text-zinc-400 mt-0.5">{desc}</p>
             </div>
           ))}
         </div>
 
         <button onClick={() => setShowUpgrade(true)}
           className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 via-violet-500 to-indigo-500 text-white font-black text-sm shadow-lg shadow-purple-500/20 hover:opacity-90 transition-all">
-          <Crown size={16} /> Upgrade to Premium — ETB 2,000
+          <Crown size={16} />{' '}
+          {fmtTpl(u.upgrade_premium_price_tpl ?? 'Upgrade to Premium — ETB {price}', {
+            price: settings.premium_upgrade_price.toLocaleString(),
+          })}
         </button>
 
         <Link href="/seller/dashboard" className="block text-xs text-zinc-400 hover:text-zinc-600 transition-colors">
-          ← Back to Dashboard
+          {u.back_to_dashboard ?? '← Back to Dashboard'}
         </Link>
 
         {showUpgrade && (
@@ -117,26 +133,26 @@ export default function SellerAnalyticsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-black text-zinc-900 dark:text-white flex items-center gap-2">
-            <BarChart2 size={20} className="text-purple-500" /> Analytics
+            <BarChart2 size={20} className="text-purple-500" /> {sn.analytics ?? 'Analytics'}
           </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">Premium seller insights</p>
+          <p className="text-xs text-zinc-500 mt-0.5">{u.analytics_locked_title ?? 'Premium Analytics Dashboard'}</p>
         </div>
         <span className="flex items-center gap-1.5 text-[10px] font-black px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-500 border border-purple-500/20">
-          <Crown size={10} /> Premium
+          <Crown size={10} /> {tierDict.premium ?? 'Premium'}
         </span>
       </div>
 
       {/* KPI grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={Package}      label="Total Listings"  value={stats?.total_products ?? 0}
+        <StatCard icon={Package}      label={u.total ?? 'Total Listings'}  value={stats?.total_products ?? 0}
           color="bg-blue-100 dark:bg-blue-900/30 text-blue-600" />
-        <StatCard icon={TrendingUp}   label="Total Revenue"   value={`ETB ${(stats?.total_revenue ?? 0).toLocaleString()}`}
+        <StatCard icon={TrendingUp}   label={u.total_revenue ?? 'Total Revenue'}   value={`ETB ${(stats?.total_revenue ?? 0).toLocaleString()}`}
           color="bg-green-100 dark:bg-green-900/30 text-green-600" />
-        <StatCard icon={DollarSign}   label="Fees Paid"       value={`ETB ${paidFees.toLocaleString()}`}
-          sub={`of ETB ${totalFees.toLocaleString()} total`}
+        <StatCard icon={DollarSign}   label={d.total_fees_paid ?? 'Fees Paid'}       value={`ETB ${paidFees.toLocaleString()}`}
+          sub={`ETB ${totalFees.toLocaleString()}`}
           color="bg-orange-100 dark:bg-orange-900/30 text-orange-600" />
-        <StatCard icon={Clock}        label="Expired Listings" value={expired}
-          sub={`${approved} currently active`}
+        <StatCard icon={Clock}        label={u.expired ?? 'Expired Listings'} value={expired}
+          sub={`${approved} ${u.status_active ?? 'active'}`}
           color="bg-zinc-100 dark:bg-zinc-800 text-zinc-600" />
       </div>
 
@@ -192,9 +208,9 @@ export default function SellerAnalyticsPage() {
       {/* Recent products table */}
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
-          <h2 className="font-bold text-zinc-900 dark:text-white">Recent Listings</h2>
+          <h2 className="font-bold text-zinc-900 dark:text-white">{u.recent_products ?? 'Recent Listings'}</h2>
           <Link href="/seller/products" className="text-xs text-orange-600 font-bold hover:underline flex items-center gap-1">
-            View all <ArrowUpRight size={11} />
+            {u.view_all ?? 'View all'} <ArrowUpRight size={11} />
           </Link>
         </div>
         <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -213,7 +229,7 @@ export default function SellerAnalyticsPage() {
             </div>
           ))}
           {products.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-zinc-400">No listings yet</p>
+            <p className="px-5 py-8 text-center text-sm text-zinc-400">{d.no_listings_yet ?? 'No listings yet'}</p>
           )}
         </div>
       </div>

@@ -300,6 +300,10 @@ export const adminApi = {
     fetchAPI<any[]>('/admin/attributes', { headers: authHeaders(token) }).then(r => r ?? []),
   adminCreateAttribute: (data: any, token: string) =>
     fetchAPI<any>('/admin/attributes', { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
+  adminAddCategoryAlias: (categoryId: number, data: { alias: string; language?: string }, token: string) =>
+    fetchAPI<any>(`/admin/categories/${categoryId}/aliases`, { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
+  adminDeleteCategoryAlias: (categoryId: number, aliasId: number, token: string) =>
+    fetchAPI<any>(`/admin/categories/${categoryId}/aliases/${aliasId}`, { method: 'DELETE', headers: authHeaders(token) }),
   adminAssignAttributeToCategory: (categoryId: number, data: any, token: string) =>
     fetchAPI<any>(`/admin/categories/${categoryId}/attributes`, { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
   adminRemoveAttributeFromCategory: (categoryId: number, attributeId: number, token: string) =>

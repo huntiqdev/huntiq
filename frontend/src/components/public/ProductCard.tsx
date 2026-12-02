@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Product } from '@/types';
 import {
   MapPin, ShieldCheck, ShoppingBag, X,
-  ChevronLeft, ChevronRight, Lock,
+  ChevronLeft, ChevronRight, Lock, Megaphone, ExternalLink,
 } from 'lucide-react';
 import { BuyModal } from '@/components/public/BuyModal';
 import { useLocale } from '@/hooks/useLocale';
@@ -13,17 +13,31 @@ import { useAuth } from '@/context/AuthContext';
 import { resolveImageUrl, isUnoptimized } from '@/lib/utils/imageUrl';
 import { resolveCategoryTitle } from '@/lib/taxonomy';
 import { LocationDistanceBadge } from '@/components/location/LocationDistanceBadge';
+import { fmtTpl } from '@/lib/i18n';
 
 interface Props { product: Product }
+
+function safeExternalHref(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /^(javascript|data|vbscript|file):/i.test(trimmed)) return null;
+  try {
+    const u = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 // ── Tier badge helpers ────────────────────────────────────────────────────────
 const TIER_BADGE: Record<string, { label: string; cls: string }> = {
   gold: { label: 'G', cls: 'bg-yellow-500 text-white' },
   premium: { label: 'P', cls: 'bg-purple-600 text-white' },
+  ultra: { label: 'U', cls: 'bg-emerald-600 text-white' },
 };
 
 // ── Tier indicator helpers for restricted specifications ──────────────────────
-function TierSpecBadge({ tier }: { tier?: string }) {
+function TierSpecBadge({ tier, label }: { tier?: string; label?: string }) {
   if (!tier || tier === 'normal') return null;
   const isGold = tier === 'gold';
   return (
@@ -34,7 +48,7 @@ function TierSpecBadge({ tier }: { tier?: string }) {
         }`}
     >
       <Lock size={7} />
-      <span>{isGold ? 'Gold' : 'Premium'}</span>
+      <span>{label ?? (isGold ? 'Gold' : 'Premium')}</span>
     </div>
   );
 }
@@ -44,6 +58,8 @@ function DetailDrawer({ product, onClose, onBuy }: {
   product: Product; onClose: () => void; onBuy: () => void;
 }) {
   const { t, locale } = useLocale();
+  const u = t.ui as any;
+  const tierDict = t.tier as any;
   const images = product.images ?? [];
   const [imgIdx, setImgIdx] = useState(0);
   const total = images.length;
@@ -52,12 +68,12 @@ function DetailDrawer({ product, onClose, onBuy }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full sm:max-w-lg bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div className="relative z-10 w-full sm:max-w-lg bg-[var(--color-surface)] border border-[var(--color-border)] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col">
 
         {/* Mobile Grab Handle Bar */}
         <div className="w-12 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto my-2.5 sm:hidden shrink-0" />
 
-        {/* Image carousel */}
+        {/* Image / Typographic Announcement Banner */}
         <div className="relative aspect-[4/3] bg-zinc-100 dark:bg-zinc-800 shrink-0">
           {images.length > 0 ? (
             <Image src={resolveImageUrl(images[imgIdx]?.image_url)}
@@ -65,12 +81,25 @@ function DetailDrawer({ product, onClose, onBuy }: {
               unoptimized={isUnoptimized(resolveImageUrl(images[imgIdx]?.image_url))}
               className="object-cover"
               sizes="(max-width: 640px) 100vw, 512px" />
+          ) : product.listing_type === 'announce' ? (
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-blue-700 to-slate-900 p-6 flex flex-col justify-center items-center text-center text-white">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-3">
+                <Megaphone size={24} />
+              </div>
+              <p className="text-[11px] font-black uppercase tracking-widest text-indigo-200 mb-1">
+                {product.subcategory ? product.subcategory.replace(/_/g, ' ') : (u.announcement_caps ?? 'Announcement')}
+              </p>
+              <p className="text-base font-black line-clamp-2 max-w-sm">{product.title}</p>
+            </div>
           ) : (
             <div className="absolute inset-0 flex items-center justify-center opacity-20">
               <ShoppingBag size={48} />
             </div>
           )}
-          <TierSpecBadge tier={product.required_buyer_tier} />
+          <TierSpecBadge
+            tier={product.required_buyer_tier}
+            label={product.required_buyer_tier === 'gold' ? (tierDict?.gold ?? 'Gold') : (tierDict?.premium ?? 'Premium')}
+          />
 
           {total > 1 && (
             <>
@@ -95,8 +124,14 @@ function DetailDrawer({ product, onClose, onBuy }: {
             className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition-colors tap-bounce active:scale-90">
             <X size={16} />
           </button>
-          <div className="absolute top-3 left-3 bg-orange-600 text-white px-3 py-1 rounded-full text-sm font-black shadow-lg">
-            {product.price === 1 ? 'Contact / Apply' : `ETB ${product.price.toLocaleString()}`}
+          <div className={`absolute top-3 left-3 text-white px-3 py-1 rounded-full text-sm font-black shadow-lg ${
+            product.listing_type === 'rent' ? 'bg-teal-600' : product.listing_type === 'announce' ? 'bg-indigo-600' : 'bg-orange-600'
+          }`}>
+            {product.listing_type === 'rent' && product.rental_price != null
+              ? `ETB ${product.rental_price.toLocaleString()}/${product.rental_duration_unit || 'mo'}`
+              : (product.listing_type === 'announce' && (!product.price || product.price <= 0)) || product.price === 1
+              ? (u.contact_apply ?? 'Contact / Apply')
+              : `ETB ${(product.price ?? 0).toLocaleString()}`}
           </div>
         </div>
 
@@ -110,12 +145,16 @@ function DetailDrawer({ product, onClose, onBuy }: {
             )}
             {product.subcategory && (
               <span className="text-[10px] font-black uppercase tracking-widest text-purple-600 bg-purple-600/10 px-2.5 py-1 rounded-lg">
-                {(product as any).category ? resolveCategoryTitle((product as any).category, locale) : product.subcategory.replace(/_/g, ' ')}
+                {(product as any).category && product.listing_type !== 'announce'
+                  ? resolveCategoryTitle((product as any).category, locale)
+                  : product.subcategory.replace(/_/g, ' ')}
               </span>
             )}
-            <span className="text-[10px] font-black uppercase tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-lg capitalize">
-              {(t.ui as any)?.[`condition_${product.condition}`] ?? product.condition.replace(/_/g, ' ')}
-            </span>
+            {product.listing_type !== 'announce' && (
+              <span className="text-[10px] font-black uppercase tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-lg capitalize">
+                {(t.ui as any)?.[`condition_${product.condition}`] ?? product.condition.replace(/_/g, ' ')}
+              </span>
+            )}
             <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 bg-blue-600/10 px-2.5 py-1 rounded-lg flex items-center gap-1">
               <ShieldCheck size={10} /> {t.ui.verified}
             </span>
@@ -133,16 +172,57 @@ function DetailDrawer({ product, onClose, onBuy }: {
             <p className="text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 opacity-90">{product.description}</p>
           )}
 
-          {product.custom_url && (
-            <a
-              href={product.custom_url.startsWith('http') ? product.custom_url : `https://${product.custom_url}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 transition-colors w-fit"
-            >
-              <span>Verified Merchant Website / Portfolio ↗</span>
-            </a>
+          {(product.custom_url || product.social_links?.linkedin || product.social_links?.portfolio || product.social_links?.application_url) && (
+            <div className="flex flex-wrap gap-2">
+              {safeExternalHref(product.custom_url) && (
+                <a
+                  href={safeExternalHref(product.custom_url)!}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-800 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800/50 hover:bg-indigo-100 transition-colors w-fit"
+                >
+                  <span>{u.official_website ?? 'Official Website'}</span>
+                  <ExternalLink size={11} />
+                </a>
+              )}
+              {safeExternalHref(product.social_links?.linkedin) && (
+                <a
+                  href={safeExternalHref(product.social_links?.linkedin)!}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/40 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 transition-colors w-fit"
+                >
+                  <span>{u.linkedin_profile ?? 'LinkedIn'}</span>
+                  <ExternalLink size={11} />
+                </a>
+              )}
+              {safeExternalHref(product.social_links?.portfolio) && (
+                <a
+                  href={safeExternalHref(product.social_links?.portfolio)!}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition-colors w-fit"
+                >
+                  <span>{u.portfolio_samples ?? 'Portfolio'}</span>
+                  <ExternalLink size={11} />
+                </a>
+              )}
+              {safeExternalHref(product.social_links?.application_url) && (
+                <a
+                  href={safeExternalHref(product.social_links?.application_url)!}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  onClick={e => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 transition-colors w-fit"
+                >
+                  <span>{u.apply_register ?? 'Apply / Register'}</span>
+                  <ExternalLink size={11} />
+                </a>
+              )}
+            </div>
           )}
         </div>
 
@@ -151,10 +231,16 @@ function DetailDrawer({ product, onClose, onBuy }: {
           <button type="button" onClick={onBuy}
             className={`flex-1 text-white rounded-2xl py-3 font-bold text-sm flex items-center justify-center gap-2 transition-all tap-bounce active:scale-95 shadow-md ${product.listing_type === 'rent'
               ? 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/25'
+              : product.listing_type === 'announce'
+              ? 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/25'
               : 'bg-[#1769E0] hover:bg-[#1055BD] shadow-[#1769E0]/25'
               }`}>
             <ShoppingBag size={16} />
-            {product.listing_type === 'rent' ? (t.ui.rent_now ?? 'Rent / Contact Landlord') : t.ui.buy_now}
+            {product.listing_type === 'rent'
+              ? (t.ui.rent_now ?? 'Rent / Contact Landlord')
+              : product.listing_type === 'announce'
+              ? (u.contact_apply ?? 'Contact / Apply')
+              : t.ui.buy_now}
           </button>
           <Link href={`/products/${product.id}`}
             className="px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 font-bold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors tap-bounce active:scale-95 flex items-center justify-center">
@@ -175,6 +261,9 @@ function expiryDaysLeft(expiresAt?: string): number | null {
 }
 
 export function ProductCard({ product }: Props) {
+  const { t } = useLocale();
+  const u = t.ui as any;
+  const tierDict = t.tier as any;
   const [imgIdx, setImgIdx] = useState(0);
   const [detailOpen, setDetailOpen] = useState(false);
   const [buyOpen, setBuyOpen] = useState(false);
@@ -190,69 +279,92 @@ export function ProductCard({ product }: Props) {
     <>
       {/* Card — smartphone thumb-friendly, tactile bounce */}
       <div
-        className="group relative bg-white dark:bg-[#0E1B33] rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800/80 overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5 hover:border-[#1769E0] dark:hover:border-[#38A5FF]/60 tap-bounce active:scale-[0.97]"
+        className="group relative hq-card-interactive rounded-xl sm:rounded-2xl overflow-hidden flex flex-col cursor-pointer tap-bounce"
         onClick={() => setDetailOpen(true)}
       >
-        {/* Image */}
+        {/* Image / Typographic Announcement Card */}
         <div className="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden">
-          <Image
-            src={thumb}
-            alt={product.title}
-            fill
-            unoptimized={isUnoptimized(thumb)}
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
+          {images.length === 0 && product.listing_type === 'announce' ? (
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-blue-700 to-slate-900 p-3 flex flex-col justify-center items-center text-center text-white">
+              <Megaphone size={26} className="mb-1.5 text-indigo-200 shrink-0" />
+              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-indigo-200 line-clamp-1 mb-0.5">
+                {product.subcategory ? product.subcategory.replace(/_/g, ' ') : (u.announcement_caps ?? 'Announcement')}
+              </span>
+              <span className="text-[11px] sm:text-xs font-extrabold line-clamp-2 leading-snug">
+                {product.title}
+              </span>
+            </div>
+          ) : (
+            <Image
+              src={thumb}
+              alt={product.title}
+              fill
+              unoptimized={isUnoptimized(thumb)}
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
+            />
+          )}
+          <TierSpecBadge
+            tier={product.required_buyer_tier}
+            label={product.required_buyer_tier === 'gold' ? (tierDict?.gold ?? 'Gold') : (tierDict?.premium ?? 'Premium')}
           />
-          <TierSpecBadge tier={product.required_buyer_tier} />
 
           {/* Price — bottom left with high contrast shadow */}
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-1.5 pb-1 pt-4 sm:px-2.5 sm:pb-2 sm:pt-6">
             <p className="text-white text-[10px] sm:text-sm font-black leading-tight drop-shadow-md truncate">
-              {product.price === 1
-                ? 'Contact / Apply'
-                : `ETB ${product.price >= 1000
-                    ? `${(product.price / 1000).toFixed(product.price % 1000 === 0 ? 0 : 1)}k`
-                    : product.price.toLocaleString()}`}
+              {product.listing_type === 'rent' && product.rental_price != null
+                ? `ETB ${product.rental_price >= 1000 ? `${(product.rental_price / 1000).toFixed(product.rental_price % 1000 === 0 ? 0 : 1)}k` : product.rental_price.toLocaleString()}/${product.rental_duration_unit || 'mo'}`
+                : (product.listing_type === 'announce' && (!product.price || product.price <= 0)) || product.price === 1
+                ? (u.contact_apply ?? 'Contact / Apply')
+                : `ETB ${(product.price ?? 0) >= 1000
+                    ? `${((product.price ?? 0) / 1000).toFixed((product.price ?? 0) % 1000 === 0 ? 0 : 1)}k`
+                    : (product.price ?? 0).toLocaleString()}`}
             </p>
           </div>
 
-          {/* Sale Badge — top left */}
-          <div className="absolute top-1 sm:top-2 left-1 sm:left-2 bg-[#1769E0] text-white text-[7px] sm:text-[9px] font-black px-1 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 sm:gap-1 leading-none shadow-sm shadow-[#1769E0]/30 tracking-wide">
-            <ShoppingBag size={7} className="sm:w-2 sm:h-2" />
-            SALE
+          {/* Activity Badge — top left */}
+          <div className={`absolute top-1.5 sm:top-2 left-1.5 sm:left-2 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-1 leading-none shadow-sm tracking-wide ${
+            product.listing_type === 'rent' ? 'bg-teal-600 shadow-teal-600/30'
+            : product.listing_type === 'announce' ? 'bg-indigo-600 shadow-indigo-600/30'
+            : 'bg-[#1769E0] shadow-[#1769E0]/30'
+          }`}>
+            <ShoppingBag size={9} className="shrink-0" />
+            {product.listing_type === 'rent' ? (u.badge_rent ?? 'RENT') : product.listing_type === 'announce' ? (u.badge_announce ?? 'ANNOUNCE') : (u.badge_sale ?? 'SALE')}
           </div>
 
           {/* Trending Badge */}
-          {((product.view_count && product.view_count >= 5) || product.seller_tier === 'premium' || product.seller_tier === 'gold') && (
-            <div className="absolute top-1 sm:top-2 left-9 sm:left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[7px] sm:text-[8px] font-black px-1 sm:px-1.5 py-0.5 rounded-full flex items-center gap-0.5 leading-none shadow-sm tracking-wide">
+          {((product.view_count && product.view_count >= 5) || product.seller_tier === 'ultra' || product.seller_tier === 'premium' || product.seller_tier === 'gold') && (
+            <div className="hidden sm:flex absolute top-2 left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full items-center gap-0.5 leading-none shadow-sm tracking-wide">
               <span>🔥</span>
-              <span className="hidden sm:inline">Trending</span>
+              <span>{u.badge_trending ?? 'Trending'}</span>
             </div>
           )}
 
           {/* Publisher Intermediary / Broker Badge */}
           {product.publisher_role && product.publisher_role !== 'owner' && (
-            <div className="absolute top-1 sm:top-2 right-8 sm:right-14 bg-indigo-600/90 text-white text-[6.5px] sm:text-[8px] font-black px-1 sm:px-1.5 py-0.5 rounded uppercase tracking-wider shadow-sm">
+            <div className="hidden sm:block absolute top-2 right-14 bg-indigo-600/95 text-white text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider shadow-sm">
               {product.publisher_role === 'broker_agent' ? 'BROKER' : product.publisher_role === 'representative' ? 'AGENT' : product.publisher_role === 'government_officer' ? 'GOV' : 'PARTNER'}
             </div>
           )}
 
           {/* Tier badge — just below sale badge */}
           {tierBadge && (
-            <div className={`absolute top-5 sm:top-7 left-1 sm:left-2 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center text-[7px] sm:text-[8px] font-black shadow-sm ${tierBadge.cls}`}>
+            <div className={`absolute top-7 left-1.5 sm:left-2 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black shadow-sm ${tierBadge.cls}`}>
               {tierBadge.label}
             </div>
           )}
 
-          {/* Condition — top right (offset if tier badge is present) */}
-          <div className={`absolute ${product.required_buyer_tier && product.required_buyer_tier !== 'normal' ? 'top-5 sm:top-7 right-1 sm:right-2' : 'top-1 sm:top-2 right-1 sm:right-2'} bg-black/60 backdrop-blur-sm text-white text-[7px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded-md capitalize leading-none shadow-sm`}>
-            {product.condition === 'new' ? 'New' : 'Used'}
-          </div>
+          {/* Condition — top right for physical sale/rent items only */}
+          {product.listing_type !== 'announce' && (
+            <div className={`absolute ${product.required_buyer_tier && product.required_buyer_tier !== 'normal' ? 'top-6 sm:top-7 right-1.5 sm:right-2' : 'top-1.5 sm:top-2 right-1.5 sm:right-2'} bg-slate-900/75 backdrop-blur-sm text-white text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-md capitalize leading-none shadow-sm`}>
+              {product.condition === 'new' ? (u.badge_new ?? u.condition_new ?? 'New') : (u.badge_used ?? u.condition_used ?? 'Used')}
+            </div>
+          )}
 
           {/* Expiry warning — bottom right, only when ≤3 days left */}
           {daysLeft !== null && daysLeft <= 3 && (
             <div className="absolute bottom-7 right-2 bg-red-600/90 text-white text-[8px] font-black px-1.5 py-0.5 rounded leading-none shadow-sm">
-              {daysLeft === 0 ? 'Expires today' : `${daysLeft}d left`}
+              {daysLeft === 0 ? (u.expires_today ?? 'Expires today') : fmtTpl(u.days_left_tpl ?? '{days}d left', { days: daysLeft })}
             </div>
           )}
 

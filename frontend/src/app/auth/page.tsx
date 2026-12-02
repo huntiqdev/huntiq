@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 import PasswordStrength, { validatePasswordStrength } from '@/components/forms/PasswordStrength';
+import { usePaymentSettings } from '@/hooks/usePaymentSettings';
+import { fmtTpl } from '@/lib/i18n';
 
 type Tab = 'login' | 'register';
 type Step = 'form' | 'otp' | 'forgot' | 'forgot-otp' | 'forgot-reset';
@@ -30,6 +32,7 @@ function AuthContent() {
   const router = useRouter();
   const params = useSearchParams();
   const { t } = useLocaleContext();
+  const { settings } = usePaymentSettings();
   const u = (t as any).ui as Record<string, string>;
   const errors = (t as any).errors as Record<string, string>;
 
@@ -92,12 +95,11 @@ function AuthContent() {
           setTab('login');
         }
       }
-    } catch {}
+    } catch { }
   }, [tabParam, refCode]);
 
   const [regPhone, setRegPhone] = useState('');
   const [regPhoneErr, setRegPhoneErr] = useState('');
-  const [selectedBuyerTier, setSelectedBuyerTier] = useState<'gold' | 'premium'>('gold');
   const [showRegPw, setShowRegPw] = useState(false);
   const [showRegConfirmPw, setShowRegConfirmPw] = useState(false);
   const [regForm, setRegForm] = useState({
@@ -126,7 +128,7 @@ function AuthContent() {
       if (code) {
         setDevOtp(code);
       }
-    } catch {}
+    } catch { }
   };
 
   useEffect(() => {
@@ -141,9 +143,9 @@ function AuthContent() {
     // If explicit redirect parameter provided, prioritize it
     if (redirectUrl) {
       if ((isSeller || redirectUrl.includes('type=sale')) && !userCaps.includes('seller')) {
-        await activateCapability('seller').catch(() => {});
+        await activateCapability('seller').catch(() => { });
       } else if ((isRental || redirectUrl.includes('type=rent')) && !userCaps.includes('landlord')) {
-        await activateCapability('landlord').catch(() => {});
+        await activateCapability('landlord').catch(() => { });
       }
       router.replace(redirectUrl);
       return;
@@ -152,7 +154,7 @@ function AuthContent() {
     // If user arrived wanting to sell goods
     if (isSeller) {
       if (!userCaps.includes('seller')) {
-        await activateCapability('seller').catch(() => {});
+        await activateCapability('seller').catch(() => { });
       }
       router.replace(`/seller/product/new?type=sale${condition ? `&condition=${condition}` : ''}`);
       return;
@@ -161,7 +163,7 @@ function AuthContent() {
     // If user arrived wanting to rent/lease property or equipment
     if (isRental) {
       if (!userCaps.includes('landlord')) {
-        await activateCapability('landlord').catch(() => {});
+        await activateCapability('landlord').catch(() => { });
       }
       router.replace('/seller/product/new?type=rent');
       return;
@@ -241,7 +243,7 @@ function AuthContent() {
       const res = await api.unifiedLogin({ phone: pr.normalized, password: loginPassword });
       try {
         localStorage.setItem('huntiq_last_phone', pr.normalized);
-      } catch {}
+      } catch { }
       await login(res.token, undefined, res.user);
       await handlePostAuth(res.user);
     } catch (err: any) {
@@ -254,11 +256,11 @@ function AuthContent() {
         setError('');
       } else if (msg.startsWith('otp_pending:')) {
         setRegPhone(pr.normalized);
-      try {
-        localStorage.setItem('huntiq_last_phone', pr.normalized);
-      } catch {}
+        try {
+          localStorage.setItem('huntiq_last_phone', pr.normalized);
+        } catch { }
         setRegForm(prev => ({ ...prev, password: loginPassword }));
-        api.sendOTP(pr.normalized, 'register', 'seller').catch(() => {});
+        api.sendOTP(pr.normalized, 'register', 'seller').catch(() => { });
         setStep('otp');
       } else {
         setErrFrom(err);
@@ -287,6 +289,7 @@ function AuthContent() {
 
       const regRes: any = await api.unifiedRegister({
         name: regForm.name.trim(),
+        display_name: regForm.name.trim(),
         phone: pr.normalized,
         password: regForm.password,
         email: regForm.email.trim() || undefined,
@@ -294,15 +297,12 @@ function AuthContent() {
         role: selectedRole,
         seller_preference: selectedSellerPref,
         referral_code: refCode || undefined,
-        buyer_tier: selectedRole === 'buyer' ? selectedBuyerTier : undefined,
-        payment_method: selectedRole === 'buyer' ? 'telebirr' : undefined,
-        payment_ref: selectedRole === 'buyer' ? `TB-REG-${Date.now().toString().slice(-6)}` : undefined,
       });
 
       setRegPhone(pr.normalized);
       try {
         localStorage.setItem('huntiq_last_phone', pr.normalized);
-      } catch {}
+      } catch { }
 
       // If OTP disabled globally
       if (regRes?.otp_required === false) {
@@ -322,11 +322,11 @@ function AuthContent() {
     } catch (err: any) {
       const msg: string = err?.message ?? '';
       if (msg.startsWith('otp_pending:')) {
-        api.sendOTP(pr.normalized, 'register', 'seller').catch(() => {});
+        api.sendOTP(pr.normalized, 'register', 'seller').catch(() => { });
         setRegPhone(pr.normalized);
-      try {
-        localStorage.setItem('huntiq_last_phone', pr.normalized);
-      } catch {}
+        try {
+          localStorage.setItem('huntiq_last_phone', pr.normalized);
+        } catch { }
         setStep('otp');
       } else if (msg.toLowerCase().includes('already registered') || msg.toLowerCase().includes('phone number already')) {
         setLoginPhone(pr.normalized);
@@ -356,7 +356,7 @@ function AuthContent() {
       const res = await api.unifiedLogin({ phone: regPhone, password: regForm.password });
       try {
         localStorage.setItem('huntiq_last_phone', regPhone);
-      } catch {}
+      } catch { }
       await login(res.token, undefined, res.user);
       await handlePostAuth(res.user);
     } catch (err: any) {
@@ -407,7 +407,7 @@ function AuthContent() {
                     try {
                       await fetch(`/api/dev/otp/unblock?phone=${encodeURIComponent(regPhone)}`);
                       setDevOtp('Phone unblocked (OTP limit reset)');
-                    } catch {}
+                    } catch { }
                   }}
                   className="text-[10px] px-2 py-0.5 bg-zinc-800 text-zinc-300 rounded hover:bg-zinc-700 font-medium transition-colors border border-zinc-700"
                 >
@@ -563,8 +563,8 @@ function AuthContent() {
             {intent === 'sell'
               ? 'Opening listing creator for sale...'
               : intent === 'rent'
-              ? 'Opening listing creator for rental...'
-              : 'Opening your account...'}
+                ? 'Opening listing creator for rental...'
+                : 'Opening your account...'}
           </p>
         </div>
       </div>
@@ -593,11 +593,10 @@ function AuthContent() {
             key={tb}
             type="button"
             onClick={() => setTab(tb)}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-black transition-all tap-bounce active:scale-95 ${
-              tab === tb
-                ? 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/20'
-                : 'text-zinc-500 dark:text-white/40 hover:text-zinc-800 dark:hover:text-white/70'
-            }`}
+            className={`flex-1 py-2.5 rounded-xl text-sm font-black transition-all tap-bounce active:scale-95 ${tab === tb
+              ? 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/20'
+              : 'text-zinc-500 dark:text-white/40 hover:text-zinc-800 dark:hover:text-white/70'
+              }`}
           >
             {tb === 'login' ? u.tab_sign_in : u.tab_create_account}
           </button>
@@ -678,60 +677,20 @@ function AuthContent() {
       {/* ── Unified Register Form ────────────────────────────────────────── */}
       {tab === 'register' && (
         <form onSubmit={handleRegister} className="space-y-3.5">
-          {/* Master Universal Account Banner */}
+          {/* Unified Master Account Banner — All new accounts start free on NORMAL */}
           <div className="flex items-center gap-3 p-3 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/10 rounded-2xl text-xs">
             <div className="w-9 h-9 rounded-xl bg-[#1769E0]/10 flex items-center justify-center shrink-0 text-[#1769E0]">
               <Sparkles size={18} />
             </div>
             <div>
               <p className="font-black text-zinc-900 dark:text-white leading-tight">
-                {u.master_universal_account || 'Master Universal Account'}
+                {u.master_universal_account || 'Master Universal Account (Starts NORMAL)'}
               </p>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
-                {u.master_account_desc || 'One master account for everything: Buy, Rent, Sell, Host, or Announce across Ethiopia.'}
+                {u.master_account_desc || 'One master account for Buying, Selling, Renting, Hosting & Services. Register with Phone, SMS OTP & Display Name — upgrade progressively to GOLD, PREMIUM or ULTRA anytime.'}
               </p>
             </div>
           </div>
-
-          {/* Required Buyer Privilege Tier (Normal Buyer Registration Disabled) */}
-          {!isSeller && !isRental && (
-            <div className="space-y-2 p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black uppercase text-amber-500 flex items-center gap-1.5">
-                  <Crown size={13} /> {u.required_buyer_tier || 'Required Buyer Privilege Tier'}
-                </span>
-                <span className="text-[10px] text-zinc-400">{u.normal_reg_disabled || 'Normal registration disabled'}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setSelectedBuyerTier('gold')}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
-                    selectedBuyerTier === 'gold'
-                      ? 'bg-amber-500/20 border-amber-500 text-white font-bold ring-1 ring-amber-500/50'
-                      : 'bg-white/5 border-white/10 text-zinc-400'
-                  }`}
-                >
-                  <p className="font-black text-amber-400">{u.gold_buyer_title || 'Gold Buyer'}</p>
-                  <p className="text-[10px] text-zinc-300">299 ETB / mo</p>
-                  <p className="text-[9px] text-zinc-400 mt-0.5">{u.gold_buyer_desc || 'Direct seller contact & broker discount'}</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedBuyerTier('premium')}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
-                    selectedBuyerTier === 'premium'
-                      ? 'bg-purple-500/20 border-purple-500 text-white font-bold ring-1 ring-purple-500/50'
-                      : 'bg-white/5 border-white/10 text-zinc-400'
-                  }`}
-                >
-                  <p className="font-black text-purple-400">{u.premium_vip_title || 'Premium VIP'}</p>
-                  <p className="text-[10px] text-zinc-300">599 ETB / mo</p>
-                  <p className="text-[9px] text-zinc-400 mt-0.5">{u.premium_vip_desc || 'Off-market demand & 1-on-1 advisor'}</p>
-                </button>
-              </div>
-            </div>
-          )}
 
           <PhoneField
             value={regPhone}
@@ -743,13 +702,13 @@ function AuthContent() {
           />
 
           <div>
-            <label className={LBL_CLS}><User size={9} className="inline mr-1" />{u.full_name_label}</label>
+            <label className={LBL_CLS}><User size={9} className="inline mr-1" />{u.display_name_label || 'Display Name *'}</label>
             <div className="relative">
               <User size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-white/30 pointer-events-none" />
               <input
                 required
                 className={INPUT_CLS + ' pl-10'}
-                placeholder={u.full_name_placeholder}
+                placeholder={u.display_name_placeholder || 'Choose how you appear on HUNTIQ'}
                 value={regForm.name}
                 onChange={setReg('name')}
               />
@@ -889,7 +848,6 @@ function PhoneField({ value, onChange, error, result, phoneLabel, phoneHint }: {
           onChange={onChange}
           placeholder="0911223344"
           className={INPUT_CLS + ' pl-10'}
-          autoFocus
         />
       </div>
       {result?.valid && (
@@ -925,11 +883,12 @@ function SubmitBtn({ loading, label, waitLabel }: {
 
 export default function AuthPage() {
   const { t } = useLocaleContext();
+  const { settings } = usePaymentSettings();
   const u = (t as any).ui as Record<string, string>;
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8">
+    <div className="min-h-[calc(100vh-140px)] flex items-center justify-center p-4 py-8">
+      <div className="w-full max-w-md hq-surface-raised rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div className="mb-6">
           <HuntiqLogo
             size="lg"
             showText
@@ -940,8 +899,8 @@ export default function AuthPage() {
         <Suspense fallback={null}>
           <AuthContent />
         </Suspense>
-        <p className="text-center text-xs text-zinc-400 dark:text-white/30 mt-6">
-          <Link href="/" className="hover:text-zinc-700 dark:hover:text-white/70 transition-colors font-medium">
+        <p className="text-center text-xs text-[var(--color-text-muted)] mt-6">
+          <Link href="/" className="hover:text-[var(--color-text-primary)] transition-colors font-medium">
             {u.back_to_marketplace}
           </Link>
         </p>

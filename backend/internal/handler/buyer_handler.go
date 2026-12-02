@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/service"
 	"github.com/your-org/used-tools-marketplace/pkg/dto"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 	"github.com/your-org/used-tools-marketplace/pkg/response"
 	"github.com/your-org/used-tools-marketplace/pkg/validations"
 )
@@ -127,6 +129,10 @@ func (h *BuyerHandler) UpgradeTier(c *fiber.Ctx) error {
 		}
 	}
 	if err := h.authSvc.UpgradeBuyerTier(c.Context(), userID, req); err != nil {
+		var appErr *apperrors.AppError
+		if errors.As(err, &appErr) {
+			return response.AppError(c, appErr)
+		}
 		return response.BadRequest(c, err.Error())
 	}
 	return response.OK(c, fiber.Map{"message": "upgrade request submitted — pending admin approval"})

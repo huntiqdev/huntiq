@@ -36,6 +36,10 @@ type CreateProductRequest struct {
 	Description         string                 `json:"description"`
 	CategoryID          *int                   `json:"category_id"`
 	CategoryHierarchyID *int                   `json:"category_hierarchy_id,omitempty"`
+	ConceptID           *int                   `json:"concept_id,omitempty"`
+	PlacementID         *int                   `json:"placement_id,omitempty"`
+	CanonicalEntityID   *int                   `json:"canonical_entity_id,omitempty"`
+	CustomModelName     string                 `json:"custom_model_name,omitempty"`
 	Subcategory         string                 `json:"subcategory"`
 	Item                string                 `json:"item"`
 	Condition           string                 `json:"condition"`
@@ -80,6 +84,10 @@ type UpdateProductRequest struct {
 	Description         *string                `json:"description"`
 	CategoryID          *int                   `json:"category_id"`
 	CategoryHierarchyID *int                   `json:"category_hierarchy_id,omitempty"`
+	ConceptID           *int                   `json:"concept_id,omitempty"`
+	PlacementID         *int                   `json:"placement_id,omitempty"`
+	CanonicalEntityID   *int                   `json:"canonical_entity_id,omitempty"`
+	CustomModelName     *string                `json:"custom_model_name,omitempty"`
 	Subcategory         *string                `json:"subcategory"`
 	Item                *string                `json:"item"`
 	Attributes          map[string]interface{} `json:"attributes,omitempty"`

@@ -208,9 +208,17 @@ type CategoryIntentResponse struct {
 	HasIntent           bool                      `json:"has_intent"`
 	IsAmbiguous         bool                      `json:"is_ambiguous"` // True if term spans multiple branches (e.g., 'drill')
 	Query               string                    `json:"query"`
+	InputRole           string                    `json:"input_role,omitempty"`
+	IsBrandOnly         bool                      `json:"is_brand_only,omitempty"`
+	DetectedBrand       string                    `json:"detected_brand,omitempty"`
+	DetectedModel       string                    `json:"detected_model,omitempty"`
+	DetectedCondition   string                    `json:"detected_condition,omitempty"`
+	PrefilledAttributes map[string]interface{}    `json:"prefilled_attributes,omitempty"`
+	ClassificationHint  string                    `json:"classification_hint,omitempty"`
+	ClarificationPrompt string                    `json:"clarification_prompt,omitempty"`
 	Category            *CategoryHierarchy        `json:"category,omitempty"`     // Authoritative primary category
 	Breadcrumbs         []CategoryBreadcrumb      `json:"breadcrumbs,omitempty"`  // e.g. Electronics › Phones
-	Children            []CategoryChildChip       `json:"children,omitempty"`     // 1-tap subcategories inside this category
+	Children            []CategoryChildChip       `json:"children,omitempty"`     // Valid child subcategories (never unrelated siblings)
 	Alternatives        []CategoryIntentCandidate `json:"alternatives,omitempty"` // Other branches if ambiguous
 	QuickFilters        IntentQuickFilters        `json:"quick_filters"`
 	CanonicalEntity     *CanonicalEntity          `json:"canonical_entity,omitempty"`     // Master semantic canonical entity

@@ -139,11 +139,11 @@ func (r *AttributeRepo) ListAttributeDefinitions(ctx context.Context) ([]models.
 	return attrs, rows.Err()
 }
 
-// GetCategoryAttributes retrieves attributes for a category
+// GetCategoryAttributes retrieves attributes for a category (with full multi-level inheritance)
 func (r *AttributeRepo) GetCategoryAttributes(ctx context.Context, categoryID int) ([]models.ApplicableAttribute, error) {
 	query := `
-		SELECT attribute_id, name_en, slug, data_type,
-		       validation_rules, COALESCE(unit, ''), is_required,
+		SELECT attribute_id, name_en, COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
+		       slug, data_type, validation_rules, COALESCE(unit, ''), is_required,
 		       is_filterable, display_order
 		FROM get_category_attributes($1)`
 
@@ -159,8 +159,8 @@ func (r *AttributeRepo) GetCategoryAttributes(ctx context.Context, categoryID in
 		var validationJSON []byte
 
 		err := rows.Scan(
-			&attr.AttributeID, &attr.NameEn, &attr.Slug, &attr.DataType,
-			&validationJSON, &attr.Unit, &attr.IsRequired,
+			&attr.AttributeID, &attr.NameEn, &attr.NameAm, &attr.NameOm, &attr.NameTi,
+			&attr.Slug, &attr.DataType, &validationJSON, &attr.Unit, &attr.IsRequired,
 			&attr.IsFilterable, &attr.DisplayOrder,
 		)
 		if err != nil {

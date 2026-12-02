@@ -433,12 +433,11 @@ export function ReferralCard({ role = 'seller' }: Props) {
                 </p>
                 <div className="flex gap-2">
                   <input
-                    autoFocus
                     value={inviteCode}
                     onChange={e => { setInviteCode(e.target.value.toUpperCase()); setAcceptError(''); }}
                     placeholder="REFxxxxxxxx"
                     maxLength={11}
-                    className="flex-1 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-[#1769E0]/30 focus:border-[#1769E0] bg-zinc-50 dark:bg-zinc-800 transition-all"
+                    className="hq-input flex-1 px-3 py-2 text-base sm:text-sm font-mono"
                   />
                   <button
                     type="submit"

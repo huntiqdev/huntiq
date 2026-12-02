@@ -9,12 +9,15 @@ import { classificationApi } from './classification';
 import { identityApi } from './identity';
 import { organizationApi } from './organization';
 import { paymentApi } from './payment';
+import { membershipApi, ultraApi } from './membership';
 export { ApiError, fetchAPI, API_URL };
 export type { PublicPaymentSettings, CategoryIntentData, CategoryChildChip, CategoryIntentCandidate, IntentQuickFilters } from './public';
 export * from './classification';
 export * from './identity';
 export * from './organization';
 export * from './payment';
+export * from './seller';
+export * from './membership';
 
 export const api = {
   ...publicApi,
@@ -27,6 +30,8 @@ export const api = {
   ...identityApi,
   ...organizationApi,
   ...paymentApi,
+  ...membershipApi,
+  ultra: ultraApi,
   // Generic methods for direct API calls
   get: <T>(endpoint: string, options?: RequestInit) => fetchAPI<T>(endpoint, { ...options, method: 'GET' }),
   post: <T>(endpoint: string, body?: any, options?: RequestInit) => fetchAPI<T>(endpoint, { ...options, method: 'POST', body: body ? JSON.stringify(body) : undefined }),

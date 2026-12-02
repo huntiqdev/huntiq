@@ -375,8 +375,8 @@ func (r *PaymentRepo) GetTierPricing(ctx context.Context) (map[string]float64, e
 	rows, err := r.db.Query(ctx, `
 		SELECT key, value FROM platform_settings
 		WHERE key IN (
-			'seller_gold_price_etb', 'seller_premium_price_etb',
-			'buyer_gold_price_etb', 'buyer_premium_price_etb',
+			'seller_gold_price_etb', 'seller_premium_price_etb', 'seller_ultra_price_etb',
+			'buyer_gold_price_etb', 'buyer_premium_price_etb', 'buyer_ultra_price_etb',
 			'listing_fee_etb'
 		)
 	`)
@@ -388,8 +388,10 @@ func (r *PaymentRepo) GetTierPricing(ctx context.Context) (map[string]float64, e
 	pricing := map[string]float64{
 		"seller_gold_price_etb":    500.0,
 		"seller_premium_price_etb": 2000.0,
+		"seller_ultra_price_etb":   7500.0,
 		"buyer_gold_price_etb":     200.0,
 		"buyer_premium_price_etb":  500.0,
+		"buyer_ultra_price_etb":    7500.0,
 		"listing_fee_etb":          50.0,
 	}
 
@@ -399,6 +401,27 @@ func (r *PaymentRepo) GetTierPricing(ctx context.Context) (map[string]float64, e
 			var f float64
 			if _, err := fmt.Sscanf(v, "%f", &f); err == nil && f > 0 {
 				pricing[k] = f
+			}
+		}
+	}
+
+	// Keep unified tier pricing aligned with membership_plans if dynamically updated by admin
+	planRows, pErr := r.db.Query(ctx, `SELECT tier_code, monthly_price_etb::float8 FROM membership_plans WHERE is_active = true`)
+	if pErr == nil {
+		defer planRows.Close()
+		for planRows.Next() {
+			var code string
+			var price float64
+			if err := planRows.Scan(&code, &price); err == nil && price > 0 {
+				switch code {
+				case "gold":
+					pricing["seller_gold_price_etb"] = price
+				case "premium":
+					pricing["seller_premium_price_etb"] = price
+				case "ultra":
+					pricing["seller_ultra_price_etb"] = price
+					pricing["buyer_ultra_price_etb"] = price
+				}
 			}
 		}
 	}
@@ -419,7 +442,8 @@ func (r *PaymentRepo) GetDecryptedAppKey(ctx context.Context, providerCode strin
 	return appKey, nil
 }
 
-// ActivateTier atomically upgrades the user's tier, writes audit tier history, and notifies user.
+// ActivateTier atomically upgrades the unified account membership tier (NORMAL -> GOLD -> PREMIUM -> ULTRA),
+// keeping legacy columns synced cleanly without skipping progressive tiers.
 func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, targetTier string, durationDays int, orderID string) error {
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
@@ -428,77 +452,64 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 	defer tx.Rollback(ctx)
 
 	targetTierLower := strings.ToLower(strings.TrimSpace(targetTier))
-	if targetTierLower != "gold" && targetTierLower != "premium" {
-		targetTierLower = "gold"
+	if targetTierLower != "gold" && targetTierLower != "premium" && targetTierLower != "ultra" {
+		return fmt.Errorf("invalid target tier %q", targetTier)
 	}
 
 	if durationDays <= 0 {
 		durationDays = 30
 	}
 
-	var oldTier string
+	var curMem, curTier, curBuyer string
 	var curExpiresAt *time.Time
-	var expiresAt time.Time
-
-	if userRole == "buyer" {
-		err = tx.QueryRow(ctx, `SELECT COALESCE(buyer_tier::varchar, 'normal'), buyer_tier_expires_at FROM users WHERE id = $1 FOR UPDATE`, userID).Scan(&oldTier, &curExpiresAt)
-		if err != nil {
-			return fmt.Errorf("user not found: %w", err)
-		}
-
-		if curExpiresAt != nil && curExpiresAt.After(time.Now()) {
-			expiresAt = curExpiresAt.AddDate(0, 0, durationDays)
-		} else {
-			expiresAt = time.Now().AddDate(0, 0, durationDays)
-		}
-
-		_, err = tx.Exec(ctx, `UPDATE users SET buyer_tier = $1::buyer_tier, buyer_tier_paid_at = NOW(), buyer_tier_expires_at = $2, updated_at = NOW() WHERE id = $3`, targetTierLower, expiresAt, userID)
-		if err != nil {
-			return fmt.Errorf("failed to update buyer tier: %w", err)
-		}
-
-		_, err = tx.Exec(ctx, `
-			INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, reason, duration_days, expires_at, created_at)
-			VALUES ($1, 'buyer', $2, $3, $4, $5, $6, NOW())
-		`, userID, oldTier, targetTierLower, fmt.Sprintf("Payment verified order: %s", orderID), durationDays, expiresAt)
-		if err != nil {
-			return fmt.Errorf("failed to record tier history: %w", err)
-		}
-
-		_, _ = tx.Exec(ctx, `
-			INSERT INTO notifications (user_id, title, message, type)
-			VALUES ($1, 'Buyer Membership Upgraded!', $2, 'tier_upgrade')
-		`, userID, fmt.Sprintf("Congratulations! Your buyer membership has been successfully upgraded to %s for %d days.", strings.ToUpper(targetTierLower), durationDays))
-	} else {
-		err = tx.QueryRow(ctx, `SELECT COALESCE(tier::varchar, 'normal'), tier_expires_at FROM users WHERE id = $1 FOR UPDATE`, userID).Scan(&oldTier, &curExpiresAt)
-		if err != nil {
-			return fmt.Errorf("user not found: %w", err)
-		}
-
-		if curExpiresAt != nil && curExpiresAt.After(time.Now()) {
-			expiresAt = curExpiresAt.AddDate(0, 0, durationDays)
-		} else {
-			expiresAt = time.Now().AddDate(0, 0, durationDays)
-		}
-
-		_, err = tx.Exec(ctx, `UPDATE users SET tier = $1::seller_tier, tier_paid_at = NOW(), tier_expires_at = $2, updated_at = NOW() WHERE id = $3`, targetTierLower, expiresAt, userID)
-		if err != nil {
-			return fmt.Errorf("failed to update seller tier: %w", err)
-		}
-
-		_, err = tx.Exec(ctx, `
-			INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, reason, duration_days, expires_at, created_at)
-			VALUES ($1, 'seller', $2, $3, $4, $5, $6, NOW())
-		`, userID, oldTier, targetTierLower, fmt.Sprintf("Payment verified order: %s", orderID), durationDays, expiresAt)
-		if err != nil {
-			return fmt.Errorf("failed to record tier history: %w", err)
-		}
-
-		_, _ = tx.Exec(ctx, `
-			INSERT INTO notifications (user_id, title, message, type)
-			VALUES ($1, 'Seller Membership Upgraded!', $2, 'tier_upgrade')
-		`, userID, fmt.Sprintf("Congratulations! Your seller membership has been successfully upgraded to %s for %d days. You now enjoy priority placement and enhanced limits.", strings.ToUpper(targetTierLower), durationDays))
+	err = tx.QueryRow(ctx, `
+		SELECT COALESCE(membership_tier, 'normal'), COALESCE(tier::varchar, 'normal'),
+		       COALESCE(buyer_tier::varchar, 'normal'), COALESCE(membership_expires_at, tier_expires_at, buyer_tier_expires_at)
+		FROM users WHERE id = $1 FOR UPDATE`, userID).Scan(&curMem, &curTier, &curBuyer, &curExpiresAt)
+	if err != nil {
+		return fmt.Errorf("user not found: %w", err)
 	}
+
+	effCurrent := (&models.User{MembershipTier: curMem, Tier: curTier, BuyerTier: curBuyer}).EffectiveTier()
+	rank := map[string]int{"normal": 0, "gold": 1, "premium": 2, "ultra": 3}
+	if rank[targetTierLower] != rank[effCurrent]+1 && targetTierLower != effCurrent {
+		return fmt.Errorf("progressive upgrade violation: cannot transition %s directly to %s", effCurrent, targetTierLower)
+	}
+
+	var expiresAt time.Time
+	if curExpiresAt != nil && curExpiresAt.After(time.Now()) {
+		expiresAt = curExpiresAt.AddDate(0, 0, durationDays)
+	} else {
+		expiresAt = time.Now().AddDate(0, 0, durationDays)
+	}
+
+	now := time.Now()
+	_, err = tx.Exec(ctx, `
+		UPDATE users
+		SET membership_tier = $1,
+		    tier = $5::seller_tier,
+		    buyer_tier = $6::buyer_tier,
+		    membership_paid_at = $2,
+		    membership_expires_at = $3,
+		    tier_paid_at = $2,
+		    tier_expires_at = $3,
+		    buyer_tier_paid_at = $2,
+		    buyer_tier_expires_at = $3,
+		    updated_at = $2
+		WHERE id = $4`, targetTierLower, now, expiresAt, userID, targetTierLower, targetTierLower)
+	if err != nil {
+		return fmt.Errorf("failed to update membership tier: %w", err)
+	}
+
+	_, _ = tx.Exec(ctx, `
+		INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, reason, duration_days, expires_at, created_at)
+		VALUES ($1, 'membership', $2, $3, $4, $5, $6, NOW())
+	`, userID, effCurrent, targetTierLower, fmt.Sprintf("Payment verified order: %s", orderID), durationDays, expiresAt)
+
+	_, _ = tx.Exec(ctx, `
+		INSERT INTO notifications (user_id, title, message, type)
+		VALUES ($1, 'Membership Upgraded!', $2, 'tier_upgrade')
+	`, userID, fmt.Sprintf("Congratulations! Your HUNTIQ membership has been upgraded to %s for %d days.", strings.ToUpper(targetTierLower), durationDays))
 
 	return tx.Commit(ctx)
 }
@@ -533,6 +544,35 @@ func (r *PaymentRepo) ActivateListingFee(ctx context.Context, productID int, amo
 		INSERT INTO notifications (user_id, title, message, type)
 		VALUES ($1, 'Listing Fee Paid & Active!', $2, 'listing_fee')
 	`, sellerID, fmt.Sprintf("Listing fee of %.2f ETB for '%s' has been verified (Order: %s). Your listing is active and published.", amount, title, orderID))
+
+	return tx.Commit(ctx)
+}
+
+// ActivateReuploadCredit grants one paid listing upload pass to a seller after post-delete payment verification.
+func (r *PaymentRepo) ActivateReuploadCredit(ctx context.Context, userID int, amount float64, orderID string) error {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	tag, err := tx.Exec(ctx, `
+		UPDATE users
+		SET paid_upload_credits = paid_upload_credits + 1,
+		    updated_at = NOW()
+		WHERE id = $1
+	`, userID)
+	if err != nil {
+		return fmt.Errorf("failed to grant upload credit: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("user not found")
+	}
+
+	_, _ = tx.Exec(ctx, `
+		INSERT INTO notifications (user_id, title, message, type)
+		VALUES ($1, 'Upload Pass Unlocked!', $2, 'listing_fee')
+	`, userID, fmt.Sprintf("Payment of %.2f ETB verified (Order: %s). You now have 1 paid listing upload pass ready to publish.", amount, orderID))
 
 	return tx.Commit(ctx)
 }

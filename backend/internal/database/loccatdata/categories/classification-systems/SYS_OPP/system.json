@@ -2,14 +2,13 @@
   "code": "SYS_OPP",
   "names": {
     "en": "Tenders & Business Opportunities",
-    "am": "ጨረታዎችና የንግድ ዕድሎች",
+    "am": "ጨረታዎች እና የንግድ ዕድሎች",
     "om": "Caalbaasii fi Carraawwan Daldalaa",
-    "ti": "ጨረታታትን ዕድላትን ንግዲ"
+    "ti": "ጨረታታትን ናይ ንግዲ ዕድላትን"
   },
-  "description": "Public/private tenders, procurement RFPs, commercial contracts, franchises and auctions",
-  "icon": "FileText",
-  "display_order": 5,
-  "primary_root_slug": "commerce-trade",
+  "description": "Government, NGO, and commercial procurement opportunities",
+  "display_order": 6,
+  "is_active": true,
   "total_families": 1,
   "total_categories": 46,
   "families": [

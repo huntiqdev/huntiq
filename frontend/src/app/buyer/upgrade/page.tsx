@@ -1,119 +1,110 @@
 'use client';
 import { useState, useEffect, FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { api, PaymentOrder } from '@/lib/api';
+import { api, PaymentOrder, UpgradeKYCRequirements } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
 import { validateEthioPhone } from '@/lib/validations/common';
+import { TierUpgradeKYCGate } from '@/components/shared/TierUpgradeKYCGate';
 import {
   Crown,
   Star,
+  Gem,
   CheckCircle,
   AlertCircle,
   Phone,
   ShieldCheck,
   Zap,
   Smartphone,
-  Radio,
-  Cpu,
   RefreshCw,
   XCircle,
-  Clock,
   ExternalLink,
+  Lock,
 } from 'lucide-react';
 import { INPUT_CLS_LIGHT as inputCls } from '@/lib/constants/styles';
-
-const DURATIONS = [
-  { label: '1 Week', days: 7 },
-  { label: '1 Month', days: 30 },
-  { label: '6 Months', days: 180 },
-  { label: '1 Year', days: 365 },
-];
+import { nextProgressiveTier, isValidProgressiveStep } from '@/lib/constants/tiers';
+import { useLocale } from '@/hooks/useLocale';
+import { fmtTpl } from '@/lib/i18n';
 
 type UpgradeStep = 'configure' | 'processing' | 'done' | 'failed';
 
 export default function BuyerUpgradePage() {
-  const { user, buyerTier } = useAuth();
+  const { user, buyerTier, membershipTier, refreshEntitlements } = useAuth();
+  const effectiveTier = membershipTier || buyerTier || 'normal';
+  const nextTier = nextProgressiveTier(effectiveTier);
+  const { t } = useLocale();
+  const u = (t as any).ui ?? {};
+  const tierDict = (t as any).tier ?? {};
+  const lf = (t as any).listing_fee ?? {};
 
-  const availableTiers = (['gold', 'premium'] as const).filter(t =>
-    buyerTier === 'gold' ? t === 'premium' : true
-  );
+  const DURATIONS = [
+    { label: u.checkout_duration_1w ?? '1 Week', days: 7 },
+    { label: u.checkout_duration_1m ?? '1 Month', days: 30 },
+    { label: `6 ${u.checkout_duration_1m ?? 'Month'}`, days: 180 },
+    { label: '1 Year', days: 365 },
+  ];
+
+  const upgradePathTiers = (['gold', 'premium', 'ultra'] as const);
 
   const [step, setStep] = useState<UpgradeStep>('configure');
-  const [tier, setTier] = useState<'gold' | 'premium'>(buyerTier === 'gold' ? 'premium' : 'gold');
+  const [tier, setTier] = useState<'gold' | 'premium' | 'ultra'>(nextTier ?? 'gold');
   const [duration, setDuration] = useState(30);
-  const [provider, setProvider] = useState<string>('demo_mock');
-  const [operatingMode, setOperatingMode] = useState<'demo' | 'production'>('demo');
-  const [goldPrice, setGoldPrice] = useState(200);
-  const [premiumPrice, setPremiumPrice] = useState(500);
+  const [provider, setProvider] = useState<'telebirr' | 'ethio_telecom'>('telebirr');
+  const [goldPrice, setGoldPrice] = useState(500);
+  const [premiumPrice, setPremiumPrice] = useState(2000);
+  const [ultraPrice, setUltraPrice] = useState(7500);
   const [payerPhone, setPayerPhone] = useState(user?.phone ?? '');
   const [phoneError, setPhoneError] = useState('');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpSending, setOtpSending] = useState(false);
-  const [otpVerified, setOtpVerified] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeOrder, setActiveOrder] = useState<PaymentOrder | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [kycReqs, setKycReqs] = useState<UpgradeKYCRequirements | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (nextTier) setTier(nextTier);
+  }, [nextTier]);
+
+  useEffect(() => {
     let isMounted = true;
-    api.getPaymentPricing()
-      .then(res => {
-        if (!isMounted || !res) return;
-        setOperatingMode(res.operating_mode);
-        if (res.operating_mode === 'production') {
-          setProvider('telebirr');
-        } else {
-          setProvider('demo_mock');
+    Promise.all([
+      api.getMembershipPlans().catch(() => null),
+      api.getPaymentPricing().catch(() => null),
+    ]).then(([plansRes, pricingRes]) => {
+      if (!isMounted) return;
+      if (plansRes?.plans) {
+        for (const item of plansRes.plans) {
+          if (item.plan.tier_code === 'gold' && item.plan.monthly_price_etb > 0) setGoldPrice(item.plan.monthly_price_etb);
+          if (item.plan.tier_code === 'premium' && item.plan.monthly_price_etb > 0) setPremiumPrice(item.plan.monthly_price_etb);
+          if (item.plan.tier_code === 'ultra' && item.plan.monthly_price_etb > 0) setUltraPrice(item.plan.monthly_price_etb);
         }
-        if (res.pricing?.buyer_gold_price_etb) setGoldPrice(res.pricing.buyer_gold_price_etb);
-        if (res.pricing?.buyer_premium_price_etb) setPremiumPrice(res.pricing.buyer_premium_price_etb);
-      })
-      .catch(() => {});
+      }
+      if (pricingRes?.pricing?.buyer_gold_price_etb && !plansRes?.plans?.length) setGoldPrice(pricingRes.pricing.buyer_gold_price_etb);
+      if (pricingRes?.pricing?.buyer_premium_price_etb && !plansRes?.plans?.length) setPremiumPrice(pricingRes.pricing.buyer_premium_price_etb);
+    });
     return () => { isMounted = false; };
   }, []);
 
-  const basePrice = tier === 'gold' ? goldPrice : premiumPrice;
+  const tierPriceMap: Record<string, number> = { gold: goldPrice, premium: premiumPrice, ultra: ultraPrice };
+  const basePrice = tierPriceMap[tier] ?? goldPrice;
   const calculatedPrice = Math.round(basePrice * (duration / 30.0));
-
-  const handleSendOTP = async () => {
-    if (!user?.token) return;
-    const pr = validateEthioPhone(payerPhone);
-    if (!pr.valid) {
-      setPhoneError(pr.error ?? 'Please enter a valid Ethiopian phone number');
-      return;
-    }
-    setPhoneError('');
-    setOtpSending(true);
-    setError('');
-    try {
-      await api.sendMembershipOTP({ phone: pr.normalized, target_tier: tier }, user.token);
-      setOtpSent(true);
-    } catch (err: any) {
-      setError(err.message ?? 'Failed to send verification code');
-    } finally {
-      setOtpSending(false);
-    }
-  };
-
-  const handleVerifyOTP = async () => {
-    if (!user?.token || !otpCode.trim()) return;
-    setLoading(true);
-    setError('');
-    try {
-      const pr = validateEthioPhone(payerPhone);
-      await api.verifyMembershipOTP({ phone: pr.normalized, code: otpCode.trim() }, user.token);
-      setOtpVerified(true);
-    } catch (err: any) {
-      setError(err.message ?? 'Invalid or expired OTP code');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user?.token) return;
+
+    if (!isValidProgressiveStep(effectiveTier, tier)) {
+      setError(`Progressive membership enforced: upgrade from ${effectiveTier.toUpperCase()} to ${(nextTier ?? 'next tier').toUpperCase()} first.`);
+      return;
+    }
+
+    if (kycReqs && !kycReqs.is_eligible_to_checkout) {
+      setError(
+        kycReqs.missing_requirements.includes('national_id')
+          ? 'Please complete official National ID verification above before continuing.'
+          : 'Please resolve phone verification requirements above before continuing.'
+      );
+      return;
+    }
 
     const pr = validateEthioPhone(payerPhone);
     if (!pr.valid) {
@@ -124,42 +115,41 @@ export default function BuyerUpgradePage() {
 
     setLoading(true);
     setError('');
+    setStatusMessage('');
     try {
-      const order = await api.checkoutPayment({
-        order_type: 'tier_upgrade',
+      const res = await api.initiateMembershipUpgrade({
         target_tier: tier,
+        provider_code: provider,
         duration_days: duration,
-        provider,
         payer_phone: pr.normalized,
-        otp_verified: otpVerified,
+        idempotency_key: `HUB-${user.id}-${tier}-${Date.now()}`,
       }, user.token);
 
-      setActiveOrder(order);
+      if (res.upgrade?.status === 'successful') {
+        await refreshEntitlements().catch(() => {});
+        setStep('done');
+        return;
+      }
+
+      setActiveOrder(
+        res.payment_order
+          ? { ...res.payment_order, checkout_url: res.checkout_url || res.payment_order.checkout_url }
+          : ({
+              order_id: res.upgrade?.payment_order_id || res.upgrade?.upgrade_uid || 'PENDING',
+              order_type: 'tier_upgrade',
+              status: (res.upgrade?.status || 'PENDING').toUpperCase(),
+              amount: res.upgrade?.amount ?? calculatedPrice,
+              currency: 'ETB',
+              provider,
+              is_demo: false,
+              checkout_url: res.checkout_url,
+              created_at: new Date().toISOString(),
+            } as PaymentOrder)
+      );
+      setStatusMessage(res.message || '');
       setStep('processing');
     } catch (err: any) {
-      setError(err.message ?? 'Something went wrong initiating payment.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSimulate = async (action: 'success' | 'failed' | 'cancelled' | 'expired') => {
-    if (!user?.token || !activeOrder) return;
-    setLoading(true);
-    setError('');
-    try {
-      const res = await api.simulateDemoPayment({
-        order_id: activeOrder.order_id,
-        action,
-      }, user.token);
-      setActiveOrder(res);
-      if (res.status === 'SUCCESSFUL') {
-        setStep('done');
-      } else {
-        setStep('failed');
-      }
-    } catch (err: any) {
-      setError(err.message ?? 'Simulation error');
+      setError(err.message ?? 'Something went wrong initiating upgrade.');
     } finally {
       setLoading(false);
     }
@@ -173,6 +163,7 @@ export default function BuyerUpgradePage() {
       const res = await api.verifyPaymentOrder(activeOrder.order_id, user.token);
       setActiveOrder(res);
       if (res.status === 'SUCCESSFUL') {
+        await refreshEntitlements().catch(() => {});
         setStep('done');
       } else if (res.status === 'FAILED' || res.status === 'CANCELLED' || res.status === 'EXPIRED') {
         setStep('failed');
@@ -184,12 +175,12 @@ export default function BuyerUpgradePage() {
     }
   };
 
-  if (buyerTier === 'premium') {
+  if (effectiveTier === 'ultra') {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3 text-zinc-400">
-        <Crown size={32} className="text-purple-500" />
-        <p className="font-bold text-zinc-900 dark:text-white">You are already Premium</p>
-        <p className="text-sm">Maximum tier — all features unlocked.</p>
+        <Gem size={32} className="text-emerald-500" />
+        <p className="font-bold text-zinc-900 dark:text-white">{tierDict.ultra ?? 'Ultra Enterprise'}</p>
+        <p className="text-sm">{u.buyer_upgrade_already_max ?? 'Your Master Account already holds the highest ULTRA tier!'}</p>
       </div>
     );
   }
@@ -201,19 +192,19 @@ export default function BuyerUpgradePage() {
           <CheckCircle size={36} strokeWidth={2.5} />
         </div>
         <div>
-          <p className="font-black text-zinc-900 dark:text-white text-xl">Tier Upgrade Activated!</p>
+          <p className="font-black text-zinc-900 dark:text-white text-xl">{u.checkout_success_title ?? 'Tier Upgrade Activated!'}</p>
           <p className="text-sm text-zinc-500 mt-2">
-            Your account is now upgraded to <strong className="capitalize text-zinc-800 dark:text-zinc-200">{tier}</strong> tier with instant automatic activation.
+            {u.upgrade_success ?? 'Successfully upgraded to'} <strong className="text-zinc-800 dark:text-zinc-200">{tierDict[tier] ?? tier}</strong>
           </p>
           <div className="inline-flex items-center gap-1.5 mt-3 px-3 py-1 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-full text-xs font-bold text-emerald-600 dark:text-emerald-400">
-            <ShieldCheck size={14} /> System Auto-Approved · No Admin Wait
+            <ShieldCheck size={14} /> {u.checkout_success_desc ?? 'Instant System Activation'}
           </div>
         </div>
         <button
           onClick={() => { window.location.href = '/buyer/dashboard'; }}
           className="bg-[#1769E0] text-white font-bold px-6 py-2.5 rounded-xl hover:bg-[#1055BD] transition-all"
         >
-          Go to Dashboard
+          {u.back_to_dashboard ?? 'Go to Dashboard'}
         </button>
       </div>
     );
@@ -226,16 +217,16 @@ export default function BuyerUpgradePage() {
           <XCircle size={36} strokeWidth={2.5} />
         </div>
         <div>
-          <p className="font-black text-zinc-900 dark:text-white text-xl">Upgrade Incomplete</p>
+          <p className="font-black text-zinc-900 dark:text-white text-xl">{u.error_occurred ?? 'Upgrade Incomplete'}</p>
           <p className="text-sm text-zinc-500 mt-2">
-            {activeOrder?.failure_reason || 'Payment could not be verified or was declined.'}
+            {activeOrder?.failure_reason || ''}
           </p>
         </div>
         <button
           onClick={() => setStep('configure')}
           className="bg-zinc-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs hover:bg-zinc-700 transition-all"
         >
-          Try Again
+          {u.try_again ?? 'Try Again'}
         </button>
       </div>
     );
@@ -244,8 +235,8 @@ export default function BuyerUpgradePage() {
   return (
     <div className="space-y-5 max-w-md mx-auto py-6 px-4">
       <div>
-        <h1 className="text-xl font-black text-zinc-900 dark:text-white">Upgrade Buyer Tier</h1>
-        <p className="text-xs text-zinc-500 mt-0.5">Current tier: <span className="font-bold capitalize">{buyerTier}</span></p>
+        <h1 className="text-xl font-black text-zinc-900 dark:text-white">{u.buyer_upgrade_title ?? 'Upgrade Account Tier'}</h1>
+        <p className="text-xs text-zinc-500 mt-0.5">{u.current_label ?? 'Current:'} <span className="font-bold uppercase">{tierDict[effectiveTier] ?? effectiveTier}</span></p>
       </div>
 
       {step === 'processing' && activeOrder ? (
@@ -259,6 +250,12 @@ export default function BuyerUpgradePage() {
               {activeOrder.status}
             </span>
           </div>
+
+          {statusMessage && (
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5">
+              {statusMessage}
+            </p>
+          )}
 
           {activeOrder.checkout_url && (
             <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 rounded-xl space-y-2">
@@ -274,50 +271,8 @@ export default function BuyerUpgradePage() {
             </div>
           )}
 
-          {/* DEMO Simulation Panel */}
-          {activeOrder.is_demo && (
-            <div className="border border-dashed border-amber-400 dark:border-amber-600 bg-amber-50/50 dark:bg-amber-950/20 rounded-xl p-3.5 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-black text-amber-700 dark:text-amber-300">
-                <Cpu size={14} /> FinTech Sandbox Simulator
-              </div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Simulate payment gateway callback in DEMO mode:
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSimulate('success')}
-                  disabled={loading}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1"
-                >
-                  <CheckCircle size={12} /> Simulate Success
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulate('failed')}
-                  disabled={loading}
-                  className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1"
-                >
-                  <XCircle size={12} /> Simulate Decline
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulate('cancelled')}
-                  disabled={loading}
-                  className="bg-zinc-600 hover:bg-zinc-700 text-white text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1"
-                >
-                  Simulate Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSimulate('expired')}
-                  disabled={loading}
-                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2 rounded-lg flex items-center justify-center gap-1"
-                >
-                  <Clock size={12} /> Simulate Timeout
-                </button>
-              </div>
-            </div>
+          {error && (
+            <p className="text-xs text-red-500">{error}</p>
           )}
 
           <div className="pt-2 flex gap-2">
@@ -341,26 +296,47 @@ export default function BuyerUpgradePage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Tier selector */}
-          <div className={`grid gap-3 ${availableTiers.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-            {availableTiers.map(t => (
-              <button key={t} type="button" onClick={() => setTier(t)}
-                className={`flex flex-col items-center gap-2 py-4 px-3 rounded-2xl border-2 transition-all ${tier === t
-                  ? t === 'gold' ? 'border-yellow-500 bg-yellow-500/10' : 'border-purple-500 bg-purple-500/10'
-                  : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
+          {/* Progressive Tier selector: NORMAL -> GOLD -> PREMIUM -> ULTRA */}
+          <div className="grid grid-cols-3 gap-2.5">
+            {upgradePathTiers.map(tOpt => {
+              const unlocked = isValidProgressiveStep(effectiveTier, tOpt);
+              return (
+                <button key={tOpt} type="button" disabled={!unlocked} onClick={() => setTier(tOpt)}
+                  className={`relative flex flex-col items-center gap-1.5 py-3.5 px-2.5 rounded-2xl border-2 transition-all ${
+                    !unlocked
+                      ? 'border-zinc-200/50 dark:border-zinc-800 opacity-50 cursor-not-allowed'
+                      : tier === tOpt
+                      ? tOpt === 'gold'
+                        ? 'border-yellow-500 bg-yellow-500/10'
+                        : tOpt === 'ultra'
+                        ? 'border-emerald-500 bg-emerald-500/10'
+                        : 'border-purple-500 bg-purple-500/10'
+                      : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
                   }`}>
-                {t === 'gold'
-                  ? <Star size={20} className="text-yellow-500" />
-                  : <Crown size={20} className="text-purple-500" />}
-                <span className={`font-black text-sm capitalize ${t === 'gold' ? 'text-yellow-600 dark:text-yellow-400' : 'text-purple-600 dark:text-purple-400'}`}>{t}</span>
-                <span className="text-xs font-bold text-zinc-500">ETB {(t === 'gold' ? goldPrice : premiumPrice).toLocaleString()} / mo</span>
-              </button>
-            ))}
+                  {!unlocked && <Lock size={11} className="absolute top-2 right-2 text-zinc-400" />}
+                  {tOpt === 'gold'
+                    ? <Star size={18} className="text-yellow-500" />
+                    : tOpt === 'ultra'
+                    ? <Gem size={18} className="text-emerald-500" />
+                    : <Crown size={18} className="text-purple-500" />}
+                  <span className={`font-black text-xs uppercase ${
+                    tOpt === 'gold' ? 'text-yellow-600 dark:text-yellow-400'
+                    : tOpt === 'ultra' ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-purple-600 dark:text-purple-400'
+                  }`}>
+                    {tierDict[tOpt] ?? tOpt}
+                  </span>
+                  <span className="text-[11px] font-bold text-zinc-500">
+                    ETB {(tierPriceMap[tOpt] ?? 0).toLocaleString()}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Duration selector */}
           <div>
-            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 mb-2 block">Duration</label>
+            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 mb-2 block">{u.checkout_duration ?? 'Duration'}</label>
             <div className="grid grid-cols-4 gap-2">
               {DURATIONS.map(d => (
                 <button key={d.days} type="button" onClick={() => setDuration(d.days)}
@@ -377,52 +353,40 @@ export default function BuyerUpgradePage() {
           {/* Price summary */}
           <div className="flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl border border-zinc-200 dark:border-zinc-700">
             <div>
-              <span className="text-xs font-bold text-zinc-500">Total Authoritative Price</span>
+              <span className="text-xs font-bold text-zinc-500">{u.checkout_total_price ?? 'Total Authoritative Price'}</span>
               <p className="text-xl font-black text-zinc-900 dark:text-white">ETB {calculatedPrice.toLocaleString()}</p>
             </div>
             <span className="text-xs font-bold text-emerald-600 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1">
-              <Zap size={11} /> Auto-Activation
+              <Zap size={11} /> {u.verified ?? 'Auto-Activation'}
             </span>
           </div>
 
+          {/* Authoritative KYC Gate */}
+          {user?.token && (
+            <TierUpgradeKYCGate
+              targetTier={tier}
+              track="buyer"
+              token={user.token}
+              variant="light"
+              payerPhone={payerPhone}
+              onPayerPhoneChange={setPayerPhone}
+              onStatusChange={setKycReqs}
+            />
+          )}
+
           {/* Gateway selector */}
           <div>
-            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 mb-2 block">Payment Rail</label>
+            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 mb-2 block">{u.checkout_select_method ?? 'Payment Rail'}</label>
             <div className="space-y-2">
-              {operatingMode === 'demo' && (
-                <label className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                  provider === 'demo_mock'
-                    ? 'border-[#1769E0] bg-[#1769E0]/5 dark:bg-[#1769E0]/10'
-                    : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
+              <label className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${provider === 'telebirr'
+                ? 'border-[#1769E0] bg-[#1769E0]/5 dark:bg-[#1769E0]/10'
+                : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
                 }`}>
-                  <div className="flex items-center gap-2.5">
-                    <Radio size={16} className={provider === 'demo_mock' ? 'text-[#1769E0]' : 'text-zinc-400'} />
-                    <div>
-                      <p className="text-xs font-bold text-zinc-900 dark:text-white">FinTech Sandbox Simulator</p>
-                      <p className="text-[10px] text-zinc-500">Test mode active</p>
-                    </div>
-                  </div>
-                  <input
-                    type="radio"
-                    name="provider"
-                    value="demo_mock"
-                    checked={provider === 'demo_mock'}
-                    onChange={() => setProvider('demo_mock')}
-                    className="hidden"
-                  />
-                </label>
-              )}
-
-              <label className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                provider === 'telebirr'
-                  ? 'border-[#1769E0] bg-[#1769E0]/5 dark:bg-[#1769E0]/10'
-                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
-              }`}>
                 <div className="flex items-center gap-2.5">
                   <Smartphone size={16} className={provider === 'telebirr' ? 'text-[#1769E0]' : 'text-zinc-400'} />
                   <div>
-                    <p className="text-xs font-bold text-zinc-900 dark:text-white">Telebirr SuperApp Direct</p>
-                    <p className="text-[10px] text-zinc-500">Official Mobile Wallet</p>
+                    <p className="text-xs font-bold text-zinc-900 dark:text-white">{lf.telebirr_direct ?? 'Telebirr SuperApp Direct'}</p>
+                    <p className="text-[10px] text-zinc-500">{u.payment_method_telebirr_desc ?? 'Official Mobile Wallet'}</p>
                   </div>
                 </div>
                 <input
@@ -435,16 +399,14 @@ export default function BuyerUpgradePage() {
                 />
               </label>
 
-              <label className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                provider === 'ethio_telecom'
-                  ? 'border-[#1769E0] bg-[#1769E0]/5 dark:bg-[#1769E0]/10'
-                  : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
-              }`}>
+              <label className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${provider === 'ethio_telecom'
+                ? 'border-[#1769E0] bg-[#1769E0]/5 dark:bg-[#1769E0]/10'
+                : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
+                }`}>
                 <div className="flex items-center gap-2.5">
                   <Phone size={16} className={provider === 'ethio_telecom' ? 'text-[#1769E0]' : 'text-zinc-400'} />
                   <div>
-                    <p className="text-xs font-bold text-zinc-900 dark:text-white">Ethio Telecom TelePay</p>
-                    <p className="text-[10px] text-zinc-500">Carrier Billing</p>
+                    <p className="text-xs font-bold text-zinc-900 dark:text-white">{u.network_telebirr ?? 'Ethio Telecom TelePay'}</p>
                   </div>
                 </div>
                 <input
@@ -461,7 +423,7 @@ export default function BuyerUpgradePage() {
 
           {/* Payer Phone */}
           <div>
-            <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">Payer Phone Number</label>
+            <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 block">{u.checkout_payer_phone ?? 'Payer Phone Number'}</label>
             <input
               type="tel"
               value={payerPhone}
@@ -480,10 +442,12 @@ export default function BuyerUpgradePage() {
 
           <button
             type="submit"
-            disabled={loading}
-            className="w-full bg-[#1769E0] hover:bg-[#1055BD] text-white font-bold py-3 rounded-2xl transition-all shadow-md shadow-[#1769E0]/20 flex items-center justify-center gap-2 text-sm"
+            disabled={loading || Boolean(kycReqs && !kycReqs.is_eligible_to_checkout)}
+            className="w-full bg-[#1769E0] hover:bg-[#1055BD] text-white font-bold py-3 rounded-2xl transition-all shadow-md shadow-[#1769E0]/20 flex items-center justify-center gap-2 text-sm disabled:opacity-50"
           >
-            {loading ? <Spinner size={14} /> : `Upgrade to ${tier.toUpperCase()} · ETB ${calculatedPrice.toLocaleString()}`}
+            {loading
+              ? <Spinner size={14} />
+              : `${fmtTpl(u.seller_upgrade_header_tpl ?? 'Upgrade to {tier}', { tier: tierDict[tier] ?? tier.toUpperCase() })} · ETB ${calculatedPrice.toLocaleString()}`}
           </button>
         </form>
       )}

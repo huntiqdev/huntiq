@@ -10,6 +10,10 @@ interface ThemeContextType {
   resolvedTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  /** Independent appearance state strictly for the isolated Admin environment */
+  adminTheme: ResolvedTheme;
+  setAdminTheme: (theme: ResolvedTheme) => void;
+  toggleAdminTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType>({
@@ -17,23 +21,29 @@ const ThemeContext = createContext<ThemeContextType>({
   resolvedTheme: 'light',
   setTheme: () => {},
   toggleTheme: () => {},
+  adminTheme: 'dark',
+  setAdminTheme: () => {},
+  toggleAdminTheme: () => {},
 });
 
 const STORAGE_KEY = 'huntiq_theme';
 const LEGACY_STORAGE_KEY = 'habesha_theme';
+const ADMIN_STORAGE_KEY = 'huntiq_admin_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('system');
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
+  const [adminTheme, setAdminThemeState] = useState<ResolvedTheme>('dark');
   const [, startTransition] = useTransition();
 
-  // Initialize theme from storage or system preference
   useEffect(() => {
     let saved: string | null = null;
+    let savedAdmin: string | null = null;
     try {
       saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+      savedAdmin = localStorage.getItem(ADMIN_STORAGE_KEY);
     } catch {
-      // ignore
+      // ignore storage access errors
     }
 
     const initialTheme: Theme = saved === 'light' || saved === 'dark' ? saved : 'system';
@@ -42,11 +52,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const isSystemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const computedResolved: ResolvedTheme = initialTheme === 'system' ? (isSystemDark ? 'dark' : 'light') : initialTheme;
     setResolvedTheme(computedResolved);
-
     applyThemeClass(computedResolved);
+
+    if (savedAdmin === 'light' || savedAdmin === 'dark') {
+      setAdminThemeState(savedAdmin);
+    }
   }, []);
 
-  // Listen to OS system preference changes
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
@@ -92,8 +104,33 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setTheme(next);
   };
 
+  const setAdminTheme = (next: ResolvedTheme) => {
+    startTransition(() => {
+      setAdminThemeState(next);
+      try {
+        localStorage.setItem(ADMIN_STORAGE_KEY, next);
+      } catch {
+        // ignore
+      }
+    });
+  };
+
+  const toggleAdminTheme = () => {
+    setAdminTheme(adminTheme === 'dark' ? 'light' : 'dark');
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        resolvedTheme,
+        setTheme,
+        toggleTheme,
+        adminTheme,
+        setAdminTheme,
+        toggleAdminTheme,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -102,4 +139,3 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 export function useTheme() {
   return useContext(ThemeContext);
 }
-

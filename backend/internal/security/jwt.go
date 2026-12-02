@@ -14,6 +14,8 @@ type Claims struct {
 	Role             string   `json:"role"`
 	AdminRole        string   `json:"admin_role,omitempty"`
 	BuyerTier        string   `json:"buyer_tier,omitempty"`
+	MembershipTier   string   `json:"membership_tier,omitempty"`
+	DisplayName      string   `json:"display_name,omitempty"`
 	SellerPreference string   `json:"seller_preference,omitempty"`
 	Capabilities     []string `json:"capabilities,omitempty"`
 	SessionID        int      `json:"session_id,omitempty"`
@@ -99,13 +101,19 @@ func GenerateJWTWithProfile(userID int, name, phone, role, adminRole, buyerTier,
 		capabilities = append([]string{"buyer"}, capabilities...)
 	}
 
+	tier := buyerTier
+	if tier == "" {
+		tier = "normal"
+	}
 	claims := Claims{
 		UserID:           userID,
 		Name:             name,
+		DisplayName:      name,
 		Phone:            phone,
 		Role:             role,
 		AdminRole:        adminRole,
-		BuyerTier:        buyerTier,
+		BuyerTier:        tier,
+		MembershipTier:   tier,
 		SellerPreference: sellerPreference,
 		Capabilities:     capabilities,
 		RegisteredClaims: jwt.RegisteredClaims{

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -57,32 +58,25 @@ const sqlSellerFinancialStats = `
 	 FROM users WHERE id=$1`
 
 const sqlSellerTransactions = `
-	SELECT t.id, t.product_id, COALESCE(t.seller_id,0), t.buyer_name, t.buyer_phone,
+	SELECT t.id, COALESCE(t.product_id, 0), COALESCE(t.seller_id,0), t.buyer_name, t.buyer_phone,
 	        t.amount, t.broker_fee, t.seller_gets, t.status,
 	        COALESCE(t.notes,''), t.created_at, t.updated_at
 	 FROM transactions t
-	 JOIN products p ON p.id = t.product_id
-	 WHERE p.seller_id = $1
+	 LEFT JOIN products p ON p.id = t.product_id
+	 WHERE t.seller_id = $1 OR p.seller_id = $1
 	 ORDER BY t.created_at DESC`
 
 const sqlSellerProfile = `
-	SELECT id, name, phone, additional_phones, COALESCE(business_name,''), COALESCE(email,''),
+	SELECT id, COALESCE(NULLIF(display_name,''), name), phone, additional_phones, COALESCE(business_name,''), COALESCE(email,''),
 	        rating, role, is_active,
-	        COALESCE(tier::text,'normal'), COALESCE(total_value_sold,0), created_at, updated_at,
+	        COALESCE(NULLIF(membership_tier,''), tier::text,'normal'), COALESCE(total_value_sold,0), created_at, updated_at,
 	        COALESCE(avatar_url, '')
 	 FROM users WHERE id=$1`
 
 const sqlSellerUpdateProfile = `
-	UPDATE users SET name=$1, business_name=$2, email=NULLIF($3,''), additional_phones=$4,
+	UPDATE users SET name=$1, display_name=$1, business_name=$2, email=NULLIF($3,''), additional_phones=$4,
 	       avatar_url=COALESCE(NULLIF($5,''), avatar_url), updated_at=NOW()
 	 WHERE id=$6 AND role != 'admin'`
-
-const sqlSellerDeleteProduct = `
-	DELETE FROM products
-	 WHERE id=$1 AND seller_id=$2
-	   AND status NOT IN ('approved', 'sold')
-	   AND id NOT IN (SELECT product_id FROM transactions WHERE status='completed')
-	   AND id NOT IN (SELECT product_id FROM order_requests WHERE status IN ('pending','accepted'))`
 
 const sqlCreateOrderRequest = `
 	INSERT INTO order_requests (product_id, seller_id, buyer_name, buyer_phone, buyer_email, message, offer_price, buyer_tier_at_order)
@@ -95,7 +89,7 @@ const sqlListOrdersBySeller = `
 	        COALESCE(o.buyer_email,''), COALESCE(o.message,''), o.offer_price,
 	        o.status, COALESCE(o.seller_note,''), COALESCE(o.buyer_tier_at_order,'normal'),
 	        o.created_at, o.updated_at,
-	        p.title, p.price
+	        p.title, COALESCE(p.price, 0)
 	 FROM order_requests o
 	 JOIN products p ON p.id = o.product_id
 	 WHERE o.seller_id=$1
@@ -114,14 +108,18 @@ const sqlGetProductSellerID = `
 	SELECT seller_id FROM products WHERE id=$1 AND status='approved'`
 
 const sqlListProductsWithFee = `
-	SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	        COALESCE(p.description,''), p.category_id,
 	        COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 	        p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
 	        p.expires_at,
 	        p.listing_duration_days, p.startup_fee_percent,
 	        p.weekly_increment_percent, p.total_fee_percent, p.total_fee_amount,
-	        p.fee_paid, COALESCE(p.fee_payment_pending, FALSE)
+	        p.fee_paid, COALESCE(p.fee_payment_pending, FALSE),
+	        COALESCE(p.listing_type::text,'sale'), p.rental_price, p.rental_duration_value, p.rental_duration_unit,
+	        p.deposit_amount, to_char(p.available_from, 'YYYY-MM-DD'),
+	        p.category_hierarchy_id, p.concept_id, p.placement_id, p.canonical_entity_id,
+	        COALESCE(p.custom_model_name, ''), COALESCE(p.attributes, '{}'::jsonb)
 	 FROM products p
 	 WHERE p.seller_id=$1
 	 ORDER BY p.created_at DESC`
@@ -142,8 +140,8 @@ const sqlRecordFeePayment = `
 
 const sqlSubmitUpgradeRequest = `
 	INSERT INTO upgrade_requests
-	   (user_id, role, requested_tier, payment_method, payer_phone, reference, amount, notes)
-	 VALUES ($1, 'seller', $2, $3, $4, $5, $6, NULLIF($7,''))
+	   (user_id, role, requested_tier, payment_method, payer_phone, reference, amount, notes, national_id_masked, kyc_carry_over, integrated_phone_verified)
+	 VALUES ($1, 'seller', $2, $3, $4, $5, $6, NULLIF($7,''), NULLIF($8,''), $9, $10)
 	 RETURNING id`
 
 const sqlGetUpgradeRequests = `
@@ -243,17 +241,10 @@ func (r *SellerRepoExport) UpdateProfile(ctx context.Context, u *models.User) er
 	return err
 }
 
-// DeleteProduct hard-deletes a seller's own product.
+// DeleteProduct deletes a seller's own listing anytime (any status, any tier),
+// recording an immutable deletion audit event and enforcing post-delete upload payment.
 func (r *SellerRepoExport) DeleteProduct(ctx context.Context, productID, sellerID int) error {
-	//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	tag, err := r.db.Exec(ctx, sqlSellerDeleteProduct, productID, sellerID)
-	if err != nil {
-		return err
-	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("cannot delete: product not found, is active/sold, or has open orders")
-	}
-	return nil
+	return deleteProductAndLockReupload(ctx, r.db, productID, &sellerID, "seller", &sellerID)
 }
 
 // CreateOrderRequest inserts a new buyer order request.
@@ -365,6 +356,8 @@ func (r *SellerRepoExport) ListProductsWithFee(ctx context.Context, sellerID int
 	idxMap := map[int]int{}
 	for rows.Next() {
 		var p models.Product
+		var rentalDurationUnit, availableFrom *string
+		var attrsBytes []byte
 		if err := rows.Scan(
 			&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 			&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
@@ -373,8 +366,17 @@ func (r *SellerRepoExport) ListProductsWithFee(ctx context.Context, sellerID int
 			&p.ListingDurationDays, &p.StartupFeePercent,
 			&p.WeeklyIncrementPercent, &p.TotalFeePercent, &p.TotalFeeAmount,
 			&p.FeePaid, &p.FeePaymentPending,
+			&p.ListingType, &p.RentalPrice, &p.RentalDurationValue, &rentalDurationUnit,
+			&p.DepositAmount, &availableFrom,
+			&p.CategoryHierarchyID, &p.ConceptID, &p.PlacementID, &p.CanonicalEntityID,
+			&p.CustomModelName, &attrsBytes,
 		); err != nil {
 			return nil, err
+		}
+		p.RentalDurationUnit = rentalDurationUnit
+		p.AvailableFrom = availableFrom
+		if len(attrsBytes) > 0 {
+			_ = json.Unmarshal(attrsBytes, &p.AttributesJSON)
 		}
 		idxMap[p.ID] = len(products)
 		products = append(products, p)
@@ -433,11 +435,17 @@ func (r *SellerRepoExport) RecordListingFeePayment(ctx context.Context, sellerID
 	return err
 }
 
-// SubmitUpgradeRequest inserts a new tier upgrade request for a seller.
+// SubmitUpgradeRequest inserts a new tier upgrade request for a seller with optional KYC audit trail.
 func (r *SellerRepoExport) SubmitUpgradeRequest(ctx context.Context, sellerID int, requestedTier, paymentMethod, payerPhone, reference, notes string, amount float64) (int, error) {
+	return r.SubmitUpgradeRequestWithKYC(ctx, sellerID, requestedTier, paymentMethod, payerPhone, reference, notes, amount, "", false, false)
+}
+
+// SubmitUpgradeRequestWithKYC records a seller upgrade request together with verified National ID & phone audit flags.
+func (r *SellerRepoExport) SubmitUpgradeRequestWithKYC(ctx context.Context, sellerID int, requestedTier, paymentMethod, payerPhone, reference, notes string, amount float64, nationalIDMasked string, kycCarryOver, integratedPhoneVerified bool) (int, error) {
 	var id int
 	err := r.db.QueryRow(ctx, sqlSubmitUpgradeRequest,
 		sellerID, requestedTier, paymentMethod, payerPhone, reference, amount, notes,
+		nationalIDMasked, kycCarryOver, integratedPhoneVerified,
 	).Scan(&id)
 	if err != nil {
 		if strings.Contains(err.Error(), "uq_upgrade_requests_one_pending") {

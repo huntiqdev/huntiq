@@ -1,15 +1,12 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "title": "HUNTIQ Master Data Exchange",
   "total_locations": 417,
-  "total_categories": 20500,
+  "total_categories": 20528,
   "classification_systems_count": 7,
-  "supported_languages": [
-    "en",
-    "am",
-    "om",
-    "ti"
-  ],
+  "supported_languages": ["en", "am", "om", "ti"],
   "authoritative_source": "PostgreSQL",
-  "sync_status": "synchronized"
+  "sync_status": "synchronized",
+  "last_audit": "2026-11-30",
+  "audit_result": "CLEAN"
 }

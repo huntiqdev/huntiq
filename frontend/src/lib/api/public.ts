@@ -68,6 +68,16 @@ export interface CategoryIntentData {
   has_intent: boolean;
   is_ambiguous: boolean;
   query: string;
+  input_role?: string;
+  is_brand_only?: boolean;
+  detected_brand?: string;
+  detected_model?: string;
+  detected_condition?: string;
+  prefilled_attributes?: Record<string, any>;
+  classification_hint?: string;
+  clarification_prompt?: string;
+  suggested_correction?: string;
+  confidence_tier?: string;
   category?: {
     id: number;
     parent_id?: number;
@@ -109,9 +119,23 @@ export const publicApi = {
   getProductAttributes: (id: number) => fetchAPI<any[]>(`/products/${id}/attributes`).then(r => r ?? []),
   getRootCategories: (lang = 'en') => fetchAPI<any[]>(`/categories/roots?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
   getCategoryTree: (lang = 'en', depth = 6) => fetchAPI<any[]>(`/categories/tree?lang=${encodeURIComponent(lang)}&depth=${depth}`).then(r => r ?? []),
-  searchCategories: (q: string, lang = 'en', limit = 20) => fetchAPI<any[]>(`/categories/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=${limit}`).then(r => r ?? []),
-  resolveCategoryIntent: (q: string, lang = 'en') =>
-    fetchAPI<CategoryIntentData>(`/categories/intent?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}`),
+  searchCategories: (q: string, lang = 'en', limit = 20, signal?: AbortSignal) =>
+    fetchAPI<any[]>(`/categories/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=${limit}`, signal ? { signal } : undefined).then(r => r ?? []),
+  browseCategoryCatalog: (params: { q?: string; letter?: string; lang?: string; page?: number; limit?: number; level?: number; leafOnly?: boolean }) => {
+    const sp = new URLSearchParams();
+    if (params.q) sp.set('q', params.q);
+    if (params.letter) sp.set('letter', params.letter);
+    if (params.lang) sp.set('lang', params.lang);
+    if (params.page) sp.set('page', String(params.page));
+    if (params.limit) sp.set('limit', String(params.limit));
+    if (params.level !== undefined) sp.set('level', String(params.level));
+    if (params.leafOnly) sp.set('leaf_only', 'true');
+    return fetchAPI<{ items: any[]; total: number; page: number; limit: number; total_pages: number; letter?: string; lang?: string }>(`/categories/catalog?${sp.toString()}`);
+  },
+  getCategoryAliases: (id: number) =>
+    fetchAPI<any[]>(`/categories/${id}/aliases`).then(r => r ?? []),
+  resolveCategoryIntent: (q: string, lang = 'en', signal?: AbortSignal, activity = 'sale') =>
+    fetchAPI<CategoryIntentData>(`/categories/intent?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&activity=${encodeURIComponent(activity)}`, signal ? { signal } : undefined),
   getCategoryChildren: (id: number, lang = 'en') => fetchAPI<any[]>(`/categories/${id}/children?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
   getCategoryRelated: (id: number, lang = 'en') => fetchAPI<any[]>(`/categories/${id}/related?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
   getCategoryBySlug: (slug: string, lang = 'en') => fetchAPI<any>(`/categories/slug/${encodeURIComponent(slug)}?lang=${encodeURIComponent(lang)}`),
@@ -135,7 +159,8 @@ export const publicApi = {
     if (subcity) parts.push(`subcity=${encodeURIComponent(subcity)}`);
     return fetchAPI<Array<{en:string;am?:string;or?:string;ti?:string}>>(`/locations/woredas?${parts.join('&')}`).then(r => r ?? []);
   },
-  searchLocations: (q: string) => fetchAPI<any[]>(`/locations/search?q=${encodeURIComponent(q)}`).then(r => r ?? []),
+  searchLocations: (q: string, signal?: AbortSignal) =>
+    fetchAPI<any[]>(`/locations/search?q=${encodeURIComponent(q)}`, signal ? { signal } : undefined).then(r => r ?? []),
   createOrderRequest: (data: any, token?: string) =>
     fetchAPI<any>('/orders', { method: 'POST', body: JSON.stringify(data), headers: token ? authHeaders(token) : undefined }),
   getPublicPaymentSettings: () =>

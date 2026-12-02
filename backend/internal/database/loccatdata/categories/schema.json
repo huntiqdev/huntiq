@@ -16,7 +16,7 @@
   "properties": {
     "id": {
       "type": "integer",
-      "description": "Stable canonical integer category identifier"
+      "description": "Stable canonical integer category identifier (never changes, never reused)"
     },
     "parent_id": {
       "type": ["integer", "null"],
@@ -31,6 +31,16 @@
       "enum": ["SYS_PROD", "SYS_SRV", "SYS_EMP", "SYS_GIG", "SYS_MED", "SYS_OPP", "SYS_PRM"],
       "description": "Classification system assignment code"
     },
+    "code": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z]+(\\.[a-z0-9_]+){0,2}$",
+      "description": "Human-readable stable single-word code, e.g. vehicle.car.sedan. Family segment is a full word (vehicle, electronics, agriculture). Purely informational — the DB PK remains the integer id."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "URL-safe unique category slug"
+    },
     "names": {
       "type": "object",
       "required": ["en", "am", "om", "ti"],
@@ -42,10 +52,26 @@
       },
       "additionalProperties": false
     },
-    "slug": {
+    "needs_review": {
+      "type": "boolean",
+      "default": false,
+      "description": "true when am/om/ti names are machine-drafted and need human linguist review"
+    },
+    "status": {
       "type": "string",
-      "pattern": "^[a-z0-9-_]+$",
-      "description": "URL-safe unique category slug"
+      "enum": ["active", "deprecated", "merged_into"],
+      "default": "active",
+      "description": "Lifecycle status. merged_into requires merged_into field to be set."
+    },
+    "merged_into": {
+      "type": ["integer", "null"],
+      "description": "When status=merged_into, the target category ID this node was merged into."
+    },
+    "policy": {
+      "type": "string",
+      "enum": ["allowed", "restricted", "blocked"],
+      "default": "allowed",
+      "description": "Listing policy. restricted = requires verification/permit. blocked = platform refuses listings."
     },
     "description": {
       "type": ["string", "null"]
@@ -54,7 +80,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 10,
-      "description": "Depth in hierarchy (0=root/family, 1=pillar, 2=sub-pillar, 3=leaf item)"
+      "description": "Depth in hierarchy (0=family root, 1=category, 2=leaf). Old deeper levels are flattened during restructure."
     },
     "path": {
       "type": "string",

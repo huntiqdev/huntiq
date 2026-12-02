@@ -92,13 +92,15 @@ func (h *AuthHandler) registerUser(c *fiber.Ctx, role string) error {
 		}
 	}
 
-	// Enforce Gold/Premium tier requirement for buyers
-	if role == "buyer" {
-		tier := strings.ToLower(strings.TrimSpace(req.BuyerTier))
-		if tier != "gold" && tier != "premium" {
-			return response.BadRequest(c, "buyer registration requires selecting a paid tier (Gold Buyer or Premium Buyer) — free normal registration is disabled")
-		}
+	// All newly registered users start as NORMAL master account (Phone + Normal SMS OTP + Display Name + Password).
+	// National ID and legal name are never requested or accepted during normal registration.
+	if strings.TrimSpace(req.NationalID) != "" || strings.TrimSpace(req.FIN) != "" || strings.TrimSpace(req.LegalName) != "" {
+		return response.BadRequest(c, "National ID and legal name are only collected during membership KYC upgrade, not during registration")
 	}
+	if strings.TrimSpace(req.Name) == "" && strings.TrimSpace(req.DisplayName) != "" {
+		req.Name = strings.TrimSpace(req.DisplayName)
+	}
+	req.BuyerTier = "normal"
 
 	if !h.svc.IsRegistrationAllowed(c.Context(), role) {
 		return response.BadRequest(c, role+" registration is currently closed — contact admin")

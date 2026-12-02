@@ -74,3 +74,10 @@ export function tKey(locale: string, path: string): string {
   const enVal = walk(en);
   return typeof enVal === 'string' ? enVal : path;
 }
+
+/** Interpolate `{key}` placeholders in localized UI strings */
+export function fmtTpl(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, k) =>
+    vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : `{${k}}`
+  );
+}

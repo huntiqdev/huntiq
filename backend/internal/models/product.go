@@ -3,17 +3,22 @@ package models
 import "time"
 
 type Product struct {
-	ID                  int        `json:"id"`
-	SellerID            int        `json:"seller_id"`
-	LocationID          *int       `json:"location_id"`
-	LocationHierarchyID *int       `json:"location_hierarchy_id,omitempty"`
-	Title               string     `json:"title"`
-	Price               float64    `json:"price"`
-	Description         string     `json:"description"`
-	CategoryID          *int       `json:"category_id"`
-	CategoryHierarchyID *int       `json:"category_hierarchy_id,omitempty"`
-	Subcategory         string     `json:"subcategory,omitempty"`
-	Item                string     `json:"item,omitempty"`
+	ID                  int                    `json:"id"`
+	SellerID            int                    `json:"seller_id"`
+	LocationID          *int                   `json:"location_id"`
+	LocationHierarchyID *int                   `json:"location_hierarchy_id,omitempty"`
+	Title               string                 `json:"title"`
+	Price               float64                `json:"price"`
+	Description         string                 `json:"description"`
+	CategoryID          *int                   `json:"category_id"`            // legacy; kept for backward-compat reads only — do NOT write in new code
+	CategoryHierarchyID *int                   `json:"category_hierarchy_id,omitempty"` // authoritative category FK
+	ConceptID           *int                   `json:"concept_id,omitempty"`
+	PlacementID         *int                   `json:"placement_id,omitempty"`
+	CanonicalEntityID   *int                   `json:"canonical_entity_id,omitempty"`
+	CustomModelName     string                 `json:"custom_model_name,omitempty"`
+	AttributesJSON      map[string]interface{} `json:"attributes_map,omitempty"`
+	Subcategory         string                 `json:"subcategory,omitempty"` // deprecated free-text; do NOT write in new code
+	Item                string                 `json:"item,omitempty"`        // deprecated free-text; do NOT write in new code
 	Condition           string     `json:"condition"`
 	Status              string     `json:"status"`
 	AdminNotes          string     `json:"admin_notes,omitempty"`
@@ -43,11 +48,13 @@ type Product struct {
 	FeePaymentPending      bool     `json:"fee_payment_pending"` // seller submitted claim, awaiting admin verification
 
 	// Joined fields
-	Images     []ProductImage     `json:"images,omitempty"`
-	Category   *Category          `json:"category,omitempty"`
-	Location   *Location          `json:"location,omitempty"`
-	SellerTier string             `json:"seller_tier,omitempty"` // normal | gold | premium
-	Attributes []ProductAttribute `json:"attributes,omitempty"`
+	Images      []ProductImage     `json:"images,omitempty"`
+	Category    *Category          `json:"category,omitempty"`
+	Location    *Location          `json:"location,omitempty"`
+	SellerTier  string             `json:"seller_tier,omitempty"` // normal | gold | premium
+	SellerName  string             `json:"seller_name,omitempty"`
+	SellerPhone string             `json:"seller_phone,omitempty"`
+	Attributes  []ProductAttribute `json:"attributes,omitempty"`
 
 	// Tier access control
 	RequiredBuyerTier    string `json:"required_buyer_tier,omitempty"`

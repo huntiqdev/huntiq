@@ -12,6 +12,7 @@ import (
 
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/repository"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 )
 
 // MaskNationalID produces a privacy-preserving masked credential representation (e.g., ******1234).
@@ -59,7 +60,8 @@ type IdentityVerificationProvider interface {
 	ProviderCode() string
 }
 
-// MockFaydaDevProvider simulates official Fayda eKYC in development with realistic verification outcomes.
+// MockFaydaDevProvider is deprecated and disabled for verification approvals to comply with strict NIDP rules.
+// Kept solely so type signatures compile while returning honest unavailable status.
 type MockFaydaDevProvider struct{}
 
 func NewMockFaydaDevProvider() *MockFaydaDevProvider {
@@ -67,46 +69,15 @@ func NewMockFaydaDevProvider() *MockFaydaDevProvider {
 }
 
 func (p *MockFaydaDevProvider) ProviderCode() string {
-	return "fayda_dev_mock"
+	return "nidp_unconfigured"
 }
 
 func (p *MockFaydaDevProvider) HealthCheck(ctx context.Context) error {
-	return nil
+	return errors.New("authorized National ID provider credentials required; mock auto-approval disabled")
 }
 
 func (p *MockFaydaDevProvider) VerifyIdentity(ctx context.Context, req *FaydaVerificationRequest) (*FaydaVerificationResponse, error) {
-	cleanFIN := strings.TrimSpace(req.FIN)
-	if len(cleanFIN) != 12 {
-		return nil, errors.New("invalid Fayda ID format: FIN must be exactly 12 digits")
-	}
-	for _, ch := range cleanFIN {
-		if ch < '0' || ch > '9' {
-			return nil, errors.New("invalid Fayda ID format: FIN must contain only numbers")
-		}
-	}
-	if strings.TrimSpace(req.FullName) == "" {
-		return nil, errors.New("legal full name is required")
-	}
-	if !req.ConsentGiven {
-		return nil, errors.New("explicit consent to identity verification is required")
-	}
-
-	authRef := fmt.Sprintf("FAYDA-AUTH-%d-%s", time.Now().Unix(), cleanFIN[len(cleanFIN)-4:])
-	masked := MaskNationalID(cleanFIN)
-
-	return &FaydaVerificationResponse{
-		IsValid:          true,
-		LegalName:        req.FullName,
-		IDMasked:         masked,
-		PhoneMatched:     false,
-		PhoneMatchStatus: "unsupported_by_provider",
-		AuthReference:    authRef,
-		Metadata: map[string]interface{}{
-			"auth_mechanism":  "official_ekyc_simulated",
-			"assurance_level": "substantive",
-			"verified_at":     time.Now().Format(time.RFC3339),
-		},
-	}, nil
+	return nil, errors.New("fayda_unavailable: simulated National ID auto-verification is disabled; connect official NIDP provider or submit signed provider callback")
 }
 
 // OfficialFaydaOIDCProvider connects to Ethiopia's National ID Program (NIDP) MOSIP eKYC gateway.
@@ -155,15 +126,11 @@ type IdentityService struct {
 }
 
 func NewIdentityService(repo *repository.IdentityRepo, devMode bool) *IdentityService {
-	var prov IdentityVerificationProvider
-	if devMode {
-		prov = NewMockFaydaDevProvider()
-	} else {
-		prov = NewOfficialFaydaOIDCProvider("", "", "")
-	}
+	// Never instantiate fake auto-approval MockFaydaDevProvider.
+	// Always use honest OfficialFaydaOIDCProvider (returns unavailable/pending when credentials are unconfigured).
 	return &IdentityService{
 		repo:     repo,
-		provider: prov,
+		provider: NewOfficialFaydaOIDCProvider("", "", ""),
 		devMode:  devMode,
 	}
 }
@@ -174,46 +141,47 @@ func (s *IdentityService) WithProvider(p IdentityVerificationProvider) *Identity
 	return s
 }
 
-// ProcessIndividualIdentityVerification processes National ID verification with privacy preservation.
+// ProcessIndividualIdentityVerification initiates National ID verification honestly without trusting manually typed legal names.
 func (s *IdentityService) ProcessIndividualIdentityVerification(ctx context.Context, req *FaydaVerificationRequest) (*models.IdentityVerification, error) {
 	if req.UserID <= 0 {
 		return nil, errors.New("invalid user ID")
 	}
-	if strings.TrimSpace(req.FIN) == "" {
-		return nil, errors.New("national identity credential (FIN) is required")
+	cleanFIN := strings.ReplaceAll(strings.TrimSpace(req.FIN), " ", "")
+	if len(cleanFIN) != 12 {
+		return nil, errors.New("national identity credential (FIN) must be 12 digits")
 	}
-	if strings.TrimSpace(req.FullName) == "" {
-		return nil, errors.New("legal full name is required")
+	for _, ch := range cleanFIN {
+		if ch < '0' || ch > '9' {
+			return nil, errors.New("national identity credential (FIN) must contain digits only")
+		}
 	}
 	if !req.ConsentGiven {
 		return nil, errors.New("explicit consent to identity verification and data processing is required")
 	}
 
-	finHash := HashNationalID(req.FIN)
-	finMasked := MaskNationalID(req.FIN)
+	finHash := HashNationalID(cleanFIN)
+	finMasked := MaskNationalID(cleanFIN)
 
-	// Call authoritative eKYC provider
 	res, err := s.provider.VerifyIdentity(ctx, req)
 	if err != nil {
-		log.Printf("[IdentityService] Verification provider failure for user %d: %v", req.UserID, err)
-		// If external provider is temporarily unavailable, create a pending/escalated record without granting fake verification
+		log.Printf("[IdentityService] Official NIDP provider unavailable/pending for user %d: %v", req.UserID, err)
 		pendingVerification := &models.IdentityVerification{
 			UserID:               req.UserID,
 			ProviderCode:         s.provider.ProviderCode(),
 			CredentialType:       "national_id",
 			CredentialIDHash:     finHash,
 			IDMasked:             finMasked,
-			FullLegalName:        req.FullName,
+			FullLegalName:        "", // Never persist user-typed legal name as authoritative
 			PhoneMatched:         false,
-			PhoneMatchStatus:     "unsupported_by_provider",
+			PhoneMatchStatus:     "pending_provider",
 			AuthReference:        fmt.Sprintf("PENDING-%d", time.Now().UnixNano()),
 			Status:               models.IdentityStatusPending,
 			ConsentRecorded:      true,
 			ConsentTimestamp:     time.Now(),
-			VerificationMetadata: map[string]interface{}{"provider_error": err.Error()},
+			VerificationMetadata: map[string]interface{}{"provider_status": "unavailable", "detail": err.Error()},
 		}
 		_ = s.repo.CreateIdentityVerification(ctx, pendingVerification)
-		return pendingVerification, fmt.Errorf("identity verification pending: %w", err)
+		return pendingVerification, fmt.Errorf("official National ID provider unavailable/pending: %w", err)
 	}
 
 	now := time.Now()
@@ -249,6 +217,42 @@ func (s *IdentityService) ProcessIndividualIdentityVerification(ctx context.Cont
 // GetUserIdentityVerification fetches the verification record for a user.
 func (s *IdentityService) GetUserIdentityVerification(ctx context.Context, userID int) (*models.IdentityVerification, error) {
 	return s.repo.GetIdentityVerificationByUserID(ctx, userID)
+}
+
+// RecordVerifiedPhone stores an OTP-verified phone record tied to integrated KYC tier upgrades.
+func (s *IdentityService) RecordVerifiedPhone(ctx context.Context, userID int, phone, purpose string) error {
+	return s.repo.RecordVerifiedPhone(ctx, userID, phone, purpose)
+}
+
+// GetUpgradeKYCRequirements returns National ID, carry-over pass, and integrated phone requirements for a tier upgrade.
+func (s *IdentityService) GetUpgradeKYCRequirements(ctx context.Context, userID int, track, targetTier string) (*models.UpgradeKYCRequirements, error) {
+	return s.repo.GetUpgradeKYCRequirements(ctx, userID, track, targetTier)
+}
+
+// ValidateUpgradeKYC strictly enforces:
+// 1. Both Gold and Premium upgrades require verified National ID.
+// 2. Gold -> Premium carries over an existing verified Gold National ID pass seamlessly.
+// 3. Starting directly/fresh on Premium (not from Gold) ALSO requires integrated phone OTP verification.
+func (s *IdentityService) ValidateUpgradeKYC(ctx context.Context, userID int, track, targetTier, candidatePhone string) (*models.UpgradeKYCRequirements, error) {
+	req, err := s.repo.GetUpgradeKYCRequirements(ctx, userID, track, targetTier)
+	if err != nil {
+		return nil, err
+	}
+	targetClean := strings.ToLower(strings.TrimSpace(targetTier))
+	if targetClean != "gold" && targetClean != "premium" && targetClean != "ultra" {
+		return req, errors.New("target_tier must be 'gold', 'premium', or 'ultra'")
+	}
+	tierRank := map[string]int{"normal": 0, "gold": 1, "premium": 2, "ultra": 3}
+	if tierRank[targetClean] <= tierRank[strings.ToLower(strings.TrimSpace(req.CurrentTier))] {
+		return req, fmt.Errorf("you are already on %s tier or higher", req.CurrentTier)
+	}
+	if !req.HasVerifiedNationalID {
+		return req, apperrors.KYCNationalIDRequired(targetClean)
+	}
+	if req.RequiresIntegratedPhone && !req.HasIntegratedPhoneVerified {
+		return req, apperrors.KYCIntegratedPhoneRequired()
+	}
+	return req, nil
 }
 
 // ResolveException allows authorized KYC Verification Officers to approve or reject escalated identity verifications.

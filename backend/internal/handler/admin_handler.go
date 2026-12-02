@@ -152,7 +152,7 @@ func (h *AdminHandler) DeleteProduct(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	if err := h.svc.DeleteProduct(c.Context(), id); err != nil {
+	if err := h.svc.DeleteProductByAdmin(c.Context(), id, adminID); err != nil {
 		return response.InternalError(c, err)
 	}
 	h.svc.InsertAdminLog(c.Context(), models.AdminLog{

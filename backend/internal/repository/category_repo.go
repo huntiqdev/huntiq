@@ -59,7 +59,7 @@ func (r *CategoryRepo) List(ctx context.Context) ([]models.Category, error) {
 		`SELECT id, name_en, slug,
 		COALESCE(name_en, ''), COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
 		COALESCE(display_order, 0), COALESCE(is_active, true), parent_id
-		FROM category_hierarchy WHERE COALESCE(is_active,true)=true ORDER BY COALESCE(display_order,0), name_en`)
+		FROM category_hierarchy WHERE COALESCE(is_active,true)=true AND COALESCE(is_archived,false)=false ORDER BY COALESCE(display_order,0), name_en`)
 	if err != nil {
 		return nil, err
 	}

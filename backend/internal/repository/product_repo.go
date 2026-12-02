@@ -3,12 +3,15 @@ package repository
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/pkg/dto"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 	"github.com/your-org/used-tools-marketplace/pkg/search"
 )
 
@@ -38,14 +41,14 @@ func addWhere(b *strings.Builder, args []interface{}, col string, val interface{
 }
 
 const sqlProductSelectCols = `
-	SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	       COALESCE(p.description,''), p.category_id,
 	       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 	       p.status, p.created_at, p.updated_at,
 	       p.expires_at,
 	       c.id, c.name, c.slug,
 	       l.id, l.region, l.zone, l.subcity, l.woreda,
-	       COALESCE(u.tier::text,'normal') AS seller_tier,
+	       (CASE WHEN COALESCE(u.show_membership_badge, TRUE) THEN COALESCE(NULLIF(u.membership_tier,''), u.tier::text,'normal') ELSE 'normal' END) AS seller_tier,
 	       COALESCE(p.access_tier,'normal') AS required_buyer_tier,
 	       COALESCE(p.listing_type::text,'sale') AS listing_type,
 	       p.rental_price, p.rental_duration_value, p.rental_duration_unit,
@@ -60,14 +63,17 @@ const sqlProductSelectCols = `
 	       COALESCE(p.brokerage_disclosure_agreed, false) AS brokerage_disclosure_agreed,
 	       p.latitude, p.longitude,
 	       COALESCE(p.view_count, 0) AS view_count,
-	       COALESCE(p.contact_count, 0) AS contact_count
+	       COALESCE(p.contact_count, 0) AS contact_count,
+	       p.concept_id, p.placement_id, p.canonical_entity_id,
+	       COALESCE(p.custom_model_name, ''),
+	       COALESCE(p.attributes, '{}'::jsonb)
 	FROM products p
 	LEFT JOIN categories c ON c.id = p.category_id
 	LEFT JOIN locations  l ON l.id = p.location_id
 	LEFT JOIN users      u ON u.id = p.seller_id`
 
 const sqlGetProductByID = `
-	SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	        COALESCE(p.description,''), p.category_id,
 	        COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 	        p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
@@ -75,7 +81,7 @@ const sqlGetProductByID = `
 	        p.expires_at,
 	        c.id, c.name, c.slug,
 	        l.id, l.region, l.zone, l.subcity, l.woreda,
-	        COALESCE(u.tier::text,'normal') AS seller_tier,
+	        (CASE WHEN COALESCE(u.show_membership_badge, TRUE) THEN COALESCE(NULLIF(u.membership_tier,''), u.tier::text,'normal') ELSE 'normal' END) AS seller_tier,
 	        COALESCE(p.access_tier,'normal') AS required_buyer_tier,
 	        COALESCE(u.is_active, true) AS seller_active,
 	        COALESCE(p.listing_type::text,'sale') AS listing_type,
@@ -91,7 +97,12 @@ const sqlGetProductByID = `
 	        p.organization_id,
 	        COALESCE(p.brokerage_disclosure_agreed, false) AS brokerage_disclosure_agreed,
 	        COALESCE(p.view_count, 0) AS view_count,
-	        COALESCE(p.contact_count, 0) AS contact_count
+	        COALESCE(p.contact_count, 0) AS contact_count,
+	        COALESCE(u.name, '') AS seller_name,
+	        COALESCE(u.phone, '') AS seller_phone,
+	        p.concept_id, p.placement_id, p.canonical_entity_id,
+	        COALESCE(p.custom_model_name, ''),
+	        COALESCE(p.attributes, '{}'::jsonb)
 	 FROM products p
 	 LEFT JOIN categories c ON c.id = p.category_id
 	 LEFT JOIN locations  l ON l.id = p.location_id
@@ -103,7 +114,7 @@ const sqlCheckDuplicate = `
 		SELECT 1 FROM products
 		WHERE seller_id = $1
 		  AND title = $2
-		  AND price = $3
+		  AND COALESCE(price, 0) = $3
 		  AND created_at > NOW() - INTERVAL '24 hours'
 		  AND status != 'rejected'
 	)`
@@ -116,7 +127,8 @@ const sqlCreateProduct = `
 		listing_type, rental_price, rental_duration_value, rental_duration_unit, deposit_amount, available_from, available_until,
 		category_hierarchy_id, location_hierarchy_id,
 		custom_url, social_links,
-		publisher_role, organization_id, brokerage_disclosure_agreed
+		publisher_role, organization_id, brokerage_disclosure_agreed,
+		concept_id, placement_id, canonical_entity_id, custom_model_name, attributes
 	) VALUES (
 		$1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending',
 		$10, $11, $12, $13, $14,
@@ -124,7 +136,8 @@ const sqlCreateProduct = `
 		$19, $20, $21, $22, $23, $24, $25,
 		$26, $27,
 		$28, COALESCE($29, '{}'::jsonb),
-		COALESCE(NULLIF($30, ''), 'owner'), $31, COALESCE($32, false)
+		COALESCE(NULLIF($30, ''), 'owner'), $31, COALESCE($32, false),
+		$33, $34, $35, NULLIF($36, ''), COALESCE($37, '{}'::jsonb)
 	) RETURNING id`
 
 const sqlCreateProductImage = `
@@ -146,13 +159,18 @@ const sqlUpdateProduct = `
 	     fee_paid=$25,
 	     custom_url=COALESCE($26, custom_url),
 	     social_links=COALESCE($27, social_links),
+	     concept_id=COALESCE($30::int, concept_id),
+	     placement_id=COALESCE($31::int, placement_id),
+	     canonical_entity_id=COALESCE($32::int, canonical_entity_id),
+	     custom_model_name=COALESCE(NULLIF($33, ''), custom_model_name),
+	     attributes=COALESCE($34, attributes),
 	     status='pending', admin_notes='', updated_at=NOW()
 	 WHERE id=$28 AND seller_id=$29 AND status IN ('pending','rejected')`
 
 const sqlDeleteProductImages = `DELETE FROM product_images WHERE product_id=$1`
 
 const sqlListBySeller = `
-	SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	        COALESCE(p.description,''), p.category_id,
 	        COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 	        p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
@@ -163,7 +181,10 @@ const sqlListBySeller = `
 	        p.listing_duration_days, p.total_fee_percent, p.total_fee_amount,
 	        COALESCE(p.fee_paid,FALSE) AS fee_paid,
 	        COALESCE(p.fee_payment_pending,FALSE) AS fee_payment_pending,
-	        p.expires_at
+	        p.expires_at,
+	        p.category_hierarchy_id, p.concept_id, p.placement_id, p.canonical_entity_id,
+	        COALESCE(p.custom_model_name, ''),
+	        COALESCE(p.attributes, '{}'::jsonb)
 	 FROM products p WHERE p.seller_id = $1 ORDER BY p.created_at DESC`
 
 const sqlListImagesBatch = `
@@ -172,7 +193,7 @@ const sqlListImagesBatch = `
 	 ORDER BY product_id, order_number ASC`
 
 const sqlGetProductByIDAndSeller = `
-	SELECT id, seller_id, location_id, title, price,
+	SELECT id, seller_id, location_id, title, COALESCE(price, 0),
 	        COALESCE(description,''), category_id,
 	        COALESCE(subcategory,''), COALESCE(item,''), condition,
 	        status, COALESCE(admin_notes,''), created_at, updated_at,
@@ -182,7 +203,10 @@ const sqlGetProductByIDAndSeller = `
 	        COALESCE(is_currently_rented,FALSE) AS is_currently_rented,
 	        listing_duration_days, total_fee_percent, total_fee_amount,
 	        COALESCE(fee_paid,FALSE), COALESCE(fee_payment_pending,FALSE),
-	        custom_url, social_links
+	        custom_url, social_links,
+	        category_hierarchy_id, concept_id, placement_id, canonical_entity_id,
+	        COALESCE(custom_model_name, ''),
+	        COALESCE(attributes, '{}'::jsonb)
 	 FROM products WHERE id=$1 AND seller_id=$2`
 
 const sqlGetProductImages = `
@@ -223,7 +247,11 @@ func (r *ProductRepo) buildApprovedWhere(ctx context.Context, f dto.ProductFilte
 	var wb strings.Builder
 	wb.WriteString("p.status = $1 AND (p.expires_at IS NULL OR p.expires_at > NOW()) AND u.is_active = true")
 
-	// Unified category filter with database-driven recursive descendant matching
+	// Unified category filter with database-driven recursive descendant matching.
+	// When canonical_entity_id is set on a product, it also appears in any category
+	// that has an ACTIVE entity_relationships row pointing at that category
+	// (or any of its descendants). This is what makes a drill filed under "Tools"
+	// automatically visible when a user browses "Construction" or "Industrial".
 	targetCatID := f.CategoryHierarchyID
 	if targetCatID == nil {
 		targetCatID = f.CategoryID
@@ -231,9 +259,31 @@ func (r *ProductRepo) buildApprovedWhere(ctx context.Context, f dto.ProductFilte
 	if targetCatID != nil {
 		idx := len(args) + 1
 		if f.IncludeDescendants {
-			wb.WriteString(fmt.Sprintf(" AND (p.category_hierarchy_id IN (SELECT id FROM get_category_descendants($%d)) OR p.category_id IN (SELECT id FROM get_category_descendants($%d)) OR (p.category_hierarchy_id IS NULL AND p.category_id = $%d))", idx, idx, idx))
+			wb.WriteString(fmt.Sprintf(`
+ AND (
+   -- Direct match: product lives inside this category subtree
+   p.category_hierarchy_id IN (SELECT id FROM get_category_descendants($%d))
+   OR p.category_id IN (SELECT id FROM get_category_descendants($%d))
+   OR (p.category_hierarchy_id IS NULL AND p.category_id = $%d)
+   -- Cross-category match: product's canonical entity is discoverable through
+   -- this category subtree via entity_relationships
+   OR (p.canonical_entity_id IS NOT NULL AND p.canonical_entity_id IN (
+     SELECT er.source_entity_id
+     FROM entity_relationships er
+     WHERE er.status = 'ACTIVE'
+       AND er.target_category_id IN (SELECT id FROM get_category_descendants($%d))
+   ))
+ )`, idx, idx, idx, idx))
 		} else {
-			wb.WriteString(fmt.Sprintf(" AND (p.category_hierarchy_id = $%d OR p.category_id = $%d)", idx, idx))
+			wb.WriteString(fmt.Sprintf(`
+ AND (
+   p.category_hierarchy_id = $%d OR p.category_id = $%d
+   OR (p.canonical_entity_id IS NOT NULL AND p.canonical_entity_id IN (
+     SELECT er.source_entity_id
+     FROM entity_relationships er
+     WHERE er.status = 'ACTIVE' AND er.target_category_id = $%d
+   ))
+ )`, idx, idx, idx))
 		}
 		args = append(args, *targetCatID)
 	}
@@ -299,7 +349,7 @@ func (r *ProductRepo) buildApprovedWhere(ctx context.Context, f dto.ProductFilte
 		synTsQuery := search.BuildSynonymTsQuery(cleanTerm)
 
 		// Check for brand mentions using clean term
-		brandQuery := `SELECT brand_name FROM extract_brands($` + fmt.Sprintf("%d", len(args)+1) + `) LIMIT 1`
+		brandQuery := `SELECT brand_name FROM extract_brands($1) LIMIT 1`
 		var detectedBrand *string
 		_ = r.db.QueryRow(ctx, brandQuery, cleanTerm).Scan(&detectedBrand)
 
@@ -404,33 +454,47 @@ func (r *ProductRepo) CountApproved(ctx context.Context, f dto.ProductFilter) (i
 func (r *ProductRepo) ListApproved(ctx context.Context, f dto.ProductFilter) ([]models.Product, error) {
 	whereClause, args := r.buildApprovedWhere(ctx, f)
 
+	hasSearch := f.Search != nil && strings.TrimSpace(*f.Search) != ""
+	sortBy := ""
+	if f.SortBy != nil {
+		sortBy = *f.SortBy
+	}
+
+	var orderClause string
+	switch sortBy {
+	case "views", "most_viewed":
+		orderClause = "ORDER BY COALESCE(p.view_count, 0) DESC, (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, p.created_at DESC"
+	case "price_asc":
+		orderClause = "ORDER BY (CASE WHEN p.listing_type = 'rent' THEN COALESCE(p.rental_price, p.price) ELSE p.price END) ASC, p.created_at DESC"
+	case "price_desc":
+		orderClause = "ORDER BY (CASE WHEN p.listing_type = 'rent' THEN COALESCE(p.rental_price, p.price) ELSE p.price END) DESC, p.created_at DESC"
+	case "newest":
+		orderClause = "ORDER BY p.created_at DESC"
+	case "nearest":
+		if f.Lat != nil && f.Lng != nil {
+			orderClause = fmt.Sprintf("ORDER BY (CASE WHEN p.latitude IS NOT NULL AND p.longitude IS NOT NULL THEN (6371 * acos(least(1.0, greatest(-1.0, cos(radians(%f)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(%f)) + sin(radians(%f)) * sin(radians(p.latitude)))))) ELSE 999999 END) ASC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC", *f.Lat, *f.Lng, *f.Lat)
+		} else {
+			orderClause = "ORDER BY (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC"
+		}
+	default: // "", "trending", "popular"
+		if hasSearch {
+			idxOrder := len(args) + 1
+			args = append(args, strings.TrimSpace(*f.Search))
+			orderClause = fmt.Sprintf(
+				"ORDER BY (CASE WHEN LOWER(p.title) = LOWER($%d) THEN 0 WHEN p.title ILIKE $%d || '%%' THEN 1 WHEN p.title ILIKE '%%' || $%d || '%%' THEN 2 ELSE 3 END) ASC, (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC",
+				idxOrder, idxOrder, idxOrder,
+			)
+		} else if sortBy == "" && f.Lat != nil && f.Lng != nil {
+			// When GPS coordinates provided without explicit sort or search: rank nearest first, then trending engagement
+			orderClause = fmt.Sprintf("ORDER BY (CASE WHEN p.latitude IS NOT NULL AND p.longitude IS NOT NULL THEN (6371 * acos(least(1.0, greatest(-1.0, cos(radians(%f)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(%f)) + sin(radians(%f)) * sin(radians(p.latitude)))))) ELSE 999999 END) ASC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC", *f.Lat, *f.Lng, *f.Lat)
+		} else {
+			orderClause = "ORDER BY (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC"
+		}
+	}
+
 	idx := len(args) + 1
 	offset := (f.Page - 1) * f.Limit
 	args = append(args, f.Limit, offset)
-
-	// Default ranking: verified merchant tier first, then engagement score (views + contacts), then newest
-	orderClause := "ORDER BY (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC"
-	if f.SortBy != nil {
-		switch *f.SortBy {
-		case "trending", "popular":
-			orderClause = "ORDER BY (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC"
-		case "views", "most_viewed":
-			orderClause = "ORDER BY COALESCE(p.view_count, 0) DESC, (CASE WHEN p.seller_tier_snapshot = 'premium' OR u.tier = 'premium' THEN 3 WHEN p.seller_tier_snapshot = 'gold' OR u.tier = 'gold' THEN 2 ELSE 1 END) DESC, p.created_at DESC"
-		case "price_asc":
-			orderClause = "ORDER BY (CASE WHEN p.listing_type = 'rent' THEN COALESCE(p.rental_price, p.price) ELSE p.price END) ASC, p.created_at DESC"
-		case "price_desc":
-			orderClause = "ORDER BY (CASE WHEN p.listing_type = 'rent' THEN COALESCE(p.rental_price, p.price) ELSE p.price END) DESC, p.created_at DESC"
-		case "newest":
-			orderClause = "ORDER BY p.created_at DESC"
-		case "nearest":
-			if f.Lat != nil && f.Lng != nil {
-				orderClause = fmt.Sprintf("ORDER BY (CASE WHEN p.latitude IS NOT NULL AND p.longitude IS NOT NULL THEN (6371 * acos(least(1.0, greatest(-1.0, cos(radians(%f)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(%f)) + sin(radians(%f)) * sin(radians(p.latitude)))))) ELSE 999999 END) ASC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC", *f.Lat, *f.Lng, *f.Lat)
-			}
-		}
-	} else if f.Lat != nil && f.Lng != nil {
-		// When GPS coordinates provided without explicit sort: rank nearest first, then trending engagement
-		orderClause = fmt.Sprintf("ORDER BY (CASE WHEN p.latitude IS NOT NULL AND p.longitude IS NOT NULL THEN (6371 * acos(least(1.0, greatest(-1.0, cos(radians(%f)) * cos(radians(p.latitude)) * cos(radians(p.longitude) - radians(%f)) + sin(radians(%f)) * sin(radians(p.latitude)))))) ELSE 999999 END) ASC, (COALESCE(p.view_count, 0) * 2 + COALESCE(p.contact_count, 0) * 5) DESC, p.created_at DESC", *f.Lat, *f.Lng, *f.Lat)
-	}
 
 	query := sqlProductSelectCols + "\n\tWHERE " + whereClause +
 		"\n\t" + orderClause +
@@ -453,7 +517,7 @@ func (r *ProductRepo) ListApproved(ctx context.Context, f dto.ProductFilter) ([]
 		var sellerTier, requiredBuyerTier, listingType string
 		var rentalDurationUnit *string
 		var availableFrom, availableUntil *string
-		var socialBytes []byte
+		var socialBytes, attrsBytes []byte
 
 		if err := rows.Scan(
 			&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
@@ -474,11 +538,15 @@ func (r *ProductRepo) ListApproved(ctx context.Context, f dto.ProductFilter) ([]
 			&p.BrokerageDisclosureAgreed,
 			&p.Latitude, &p.Longitude,
 			&p.ViewCount, &p.ContactCount,
+			&p.ConceptID, &p.PlacementID, &p.CanonicalEntityID, &p.CustomModelName, &attrsBytes,
 		); err != nil {
 			return nil, err
 		}
 		if len(socialBytes) > 0 {
 			_ = json.Unmarshal(socialBytes, &p.SocialLinks)
+		}
+		if len(attrsBytes) > 0 {
+			_ = json.Unmarshal(attrsBytes, &p.AttributesJSON)
 		}
 		p.SellerTier = sellerTier
 		p.RequiredBuyerTier = requiredBuyerTier
@@ -541,7 +609,7 @@ func (r *ProductRepo) GetByID(ctx context.Context, id int) (*models.Product, err
 	var sellerTier, requiredBuyerTier, listingType string
 	var rentalDurationUnit *string
 	var availableFrom, availableUntil *string
-	var socialBytes []byte
+	var socialBytes, attrsBytes []byte
 
 	err := r.db.QueryRow(ctx, sqlGetProductByID, id).Scan(
 		&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
@@ -564,12 +632,18 @@ func (r *ProductRepo) GetByID(ctx context.Context, id int) (*models.Product, err
 		&p.BrokerageDisclosureAgreed,
 		&p.ViewCount,
 		&p.ContactCount,
+		&p.SellerName,
+		&p.SellerPhone,
+		&p.ConceptID, &p.PlacementID, &p.CanonicalEntityID, &p.CustomModelName, &attrsBytes,
 	)
 	if err != nil {
 		return nil, err
 	}
 	if len(socialBytes) > 0 {
 		_ = json.Unmarshal(socialBytes, &p.SocialLinks)
+	}
+	if len(attrsBytes) > 0 {
+		_ = json.Unmarshal(attrsBytes, &p.AttributesJSON)
 	}
 	p.SellerTier = sellerTier
 	p.RequiredBuyerTier = requiredBuyerTier
@@ -619,9 +693,48 @@ func (r *ProductRepo) Create(ctx context.Context, p *models.Product, imageURLs [
 	}
 	defer tx.Rollback(ctx)
 
+	// Atomic upload-payment enforcement across all user tiers (normal, gold, premium):
+	// Once a listing has been deleted, future uploads require an unconsumed paid upload credit.
+	var reuploadRequired bool
+	var paidCredits int
+	err = tx.QueryRow(ctx, `
+		SELECT COALESCE(reupload_payment_required, false), COALESCE(paid_upload_credits, 0)
+		FROM users
+		WHERE id = $1
+		FOR UPDATE
+	`, p.SellerID).Scan(&reuploadRequired, &paidCredits)
+	if err != nil {
+		return 0, fmt.Errorf("seller account not found: %w", err)
+	}
+	if reuploadRequired && paidCredits <= 0 {
+		return 0, apperrors.PayReuploadPaymentRequired()
+	}
+
+	consumedCredit := false
+	if paidCredits > 0 {
+		_, err = tx.Exec(ctx, `
+			UPDATE users
+			SET paid_upload_credits = GREATEST(paid_upload_credits - 1, 0),
+			    updated_at = NOW()
+			WHERE id = $1
+		`, p.SellerID)
+		if err != nil {
+			return 0, err
+		}
+		consumedCredit = true
+	}
+
 	catHierarchyID := p.CategoryHierarchyID
 	if catHierarchyID == nil {
 		catHierarchyID = p.CategoryID
+	}
+	conceptID := p.ConceptID
+	if conceptID == nil {
+		conceptID = catHierarchyID
+	}
+	placementID := p.PlacementID
+	if placementID == nil {
+		placementID = catHierarchyID
 	}
 	socialJSON := []byte("{}")
 	if len(p.SocialLinks) > 0 {
@@ -630,13 +743,24 @@ func (r *ProductRepo) Create(ctx context.Context, p *models.Product, imageURLs [
 			socialJSON = b
 		}
 	}
+	attrsJSON := []byte("{}")
+	if len(p.AttributesJSON) > 0 {
+		b, err := json.Marshal(p.AttributesJSON)
+		if err == nil {
+			attrsJSON = b
+		}
+	}
+	var priceParam interface{} = p.Price
+	if p.ListingType == "announce" && p.Price <= 0 {
+		priceParam = nil
+	}
 	var id int
 	pubRole := p.PublisherRole
 	if pubRole == "" {
 		pubRole = "owner"
 	}
 	err = tx.QueryRow(ctx, sqlCreateProduct,
-		p.SellerID, p.LocationID, p.Title, p.Price, p.Description,
+		p.SellerID, p.LocationID, p.Title, priceParam, p.Description,
 		p.CategoryID, p.Subcategory, p.Item, p.Condition,
 		p.ListingDurationDays, p.StartupFeePercent, p.WeeklyIncrementPercent, p.TotalFeePercent, p.TotalFeeAmount,
 		nullStr(p.Kebele), nullStr(p.SpecificArea), p.Latitude, p.Longitude,
@@ -644,9 +768,16 @@ func (r *ProductRepo) Create(ctx context.Context, p *models.Product, imageURLs [
 		catHierarchyID, p.LocationHierarchyID,
 		nullStrPtr(p.CustomURL), socialJSON,
 		pubRole, p.OrganizationID, p.BrokerageDisclosureAgreed,
+		conceptID, placementID, p.CanonicalEntityID, p.CustomModelName, attrsJSON,
 	).Scan(&id)
 	if err != nil {
 		return 0, err
+	}
+	if consumedCredit {
+		if _, err = tx.Exec(ctx, `UPDATE products SET fee_paid = true, fee_paid_at = NOW(), updated_at = NOW() WHERE id = $1`, id); err != nil {
+			return 0, err
+		}
+		p.FeePaid = true
 	}
 	for i, url := range imageURLs {
 		if _, err = tx.Exec(ctx, sqlCreateProductImage, id, url, i+1); err != nil {
@@ -654,6 +785,124 @@ func (r *ProductRepo) Create(ctx context.Context, p *models.Product, imageURLs [
 		}
 	}
 	return id, tx.Commit(ctx)
+}
+
+// GetUploadEligibility reports whether a seller may publish right now or must pay first after a prior deletion.
+func (r *ProductRepo) GetUploadEligibility(ctx context.Context, sellerID int) (*models.UploadEligibility, error) {
+	el := &models.UploadEligibility{
+		CanUpload:    true,
+		Tier:         "normal",
+		UploadFeeETB: 50.0,
+	}
+	err := r.db.QueryRow(ctx, `
+		SELECT COALESCE(deleted_listings_count, 0),
+		       COALESCE(reupload_payment_required, false),
+		       COALESCE(paid_upload_credits, 0),
+		       COALESCE(tier::text, 'normal')
+		FROM users
+		WHERE id = $1
+	`, sellerID).Scan(&el.DeletedListingsCount, &el.ReuploadPaymentRequired, &el.PaidUploadCredits, &el.Tier)
+	if err != nil {
+		return nil, fmt.Errorf("seller account not found: %w", err)
+	}
+
+	var feeStr string
+	if err := r.db.QueryRow(ctx, `SELECT value FROM platform_settings WHERE key = 'listing_fee_etb'`).Scan(&feeStr); err == nil {
+		var f float64
+		if _, scanErr := fmt.Sscanf(feeStr, "%f", &f); scanErr == nil && f > 0 {
+			el.UploadFeeETB = f
+		}
+	}
+
+	if el.ReuploadPaymentRequired && el.PaidUploadCredits <= 0 {
+		el.CanUpload = false
+		el.PaymentRequired = true
+		el.Message = fmt.Sprintf(
+			"Upload payment of ETB %.0f required: you have %d prior deleted listing(s) and 0 active upload credits.",
+			el.UploadFeeETB, el.DeletedListingsCount,
+		)
+	}
+	return el, nil
+}
+
+// deleteProductAndLockReupload deletes a listing anytime (any status, any tier) while recording
+// an immutable audit snapshot and marking the seller as requiring payment before uploading again.
+func deleteProductAndLockReupload(
+	ctx context.Context,
+	db *pgxpool.Pool,
+	productID int,
+	actorUserID *int,
+	actorRole string,
+	expectedSellerID *int,
+) error {
+	tx, err := db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	var sellerID int
+	var title, listingType, sellerTier string
+	var feePaid bool
+	if expectedSellerID != nil {
+		err = tx.QueryRow(ctx, `
+			SELECT p.seller_id, COALESCE(p.title, ''), COALESCE(p.listing_type::text, 'sale'),
+			       COALESCE(p.fee_paid, false), COALESCE(u.tier::text, 'normal')
+			FROM products p
+			JOIN users u ON u.id = p.seller_id
+			WHERE p.id = $1 AND p.seller_id = $2
+			FOR UPDATE OF p
+		`, productID, *expectedSellerID).Scan(&sellerID, &title, &listingType, &feePaid, &sellerTier)
+	} else {
+		err = tx.QueryRow(ctx, `
+			SELECT p.seller_id, COALESCE(p.title, ''), COALESCE(p.listing_type::text, 'sale'),
+			       COALESCE(p.fee_paid, false), COALESCE(u.tier::text, 'normal')
+			FROM products p
+			JOIN users u ON u.id = p.seller_id
+			WHERE p.id = $1
+			FOR UPDATE OF p
+		`, productID).Scan(&sellerID, &title, &listingType, &feePaid, &sellerTier)
+	}
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("product not found")
+		}
+		return err
+	}
+
+	if actorRole != "admin" {
+		actorRole = "seller"
+	}
+
+	_, err = tx.Exec(ctx, `
+		INSERT INTO listing_deletion_events
+			(seller_id, product_id, product_title, listing_type, seller_tier_at_delete, was_fee_paid, deleted_by_user_id, deleted_by_role, deleted_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+	`, sellerID, productID, title, listingType, sellerTier, feePaid, actorUserID, actorRole)
+	if err != nil {
+		return fmt.Errorf("record deletion event: %w", err)
+	}
+
+	tag, err := tx.Exec(ctx, `DELETE FROM products WHERE id = $1`, productID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("product not found")
+	}
+
+	_, err = tx.Exec(ctx, `
+		UPDATE users
+		SET deleted_listings_count = deleted_listings_count + 1,
+		    reupload_payment_required = true,
+		    updated_at = NOW()
+		WHERE id = $1
+	`, sellerID)
+	if err != nil {
+		return fmt.Errorf("enforce reupload payment lock: %w", err)
+	}
+
+	return tx.Commit(ctx)
 }
 
 func (r *ProductRepo) Update(ctx context.Context, p *models.Product, imageURLs []string) error {
@@ -670,9 +919,20 @@ func (r *ProductRepo) Update(ctx context.Context, p *models.Product, imageURLs [
 			socialJSON = b
 		}
 	}
+	var attrsJSON interface{}
+	if len(p.AttributesJSON) > 0 {
+		b, err := json.Marshal(p.AttributesJSON)
+		if err == nil {
+			attrsJSON = b
+		}
+	}
+	var priceParam interface{} = p.Price
+	if p.ListingType == "announce" && p.Price <= 0 {
+		priceParam = nil
+	}
 
 	tag, err := tx.Exec(ctx, sqlUpdateProduct,
-		p.Title, p.Price, p.Description, p.CategoryID, p.Subcategory, p.Item,
+		p.Title, priceParam, p.Description, p.CategoryID, p.Subcategory, p.Item,
 		p.Condition, p.LocationID, nullStr(p.Kebele), nullStr(p.SpecificArea),
 		p.Latitude, p.Longitude,
 		p.RentalPrice, p.RentalDurationValue, nullStrPtr(p.RentalDurationUnit),
@@ -682,6 +942,7 @@ func (r *ProductRepo) Update(ctx context.Context, p *models.Product, imageURLs [
 		p.StartupFeePercent, p.WeeklyIncrementPercent, p.TotalFeePercent, p.TotalFeeAmount, p.FeePaid,
 		nullStrPtr(p.CustomURL), socialJSON,
 		p.ID, p.SellerID,
+		p.ConceptID, p.PlacementID, p.CanonicalEntityID, p.CustomModelName, attrsJSON,
 	)
 	if err != nil {
 		return err
@@ -714,6 +975,7 @@ func (r *ProductRepo) ListBySeller(ctx context.Context, sellerID int) ([]models.
 		var listingType string
 		var rentalDurationUnit *string
 		var availableFrom, availableUntil *string
+		var attrsBytes []byte
 		if err := rows.Scan(
 			&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 			&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
@@ -722,8 +984,13 @@ func (r *ProductRepo) ListBySeller(ctx context.Context, sellerID int) ([]models.
 			&p.DepositAmount, &availableFrom, &availableUntil, &p.IsCurrentlyRented,
 			&p.ListingDurationDays, &p.TotalFeePercent, &p.TotalFeeAmount,
 			&p.FeePaid, &p.FeePaymentPending, &p.ExpiresAt,
+			&p.CategoryHierarchyID, &p.ConceptID, &p.PlacementID, &p.CanonicalEntityID,
+			&p.CustomModelName, &attrsBytes,
 		); err != nil {
 			return nil, err
+		}
+		if len(attrsBytes) > 0 {
+			_ = json.Unmarshal(attrsBytes, &p.AttributesJSON)
 		}
 		p.ListingType = listingType
 		p.RentalDurationUnit = rentalDurationUnit
@@ -763,7 +1030,7 @@ func (r *ProductRepo) GetByIDAndSeller(ctx context.Context, id, sellerID int) (*
 	var listingType string
 	var rentalDurationUnit *string
 	var availableFrom, availableUntil *string
-	var socialBytes []byte
+	var socialBytes, attrsBytes []byte
 	err := r.db.QueryRow(ctx, sqlGetProductByIDAndSeller, id, sellerID).Scan(
 		&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 		&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
@@ -773,12 +1040,17 @@ func (r *ProductRepo) GetByIDAndSeller(ctx context.Context, id, sellerID int) (*
 		&p.ListingDurationDays, &p.TotalFeePercent, &p.TotalFeeAmount,
 		&p.FeePaid, &p.FeePaymentPending,
 		&p.CustomURL, &socialBytes,
+		&p.CategoryHierarchyID, &p.ConceptID, &p.PlacementID, &p.CanonicalEntityID,
+		&p.CustomModelName, &attrsBytes,
 	)
 	if err != nil {
 		return nil, err
 	}
 	if len(socialBytes) > 0 {
 		_ = json.Unmarshal(socialBytes, &p.SocialLinks)
+	}
+	if len(attrsBytes) > 0 {
+		_ = json.Unmarshal(attrsBytes, &p.AttributesJSON)
 	}
 	p.ListingType = listingType
 	p.RentalDurationUnit = rentalDurationUnit
@@ -812,4 +1084,14 @@ func (r *ProductRepo) PopularCategories(ctx context.Context, days, limit int) ([
 		out = append(out, p)
 	}
 	return out, rows.Err()
+}
+
+// CountActiveBySeller returns the number of active/pending listings currently owned by sellerID.
+func (r *ProductRepo) CountActiveBySeller(ctx context.Context, sellerID int) (int, error) {
+	var count int
+	err := r.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM products
+		WHERE seller_id = $1 AND status IN ('approved', 'pending')
+	`, sellerID).Scan(&count)
+	return count, err
 }

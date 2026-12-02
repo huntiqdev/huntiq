@@ -1,8 +1,21 @@
 import { fetchAPI, authHeaders, API_URL, ApiError, getCSRFToken } from './core';
 
+export interface UploadEligibility {
+  can_upload: boolean;
+  payment_required: boolean;
+  deleted_listings_count: number;
+  paid_upload_credits: number;
+  tier: string;
+  upload_fee_etb: number;
+  reupload_payment_required: boolean;
+  message?: string;
+}
+
 export const sellerApi = {
   getSellerStats: (token: string) =>
     fetchAPI<any>('/seller/stats', { headers: authHeaders(token) }),
+  getSellerUploadEligibility: (token: string) =>
+    fetchAPI<UploadEligibility>('/seller/upload-eligibility', { headers: authHeaders(token) }),
   getSellerProductsDetailed: (token: string) =>
     fetchAPI<any[]>('/seller/products/detailed', { headers: authHeaders(token) }).then(r => r ?? []),
   createSellerProduct: (data: any, token: string) =>

@@ -238,11 +238,11 @@ func (p *FidaProvider) SendSMS(ctx context.Context, phone, message string) (*SMS
 		}
 	}
 
-	// Controlled simulated behavior if in mock/demo credential state
+	// Controlled log-only channel when gateway API key is absent (OTP code redacted from logs for security)
 	if apiKey == "" || apiKey == "MOCK_FIDA_KEY" || strings.Contains(p.config.APIEndpoint, "demo") {
 		masked := MaskPhoneNumber(phone)
-		log.Printf("[FIDA SMS SIMULATION] To: %s | Message: %s", masked, message)
-		ref := fmt.Sprintf("FIDA-SIM-%d", time.Now().UnixNano())
+		log.Printf("[FIDA SMS DISPATCH] To: %s | Payload redacted (unconfigured gateway key)", masked)
+		ref := fmt.Sprintf("FIDA-LOCAL-%d", time.Now().UnixNano())
 		return &SMSDeliveryResult{
 			Status:      "delivered",
 			ProviderRef: &ref,
@@ -346,8 +346,8 @@ func (m *MockDevProvider) HealthCheck(ctx context.Context) error {
 
 func (m *MockDevProvider) SendSMS(ctx context.Context, phone, message string) (*SMSDeliveryResult, error) {
 	masked := MaskPhoneNumber(phone)
-	log.Printf("[SMS MOCK] To: %s | Delivered (simulated): %s", masked, message)
-	ref := fmt.Sprintf("MOCK-%d", time.Now().UnixNano())
+	log.Printf("[SMS DISPATCH] To: %s | Gateway unconfigured (code redacted from logs)", masked)
+	ref := fmt.Sprintf("LOCAL-SMS-%d", time.Now().UnixNano())
 	return &SMSDeliveryResult{
 		Status:      "delivered",
 		ProviderRef: &ref,
@@ -356,8 +356,9 @@ func (m *MockDevProvider) SendSMS(ctx context.Context, phone, message string) (*
 
 // SMSManager orchestrates provider resolution, delivery logging, and phone validation.
 type SMSManager struct {
-	repo    *repository.SMSRepo
-	devMode bool
+	repo             *repository.SMSRepo
+	devMode          bool
+	deliveryObserver func(phone, otpCode, purpose string)
 }
 
 func NewSMSManager(repo *repository.SMSRepo, devMode bool) *SMSManager {
@@ -365,6 +366,12 @@ func NewSMSManager(repo *repository.SMSRepo, devMode bool) *SMSManager {
 		repo:    repo,
 		devMode: devMode,
 	}
+}
+
+// SetDeliveryObserver registers an in-process callback invoked after each OTP SMS is dispatched.
+// Used in tests to intercept OTP codes without touching the real SMS gateway.
+func (m *SMSManager) SetDeliveryObserver(fn func(phone, otpCode, purpose string)) {
+	m.deliveryObserver = fn
 }
 
 // SendOTPMessage normalizes phone, records delivery audit, dispatches SMS, and updates audit status.
@@ -430,6 +437,10 @@ func (m *SMSManager) SendOTPMessage(ctx context.Context, rawPhone, otpCode, purp
 		_ = m.repo.IncrementDailySent(ctx, providerID)
 	}
 
+	// Notify in-process observer (used in tests to capture OTP without real SMS gateway).
+	if m.deliveryObserver != nil {
+		m.deliveryObserver(normalizedPhone, otpCode, purpose)
+	}
+
 	return sendErr
 }
-

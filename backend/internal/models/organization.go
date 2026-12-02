@@ -54,3 +54,17 @@ type OrganizationMember struct {
 	JoinedAt       time.Time `json:"joined_at"`
 }
 
+// OrganizationMemberDetail extends OrganizationMember with basic user profile identity for multi-staff management.
+type OrganizationMemberDetail struct {
+	ID                         int       `json:"id"`
+	OrganizationID             int       `json:"organization_id"`
+	UserID                     int       `json:"user_id"`
+	OrgRole                    string    `json:"org_role"`
+	IsActive                   bool      `json:"is_active"`
+	JoinedAt                   time.Time `json:"joined_at"`
+	DisplayName                string    `json:"display_name"`
+	Phone                      string    `json:"phone"`
+	Email                      string    `json:"email"`
+	IdentityVerificationStatus string    `json:"identity_verification_status"`
+}
+

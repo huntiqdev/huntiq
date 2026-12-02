@@ -29,29 +29,29 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#1769E0] hover:bg-[#1055BD] active:bg-[#103B78] text-white shadow-sm shadow-[#1769E0]/25 focus-visible:ring-2 focus-visible:ring-[#1769E0] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900',
+    'bg-gradient-to-b from-[#1E73EA] to-[#145DC8] hover:from-[#1769E0] hover:to-[#104EA9] active:from-[#104EA9] active:to-[#0C3C84] text-white border border-blue-400/30 shadow-sm shadow-blue-900/20 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]',
   secondary:
-    'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 shadow-sm focus-visible:ring-2 focus-visible:ring-slate-400',
+    'bg-[var(--color-surface-raised)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-primary)] border border-[var(--color-border-strong)] shadow-xs focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-1',
   tertiary:
-    'bg-[#EAF3FF] dark:bg-[#1769E0]/15 text-[#1769E0] dark:text-[#38A5FF] hover:bg-[#D5E7FF] dark:hover:bg-[#1769E0]/25 focus-visible:ring-2 focus-visible:ring-[#1769E0]',
+    'bg-[var(--color-accent-soft)] text-[var(--color-accent)] dark:text-[#66BAFF] border border-blue-500/20 hover:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
   outline:
-    'border-2 border-[#1769E0] dark:border-[#38A5FF] text-[#1769E0] dark:text-[#38A5FF] hover:bg-[#EAF3FF] dark:hover:bg-[#1769E0]/15 focus-visible:ring-2 focus-visible:ring-[#1769E0]',
+    'bg-transparent border border-[var(--color-accent)] text-[var(--color-accent)] dark:text-[#66BAFF] hover:bg-[var(--color-accent-soft)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
   ghost:
-    'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 focus-visible:ring-2 focus-visible:ring-slate-400',
+    'bg-transparent hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
   destructive:
-    'bg-[#DC4655] hover:bg-[#B93845] active:bg-[#96232E] text-white shadow-sm shadow-[#DC4655]/25 focus-visible:ring-2 focus-visible:ring-[#DC4655]',
+    'bg-gradient-to-b from-[#E14656] to-[#C23242] hover:from-[#DC3647] hover:to-[#A82735] text-white border border-red-400/25 shadow-xs focus-visible:ring-2 focus-visible:ring-[var(--color-danger)]',
   danger:
-    'bg-[#DC4655] hover:bg-[#B93845] active:bg-[#96232E] text-white shadow-sm shadow-[#DC4655]/25 focus-visible:ring-2 focus-visible:ring-[#DC4655]',
+    'bg-gradient-to-b from-[#E14656] to-[#C23242] hover:from-[#DC3647] hover:to-[#A82735] text-white border border-red-400/25 shadow-xs focus-visible:ring-2 focus-visible:ring-[var(--color-danger)]',
   success:
-    'bg-[#16A36A] hover:bg-[#128354] active:bg-[#0E6B45] text-white shadow-sm shadow-[#16A36A]/25 focus-visible:ring-2 focus-visible:ring-[#16A36A]',
+    'bg-gradient-to-b from-[#17B273] to-[#128E5B] hover:from-[#16A36A] hover:to-[#0F764C] text-white border border-emerald-400/25 shadow-xs focus-visible:ring-2 focus-visible:ring-[var(--color-success)]',
   premium:
-    'bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] hover:from-[#7C3AED] hover:to-[#4F46E5] text-white shadow-sm shadow-[#8B5CF6]/30 focus-visible:ring-2 focus-visible:ring-[#8B5CF6]',
+    'bg-gradient-to-r from-[#8B5CF6] to-[#5B5BE6] hover:from-[#7C3AED] hover:to-[#4F46E5] text-white border border-violet-300/25 shadow-xs focus-visible:ring-2 focus-visible:ring-[var(--color-premium)]',
   'icon-only':
-    'p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-[#1769E0]',
+    'min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[var(--color-surface-raised)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs rounded-xl min-h-[38px]',
+  sm: 'px-3.5 py-2 text-xs rounded-xl min-h-[40px]',
   md: 'px-4 py-2.5 text-sm rounded-xl min-h-[44px]',
   lg: 'px-6 py-3.5 text-base rounded-2xl min-h-[48px]',
 };
@@ -83,8 +83,8 @@ export function Button({
         if (onClick) onClick(e);
       }}
       className={cn(
-        'font-bold transition-all tap-bounce active:scale-97 select-none',
-        'inline-flex items-center justify-center gap-2 outline-none',
+        'font-bold tap-bounce select-none whitespace-normal text-center leading-tight',
+        'inline-flex items-center justify-center gap-2 outline-none cursor-pointer',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
         variantStyles[variant],
         variant !== 'icon-only' && sizeStyles[size],
@@ -94,7 +94,7 @@ export function Button({
     >
       {loading ? (
         <>
-          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
           <span>{loadingText || children}</span>
         </>
       ) : (

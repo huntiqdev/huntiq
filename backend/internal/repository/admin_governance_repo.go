@@ -302,38 +302,36 @@ func (r *AdminRepo) ListAdminLogs(ctx context.Context, f models.AdminLogFilter) 
 // ── Tier Management ───────────────────────────────────────────────────────────
 
 func (r *AdminRepo) SetSellerTier(ctx context.Context, userID int, tier string, changedBy int, reason string) error {
-	var oldTier string
-	err := r.db.QueryRow(ctx, `SELECT tier FROM users WHERE id=$1`, userID).Scan(&oldTier) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+	tier = strings.ToLower(strings.TrimSpace(tier))
+	var oldMem, oldTier, oldBuyer string
+	err := r.db.QueryRow(ctx, `SELECT COALESCE(membership_tier,'normal'), COALESCE(tier::text,'normal'), COALESCE(buyer_tier::text,'normal') FROM users WHERE id=$1`, userID).Scan(&oldMem, &oldTier, &oldBuyer)
 	if err != nil {
 		return fmt.Errorf("user not found: %w", err)
 	}
-	_, err = r.db.Exec(ctx, `UPDATE users SET tier=$1::seller_tier, updated_at=NOW() WHERE id=$2`, tier, userID) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+	oldEff := (&models.User{MembershipTier: oldMem, Tier: oldTier, BuyerTier: oldBuyer}).EffectiveTier()
+	rank := map[string]int{"normal": 0, "gold": 1, "premium": 2, "ultra": 3}
+	if _, ok := rank[tier]; !ok {
+		return fmt.Errorf("invalid tier %q", tier)
+	}
+	if rank[tier] > rank[oldEff]+1 {
+		return fmt.Errorf("progressive hierarchy violation: cannot skip %s directly to %s", oldEff, tier)
+	}
+	_, err = r.db.Exec(ctx, `
+		UPDATE users
+		SET membership_tier=$1, tier=$3::seller_tier, buyer_tier=$4::buyer_tier, updated_at=NOW()
+		WHERE id=$2`, tier, userID, tier, tier)
 	if err != nil {
 		return err
 	}
-	// The DB trigger trg_update_products_on_seller_tier handles cascading to products.
 	_, _ = r.db.Exec(ctx, `
 		INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, changed_by, reason)
-		VALUES ($1, 'seller', $2, $3, $4, $5)`,
-		userID, oldTier, tier, changedBy, reason)
+		VALUES ($1, 'membership', $2, $3, $4, $5)`,
+		userID, oldEff, tier, changedBy, reason)
 	return nil
 }
 
 func (r *AdminRepo) SetBuyerTier(ctx context.Context, userID int, tier string, changedBy int, reason string) error {
-	var oldTier string
-	err := r.db.QueryRow(ctx, `SELECT buyer_tier FROM users WHERE id=$1`, userID).Scan(&oldTier) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	if err != nil {
-		return fmt.Errorf("user not found: %w", err)
-	}
-	_, err = r.db.Exec(ctx, `UPDATE users SET buyer_tier=$1::buyer_tier, updated_at=NOW() WHERE id=$2`, tier, userID) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	if err != nil {
-		return err
-	}
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, changed_by, reason)
-		VALUES ($1, 'buyer', $2, $3, $4, $5)`,
-		userID, oldTier, tier, changedBy, reason)
-	return nil
+	return r.SetSellerTier(ctx, userID, tier, changedBy, reason)
 }
 
 func (r *AdminRepo) ListTierHistory(ctx context.Context, userID int) ([]models.TierHistory, error) {
@@ -573,17 +571,27 @@ func (r *AdminRepo) approveUpgradeRequest(ctx context.Context, requestID, adminI
 		return errors.New("maker-checker separation: administrator cannot approve their own upgrade request")
 	}
 
-	// Apply tier to the correct column based on role
-	if role == "seller" {
-		_, err = tx.Exec(ctx, `UPDATE users SET tier=$1::seller_tier, updated_at=NOW() WHERE id=$2`, requestedTier, userID) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	} else {
-		_, err = tx.Exec(ctx, `UPDATE users SET buyer_tier=$1::buyer_tier, buyer_tier_paid_at=NOW(), updated_at=NOW() WHERE id=$2`, requestedTier, userID) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		if err == nil {
-			_, err = tx.Exec(ctx, `
-				INSERT INTO buyer_tier_payments (buyer_id, tier, amount, reference, payer_phone, payment_method)
-				VALUES ($1, $2::buyer_tier, $3, $4, $5, $6)`,
-				userID, requestedTier, amount, reference, payerPhone, paymentMethod)
-		}
+	// Enforce progressive transition & unified membership across all columns
+	var curMem, curTier, curBuyer string
+	if err := tx.QueryRow(ctx, `SELECT COALESCE(membership_tier,'normal'), COALESCE(tier::text,'normal'), COALESCE(buyer_tier::text,'normal') FROM users WHERE id=$1 FOR UPDATE`, userID).Scan(&curMem, &curTier, &curBuyer); err != nil {
+		return err
+	}
+	curEff := (&models.User{MembershipTier: curMem, Tier: curTier, BuyerTier: curBuyer}).EffectiveTier()
+	rank := map[string]int{"normal": 0, "gold": 1, "premium": 2, "ultra": 3}
+	if rank[requestedTier] != rank[curEff]+1 {
+		return fmt.Errorf("progressive upgrade required: %s cannot skip directly to %s", curEff, requestedTier)
+	}
+
+	_, err = tx.Exec(ctx, `
+		UPDATE users
+		SET membership_tier=$1, tier=$3::seller_tier, buyer_tier=$4::buyer_tier,
+		    membership_paid_at=NOW(), tier_paid_at=NOW(), buyer_tier_paid_at=NOW(), updated_at=NOW()
+		WHERE id=$2`, requestedTier, userID, requestedTier, requestedTier)
+	if err == nil && role == "buyer" {
+		_, err = tx.Exec(ctx, `
+			INSERT INTO buyer_tier_payments (buyer_id, tier, amount, reference, payer_phone, payment_method)
+			VALUES ($1, $2::buyer_tier, $3, $4, $5, $6)`,
+			userID, requestedTier, amount, reference, payerPhone, paymentMethod)
 	}
 	if err != nil {
 		return err

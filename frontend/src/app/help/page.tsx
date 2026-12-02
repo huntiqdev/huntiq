@@ -156,7 +156,7 @@ export default function HelpPage() {
   const tips = [h.tip1, h.tip2, h.tip3, h.tip4, h.tip5].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors">
+    <div className="min-h-screen bg-transparent text-[var(--color-text-primary)] transition-colors">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10 sm:space-y-12">
 
         {/* ── 1. Hero & Live Search ── */}

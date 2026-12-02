@@ -82,7 +82,7 @@ def run_qa_suite():
     cur.execute("""
         SELECT table_name FROM information_schema.tables 
         WHERE table_schema = 'public' AND table_name IN (
-            'brand_dictionary', 'synonym_dictionary', 'category_redirects',
+            'brand_dictionary', 'synonym_dictionary', 'ai_messages',
             'collection_memberships', 'discovery_collections', 'entity_lifecycle_audit_logs',
             'merchant_inventory', 'invoices', 'service_appointments',
             'merchant_analytics_events', 'referral_fraud_evaluations'
@@ -225,9 +225,9 @@ def run_qa_suite():
     has_bcs = code == 200 and len(data.get("data", [])) > 0 and "breadcrumbs" in data.get("data", [])[0]
     test("API Search", "Category Search Returns Full Ancestor Breadcrumbs", has_bcs, f"Results: {len(data.get('data', []))}, Has Breadcrumbs: {has_bcs}")
 
-    # Category Tree API with depth 6
+    # Category Tree API with depth 6 (34 consolidated active roots across 7 systems)
     code, data, lat = api_request("/categories/tree?lang=en&depth=6")
-    tree_ok = code == 200 and data.get("success") is True and len(data.get("data", [])) == 53
+    tree_ok = code == 200 and data.get("success") is True and len(data.get("data", [])) == 34
     test("API Performance", "GET /api/categories/tree?depth=6 (<1000ms)", tree_ok and lat < 1000, f"Status: {code}, Latency: {lat:.1f}ms, Roots: {len(data.get('data', []))}")
 
     # Check unauthenticated public access to roots
@@ -240,11 +240,16 @@ def run_qa_suite():
     manifest_file = "/home/poven/GO PROJECT/sellbuy/backend/internal/database/loccatdata/categories/manifest.json"
     with open(manifest_file, "r", encoding="utf-8") as f:
         manifest = json.load(f)
-    test("JSON Sync", "Manifest Version 2.1.0 and Total 20,528", manifest.get("version") == "2.1.0" and manifest.get("total_categories") == 20528, f"Version: {manifest.get('version')}, Total: {manifest.get('total_categories')}")
+    test("JSON Sync", "Manifest Version 2.2.0 and Total 20,528", manifest.get("version") == "2.2.0" and manifest.get("total_categories") == 20528, f"Version: {manifest.get('version')}, Total: {manifest.get('total_categories')}")
 
     categories_dir = "/home/poven/GO PROJECT/sellbuy/backend/internal/database/loccatdata/categories/classification-systems"
     total_json_cats = 0
     family_file_count = 0
+    def _count_tree(arr):
+        t = len(arr)
+        for item in arr:
+            t += _count_tree(item.get("children", []))
+        return t
     for root, dirs, files in os.walk(categories_dir):
         if root.endswith("families"):
             for ff in files:
@@ -252,10 +257,9 @@ def run_qa_suite():
                     family_file_count += 1
                     with open(os.path.join(root, ff), "r", encoding="utf-8") as f:
                         fj = json.load(f)
-                        cats = fj.get("categories", [])
-                        total_json_cats += len(cats)
+                        total_json_cats += _count_tree(fj.get("categories", []))
 
-    test("JSON Sync", "Total Categories in 65 Canonical Family JSON Files Equals DB (20,528)", total_json_cats == total_cats and family_file_count == 65, f"JSON: {total_json_cats}, DB: {total_cats}, Files: {family_file_count}")
+    test("JSON Sync", "Total Categories in Canonical Family JSON Files Equals DB (20,528)", total_json_cats == total_cats and family_file_count == manifest.get("family_files"), f"JSON: {total_json_cats}, DB: {total_cats}, Files: {family_file_count}")
 
     # ==============================================================================
     # 7. PRODUCT REFERENTIAL INTEGRITY

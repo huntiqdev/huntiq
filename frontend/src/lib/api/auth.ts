@@ -35,7 +35,8 @@ async function checkExists(role: UserRole, phone: string): Promise<boolean> {
 export const authApi = {
   // ── Unified Authentication & Capabilities ────────────────────────────────
   unifiedRegister: (data: {
-    name: string;
+    name?: string;
+    display_name?: string;
     phone: string;
     password: string;
     email?: string;
@@ -43,11 +44,6 @@ export const authApi = {
     role?: string;
     seller_preference?: string;
     referral_code?: string;
-    buyer_tier?: string;
-    payment_method?: string;
-    payment_ref?: string;
-    payer_phone?: string;
-    duration_days?: number;
   }) => fetchAPI<any>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
 
   unifiedLogin: async (data: { phone?: string; email?: string; password: string }) => {

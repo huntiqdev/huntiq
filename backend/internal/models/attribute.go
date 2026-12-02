@@ -8,6 +8,7 @@ type AttributeDefinition struct {
 	NameEn          string                 `json:"name_en"`
 	NameAm          string                 `json:"name_am,omitempty"`
 	NameOm          string                 `json:"name_om,omitempty"`
+	NameTi          string                 `json:"name_ti,omitempty"`
 	Slug            string                 `json:"slug"`
 	Description     string                 `json:"description,omitempty"`
 	DataType        string                 `json:"data_type"` // text, number, boolean, select, multiselect, range, date
@@ -58,6 +59,7 @@ type ApplicableAttribute struct {
 	NameEn          string                 `json:"name_en"`
 	NameAm          string                 `json:"name_am,omitempty"`
 	NameOm          string                 `json:"name_om,omitempty"`
+	NameTi          string                 `json:"name_ti,omitempty"`
 	Slug            string                 `json:"slug"`
 	DataType        string                 `json:"data_type"`
 	ValidationRules map[string]interface{} `json:"validation_rules,omitempty"`

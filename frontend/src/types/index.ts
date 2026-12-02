@@ -4,7 +4,7 @@ export interface Category {
   slug: string;
   name_en?: string;
   name_am?: string;
-  name_or?: string;
+  name_om?: string;  // ISO 639-1 Oromo code — was incorrectly 'name_or'
   name_ti?: string;
   sort_order?: number;
   display_order?: number;
@@ -74,11 +74,19 @@ export interface Product {
   total_fee_amount?: number;
   fee_paid?: boolean;
   seller_tier: string; // normal | gold | premium — used for image blur logic
+  seller_name?: string;
+  seller_phone?: string;
   required_buyer_tier: string; // normal | gold | premium — minimum buyer tier to order
   specifications_locked?: boolean;
   
-  // Rental fields (only populated when listing_type='rent')
-  listing_type: 'sale' | 'rent';
+  // Listing Pillar & Classification metadata
+  listing_type: 'sale' | 'rent' | 'announce';
+  category_hierarchy_id?: number;
+  concept_id?: number;
+  placement_id?: number;
+  canonical_entity_id?: number;
+  custom_model_name?: string;
+  attributes_map?: Record<string, any>;
   rental_price?: number;
   rental_duration_value?: number;
   rental_duration_unit?: 'hour' | 'day' | 'week' | 'month' | 'year';
@@ -125,7 +133,7 @@ export interface ProductFilters {
   subcity?: string;
   woreda?: string;
   search?: string;
-  listing_type?: 'sale' | 'rent'; // Filter by listing type
+  listing_type?: 'sale' | 'rent' | 'announce'; // Filter by listing pillar
   sort_by?: 'trending' | 'popular' | 'views' | 'most_viewed' | 'price_asc' | 'price_desc' | 'newest' | 'nearest';
   lat?: number;
   lng?: number;

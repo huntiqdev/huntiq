@@ -6,7 +6,7 @@ import { Product } from '@/types';
 import {
   MapPin, Clock, Calendar, Shield, ChevronLeft, ChevronRight, Lock,
 } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useLocale } from '@/hooks/useLocale';
 import { resolveImageUrl, isUnoptimized } from '@/lib/utils/imageUrl';
 import { LocationDistanceBadge } from '@/components/location/LocationDistanceBadge';
 
@@ -22,27 +22,30 @@ const DURATION_LABELS: Record<string, string> = {
 
 // ── Tier badge helpers ────────────────────────────────────────────────────────
 const TIER_BADGE: Record<string, { label: string; cls: string }> = {
-  gold:    { label: 'G', cls: 'bg-yellow-500 text-white' },
+  gold: { label: 'G', cls: 'bg-yellow-500 text-white' },
   premium: { label: 'P', cls: 'bg-purple-600 text-white' },
+  ultra: { label: 'U', cls: 'bg-emerald-600 text-white' },
 };
 
 // ── Tier indicator helpers for restricted specifications ──────────────────────
-function TierSpecBadge({ tier }: { tier?: string }) {
+function TierSpecBadge({ tier, label }: { tier?: string; label?: string }) {
   if (!tier || tier === 'normal') return null;
   const isGold = tier === 'gold';
   return (
     <div
-      className={`absolute top-1 right-1 z-10 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider flex items-center gap-0.5 shadow-sm ${
-        isGold ? 'bg-amber-500 text-white' : 'bg-purple-600 text-white'
-      }`}
+      className={`absolute top-1 right-1 z-10 px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider flex items-center gap-0.5 shadow-sm ${isGold ? 'bg-amber-500 text-white' : 'bg-purple-600 text-white'
+        }`}
     >
       <Lock size={7} />
-      <span>{isGold ? 'Gold' : 'Premium'}</span>
+      <span>{label ?? (isGold ? 'Gold' : 'Premium')}</span>
     </div>
   );
 }
 
 export function RentalProductCard({ product }: Props) {
+  const { t } = useLocale();
+  const u = t.ui as any;
+  const tierDict = t.tier as any;
   const [imgIdx, setImgIdx] = useState(0);
   const sellerTier = product.seller_tier;
   const tierBadge = sellerTier ? TIER_BADGE[sellerTier] : null;
@@ -51,7 +54,7 @@ export function RentalProductCard({ product }: Props) {
   const total = Math.min(images.length, 3);
   const thumb = resolveImageUrl(images[imgIdx]?.image_url);
 
-  const durationLabel = product.rental_duration_unit 
+  const durationLabel = product.rental_duration_unit
     ? DURATION_LABELS[product.rental_duration_unit] || product.rental_duration_unit
     : 'period';
 
@@ -68,7 +71,7 @@ export function RentalProductCard({ product }: Props) {
   return (
     <Link href={`/products/${product.id}`} className="block">
       <div
-        className="group relative bg-white dark:bg-zinc-900 rounded-xl sm:rounded-2xl border border-zinc-100 dark:border-zinc-800/80 overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-0.5 hover:border-teal-300 dark:hover:border-teal-800/60 tap-bounce active:scale-[0.97]"
+        className="group relative hq-card-interactive rounded-xl sm:rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:border-teal-400 dark:hover:border-teal-500/60 tap-bounce"
       >
         {/* Image */}
         <div className="relative aspect-square bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -80,56 +83,58 @@ export function RentalProductCard({ product }: Props) {
             className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
           />
-          <TierSpecBadge tier={product.required_buyer_tier} />
+          <TierSpecBadge
+            tier={product.required_buyer_tier}
+            label={product.required_buyer_tier === 'gold' ? (tierDict?.gold ?? 'Gold') : (tierDict?.premium ?? 'Premium')}
+          />
 
           {/* Rental Price — bottom left */}
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-1.5 pb-1 pt-4 sm:px-2.5 sm:pb-2 sm:pt-6">
             <p className="text-white text-[10px] sm:text-sm font-black leading-tight drop-shadow-md truncate">
               {product.rental_price
                 ? `${product.rental_price >= 1000
-                    ? `${(product.rental_price / 1000).toFixed(product.rental_price % 1000 === 0 ? 0 : 1)}k`
-                    : product.rental_price.toLocaleString()} ETB/${product.rental_duration_value || 1}${durationLabel}`
-                : 'Contact'}
+                  ? `${(product.rental_price / 1000).toFixed(product.rental_price % 1000 === 0 ? 0 : 1)}k`
+                  : product.rental_price.toLocaleString()} ETB/${product.rental_duration_value || 1}${durationLabel}`
+                : (u.contact_apply ?? 'Contact')}
             </p>
           </div>
 
           {/* Rental Badge — top left */}
-          <div className="absolute top-1 sm:top-2 left-1 sm:left-2 bg-teal-600 text-white text-[7px] sm:text-[9px] font-black px-1 sm:px-2 py-0.5 rounded-full flex items-center gap-0.5 sm:gap-1 leading-none shadow-sm tracking-wide">
-            <Clock size={7} className="sm:w-2 sm:h-2" />
-            RENT
+          <div className="absolute top-1.5 sm:top-2 left-1.5 sm:left-2 bg-teal-600 text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-1 leading-none shadow-sm tracking-wide">
+            <Clock size={9} className="shrink-0" />
+            {u.badge_rent ?? 'RENT'}
           </div>
 
           {/* Trending Badge */}
-          {((product.view_count && product.view_count >= 5) || product.seller_tier === 'premium' || product.seller_tier === 'gold') && (
-            <div className="absolute top-1 sm:top-2 left-9 sm:left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[7px] sm:text-[8px] font-black px-1 sm:px-1.5 py-0.5 rounded-full flex items-center gap-0.5 leading-none shadow-sm tracking-wide">
+          {((product.view_count && product.view_count >= 5) || product.seller_tier === 'ultra' || product.seller_tier === 'premium' || product.seller_tier === 'gold') && (
+            <div className="hidden sm:flex absolute top-2 left-16 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full items-center gap-0.5 leading-none shadow-sm tracking-wide">
               <span>🔥</span>
-              <span className="hidden sm:inline">Trending</span>
+              <span>{u.badge_trending ?? 'Trending'}</span>
             </div>
           )}
 
           {/* Tier badge — just below rental badge */}
           {tierBadge && (
-            <div className={`absolute top-5 sm:top-7 left-1 sm:left-2 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full flex items-center justify-center text-[7px] sm:text-[8px] font-black shadow-sm ${tierBadge.cls}`}>
+            <div className={`absolute top-7 left-1.5 sm:left-2 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black shadow-sm ${tierBadge.cls}`}>
               {tierBadge.label}
             </div>
           )}
 
           {/* Availability Status — top right */}
-          <div className={`absolute top-1 sm:top-2 right-1 sm:right-2 text-white text-[7px] sm:text-[9px] font-bold px-1 sm:px-1.5 py-0.5 rounded leading-none flex items-center gap-0.5 sm:gap-1 shadow-sm ${
-            availabilityStatus === 'rented' ? 'bg-red-600' :
+          <div className={`absolute top-1.5 sm:top-2 right-1.5 sm:right-2 text-white text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none flex items-center gap-1 shadow-sm ${availabilityStatus === 'rented' ? 'bg-red-600' :
             availabilityStatus === 'soon' ? 'bg-amber-600' :
-            'bg-emerald-600'
-          }`}>
+              'bg-emerald-600'
+            }`}>
             {availabilityStatus === 'rented' && rentedUntil && (
-              <>Until {rentedUntil.getMonth() + 1}/{rentedUntil.getDate()}</>
+              <>{u.until_short ?? 'Until'} {rentedUntil.getMonth() + 1}/{rentedUntil.getDate()}</>
             )}
             {availabilityStatus === 'soon' && availableFrom && (
-              <>From {availableFrom.getMonth() + 1}/{availableFrom.getDate()}</>
+              <>{u.from_short ?? 'From'} {availableFrom.getMonth() + 1}/{availableFrom.getDate()}</>
             )}
             {availabilityStatus === 'available' && (
               <>
                 <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full animate-pulse" />
-                Now
+                {u.available_now ?? 'Now'}
               </>
             )}
           </div>
@@ -138,8 +143,8 @@ export function RentalProductCard({ product }: Props) {
           {product.deposit_amount && product.deposit_amount > 0 && (
             <div className="absolute bottom-7 right-2 bg-emerald-600/90 text-white text-[8px] font-black px-1.5 py-0.5 rounded flex items-center gap-1 leading-none shadow-sm">
               <Shield size={7} />
-              {product.deposit_amount >= 1000 
-                ? `${(product.deposit_amount / 1000).toFixed(0)}k` 
+              {product.deposit_amount >= 1000
+                ? `${(product.deposit_amount / 1000).toFixed(0)}k`
                 : product.deposit_amount} dep
             </div>
           )}

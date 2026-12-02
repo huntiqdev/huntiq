@@ -1,9 +1,10 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/hooks/useLocale';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
+import Link from 'next/link';
+import { api, type ClassifyProductResponse, type UploadEligibility } from '@/lib/api';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -13,13 +14,19 @@ import { ImageUploader } from '@/components/seller/ImageUploader';
 import { type SellerTier, MAX_IMAGES_PER_TIER } from '@/lib/constants/fees';
 import { SELECT_CLS as cls, LABEL_CLS as lbl } from '@/lib/constants/styles';
 import CategoryTreeSelector, { type CategoryNode } from '@/components/category/CategoryTreeSelector';
+import { CategoryCatalogModal, type CatalogItem } from '@/components/category/CategoryCatalogModal';
 import { translateListingText } from '@/lib/api/ai';
-import { Check, X, RefreshCw, Layers, Globe, Sparkles, ExternalLink, CheckCircle2, Tag, ChevronDown, ChevronUp, Search, Link as LinkIcon } from 'lucide-react';
+import {
+  Check, Layers, Globe, Sparkles, Tag, ChevronRight, Search,
+  AlertTriangle, BookOpen, CheckCircle2, Info, Cpu, Lock, CreditCard,
+} from 'lucide-react';
 
 interface AttributeDefinition {
   attribute_id: number;
   name_en: string;
   name_am?: string;
+  name_om?: string;
+  name_ti?: string;
   slug: string;
   data_type: string;
   validation_rules?: Record<string, any>;
@@ -28,200 +35,72 @@ interface AttributeDefinition {
   display_order: number;
 }
 
-interface CanonicalCategoryPreset {
-  id: number;
-  slug: string;
-  nameEn: string;
-  nameAm: string;
-  icon: string;
-  activeBorder: string;
-  keywords: string[];
-  registeredItems: {
-    title: string;
-    subcategory: string;
-    item: string;
-  }[];
-}
-
-const CANONICAL_PRESETS: CanonicalCategoryPreset[] = [
-  {
-    id: 21,
-    slug: 'phones',
-    nameEn: 'Phones & Tablets',
-    nameAm: 'ስልኮች እና ታብሌቶች',
-    icon: '📱',
-    activeBorder: 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 ring-2 ring-blue-500/20 text-blue-700 dark:text-blue-300',
-    keywords: ['phone', 'phones', 'iphone', 'samsung', 'mobile', 'cellphone', 'tablet', 'ipad', 'charger', 'power bank', 'ስልክ', 'ሞባይል', 'ታብሌት', 'mobayila', 'bilbila', 'accessories'],
-    registeredItems: [
-      { title: 'Apple iPhone 15 Pro Max', subcategory: 'Smartphones', item: 'Apple iPhone 15 Pro Max' },
-      { title: 'Apple iPhone 14 Pro', subcategory: 'Smartphones', item: 'Apple iPhone 14 Pro' },
-      { title: 'Apple iPhone 13', subcategory: 'Smartphones', item: 'Apple iPhone 13' },
-      { title: 'Samsung Galaxy S24 Ultra', subcategory: 'Smartphones', item: 'Samsung Galaxy S24 Ultra' },
-      { title: 'Samsung Galaxy A54 5G', subcategory: 'Smartphones', item: 'Samsung Galaxy A54' },
-      { title: 'Xiaomi Redmi Note 13 Pro', subcategory: 'Smartphones', item: 'Xiaomi Redmi Note 13' },
-      { title: 'Tecno Spark 20 Pro', subcategory: 'Smartphones', item: 'Tecno Spark 20' },
-      { title: 'Tecno Camon 30', subcategory: 'Smartphones', item: 'Tecno Camon 30' },
-      { title: 'Infinix Hot 40 Pro', subcategory: 'Smartphones', item: 'Infinix Hot 40' },
-      { title: 'Apple iPad Air / Pro', subcategory: 'Tablets', item: 'Apple iPad' },
-      { title: 'Original Fast Charger & Type-C Cable', subcategory: 'Accessories', item: 'Phone Charger' },
-      { title: 'Power Bank 20,000mAh Fast Charge', subcategory: 'Accessories', item: 'Power Bank' },
-    ],
-  },
-  {
-    id: 18,
-    slug: 'computers',
-    nameEn: 'Laptops & Computers',
-    nameAm: 'ላፕቶፖች እና ኮምፒውተሮች',
-    icon: '💻',
-    activeBorder: 'border-cyan-500 bg-cyan-50/70 dark:bg-cyan-950/40 ring-2 ring-cyan-500/20 text-cyan-700 dark:text-cyan-300',
-    keywords: ['computer', 'laptop', 'macbook', 'dell', 'hp', 'lenovo', 'desktop', 'monitor', 'pc', 'ssd', 'ram', 'ላፕቶፕ', 'ኮምፒውተር', 'kompiitara'],
-    registeredItems: [
-      { title: 'Apple MacBook Pro M3', subcategory: 'Laptops', item: 'Apple MacBook Pro' },
-      { title: 'Apple MacBook Air M2', subcategory: 'Laptops', item: 'Apple MacBook Air' },
-      { title: 'Dell XPS 15 / Inspiron', subcategory: 'Laptops', item: 'Dell Laptop' },
-      { title: 'HP Pavilion 15 / EliteBook', subcategory: 'Laptops', item: 'HP Laptop' },
-      { title: 'Lenovo ThinkPad X1 Carbon', subcategory: 'Laptops', item: 'Lenovo ThinkPad' },
-      { title: 'Gaming PC Desktop Full Set', subcategory: 'Desktops', item: 'Gaming PC' },
-      { title: 'Computer Monitor 27-inch FHD', subcategory: 'Displays', item: 'PC Monitor' },
-      { title: 'External 1TB Portable SSD/HDD', subcategory: 'Storage', item: 'External Storage' },
-    ],
-  },
-  {
-    id: 76,
-    slug: 'vehicles',
-    nameEn: 'Vehicles & Automotive',
-    nameAm: 'ተሽከርካሪዎች እና መኪናዎች',
-    icon: '🚗',
-    activeBorder: 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/40 ring-2 ring-amber-500/20 text-amber-700 dark:text-amber-300',
-    keywords: ['car', 'cars', 'vehicle', 'vehicles', 'toyota', 'vitz', 'corolla', 'rav4', 'automobile', 'motorcycle', 'bajaj', 'truck', 'መኪና', 'ተሽከርካሪ', 'ባጃጅ', 'ሞተር', 'konkolaataa'],
-    registeredItems: [
-      { title: 'Toyota Vitz Compact Car', subcategory: 'Automobiles', item: 'Toyota Vitz' },
-      { title: 'Toyota Corolla Executive', subcategory: 'Automobiles', item: 'Toyota Corolla' },
-      { title: 'Toyota RAV4 / Land Cruiser', subcategory: 'Automobiles', item: 'Toyota SUV' },
-      { title: 'Hyundai Tucson / Creta', subcategory: 'Automobiles', item: 'Hyundai Tucson' },
-      { title: 'Suzuki Swift / Dzire', subcategory: 'Automobiles', item: 'Suzuki Swift' },
-      { title: 'Bajaj / TVS King Three-Wheeler', subcategory: 'Motorcycles', item: 'Bajaj Three-Wheeler' },
-      { title: 'Motorcycle Boxer / TVS 125', subcategory: 'Motorcycles', item: 'Motorcycle' },
-      { title: 'Isuzu NPR Commercial Truck', subcategory: 'Commercial', item: 'Isuzu Truck' },
-      { title: 'Auto Spare Parts & Brand New Tyres', subcategory: 'Parts', item: 'Auto Spare Parts' },
-    ],
-  },
-  {
-    id: 15,
-    slug: 'clothing',
-    nameEn: 'Clothing & Fashion',
-    nameAm: 'አልባሳት እና ፋሽን',
-    icon: '👗',
-    activeBorder: 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 ring-2 ring-rose-500/20 text-rose-700 dark:text-rose-300',
-    keywords: ['clothing', 'cloth', 'clothes', 'fashion', 'habesha', 'kemis', 'dress', 'suit', 'jeans', 'shirt', 'shoes', 'sneakers', 'jacket', 'handbag', 'አልባሳት', 'ቀሚስ', 'ሱፍ', 'ጫማ', 'uffata'],
-    registeredItems: [
-      { title: 'Habesha Traditional Dress (የሀበሻ ቀሚስ)', subcategory: 'Traditional', item: 'Habesha Kemis' },
-      { title: "Men's Italian Formal Suit & Blazer", subcategory: 'Men Fashion', item: 'Formal Suit' },
-      { title: "Men's Casual Shirt & Denim Jeans", subcategory: 'Men Fashion', item: 'Casual Wear' },
-      { title: "Women's Modern Dress & Skirt", subcategory: 'Women Fashion', item: 'Women Dress' },
-      { title: 'Nike / Adidas Sports Sneakers', subcategory: 'Footwear', item: 'Sports Sneakers' },
-      { title: 'Genuine Ethiopian Leather Shoes', subcategory: 'Footwear', item: 'Leather Shoes' },
-      { title: 'Warm Leather Jacket & Winter Coat', subcategory: 'Outerwear', item: 'Leather Jacket' },
-      { title: 'Designer Handbag & Travel Backpack', subcategory: 'Bags', item: 'Handbag' },
-    ],
-  },
-  {
-    id: 9,
-    slug: 'books',
-    nameEn: 'Books & Education',
-    nameAm: 'መጽሐፍት እና ትምህርት',
-    icon: '📚',
-    activeBorder: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-2 ring-emerald-500/20 text-emerald-700 dark:text-emerald-300',
-    keywords: ['book', 'books', 'education', 'textbook', 'history', 'novel', 'stationery', 'መጽሐፍ', 'ደብተር', 'ትምህርት', 'kitaaba', 'kitaabota'],
-    registeredItems: [
-      { title: 'Ethiopian History & Heritage Books', subcategory: 'History', item: 'History Book' },
-      { title: 'High School & University Textbooks', subcategory: 'Academic', item: 'Textbook' },
-      { title: 'English / Amharic Learning & Dictionary', subcategory: 'Languages', item: 'Language Book' },
-      { title: 'Business, Economics & Investing Guide', subcategory: 'Business', item: 'Finance Book' },
-      { title: 'Self-Help, Leadership & Psychology Books', subcategory: 'Self-Help', item: 'Self-Help Book' },
-      { title: 'Spiritual, Religious & Wisdom Books', subcategory: 'Religious', item: 'Spiritual Book' },
-      { title: "Children's Illustrated Story & Reading Books", subcategory: 'Kids', item: 'Children Book' },
-      { title: 'Notebooks, Pens & Office Stationery', subcategory: 'Stationery', item: 'Stationery' },
-    ],
-  },
-  {
-    id: 31,
-    slug: 'furniture',
-    nameEn: 'Furniture & Home',
-    nameAm: 'የቤት እና የቢሮ እቃዎች',
-    icon: '🛋️',
-    activeBorder: 'border-purple-500 bg-purple-50/70 dark:bg-purple-950/40 ring-2 ring-purple-500/20 text-purple-700 dark:text-purple-300',
-    keywords: ['furniture', 'sofa', 'bed', 'mattress', 'table', 'chair', 'desk', 'wardrobe', 'closet', 'carpet', 'decor', 'የቤት እቃዎች', 'ሶፋ', 'አልጋ', 'ጠረጴዛ', 'ወንበር', 'mi\'a'],
-    registeredItems: [
-      { title: 'Living Room L-Shape Fabric Sofa Set', subcategory: 'Living Room', item: 'L-Shape Sofa' },
-      { title: 'Queen Size Wooden Bed with Spring Mattress', subcategory: 'Bedroom', item: 'Queen Bed' },
-      { title: 'Modern Dining Table with 6 Chairs', subcategory: 'Dining Room', item: 'Dining Table' },
-      { title: 'Ergonomic Office Mesh Chair & Study Desk', subcategory: 'Office', item: 'Office Chair' },
-      { title: '3-Door Wooden Wardrobe / Clothes Closet', subcategory: 'Bedroom', item: 'Wardrobe' },
-      { title: 'Modern TV Stand & Living Room Wall Unit', subcategory: 'Living Room', item: 'TV Stand' },
-      { title: 'Kitchen Storage Cabinet & Pantry Shelves', subcategory: 'Kitchen', item: 'Kitchen Cabinet' },
-      { title: 'Living Room Turkish Carpet & Floor Rug', subcategory: 'Decor', item: 'Carpet' },
-    ],
-  },
-  {
-    id: 60,
-    slug: 'property',
-    nameEn: 'Property & Real Estate',
-    nameAm: 'ቤት እና ሪል እስቴት',
-    icon: '🏠',
-    activeBorder: 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 ring-2 ring-teal-500/20 text-teal-700 dark:text-teal-300',
-    keywords: ['property', 'real estate', 'apartment', 'condo', 'condominium', 'villa', 'house', 'rent', 'rental', 'office', 'shop', 'land', 'plot', 'ቤት', 'ኪራይ', 'ኮንዶሚኒየም', 'ቪላ', 'መሬት', 'mana'],
-    registeredItems: [
-      { title: '2-Bedroom Modern Condominium Apartment', subcategory: 'Apartments', item: 'Condo 2-Bedroom' },
-      { title: '3-Bedroom Luxury Apartment', subcategory: 'Apartments', item: 'Luxury Apartment' },
-      { title: 'Furnished Studio Guest Apartment', subcategory: 'Apartments', item: 'Furnished Studio' },
-      { title: 'G+1 / G+2 Modern Residential Villa', subcategory: 'Houses', item: 'Residential Villa' },
-      { title: 'Commercial Retail Shop / Ground Floor Store', subcategory: 'Commercial', item: 'Commercial Shop' },
-      { title: 'Prime Office Space / Business Hall', subcategory: 'Commercial', item: 'Office Space' },
-      { title: 'Residential Land Plot with Title Deed', subcategory: 'Land', item: 'Land Plot' },
-    ],
-  },
-  {
-    id: 71,
-    slug: 'tools',
-    nameEn: 'Tools & Machinery',
-    nameAm: 'መሳሪያዎች እና ማሽነሪዎች',
-    icon: '🔧',
-    activeBorder: 'border-slate-500 bg-slate-50/70 dark:bg-slate-900/60 ring-2 ring-slate-500/20 text-slate-700 dark:text-slate-300',
-    keywords: ['tool', 'tools', 'machinery', 'drill', 'grinder', 'welding', 'generator', 'pump', 'equipment', 'safety', 'መሳሪያ', 'ማሽን', 'meeshaalee'],
-    registeredItems: [
-      { title: 'Electric Power Drill & Impact Driver Set', subcategory: 'Power Tools', item: 'Electric Drill' },
-      { title: 'Angle Grinder with Cutting & Grinding Discs', subcategory: 'Power Tools', item: 'Angle Grinder' },
-      { title: 'Professional Mechanics Hand Tool Kit (150 Pcs)', subcategory: 'Hand Tools', item: 'Tool Kit' },
-      { title: 'Inverter ARC Welding Machine 250A', subcategory: 'Machinery', item: 'Welding Machine' },
-      { title: 'Heavy Duty Power Generator (5kVA - 10kVA)', subcategory: 'Power', item: 'Power Generator' },
-      { title: 'Submersible Water Pump & High Pressure Motor', subcategory: 'Pumps', item: 'Water Pump' },
-      { title: 'Industrial Safety Helmet, Boots & Harness', subcategory: 'Safety', item: 'Safety Gear' },
-    ],
-  },
-];
-
-interface Props { 
-  product?: any; 
-  onSuccess: () => void; 
+interface Props {
+  product?: any;
+  onSuccess: () => void;
   initialCondition?: string;
-  listingType?: 'sale' | 'rent';
+  listingType?: 'sale' | 'rent' | 'announce' | 'announcement';
 }
 
-const CONDITIONS = ['new', 'used'] as const;
+const CONDITIONS = ['new', 'like_new', 'good', 'fair', 'poor'] as const;
+const RENTAL_UNITS = [
+  { value: 'hour', label: 'Per Hour' },
+  { value: 'day', label: 'Per Day' },
+  { value: 'week', label: 'Per Week' },
+  { value: 'month', label: 'Per Month' },
+  { value: 'year', label: 'Per Year' },
+] as const;
+const ANNOUNCEMENT_KINDS = [
+  { value: 'job_vacancy', label: 'Job Vacancy (Hiring / Role Needed)' },
+  { value: 'recruitment', label: 'Company Recruitment / Bulk Hiring' },
+  { value: 'professional_availability', label: 'I Am Available for Work / Freelance' },
+  { value: 'service_announcement', label: 'Service Provider / Company Service' },
+  { value: 'business_opportunity', label: 'Business Opportunity / Partnership / Tender' },
+  { value: 'event', label: 'Event / Workshop / Conference' },
+  { value: 'community_notice', label: 'Community / Public Notice' },
+] as const;
+
+const isSafeHttpUrl = (val: string): boolean => {
+  const trimmed = val.trim();
+  if (!trimmed) return true;
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) return false;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 export function ProductForm({ product, onSuccess, initialCondition, listingType = 'sale' }: Props) {
   const { user } = useAuth();
   const { t, locale } = useLocale();
   const router = useRouter();
-  const [selectedType, setSelectedType] = useState<'sale' | 'rent' | 'announcement'>(
-    product?.listing_type === 'rent' ? 'rent' : (product?.price === 1 ? 'announcement' : (listingType ?? 'sale'))
-  );
+
+  const normalizeInitialType = (): 'sale' | 'rent' | 'announce' => {
+    if (product?.listing_type === 'rent') return 'rent';
+    if (product?.listing_type === 'announce') return 'announce';
+    if (listingType === 'rent') return 'rent';
+    if (listingType === 'announce' || listingType === 'announcement') return 'announce';
+    return 'sale';
+  };
+
+  const [selectedType, setSelectedType] = useState<'sale' | 'rent' | 'announce'>(normalizeInitialType);
   const isRental = selectedType === 'rent';
-  const isAnnouncement = selectedType === 'announcement';
-  const [isFreeOrInquiry, setIsFreeOrInquiry] = useState(product?.price === 1 && selectedType === 'announcement');
-  
+  const isAnnouncement = selectedType === 'announce';
+  const [isFreeOrInquiry, setIsFreeOrInquiry] = useState(
+    Boolean(product && product.listing_type === 'announce' && (!product.price || product.price <= 0))
+  );
+
   const [sellerTier, setSellerTier] = useState<SellerTier>('normal');
+  const [uploadEligibility, setUploadEligibility] = useState<UploadEligibility | null>(null);
+
+  useEffect(() => {
+    if (product || !user?.token) return;
+    api.getSellerUploadEligibility(user.token)
+      .then(el => setUploadEligibility(el))
+      .catch(() => {});
+  }, [product, user?.token]);
   const [location, setLocation] = useState<LocationValue>(product ? {
     region: product.location?.region,
     zone: product.location?.zone,
@@ -231,19 +110,54 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
     specific_area: product.specific_area,
     latitude: product.latitude,
     longitude: product.longitude,
+    location_hierarchy_id: product.location_hierarchy_id,
   } : {});
   const handleLocationChange = useCallback((v: LocationValue) => setLocation(v), []);
   const [listingDays, setListingDays] = useState(product?.listing_duration_days ?? 30);
+
   const [form, setForm] = useState({
     title: product?.title ?? '',
     price: product?.price ?? '',
     description: product?.description ?? '',
     category_id: product?.category_id ?? product?.category?.id ?? '',
-    category_hierarchy_id: product?.category_hierarchy_id ?? null as number | null,
+    category_hierarchy_id: (product?.category_hierarchy_id ?? null) as number | null,
+    concept_id: (product?.concept_id ?? null) as number | null,
+    placement_id: (product?.placement_id ?? null) as number | null,
+    canonical_entity_id: (product?.canonical_entity_id ?? null) as number | null,
+    custom_model_name: product?.custom_model_name ?? '',
     subcategory: product?.subcategory ?? '',
     item: product?.item ?? '',
-    condition: product?.condition ?? initialCondition ?? 'used',
+    condition: product?.condition ?? initialCondition ?? 'good',
   });
+
+  // Product-First & Announcement Classification State
+  const [classifying, setClassifying] = useState(false);
+  const [classification, setClassification] = useState<ClassifyProductResponse | null>(null);
+  const [announcementSubtype, setAnnouncementSubtype] = useState<string>(
+    product?.listing_type === 'announce' && product?.subcategory ? product.subcategory : ''
+  );
+  const [manualSubtypeLocked, setManualSubtypeLocked] = useState(
+    Boolean(product?.listing_type === 'announce' && product?.subcategory)
+  );
+  const [manualCategoryName, setManualCategoryName] = useState<string>('');
+  const [manualBreadcrumbs, setManualBreadcrumbs] = useState<Array<{ id: number; name: string; slug: string; level: number }>>([]);
+  const [manualCategoryLocked, setManualCategoryLocked] = useState(Boolean(product?.category_hierarchy_id));
+  const [showCatalogModal, setShowCatalogModal] = useState(false);
+  const [showAdvancedTree, setShowAdvancedTree] = useState(false);
+
+  // ── Drill-down wizard state ──────────────────────────────────────────────
+  // After user taps a subtype chip, we check if it is a leaf. If not, we fetch
+  // its children and show them as the next chip layer. The stack tracks the
+  // path the user has drilled through so they can step back.
+  const [drillStack, setDrillStack] = useState<Array<{
+    id: number;
+    name: string;
+    breadcrumbs: Array<{ id: number; name: string; slug: string; level: number }>;
+    chips: Array<{ id: number; name: string; name_en: string; slug: string; is_leaf: boolean; product_count?: number }>;
+  }>>([]);
+  const [drillLoading, setDrillLoading] = useState(false);
+  // Current chips to display: top of drillStack if drilling, else classification subtypes
+  const activeDrillChips = drillStack.length > 0 ? drillStack[drillStack.length - 1].chips : null;
 
   const [publisherRole, setPublisherRole] = useState<'owner' | 'authorized_seller' | 'broker_agent' | 'representative' | 'government_officer'>(
     (product?.publisher_role as any) ?? 'owner'
@@ -252,41 +166,263 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
     product?.brokerage_disclosure_agreed ?? true
   );
 
-  // Dynamic attributes per category
+  // Dynamic attributes per category / subtype
   const [applicableAttributes, setApplicableAttributes] = useState<AttributeDefinition[]>([]);
-  const [attributeValues, setAttributeValues] = useState<Record<string, any>>({});
-  
+  const [attributeValues, setAttributeValues] = useState<Record<string, any>>(
+    product?.attributes_map ?? {}
+  );
+  const userTouchedAttrsRef = useRef<Set<string>>(new Set());
+
   const [rentalForm, setRentalForm] = useState({
     rental_price: product?.rental_price ?? '',
-    min_duration: product?.rental_duration_value ?? '',
-    max_duration: product?.rental_max_duration_months ?? '',
+    rental_duration_value: product?.rental_duration_value ?? '1',
+    rental_duration_unit: (product?.rental_duration_unit as any) ?? 'month',
     deposit: product?.deposit_amount ?? '',
     available_from: product?.available_from ? String(product.available_from).split('T')[0] : '',
-    rental_terms: product?.rental_terms ?? '',
   });
 
-  // Gold & Premium merchant external links
+  // Merchant & Announcement external links
   const [customURL, setCustomURL] = useState(product?.custom_url ?? '');
+  const [socialLinkedin, setSocialLinkedin] = useState(product?.social_links?.linkedin ?? '');
+  const [socialPortfolio, setSocialPortfolio] = useState(product?.social_links?.portfolio ?? '');
+  const [socialApplicationUrl, setSocialApplicationUrl] = useState(product?.social_links?.application_url ?? '');
   const [socialTelegram, setSocialTelegram] = useState(product?.social_links?.telegram ?? '');
   const [socialYoutube, setSocialYoutube] = useState(product?.social_links?.youtube ?? '');
   const [socialTiktok, setSocialTiktok] = useState(product?.social_links?.tiktok ?? '');
-  
+
   const [imageURLs, setImageURLs] = useState<string[]>(
     product?.images?.map((i: any) => i.image_url) ?? []
   );
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [tierLoaded, setTierLoaded] = useState(false);
-  const [selectedPresetSlug, setSelectedPresetSlug] = useState<string | null>(null);
-  const [showAdvancedTree, setShowAdvancedTree] = useState(false);
-  const [categorySearch, setCategorySearch] = useState('');
   const [translating, setTranslating] = useState(false);
   const [translations, setTranslations] = useState<Record<string, string> | null>(null);
+
+  const maxDescLetters = isAnnouncement ? 500 : 20;
+  const descLength = Array.from(form.description).length;
+  const descValid = descLength >= 1 && descLength <= maxDescLetters;
+
+  const setAttrValue = (slug: string, val: any) => {
+    userTouchedAttrsRef.current.add(slug);
+    setAttributeValues(prev => ({ ...prev, [slug]: val }));
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    api.getSellerStats(user.token).then((s: any) => {
+      if (s?.tier && ['normal', 'gold', 'premium'].includes(s.tier)) {
+        setSellerTier(s.tier as SellerTier);
+      }
+      setTierLoaded(true);
+    }).catch(() => { setTierLoaded(true); });
+  }, [user]);
+
+  // Product-Name-First & Intelligent Announcement Classification Trigger (preserves form.title verbatim!)
+  useEffect(() => {
+    const rawTitle = form.title.trim();
+    if (rawTitle.length < 2) {
+      setClassification(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setClassifying(true);
+      try {
+        const subtypeOverride = selectedType === 'announce' && manualSubtypeLocked ? announcementSubtype : undefined;
+        const res = await api.classifyListing(rawTitle, selectedType, locale, subtypeOverride);
+        if (cancelled || !res) return;
+        setClassification(res);
+
+        // Sync recommended announcement subtype unless manually locked
+        if (selectedType === 'announce' && res.announcement_subtype && !manualSubtypeLocked) {
+          setAnnouncementSubtype(res.announcement_subtype);
+        }
+
+        // Merge prefilled Brand / Model / OS / Profession attributes without overwriting user edits
+        if (res.prefilled_attributes) {
+          setAttributeValues(prev => {
+            const next = { ...prev };
+            for (const [k, v] of Object.entries(res.prefilled_attributes!)) {
+              if (!userTouchedAttrsRef.current.has(k) && (next[k] === undefined || next[k] === '')) {
+                next[k] = v;
+              }
+            }
+            return next;
+          });
+        }
+
+        const detectedModelLabel = [res.detected_brand, res.detected_model].filter(Boolean).join(' ').trim();
+
+        // Automatically bind category/concept unless seller manually overrode from catalog/tree
+        if (!manualCategoryLocked && res.primary_category) {
+          const targetCatId = res.suggested_subtype?.id ?? res.primary_category.id;
+          const targetSubcat =
+            selectedType === 'announce'
+              ? (manualSubtypeLocked ? announcementSubtype : res.announcement_subtype) || res.primary_category.name_en
+              : res.suggested_subtype?.name_en ?? res.primary_category.name_en;
+          setManualBreadcrumbs(res.primary_category.breadcrumbs ?? []);
+          setManualCategoryName(res.suggested_subtype?.name || res.primary_category.name_en);
+          setForm(f => ({
+            ...f,
+            category_hierarchy_id: targetCatId,
+            category_id: String(targetCatId),
+            placement_id: targetCatId,
+            concept_id: res.primary_category?.id ?? targetCatId,
+            canonical_entity_id: res.canonical_entity?.id ?? f.canonical_entity_id,
+            custom_model_name: f.custom_model_name || detectedModelLabel,
+            subcategory: selectedType === 'announce' ? targetSubcat : (f.subcategory || targetSubcat),
+            item: res.canonical_entity?.canonical_name_en ?? f.item,
+          }));
+        } else {
+          setForm(f => ({
+            ...f,
+            canonical_entity_id: res.canonical_entity?.id ?? f.canonical_entity_id,
+            custom_model_name: f.custom_model_name || detectedModelLabel,
+            subcategory:
+              selectedType === 'announce'
+                ? ((manualSubtypeLocked ? announcementSubtype : res.announcement_subtype) || f.subcategory)
+                : f.subcategory,
+          }));
+        }
+
+        if (res.applicable_attributes && res.applicable_attributes.length > 0 && (selectedType === 'announce' || !manualCategoryLocked)) {
+          setApplicableAttributes(res.applicable_attributes);
+        }
+      } catch {
+        // Non-blocking fallback
+      } finally {
+        if (!cancelled) setClassifying(false);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.title, selectedType, locale, manualCategoryLocked, announcementSubtype, manualSubtypeLocked]);
+
+  // Load dynamic DB attributes when category_hierarchy_id changes (for non-announce or fallback)
+  useEffect(() => {
+    let active = true;
+    const catId = form.category_hierarchy_id;
+    if (!catId) {
+      setApplicableAttributes([]);
+      return;
+    }
+    if (selectedType === 'announce' && classification?.applicable_attributes && classification.applicable_attributes.length > 0) {
+      setApplicableAttributes(classification.applicable_attributes);
+      return;
+    }
+
+    api.getCategoryAttributes(catId)
+      .then(catAttrs => {
+        if (active && Array.isArray(catAttrs) && catAttrs.length > 0) {
+          setApplicableAttributes(catAttrs);
+          return null;
+        }
+        return api.getEffectiveAttributes(catId);
+      })
+      .then(classAttrs => {
+        if (active && classAttrs && Array.isArray(classAttrs)) {
+          setApplicableAttributes(classAttrs.map(d => ({
+            attribute_id: d.attribute_id,
+            name_en: d.name_en,
+            name_am: d.name_am,
+            name_om: d.name_om,
+            name_ti: d.name_ti,
+            slug: d.slug,
+            data_type: d.data_type,
+            validation_rules: d.validation_rules,
+            unit: d.unit,
+            is_required: d.is_required,
+            display_order: d.display_order,
+          })));
+        }
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, [form.category_hierarchy_id, selectedType, classification?.applicable_attributes]);
+
+  const applyCategorySelection = async (catId: number, displayName: string, breadcrumbs?: Array<{ id: number; name: string; slug: string; level: number }>) => {
+    // Always update breadcrumbs and form immediately so the breadcrumb bar is responsive
+    const resolvedCrumbs = breadcrumbs ?? manualBreadcrumbs;
+    setManualCategoryName(displayName);
+    if (breadcrumbs) setManualBreadcrumbs(breadcrumbs);
+    setForm(f => ({
+      ...f,
+      category_hierarchy_id: catId,
+      category_id: String(catId),
+      placement_id: catId,
+      concept_id: classification?.primary_category?.id ?? catId,
+      subcategory: isAnnouncement ? f.subcategory : displayName,
+    }));
+
+    // Fetch children to decide: leaf → lock; non-leaf → push to drill stack
+    setDrillLoading(true);
+    try {
+      const children = await api.getCategoryChildren(catId, locale);
+      const chips = Array.isArray(children)
+        ? children.map((c: any) => ({
+            id: c.id,
+            name: c.name || c.name_en || c.slug,
+            name_en: c.name_en || c.name || c.slug,
+            slug: c.slug,
+            is_leaf: c.is_leaf ?? (!c.children || c.children.length === 0),
+            product_count: c.product_count ?? c.count ?? 0,
+          }))
+        : [];
+
+      if (chips.length === 0) {
+        // This category is a leaf — lock it and clear the drill stack
+        setManualCategoryLocked(true);
+        setDrillStack([]);
+        if (!breadcrumbs) {
+          api.getCategoryBreadcrumbs(catId, locale)
+            .then(crumbs => { if (Array.isArray(crumbs)) setManualBreadcrumbs(crumbs); })
+            .catch(() => {});
+        }
+      } else {
+        // Non-leaf — push children as next drill level, stay unlocked
+        setManualCategoryLocked(false);
+        setDrillStack(prev => [
+          ...prev,
+          { id: catId, name: displayName, breadcrumbs: resolvedCrumbs, chips },
+        ]);
+      }
+    } catch {
+      // On error, lock conservatively
+      setManualCategoryLocked(true);
+      setDrillStack([]);
+    } finally {
+      setDrillLoading(false);
+    }
+  };
+
+  // Step back one level in the drill stack
+  const drillBack = () => {
+    if (drillStack.length === 0) return;
+    const prev = drillStack[drillStack.length - 1];
+    setDrillStack(s => s.slice(0, -1));
+    setManualCategoryLocked(false);
+    // Restore parent category in form
+    setForm(f => ({
+      ...f,
+      category_hierarchy_id: prev.id,
+      category_id: String(prev.id),
+      placement_id: prev.id,
+      subcategory: isAnnouncement ? f.subcategory : prev.name,
+    }));
+    setManualCategoryName(prev.name);
+    setManualBreadcrumbs(prev.breadcrumbs);
+  };
 
   const handleAutoTranslate = async () => {
     const textToTranslate = form.description.trim() || form.title.trim();
     if (!textToTranslate) {
-      setError(locale === 'am' ? 'እባክዎ መጀመሪያ ርዕስ ወይም ዝርዝር መግለጫ ይጻፉ' : 'Please enter a title or description first to translate.');
+      setError(locale === 'am' ? 'እባክዎ መጀመሪያ ርዕስ ወይም መግለጫ ይጻፉ' : 'Please enter a title or description first to translate.');
       return;
     }
     setTranslating(true);
@@ -302,127 +438,94 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
     }
   };
 
-  useEffect(() => {
-    if (form.category_hierarchy_id) {
-      const match = CANONICAL_PRESETS.find(p => p.id === form.category_hierarchy_id);
-      if (match) setSelectedPresetSlug(match.slug);
-    }
-  }, [form.category_hierarchy_id]);
+  const maxImages = MAX_IMAGES_PER_TIER[sellerTier] ?? 3;
 
-  const activePreset = CANONICAL_PRESETS.find(p => p.slug === selectedPresetSlug || p.id === form.category_hierarchy_id);
-
-  const handleSelectPreset = (preset: CanonicalCategoryPreset) => {
-    setSelectedPresetSlug(preset.slug);
-    setForm(f => ({
-      ...f,
-      category_hierarchy_id: preset.id,
-      category_id: String(preset.id),
-      subcategory: preset.registeredItems[0]?.subcategory ?? f.subcategory,
-    }));
-    setAttributeValues({});
+  const condLabel = (c: string) => {
+    const key = `condition_${c}` as keyof typeof t.ui;
+    return (t.ui[key] as string) ?? c.replace('_', ' ');
   };
 
-  const handleSelectItem = (item: { title: string; subcategory: string; item: string }) => {
-    setForm(f => ({
-      ...f,
-      title: item.title,
-      subcategory: item.subcategory,
-      item: item.item,
-    }));
-  };
-
-  useEffect(() => {
-    if (!user) return;
-    api.getSellerStats(user.token).then((s: any) => {
-      if (s?.tier && ['normal', 'gold', 'premium'].includes(s.tier)) {
-        setSellerTier(s.tier as SellerTier);
-      }
-      setTierLoaded(true);
-    }).catch(() => { setTierLoaded(true); });
-  }, [user]);
-
-  // Fetch applicable attributes when category_hierarchy_id changes
-  useEffect(() => {
-    let active = true;
-    if (!form.category_hierarchy_id) {
-      const timer = setTimeout(() => {
-        if (active) setApplicableAttributes(prev => (prev.length === 0 ? prev : []));
-      }, 0);
-      return () => { active = false; clearTimeout(timer); };
-    }
-    // Prioritize direct category hierarchy attributes, fallback to universal classification
-    api.getCategoryAttributes(form.category_hierarchy_id)
-      .then(catAttrs => {
-        if (active && Array.isArray(catAttrs) && catAttrs.length > 0) {
-          setApplicableAttributes(catAttrs);
-          return null;
-        }
-        return api.getEffectiveAttributes(form.category_hierarchy_id!);
-      })
-      .then(classAttrs => {
-        if (active && classAttrs && Array.isArray(classAttrs)) {
-          setApplicableAttributes(classAttrs.map(d => ({
-            attribute_id: d.attribute_id,
-            name_en: d.name_en,
-            slug: d.slug,
-            data_type: d.data_type,
-            validation_rules: d.validation_rules,
-            unit: d.unit,
-            is_required: d.is_required,
-            is_filterable: d.is_filterable,
-            display_order: d.display_order,
-          })));
-        }
-      })
-      .catch(() => {
-        if (active) setApplicableAttributes([]);
-      });
-    return () => { active = false; };
-  }, [form.category_hierarchy_id]);
-
-  const maxImages = MAX_IMAGES_PER_TIER[sellerTier] ?? 2;
-
-  const setAttrValue = (slug: string, value: any) => {
-    setAttributeValues(prev => ({ ...prev, [slug]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    setError('');
 
+    if (!form.title.trim()) {
+      setError('Product or listing subject name is required.');
+      return;
+    }
     if (isRental) {
       const rp = parseFloat(String(rentalForm.rental_price));
-      if (!rentalForm.rental_price || isNaN(rp) || rp <= 0) { setError('A valid rental price is required'); return; }
+      if (!rentalForm.rental_price || isNaN(rp) || rp <= 0) {
+        setError('A valid positive rental price is required');
+        return;
+      }
+      if (!rentalForm.rental_duration_value || parseInt(String(rentalForm.rental_duration_value), 10) <= 0) {
+        setError('Rental duration value is required');
+        return;
+      }
     } else if (isAnnouncement) {
-      if (!isFreeOrInquiry && form.price) {
+      if (!isFreeOrInquiry && form.price !== '') {
         const p = parseFloat(String(form.price));
-        if (isNaN(p) || p <= 0) { setError('Please enter a valid rate/salary or select Contact for Quote / Apply'); return; }
+        if (isNaN(p) || p < 0) {
+          setError('Compensation / fee must be 0 or greater, or select Contact / Free');
+          return;
+        }
       }
     } else {
       const p = parseFloat(String(form.price));
-      if (!form.price || isNaN(p) || p <= 0) { setError('A valid positive price is required'); return; }
+      if (!form.price || isNaN(p) || p <= 0) {
+        setError('A valid positive price is required for Sale listings');
+        return;
+      }
     }
-    if (form.description.trim().length < 30) {
+
+    if (descLength < 1) {
+      setError(locale === 'am' ? 'መግለጫ የግዴታ ነው' : 'Description is required.');
+      return;
+    }
+    if (descLength > maxDescLetters) {
       setError(
         locale === 'am'
-          ? 'የእቃው ዝርዝር መግለጫ ቢያንስ 30 ፊደላት መሆን አለበት (ለገዢዎችና ተከራዮች የተሟላ መረጃ ለመስጠት)'
-          : 'Description must be at least 30 characters long to ensure listing quality and buyer clarity.'
+          ? `መግለጫው ቢበዛ ${maxDescLetters} ፊደላት ብቻ መሆን አለበት (አሁን ${descLength})`
+          : `Description must be ${maxDescLetters} characters (letters) or fewer (currently ${descLength}).`
       );
       return;
     }
-    if (imageURLs.length < 2) { setError('Minimum 2 images are required'); return; }
-    if (imageURLs.length > maxImages) { setError(`Your tier allows max ${maxImages} images`); return; }
-    if (!form.category_id && !form.category_hierarchy_id) {
-      setError('Please select a valid marketplace category');
+
+    if (!isAnnouncement && imageURLs.length < 2) {
+      setError('Minimum 2 photos or cover images are required');
+      return;
+    }
+    if (imageURLs.length > maxImages) {
+      setError(`Your tier allows max ${maxImages} images`);
+      return;
+    }
+    if (!form.category_hierarchy_id && !form.category_id && !isAnnouncement) {
+      setError('Please confirm a category from classification or catalog search');
       return;
     }
     if (!location.region && !location.location_hierarchy_id) {
-      setError(locale === 'am' ? 'እባክዎ አካባቢዎን (ክልል/ከተማ) ይምረጡ - አካባቢ የግዴታ ነው' : 'Location is mandatory. Please select your Region/City.');
+      setError(locale === 'am' ? 'እባክዎ አካባቢዎን (ክልል/ከተማ) ይምረጡ' : 'Location is mandatory. Please select your Region/City.');
       return;
     }
 
-    setLoading(true); setError('');
+    // Validate safe URL format for any provided external links (especially open Announcement links)
+    for (const [label, urlVal] of [
+      ['Website URL', customURL],
+      ['LinkedIn URL', socialLinkedin],
+      ['Portfolio URL', socialPortfolio],
+      ['Application URL', socialApplicationUrl],
+    ] as const) {
+      if (urlVal.trim() && !isSafeHttpUrl(urlVal)) {
+        setError(`${label} must start with https:// or http:// and contain a valid web address.`);
+        return;
+      }
+    }
+
+    setLoading(true);
     try {
+      const hierarchyId = form.category_hierarchy_id ? Number(form.category_hierarchy_id) : undefined;
       const legacyIdNum = form.category_id ? Number(form.category_id) : undefined;
       const validLegacyId = legacyIdNum && legacyIdNum > 0 ? legacyIdNum : undefined;
 
@@ -430,20 +533,32 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
       if (socialTelegram.trim()) socialLinks.telegram = socialTelegram.trim();
       if (socialYoutube.trim()) socialLinks.youtube = socialYoutube.trim();
       if (socialTiktok.trim()) socialLinks.tiktok = socialTiktok.trim();
+      if (isAnnouncement) {
+        if (socialLinkedin.trim()) socialLinks.linkedin = socialLinkedin.trim();
+        if (socialPortfolio.trim()) socialLinks.portfolio = socialPortfolio.trim();
+        if (socialApplicationUrl.trim()) socialLinks.application_url = socialApplicationUrl.trim();
+      }
 
-      const isEligibleTier = sellerTier === 'gold' || sellerTier === 'premium';
+      const canIncludeExternalLinks = isAnnouncement || sellerTier === 'gold' || sellerTier === 'premium';
+      const resolvedSubcat = isAnnouncement
+        ? (announcementSubtype || classification?.announcement_subtype || form.subcategory || 'service_announcement')
+        : (form.subcategory || manualCategoryName || classification?.primary_category?.name_en || '');
 
-      const basePayload = {
-        title: form.title,
+      const basePayload: Record<string, any> = {
+        title: form.title.trim(),
         description: form.description,
         category_id: validLegacyId,
-        category_hierarchy_id: form.category_hierarchy_id ? Number(form.category_hierarchy_id) : (validLegacyId ?? undefined),
-        placement_id: form.category_hierarchy_id ? Number(form.category_hierarchy_id) : undefined,
-        subcategory: form.subcategory,
-        item: form.item,
-        condition: form.condition,
-        custom_url: isEligibleTier && customURL.trim() ? customURL.trim() : undefined,
-        social_links: isEligibleTier && Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
+        category_hierarchy_id: hierarchyId ?? validLegacyId,
+        concept_id: form.concept_id ?? hierarchyId,
+        placement_id: form.placement_id ?? hierarchyId,
+        canonical_entity_id: form.canonical_entity_id ?? classification?.canonical_entity?.id,
+        custom_model_name: form.custom_model_name.trim() || undefined,
+        attributes: Object.keys(attributeValues).length > 0 ? attributeValues : undefined,
+        subcategory: resolvedSubcat,
+        item: form.item || classification?.canonical_entity?.canonical_name_en || '',
+        condition: isAnnouncement ? 'good' : form.condition,
+        custom_url: canIncludeExternalLinks && customURL.trim() ? customURL.trim() : undefined,
+        social_links: canIncludeExternalLinks && Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
         image_urls: imageURLs,
         region: location.region,
         zone: location.zone,
@@ -455,121 +570,121 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
         longitude: location.longitude,
         location_hierarchy_id: location.location_hierarchy_id,
         listing_duration_days: listingDays,
-        listing_type: isRental ? 'rent' : 'sale',
+        listing_type: selectedType,
         publisher_role: publisherRole,
         brokerage_disclosure_agreed: brokerageDisclosureAgreed,
       };
 
       const todayStr = new Date().toISOString().split('T')[0];
       const rentalPriceNum = parseFloat(String(rentalForm.rental_price)) || 0;
-      const announcementPrice = isFreeOrInquiry || !form.price ? 1 : (parseFloat(String(form.price)) || 1);
-      const payload = isRental ? {
-        ...basePayload,
-        price: rentalPriceNum,
-        rental_price: rentalPriceNum,
-        rental_duration_value: rentalForm.min_duration ? parseInt(rentalForm.min_duration) : 1,
-        rental_duration_unit: 'month',
-        deposit_amount: rentalForm.deposit ? parseFloat(String(rentalForm.deposit)) : undefined,
-        available_from: rentalForm.available_from || todayStr,
-      } : {
-        ...basePayload,
-        price: isAnnouncement ? announcementPrice : parseFloat(String(form.price)),
-      };
+      const announcePriceNum = isFreeOrInquiry || !form.price ? 0 : (parseFloat(String(form.price)) || 0);
+
+      const payload = isRental
+        ? {
+            ...basePayload,
+            price: rentalPriceNum,
+            rental_price: rentalPriceNum,
+            rental_duration_value: rentalForm.rental_duration_value ? parseInt(String(rentalForm.rental_duration_value), 10) : 1,
+            rental_duration_unit: rentalForm.rental_duration_unit || 'month',
+            deposit_amount: rentalForm.deposit ? parseFloat(String(rentalForm.deposit)) : undefined,
+            available_from: rentalForm.available_from || todayStr,
+          }
+        : {
+            ...basePayload,
+            price: isAnnouncement ? announcePriceNum : parseFloat(String(form.price)),
+          };
 
       let productId: number;
       if (product) {
         await api.updateSellerProduct(product.id, payload, user.token);
         productId = product.id;
-
-        // Save dynamic attributes if any were filled
-        if (form.category_hierarchy_id && Object.keys(attributeValues).length > 0) {
-          const attrPayload = applicableAttributes
-            .filter(attr => attributeValues[attr.slug] !== undefined && attributeValues[attr.slug] !== '')
-            .map(attr => {
-              const val = attributeValues[attr.slug];
-              const base: any = { attribute_id: attr.attribute_id };
-              if (attr.data_type === 'number' || attr.data_type === 'range') base.value_number = parseFloat(val);
-              else if (attr.data_type === 'boolean') base.value_boolean = val === true || val === 'true';
-              else base.value_text = String(val);
-              return base;
-            });
-          if (attrPayload.length > 0 && form.category_hierarchy_id) {
-            try {
-              await api.saveProductAttributes(
-                productId,
-                { category_id: form.category_hierarchy_id, attributes: attrPayload },
-                user.token
-              );
-            } catch { /* non-critical, don't fail the whole submission */ }
-          }
-        }
-
-        onSuccess();
       } else {
         const created = await api.createSellerProduct(payload, user.token);
         productId = created.id;
+      }
 
-        // Save dynamic attributes if any were filled
-        if (form.category_hierarchy_id && Object.keys(attributeValues).length > 0) {
-          const attrPayload = applicableAttributes
-            .filter(attr => attributeValues[attr.slug] !== undefined && attributeValues[attr.slug] !== '')
-            .map(attr => {
-              const val = attributeValues[attr.slug];
-              const base: any = { attribute_id: attr.attribute_id };
-              if (attr.data_type === 'number' || attr.data_type === 'range') base.value_number = parseFloat(val);
-              else if (attr.data_type === 'boolean') base.value_boolean = val === true || val === 'true';
-              else base.value_text = String(val);
-              return base;
-            });
-          if (attrPayload.length > 0 && form.category_hierarchy_id) {
-            try {
-              await api.saveProductAttributes(
-                productId,
-                { category_id: form.category_hierarchy_id, attributes: attrPayload },
-                user.token
-              );
-            } catch { /* non-critical, don't fail the whole submission */ }
-          }
-        }
-
-        const fee = Number(created?.total_fee_amount) || 0;
-        if (fee > 0) {
-          router.push(`/seller/pay?product_id=${productId}&fee=${fee}&title=${encodeURIComponent(basePayload.title)}`);
-        } else {
-          onSuccess();
+      if (hierarchyId && Object.keys(attributeValues).length > 0 && applicableAttributes.length > 0) {
+        const attrPayload = applicableAttributes
+          .filter(attr => attributeValues[attr.slug] !== undefined && attributeValues[attr.slug] !== '')
+          .map(attr => {
+            const val = attributeValues[attr.slug];
+            const base: any = { attribute_id: attr.attribute_id };
+            if (attr.data_type === 'number' || attr.data_type === 'range') base.value_number = parseFloat(val);
+            else if (attr.data_type === 'boolean') base.value_boolean = val === true || val === 'true';
+            else base.value_text = String(val);
+            return base;
+          });
+        if (attrPayload.length > 0) {
+          try {
+            await api.saveProductAttributes(productId, { category_id: hierarchyId, attributes: attrPayload }, user.token);
+          } catch { /* non-blocking */ }
         }
       }
-    } catch (err: any) { setError(err.message); }
-    finally { setLoading(false); }
-  };
 
-  const condLabel = (c: string) => ({ new: t.ui.condition_new ?? 'New', used: t.ui.condition_used ?? 'Used' }[c] ?? c);
+      onSuccess();
+    } catch (err: any) {
+      if (err?.code === 'REUPLOAD_PAYMENT_REQUIRED' && user?.token) {
+        api.getSellerUploadEligibility(user.token).then(el => setUploadEligibility(el)).catch(() => {});
+      }
+      setError(err?.message ?? (t.ui as any)?.error ?? 'Failed to submit listing');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const renderAttributeInput = (attr: AttributeDefinition) => {
     const val = attributeValues[attr.slug] ?? '';
-    const baseClass = 'w-full border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-sm min-h-[44px] outline-none focus:ring-2 focus:ring-[#1769E0] focus:border-[#1769E0] bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100';
-    const labelText = attr.name_en + (attr.is_required ? ' *' : '') + (attr.unit ? ` (${attr.unit})` : '');
+    const localizedAttrName =
+      locale === 'am' && attr.name_am
+        ? attr.name_am
+        : locale === 'om' && attr.name_om
+        ? attr.name_om
+        : locale === 'ti' && attr.name_ti
+        ? attr.name_ti
+        : attr.name_en;
+    const labelText = (
+      <span className="flex items-center gap-1.5 flex-wrap">
+        <span>{localizedAttrName}</span>
+        {localizedAttrName !== attr.name_en && (
+          <span className="text-[10px] font-normal text-zinc-400">({attr.name_en})</span>
+        )}
+        {attr.unit && <span className="text-[10px] text-zinc-400 font-normal">({attr.unit})</span>}
+        {attr.is_required && <span className="text-red-500">*</span>}
+      </span>
+    );
+
+    const baseClass =
+      'w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1769E0] dark:focus:ring-[#38A5FF] transition-all';
 
     switch (attr.data_type) {
-      case 'select': {
-        const options = attr.validation_rules?.options ?? [];
+      case 'select':
+      case 'enum': {
+        const options = attr.validation_rules?.options ?? attr.validation_rules?.allowed_values ?? [];
         return (
-          <div key={attr.attribute_id} className="flex flex-col gap-1">
+          <div key={attr.attribute_id} className="flex flex-col gap-1 min-w-0">
             <label className={lbl}>{labelText}</label>
             <select className={baseClass} value={val} onChange={e => setAttrValue(attr.slug, e.target.value)}>
-              <option value="">— Select —</option>
-              {options.map((o: string) => <option key={o} value={o}>{o}</option>)}
+              <option value="">Select {localizedAttrName}...</option>
+              {Array.isArray(options) &&
+                options.map((opt: string) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
             </select>
           </div>
         );
       }
       case 'boolean':
         return (
-          <div key={attr.attribute_id} className="flex items-center gap-3 py-1">
+          <div key={attr.attribute_id} className="flex items-center gap-3 py-2 sm:col-span-2">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={val === true || val === 'true'}
+              <input
+                type="checkbox"
+                checked={val === true || val === 'true'}
                 onChange={e => setAttrValue(attr.slug, e.target.checked)}
-                className="rounded border-zinc-300 text-[#1769E0] focus:ring-[#1769E0]" />
+                className="w-4 h-4 rounded border-zinc-300 text-[#1769E0] focus:ring-[#1769E0]"
+              />
               <span className="text-sm text-zinc-700 dark:text-zinc-300">{labelText}</span>
             </label>
           </div>
@@ -579,569 +694,942 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
         const min = attr.validation_rules?.min;
         const max = attr.validation_rules?.max;
         return (
-          <div key={attr.attribute_id} className="flex flex-col gap-1">
+          <div key={attr.attribute_id} className="flex flex-col gap-1 min-w-0">
             <label className={lbl}>{labelText}</label>
-            <input type="number" className={baseClass} value={val}
+            <input
+              type="number"
+              className={baseClass}
+              value={val}
               onChange={e => setAttrValue(attr.slug, e.target.value)}
-              min={min} max={max} placeholder={`${min !== undefined ? `Min: ${min}` : ''}${max !== undefined ? ` Max: ${max}` : ''}`} />
+              min={min}
+              max={max}
+              placeholder={attr.unit ? `e.g. ${attr.unit}` : attr.name_en}
+            />
           </div>
         );
       }
       default:
         return (
-          <div key={attr.attribute_id} className="flex flex-col gap-1">
+          <div key={attr.attribute_id} className="flex flex-col gap-1 min-w-0">
             <label className={lbl}>{labelText}</label>
-            <input type="text" className={baseClass} value={val}
+            <input
+              type="text"
+              className={baseClass}
+              value={val}
               onChange={e => setAttrValue(attr.slug, e.target.value)}
-              placeholder={attr.name_en} />
+              placeholder={`Enter ${attr.name_en.toLowerCase()}...`}
+            />
           </div>
         );
     }
   };
 
+  const activeCategoryLabel =
+    manualCategoryName ||
+    classification?.suggested_subtype?.name ||
+    classification?.primary_category?.name_en ||
+    (form.category_hierarchy_id ? `Category #${form.category_hierarchy_id}` : '');
+
+  const breadcrumbsToRender =
+    manualBreadcrumbs.length > 0 ? manualBreadcrumbs : classification?.primary_category?.breadcrumbs ?? [];
+
+  const titleExamples =
+    selectedType === 'rent'
+      ? 'e.g., 2 Bedroom Apartment Bole, Toyota Vitz, Hilti Power Drill, Generator'
+      : selectedType === 'announce'
+      ? 'e.g., Senior React & Go Engineer, Licensed Plumber, Supply Tender Notice'
+      : 'e.g., Samsung Galaxy S25, Gaming PC RTX 4060, ስልክ, Bilbila, Toyota Corolla, Sofa';
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      {/* Business Posting Mode Toggle */}
-      <div className="space-y-1.5">
-        <label className={lbl}>Business Posting Mode</label>
-        <div className="grid grid-cols-3 bg-zinc-100 dark:bg-zinc-800 p-1.5 rounded-2xl mb-1 border border-zinc-200 dark:border-zinc-700 gap-1.5">
-          <button type="button" onClick={() => setSelectedType('sale')}
-            className={`py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wider transition-all tap-bounce active:scale-95 flex items-center justify-center gap-1.5 ${selectedType === 'sale' ? 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/20' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}>
-            🛍️ {(t.ui as any).mode_sale ?? 'For Sale'}
-          </button>
-          <button type="button" onClick={() => setSelectedType('rent')}
-            className={`py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wider transition-all tap-bounce active:scale-95 flex items-center justify-center gap-1.5 ${selectedType === 'rent' ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}>
-            🏠 {(t.ui as any).mode_rent ?? 'For Rent'}
-          </button>
-          <button type="button" onClick={() => setSelectedType('announcement')}
-            className={`py-2.5 px-3 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-wider transition-all tap-bounce active:scale-95 flex items-center justify-center gap-1.5 ${selectedType === 'announcement' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}>
-            📢 Announce / Info
-          </button>
-        </div>
-      </div>
-
-      {/* ── STEP 1: CHOOSE PRODUCT CATEGORY & REGISTERED NAME ── */}
-      <div className="space-y-3.5 p-4 bg-gradient-to-br from-blue-50/60 via-white to-slate-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 border border-blue-200/80 dark:border-zinc-800 rounded-3xl shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-full bg-[#1769E0] text-white text-xs font-black flex items-center justify-center shrink-0">1</span>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      {!product && uploadEligibility && uploadEligibility.payment_required && !uploadEligibility.can_upload && (
+        <div
+          data-testid="product-form-payment-lock"
+          className="rounded-2xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+              <Lock size={17} />
+            </div>
             <div>
-              <h3 className="text-sm font-black text-zinc-900 dark:text-white flex items-center gap-2">
-                <span>{locale === 'am' ? 'ደረጃ 1፦ የምርት አይነት እና ምድብ ይምረጡ' : 'Step 1: Choose Product Category & Type'}</span>
-                <span className="text-[10px] font-bold text-red-500 uppercase tracking-wider">{locale === 'am' ? '(ግዴታ)' : '(Required)'}</span>
-              </h3>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                {locale === 'am'
-                  ? 'በፍለጋ እና በማጣሪያ በቀላሉ እንዲገኝ ይፈልጉ ወይም ከተመዘገቡት ፈጣን ምድቦች አንዱን ይምረጡ'
-                  : 'Search what you are listing or tap a popular category for instant indexing & filters'}
+              <p className="text-xs font-black uppercase tracking-wider text-red-800 dark:text-red-300">
+                Payment Required Before Uploading Again ({uploadEligibility.tier} account)
+              </p>
+              <p className="text-xs text-red-700 dark:text-red-200/80 mt-0.5">
+                Your account has {uploadEligibility.deleted_listings_count} prior listing deletion(s). Deleting is allowed anytime, but re-uploading without paying ETB {uploadEligibility.upload_fee_etb.toLocaleString()} is blocked across Normal, Gold &amp; Premium accounts.
               </p>
             </div>
           </div>
-          {form.category_hierarchy_id && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 shrink-0">
-              <CheckCircle2 size={13} /> {locale === 'am' ? 'ምድብ ተመርጧል' : 'Category Selected'}
-            </span>
-          )}
+          <Link
+            href="/seller/pay?mode=reupload"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black whitespace-nowrap shrink-0 shadow-sm"
+          >
+            <CreditCard size={14} /> Pay ETB {uploadEligibility.upload_fee_etb.toLocaleString()} to Unlock
+          </Link>
         </div>
+      )}
 
-        {/* 🔍 Unified Search What You Are Listing Input */}
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1769E0]">
-            <Search size={16} />
-          </div>
-          <input
-            type="text"
-            value={categorySearch}
-            onChange={e => {
-              const val = e.target.value;
-              setCategorySearch(val);
-              if (val.trim()) {
-                const lower = val.toLowerCase().trim();
-                const match = CANONICAL_PRESETS.find(p =>
-                  p.slug.includes(lower) ||
-                  p.nameEn.toLowerCase().includes(lower) ||
-                  p.nameAm.includes(lower) ||
-                  p.keywords.some(k => k.toLowerCase().includes(lower) || lower.includes(k.toLowerCase()))
-                );
-                if (match && match.id !== form.category_hierarchy_id) {
-                  handleSelectPreset(match);
-                }
-              }
-            }}
-            placeholder={
-              locale === 'am'
-                ? 'ምን ሊሸጡ ወይም ሊያከራዩ ነው? (ለምሳሌ፦ ስልክ፣ ላፕቶፕ፣ መኪና፣ ቀሚስ፣ መጽሐፍ፣ ሶፋ፣ ቤት...)'
-                : 'Search what you are listing (e.g. Phone, Laptop, Car, Dress, Book, Sofa, Apartment, Shoes...)'
-            }
-            className="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-zinc-800 border-2 border-blue-300 dark:border-blue-900/60 focus:border-[#1769E0] focus:ring-2 focus:ring-[#1769E0]/20 rounded-2xl text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 outline-none transition-all placeholder:text-zinc-400 shadow-xs"
-          />
-          {categorySearch && (
-            <button
-              type="button"
-              onClick={() => setCategorySearch('')}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-            >
-              <X size={14} />
-            </button>
-          )}
+      {!product && uploadEligibility && uploadEligibility.paid_upload_credits > 0 && (
+        <div className="rounded-xl border border-emerald-300 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/30 px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <CheckCircle2 size={15} />
+          <span>Paid Upload Pass Active ({uploadEligibility.paid_upload_credits} credit ready to publish)</span>
         </div>
+      )}
 
-        {/* ⚡ Instant Device / Model Quick-Match (Direct Taxonomy Insertion) */}
-        {categorySearch.trim().length >= 2 && (
-          <div className="p-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-900/60 rounded-2xl space-y-2">
-            <span className="text-[11px] font-black text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
-              <Sparkles size={13} className="text-[#1769E0]" />
-              <span>{locale === 'am' ? 'የተገኙ እቃዎች እና ሞዴሎች (ጠቅ በማድረግ ርዕስና ምድብ ወዲያው ይሙሉት)፦' : 'Matching Catalog Items & Devices (Tap to auto-select):'}</span>
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {CANONICAL_PRESETS.flatMap(p => p.registeredItems.map(item => ({ ...item, preset: p })))
-                .filter(item =>
-                  item.title.toLowerCase().includes(categorySearch.toLowerCase()) ||
-                  item.item.toLowerCase().includes(categorySearch.toLowerCase()) ||
-                  item.subcategory.toLowerCase().includes(categorySearch.toLowerCase())
-                )
-                .slice(0, 10)
-                .map((matchItem, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      handleSelectPreset(matchItem.preset);
-                      handleSelectItem(matchItem);
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-zinc-800 border border-blue-300 dark:border-blue-700 hover:bg-[#1769E0] hover:text-white transition-all text-zinc-800 dark:text-zinc-200 shadow-xs cursor-pointer flex items-center gap-1.5"
-                  >
-                    <span>{matchItem.preset.icon}</span>
-                    <span>{matchItem.title}</span>
-                  </button>
-                ))}
-            </div>
-          </div>
-        )}
-
-        {/* Category Preset 1-Click Buttons */}
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
-            {locale === 'am' ? 'ወይም ፈጣን ዋና ምድብ ይምረጡ፦' : 'Or choose popular marketplace category:'}
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {CANONICAL_PRESETS.map((preset) => {
-              const isSelected = form.category_hierarchy_id === preset.id || selectedPresetSlug === preset.slug;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => {
-                    handleSelectPreset(preset);
-                    if (categorySearch) setCategorySearch('');
-                  }}
-                  className={`p-2.5 rounded-2xl border text-left transition-all tap-bounce cursor-pointer flex items-center gap-2.5 min-h-[58px] ${
-                    isSelected
-                      ? preset.activeBorder
-                      : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/60 hover:border-zinc-300 dark:hover:border-zinc-700'
-                  }`}
-                >
-                  <span className="text-xl sm:text-2xl shrink-0">{preset.icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-black text-zinc-900 dark:text-white leading-tight truncate">
-                      {locale === 'am' ? preset.nameAm : preset.nameEn}
-                    </p>
-                    <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium truncate">
-                      {locale === 'am' ? preset.nameEn : preset.nameAm}
-                    </p>
-                  </div>
-                  {isSelected && <span className="w-2 h-2 rounded-full bg-[#1769E0] shrink-0" />}
-                </button>
-              );
-            })}
-          </div>
+      {/* ── STEP 1: PUBLISHING ACTIVITY (SELL / RENT / ANNOUNCE) ── */}
+      <section className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#1769E0] text-white text-xs font-black flex items-center justify-center shrink-0">1</span>
+          <label className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+            Choose Publishing Activity
+          </label>
         </div>
-
-        {/* Registered Catalog Items Chips (1-Click to Insert Name) */}
-        {activePreset && (
-          <div className="mt-2 pt-3 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Tag size={13} className="text-[#1769E0]" />
-                <span>
-                  {locale === 'am'
-                    ? `የተመዘገቡ የ${activePreset.nameAm} ስሞች (ጠቅ በማድረግ ርዕስ ይሙሉት):`
-                    : `Registered ${activePreset.nameEn} Catalog Names (Click to insert):`}
-                </span>
-              </p>
-              <span className="text-[10px] font-semibold text-zinc-400">
-                {activePreset.registeredItems.length} {locale === 'am' ? 'እቃዎች' : 'items'}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 bg-zinc-50/50 dark:bg-zinc-900/50 rounded-2xl border border-zinc-200/60 dark:border-zinc-800/60">
-              {activePreset.registeredItems
-                .filter(item => !categorySearch || item.title.toLowerCase().includes(categorySearch.toLowerCase()) || item.subcategory.toLowerCase().includes(categorySearch.toLowerCase()))
-                .map((item, idx) => {
-                  const isItemActive = form.title.startsWith(item.title) || form.item === item.item;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSelectItem(item)}
-                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all tap-bounce cursor-pointer flex items-center gap-1.5 border ${
-                        isItemActive
-                          ? 'bg-[#1769E0] text-white border-[#1769E0] shadow-sm shadow-[#1769E0]/20'
-                          : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:border-blue-300'
-                      }`}
-                    >
-                      {isItemActive && <Check size={11} />}
-                      <span>{item.title}</span>
-                    </button>
-                  );
-                })}
-            </div>
-          </div>
-        )}
-
-        {/* Toggle for Advanced / All 80+ Categories */}
-        <div className="pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700">
           <button
             type="button"
-            onClick={() => setShowAdvancedTree(prev => !prev)}
-            className="text-xs font-semibold text-[#1769E0] dark:text-[#38A5FF] hover:underline flex items-center gap-1 cursor-pointer"
+            onClick={() => setSelectedType('sale')}
+            className={`py-2.5 px-3 min-h-[46px] rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedType === 'sale'
+                ? 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/20'
+                : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/60 dark:hover:bg-zinc-700/50'
+            }`}
           >
-            <span>
-              {showAdvancedTree
-                ? (locale === 'am' ? '▲ ሙሉውን የምድብ ዛፍ ደብቅ' : '▲ Hide complete category tree')
-                : (locale === 'am' ? '▼ ሌላ እቃ ነው? ሙሉውን የምድብ ዝርዝር (80+ ምድቦች) ይፈልጉ' : '▼ Not in quick list? Search all 80+ category branches')}
-            </span>
+            <span>🛍️</span>
+            <span>{(t.ui as any).mode_sale ?? 'Sell Product'}</span>
           </button>
-          {showAdvancedTree && (
-            <div className="mt-2.5 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-200 dark:border-zinc-700">
-              <label className={lbl}>{t.ui.selectCategory}</label>
-              <CategoryTreeSelector
-                value={form.category_hierarchy_id ?? (form.category_id ? Number(form.category_id) : undefined)}
-                language={locale}
-                onChange={(id, node: CategoryNode) => {
-                  setForm(f => ({
-                    ...f,
-                    category_hierarchy_id: id,
-                    category_id: id ? String(id) : '',
-                    subcategory: node?.name_en || f.subcategory,
-                  }));
-                  setAttributeValues({});
-                }}
-                placeholder={t.ui.selectCategoryOption || 'Select a category branch...'}
-              />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => setSelectedType('rent')}
+            className={`py-2.5 px-3 min-h-[46px] rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedType === 'rent'
+                ? 'bg-teal-600 text-white shadow-md shadow-teal-600/20'
+                : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/60 dark:hover:bg-zinc-700/50'
+            }`}
+          >
+            <span>🏠</span>
+            <span>{(t.ui as any).mode_rent ?? 'Rent Asset'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedType('announce')}
+            className={`py-2.5 px-3 min-h-[46px] rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              selectedType === 'announce'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/60 dark:hover:bg-zinc-700/50'
+            }`}
+          >
+            <span>📢</span>
+            <span>Announce / Opportunity</span>
+          </button>
         </div>
-      </div>
+      </section>
 
-      {/* ── STEP 2: PRODUCT TITLE & PRICING ── */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className={lbl}>
-            <span className="w-4 h-4 rounded-full bg-zinc-700 text-white text-[10px] font-black inline-flex items-center justify-center mr-1.5">2</span>
-            {t.ui.title} <span className="text-red-500">*</span>
-          </label>
-          {form.category_hierarchy_id ? (
-            <span className="text-[11px] font-bold text-[#1769E0] dark:text-[#38A5FF] flex items-center gap-1">
-              <CheckCircle2 size={12} /> Linked to {activePreset ? (locale === 'am' ? activePreset.nameAm : activePreset.nameEn) : 'Category'}
-            </span>
-          ) : (
-            <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-              ⚠️ Select category above first
-            </span>
-          )}
+      {/* ── STEP 2: PRODUCT / SUBJECT NAME FIRST + LIVE CLASSIFIER ── */}
+      <section className="space-y-3 p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-slate-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 border border-blue-200/80 dark:border-zinc-800 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-6 h-6 rounded-full bg-[#1769E0] text-white text-xs font-black flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h2 className="text-sm font-black text-zinc-900 dark:text-white">
+                {isAnnouncement ? 'What would you like to announce?' : 'Enter Product, Asset, or Subject Name'}
+              </h2>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                {isAnnouncement
+                  ? 'Write naturally (e.g., "We need a plumber", "Electrician available for work", "We are hiring accountants"). HUNTIQ detects intent & loads only relevant filters.'
+                  : 'Write in English, አማርኛ, Afaan Oromo, or ትግርኛ — we classify it automatically without altering your title.'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowCatalogModal(true)}
+            className="text-xs font-bold text-[#1769E0] dark:text-[#38A5FF] bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <BookOpen size={13} />
+            <span>Browse All 20,500+ Catalog (A–Z)</span>
+          </button>
         </div>
+
         <Input
           required
-          placeholder={isAnnouncement ? 'Announcement / Vacancy / Service Title' : isRental ? 'Property or Item title (e.g. 2 Bedroom Condominium)' : (t.ui.product_title || 'Product title (e.g. Apple iPhone 15 Pro Max 256GB, Toyota Vitz)')}
+          label={isAnnouncement ? 'What would you like to announce? (Job, Service, Availability, Opportunity, Event)' : isRental ? 'Rentable Property or Asset Name' : t.ui.product_title}
+          placeholder={titleExamples}
           value={form.title}
-          onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+          onChange={e => {
+            setManualCategoryLocked(false);
+            setManualSubtypeLocked(false);
+            setDrillStack([]);
+            setForm(f => ({ ...f, title: e.target.value }));
+          }}
         />
-        
-        {/* Real-time Auto-Slug & Discovery Indicator */}
-        <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
-          <span className="flex items-center gap-1 truncate font-mono text-[10px] text-zinc-600 dark:text-zinc-400">
-            <LinkIcon size={11} className="text-[#1769E0] shrink-0" />
-            <span className="text-zinc-400">huntiq.et/products/</span>
-            <span className="font-bold text-zinc-800 dark:text-zinc-200 truncate">
-              {form.title
-                ? form.title.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '') || 'listing'
-                : 'your-product-slug'}
-            </span>
-          </span>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold shrink-0 ml-2">
-            ✓ Auto-Indexed
-          </span>
-        </div>
-      </div>
 
-      {isAnnouncement ? (
-        <div className="space-y-3 p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 rounded-2xl">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">
-              📢 Informational / Vacancy / Service Post
-            </span>
-            <label className="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer">
+        {/* Step 3 Inline Intelligence Panel */}
+        {(classifying || classification || form.category_hierarchy_id) && (
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-zinc-200">
+                <Cpu size={14} className="text-[#1769E0]" />
+                <span>Intelligent Classification</span>
+                {classifying && <span className="text-[11px] font-medium text-[#1769E0] animate-pulse">Analyzing...</span>}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                {classification?.detected_language && (
+                  <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 uppercase">
+                    Lang: {classification.detected_language}
+                  </span>
+                )}
+                {classification?.confidence_tier && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full uppercase ${
+                      classification.confidence_tier === 'HIGH'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        : classification.confidence_tier === 'MEDIUM'
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                        : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                    }`}
+                  >
+                    {classification.confidence_tier} Match
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Typo suggestion (never mutates title silently) */}
+            {classification?.suggested_correction && (
+              <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-200">
+                <div className="flex items-center gap-1.5">
+                  <Info size={14} className="shrink-0" />
+                  <span>
+                    Possible typo detected — classified as <strong>{classification.suggested_correction}</strong> while keeping your exact title.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setForm(f => ({ ...f, title: classification.suggested_correction! }))}
+                  className="text-[11px] font-bold px-2 py-1 rounded-lg bg-amber-200/70 dark:bg-amber-800/60 hover:bg-amber-300/70 cursor-pointer"
+                >
+                  Use &ldquo;{classification.suggested_correction}&rdquo;
+                </button>
+              </div>
+            )}
+
+            {/* Resolved Breadcrumb + Entity + Brand/Model */}
+            {breadcrumbsToRender.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                {breadcrumbsToRender.map((b, i) => (
+                  <span key={b.id} className="flex items-center gap-1">
+                    {i > 0 && <ChevronRight size={12} className="text-zinc-400" />}
+                    <button
+                      type="button"
+                      onClick={() => applyCategorySelection(b.id, b.name, breadcrumbsToRender.slice(0, i + 1))}
+                      className="hover:text-[#1769E0] hover:underline cursor-pointer"
+                    >
+                      {b.name}
+                    </button>
+                  </span>
+                ))}
+                {activeCategoryLabel &&
+                  !breadcrumbsToRender.some(b => b.id === form.category_hierarchy_id) && (
+                    <>
+                      <ChevronRight size={12} className="text-zinc-400" />
+                      <span className="text-[#1769E0] font-bold">{activeCategoryLabel}</span>
+                    </>
+                  )}
+              </div>
+            )}
+
+            {(classification?.canonical_entity || classification?.detected_brand || classification?.detected_model) && (
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                {classification.canonical_entity && (
+                  <span className="px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200 border border-blue-200/70 dark:border-blue-800/50 font-semibold flex items-center gap-1">
+                    <Tag size={11} /> Concept: {classification.canonical_entity.canonical_name_en}
+                    {classification.canonical_entity.canonical_name_am ? ` (${classification.canonical_entity.canonical_name_am})` : ''}
+                  </span>
+                )}
+                {classification.detected_brand && (
+                  <span className="px-2.5 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-200 border border-purple-200/70 dark:border-purple-800/50 font-semibold">
+                    Brand: {classification.detected_brand}
+                  </span>
+                )}
+                {classification.detected_model && (
+                  <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200/70 dark:border-emerald-800/50 font-semibold">
+                    Model: {classification.detected_model}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Cross-category discovery hint — shown when canonical entity has discovery_paths */}
+            {classification?.canonical_entity && (classification?.discovery_paths?.length ?? 0) > 0 && (
+              <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/50 text-[11px] text-teal-800 dark:text-teal-200">
+                <Layers size={13} className="shrink-0 mt-0.5 text-teal-500" />
+                <span>
+                  <span className="font-black">Auto-listed in multiple categories: </span>
+                  your listing will appear in{' '}
+                  <span className="font-semibold">
+                    {classification.discovery_paths!.slice(0, 4).map((p: any, i: number) => (
+                      <span key={i}>
+                        {i > 0 && ', '}
+                        {p.path_label || p.target_category_name || p.relationship_type?.replace(/_/g, ' ')}
+                      </span>
+                    ))}
+                    {(classification.discovery_paths!.length > 4) && ` +${classification.discovery_paths!.length - 4} more`}
+                  </span>
+                  {' '}automatically — no extra steps needed.
+                </span>
+              </div>
+            )}
+
+            {/* Intelligent Announcement Subtype Recommendation & Switcher */}
+            {isAnnouncement && (classification?.announcement_subtype || ANNOUNCEMENT_KINDS.length > 0) && (
+              <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black text-indigo-800 dark:text-indigo-200">
+                    Detected Subtype: {classification?.announcement_subtype_label || (announcementSubtype ? announcementSubtype.replace(/_/g, ' ') : 'Select announcement type')}
+                  </span>
+                  {manualSubtypeLocked && (
+                    <button
+                      type="button"
+                      onClick={() => setManualSubtypeLocked(false)}
+                      className="text-[11px] font-bold text-indigo-600 dark:text-indigo-300 hover:underline cursor-pointer"
+                    >
+                      Auto-detect again
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(classification?.recommended_subtypes && classification.recommended_subtypes.length > 0
+                    ? classification.recommended_subtypes.map(s => ({ value: s.code, label: s.label_en }))
+                    : ANNOUNCEMENT_KINDS.map(k => ({ value: k.value, label: k.label }))
+                  ).map(opt => {
+                    const activeSubCode = announcementSubtype || classification?.announcement_subtype;
+                    const isSelected = activeSubCode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setManualSubtypeLocked(true);
+                          setAnnouncementSubtype(opt.value);
+                          setForm(f => ({ ...f, subcategory: opt.value }));
+                        }}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                            : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-indigo-400'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Ambiguity Disambiguator */}
+            {classification?.is_ambiguous && (classification.candidates?.length ?? 0) > 0 && (
+              <div className="p-3 rounded-xl bg-orange-50/80 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800/50 space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-orange-800 dark:text-orange-200">
+                  <AlertTriangle size={14} />
+                  <span>{classification.clarification_prompt || 'Multiple possible meanings found — pick the right category:'}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {classification.primary_category && (
+                    <button
+                      type="button"
+                      onClick={() => applyCategorySelection(classification.primary_category!.id, classification.primary_category!.name_en, classification.primary_category!.breadcrumbs)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        form.category_hierarchy_id === classification.primary_category.id
+                          ? 'bg-[#1769E0] text-white border-[#1769E0]'
+                          : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+                      }`}
+                    >
+                      {classification.primary_category.name_en}
+                    </button>
+                  )}
+                  {classification.candidates?.slice(0, 6).map(cand => (
+                    <button
+                      key={cand.id}
+                      type="button"
+                      onClick={() => applyCategorySelection(cand.id, cand.name_en || cand.name, cand.breadcrumbs)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                        form.category_hierarchy_id === cand.id
+                          ? 'bg-[#1769E0] text-white border-[#1769E0]'
+                          : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#1769E0]'
+                      }`}
+                    >
+                      {cand.hierarchy || cand.name_en || cand.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ── Smart Drill-Down Wizard ──────────────────────────────────────
+                Shows chips for the current drill level. If the user is drilling
+                (activeDrillChips set), those chips replace the initial subtypes.
+                Each chip tap calls applyCategorySelection which either:
+                  - pushes another chip layer if the category has children
+                  - locks the category if it is a leaf
+                A "← Back" button steps up one level.
+            ─────────────────────────────────────────────────────────────────── */}
+            {!isAnnouncement && (activeDrillChips || (classification?.subtypes?.length ?? 0) > 0) && (
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    {activeDrillChips
+                      ? `Select from: ${drillStack[drillStack.length - 1]?.name ?? 'subcategory'}`
+                      : 'Select Specific Type'}
+                  </p>
+                  {drillStack.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={drillBack}
+                      className="text-[11px] font-bold text-[#1769E0] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      ← Back
+                    </button>
+                  )}
+                </div>
+
+                {drillLoading ? (
+                  <div className="text-[11px] text-zinc-400 animate-pulse px-1">Loading subcategories…</div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(activeDrillChips ?? classification!.subtypes!).map((sub: any) => {
+                      const subId = sub.id;
+                      const subName = sub.name || sub.name_en || '';
+                      const isSelected = form.category_hierarchy_id === subId;
+                      const isLeaf = sub.is_leaf ?? false;
+                      return (
+                        <button
+                          key={subId}
+                          type="button"
+                          onClick={() => applyCategorySelection(subId, subName)}
+                          className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 transition-all cursor-pointer ${
+                            isSelected && manualCategoryLocked
+                              ? 'bg-[#1769E0] text-white border-[#1769E0] shadow-xs'
+                              : 'bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#1769E0]'
+                          }`}
+                        >
+                          {isSelected && manualCategoryLocked && <Check size={12} />}
+                          <span>{subName}</span>
+                          {/* Show arrow if non-leaf, checkmark if leaf and selected */}
+                          {!isLeaf && <span className="text-zinc-400 text-[10px]">›</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Leaf locked confirmation */}
+                {manualCategoryLocked && (
+                  <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold pt-0.5">
+                    <Check size={12} />
+                    <span>Category confirmed: <strong>{activeCategoryLabel}</strong></span>
+                    <button
+                      type="button"
+                      onClick={() => { setManualCategoryLocked(false); setDrillStack([]); }}
+                      className="ml-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 font-normal underline cursor-pointer"
+                    >
+                      Change
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Manual Tree Override */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+              <span className="text-[11px] text-zinc-500">
+                Selected Category: <strong className="text-zinc-800 dark:text-zinc-200">{activeCategoryLabel || 'None yet'}</strong>
+              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowCatalogModal(true)}
+                  className="text-[11px] font-semibold text-[#1769E0] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Search size={11} /> Search 20k Catalog
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedTree(v => !v)}
+                  className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Layers size={11} /> {showAdvancedTree ? 'Hide Tree' : 'Hierarchy Tree'}
+                </button>
+              </div>
+            </div>
+
+            {showAdvancedTree && (
+              <div className="pt-2">
+                <CategoryTreeSelector
+                  value={form.category_hierarchy_id ?? undefined}
+                  language={locale}
+                  onChange={(id, node: CategoryNode) => {
+                    if (id) applyCategorySelection(id, node?.name_en || '');
+                  }}
+                  placeholder="Navigate hierarchy..."
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* ── STEP 4: DYNAMIC CATEGORY ATTRIBUTES ── */}
+      {applicableAttributes.length > 0 && (
+        <section className="p-4 sm:p-5 rounded-3xl border border-zinc-200 dark:border-zinc-700/80 bg-zinc-50/70 dark:bg-zinc-900/60 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-[#1769E0] text-white text-xs font-black flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h3 className="text-sm font-black text-zinc-900 dark:text-white">
+                  Category Specifications
+                </h3>
+                <p className="text-[11px] text-zinc-500">
+                  Tailored specifications for {activeCategoryLabel || 'your listing'} ({applicableAttributes.length} fields)
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Optional Custom Model Name refinement */}
+          <Input
+            label="Specific Model / Edition (Optional)"
+            placeholder="e.g., Galaxy S25 Ultra, Toyota Vitz 2018, RTX 4060 Build"
+            value={form.custom_model_name}
+            onChange={e => setForm(f => ({ ...f, custom_model_name: e.target.value }))}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[...applicableAttributes]
+              .sort((a, b) => a.display_order - b.display_order)
+              .map(attr => renderAttributeInput(attr))}
+          </div>
+        </section>
+      )}
+
+      {/* ── STEP 5: ACTIVITY PRICING, CONDITION, DESCRIPTION & LOCATION ── */}
+      <section className="space-y-4 p-4 sm:p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+        <div className="flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#1769E0] text-white text-xs font-black flex items-center justify-center shrink-0">
+            {applicableAttributes.length > 0 ? '4' : '3'}
+          </span>
+          <h3 className="text-sm font-black text-zinc-900 dark:text-white">
+            {isAnnouncement ? 'Announcement Details & Terms' : isRental ? 'Rental Rate, Period & Terms' : 'Price, Condition & Description'}
+          </h3>
+        </div>
+
+        {isAnnouncement ? (
+          <div className="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-800/50 space-y-3">
+            <Select
+              label="Announcement / Opportunity Subtype"
+              value={announcementSubtype || form.subcategory || 'service_announcement'}
+              onChange={e => {
+                setManualSubtypeLocked(true);
+                setAnnouncementSubtype(e.target.value);
+                setForm(f => ({ ...f, subcategory: e.target.value }));
+              }}
+            >
+              {ANNOUNCEMENT_KINDS.map(k => (
+                <option key={k.value} value={k.value}>{k.label}</option>
+              ))}
+            </Select>
+            <label className="flex items-center gap-2 text-xs font-bold text-zinc-700 dark:text-zinc-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isFreeOrInquiry}
                 onChange={e => setIsFreeOrInquiry(e.target.checked)}
-                className="w-4 h-4 rounded text-[#1769E0] focus:ring-[#1769E0]"
+                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-600"
               />
-              <span>Contact for Quote / Apply</span>
+              <span>Contact to Discuss / Negotiable Salary / Public Info (No fixed price)</span>
             </label>
+            {!isFreeOrInquiry && (
+              <Input
+                type="number"
+                label="Salary / Budget / Rate (ETB) (Optional)"
+                placeholder="e.g. 25000"
+                value={form.price}
+                onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
+                min={0}
+              />
+            )}
           </div>
-          {!isFreeOrInquiry ? (
+        ) : isRental ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              required
+              type="number"
+              label={`Rental Rate (ETB)`}
+              placeholder="e.g., 15000"
+              value={rentalForm.rental_price}
+              onChange={e => setRentalForm(f => ({ ...f, rental_price: e.target.value }))}
+              min={1}
+            />
+            <Select
+              label="Billing / Rental Period Unit"
+              value={rentalForm.rental_duration_unit}
+              onChange={e => setRentalForm(f => ({ ...f, rental_duration_unit: e.target.value as any }))}
+            >
+              {RENTAL_UNITS.map(u => (
+                <option key={u.value} value={u.value}>{u.label}</option>
+              ))}
+            </Select>
+            <Input
+              required
+              type="number"
+              label={`Minimum Rental Duration (${rentalForm.rental_duration_unit}s)`}
+              placeholder="e.g., 1"
+              value={rentalForm.rental_duration_value}
+              onChange={e => setRentalForm(f => ({ ...f, rental_duration_value: e.target.value }))}
+              min={1}
+            />
             <Input
               type="number"
-              label="Salary / Budget / Rate (ETB) (Optional)"
-              placeholder="e.g. 20000 (or check 'Contact for Quote / Apply' above)"
+              label="Security Deposit (ETB) (Optional)"
+              placeholder="e.g., 5000"
+              value={rentalForm.deposit}
+              onChange={e => setRentalForm(f => ({ ...f, deposit: e.target.value }))}
+              min={0}
+            />
+            <div className="sm:col-span-2">
+              <Input
+                type="date"
+                label="Available From"
+                value={rentalForm.available_from}
+                onChange={e => setRentalForm(f => ({ ...f, available_from: e.target.value }))}
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              required
+              type="number"
+              label={`${t.ui.price} (ETB)`}
+              placeholder="Price in ETB"
               value={form.price}
               onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
               min={1}
             />
-          ) : (
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              Listing will be published as <strong>Contact / Free Quote / Apply</strong> without a mandatory purchase price.
-            </p>
-          )}
-        </div>
-      ) : isRental ? (
-        <>
-          <Input required type="number" label="Monthly Rent (ETB)" placeholder="Rental price per month"
-            value={rentalForm.rental_price} onChange={e => setRentalForm(f => ({ ...f, rental_price: e.target.value }))} min={1} />
-          <div className="grid grid-cols-2 gap-3">
-            <Input type="number" label="Min Duration (months)" placeholder="e.g., 3"
-              value={rentalForm.min_duration} onChange={e => setRentalForm(f => ({ ...f, min_duration: e.target.value }))} min={1} />
-            <Input type="number" label="Max Duration (months)" placeholder="e.g., 12"
-              value={rentalForm.max_duration} onChange={e => setRentalForm(f => ({ ...f, max_duration: e.target.value }))} min={1} />
-          </div>
-          <Input type="number" label="Security Deposit (ETB)" placeholder="Optional"
-            value={rentalForm.deposit} onChange={e => setRentalForm(f => ({ ...f, deposit: e.target.value }))} min={0} />
-          <Input type="date" label="Available From" value={rentalForm.available_from}
-            onChange={e => setRentalForm(f => ({ ...f, available_from: e.target.value }))} />
-        </>
-      ) : (
-        <Input required type="number" label={`${t.ui.price} (ETB)`} placeholder="Price in ETB"
-          value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} min={1} />
-      )}
-
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <label className={lbl}>
-            {t.ui.description} <span className="text-red-500">*</span>
-          </label>
-          <div className="flex items-center gap-2">
-            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${form.description.trim().length >= 30 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-850 dark:text-zinc-400'}`}>
-              {form.description.trim().length}/30 min {form.description.trim().length >= 30 ? '✓' : ''}
-            </span>
-            <button
-              type="button"
-              disabled={translating}
-              onClick={handleAutoTranslate}
-              className="text-[11px] font-bold text-[#1769E0] dark:text-[#38A5FF] hover:bg-blue-50 dark:hover:bg-blue-950/40 px-2 py-0.5 rounded-lg border border-blue-200 dark:border-blue-900 flex items-center gap-1 transition-all cursor-pointer"
+            <Select
+              label={t.ui.condition}
+              value={form.condition}
+              onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}
             >
-              {translating ? <RefreshCw size={11} className="animate-spin" /> : <Globe size={11} />}
-              <span>{locale === 'am' ? '🌐 በ 4 ቋንቋ ተርጉም' : '🌐 Auto-Translate (4 Langs)'}</span>
-            </button>
+              {CONDITIONS.map(c => (
+                <option key={c} value={c}>{condLabel(c)}</option>
+              ))}
+            </Select>
           </div>
-        </div>
-        <textarea
-          placeholder={locale === 'am' ? 'የእቃውን ወይም የቤቱን ዝርዝር ሁኔታ፣ ጥራት እና ገጽታ ቢያንስ በ30 ፊደላት ይግለጹ...' : 'Describe the item or property in detail (minimum 30 characters required)...'}
-          value={form.description}
-          onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-          rows={3}
-          className={`w-full border rounded-xl px-3.5 py-2.5 text-base sm:text-sm outline-none focus:ring-2 focus:ring-[#1769E0] focus:border-[#1769E0] bg-zinc-50 dark:bg-zinc-800 transition-all resize-none text-zinc-900 dark:text-zinc-100 ${form.description.trim().length > 0 && form.description.trim().length < 30 ? 'border-amber-300 dark:border-amber-700/60' : 'border-zinc-200 dark:border-zinc-700'}`}
-        />
+        )}
 
-        {/* 4-Language Translation Preview Cards */}
-        {translations && (
-          <div className="mt-2 p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
-                <Globe size={13} className="text-[#1769E0]" />
-                <span>Multilingual Distribution (4 Ethiopian National Languages):</span>
+        {isRental && (
+          <Select
+            label={t.ui.condition}
+            value={form.condition}
+            onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}
+          >
+            {CONDITIONS.map(c => (
+              <option key={c} value={c}>{condLabel(c)}</option>
+            ))}
+          </Select>
+        )}
+
+        {/* Concise Description + 4-Language AI Translation */}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className={lbl}>
+              {isAnnouncement ? 'Summary / Key Highlights' : t.ui.description} <span className="text-red-500">*</span>
+            </label>
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                  descValid
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                    : descLength > maxDescLetters
+                    ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-800'
+                    : 'bg-zinc-100 text-zinc-500 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
+                }`}
+              >
+                {descLength}/{maxDescLetters} {locale === 'am' ? 'ፊደላት' : 'letters'} {descValid ? '✓' : ''}
               </span>
               <button
                 type="button"
-                onClick={() => setTranslations(null)}
-                className="text-[10px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                onClick={handleAutoTranslate}
+                disabled={translating}
+                className="text-[11px] font-bold text-[#1769E0] dark:text-[#38A5FF] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
-                ✕ Close
+                <Globe size={12} />
+                {translating ? 'Translating...' : 'Preview 4 Languages'}
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <span className="font-bold text-zinc-500 dark:text-zinc-400 block text-[10px]">🇬🇧 English:</span>
-                <p className="text-zinc-800 dark:text-zinc-200 line-clamp-2">{translations.en}</p>
+          </div>
+          <textarea
+            className={`${cls} min-h-[76px] resize-y`}
+            rows={isAnnouncement ? 4 : 2}
+            maxLength={maxDescLetters}
+            required
+            placeholder={isAnnouncement ? 'Describe the opportunity, requirements, schedule, or service clearly (max 500 letters)' : 'Short summary (max 20 letters)'}
+            value={form.description}
+            onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+          />
+          {translations && (
+            <div className="mt-1 p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 rounded-2xl space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
+                  <Globe size={13} className="text-[#1769E0]" />
+                  <span>4 Ethiopian National Languages Preview</span>
+                </span>
+                <button type="button" onClick={() => setTranslations(null)} className="text-[11px] text-zinc-400 hover:text-zinc-600 cursor-pointer">
+                  ✕
+                </button>
               </div>
-              <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <span className="font-bold text-zinc-500 dark:text-zinc-400 block text-[10px]">🇪🇹 Amharic (አማርኛ):</span>
-                <p className="text-zinc-800 dark:text-zinc-200 line-clamp-2">{translations.am}</p>
-              </div>
-              <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <span className="font-bold text-zinc-500 dark:text-zinc-400 block text-[10px]">🇪🇹 Afaan Oromo:</span>
-                <p className="text-zinc-800 dark:text-zinc-200 line-clamp-2">{translations.or}</p>
-              </div>
-              <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <span className="font-bold text-zinc-500 dark:text-zinc-400 block text-[10px]">🇪🇹 Tigrinya (ትግርኛ):</span>
-                <p className="text-zinc-800 dark:text-zinc-200 line-clamp-2">{translations.ti}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
+                  <span className="font-bold text-zinc-500 block text-[10px]">English</span>
+                  <p className="text-zinc-800 dark:text-zinc-200">{translations.en}</p>
+                </div>
+                <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
+                  <span className="font-bold text-zinc-500 block text-[10px]">Amharic (አማርኛ)</span>
+                  <p className="text-zinc-800 dark:text-zinc-200">{translations.am}</p>
+                </div>
+                <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
+                  <span className="font-bold text-zinc-500 block text-[10px]">Afaan Oromo</span>
+                  <p className="text-zinc-800 dark:text-zinc-200">{translations.or}</p>
+                </div>
+                <div className="p-2 bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
+                  <span className="font-bold text-zinc-500 block text-[10px]">Tigrinya (ትግርኛ)</span>
+                  <p className="text-zinc-800 dark:text-zinc-200">{translations.ti}</p>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
-
-      {/* Dynamic Attributes */}
-      {applicableAttributes.length > 0 && (
-        <div className="border border-zinc-200 dark:border-zinc-700 rounded-2xl p-4 space-y-3 bg-zinc-50/50 dark:bg-zinc-800/30">
-          <p className="text-xs font-black uppercase tracking-wider text-zinc-500">
-            Product Specifications ({applicableAttributes.length} attributes)
-          </p>
-          {applicableAttributes
-            .sort((a, b) => a.display_order - b.display_order)
-            .map(attr => renderAttributeInput(attr))}
+          )}
         </div>
-      )}
 
-      {!isAnnouncement && (
-        <Select label={t.ui.condition} value={form.condition}
-          onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}>
-          {CONDITIONS.map(c => <option key={c} value={c}>{condLabel(c)}</option>)}
-        </Select>
-      )}
+        {/* Location */}
+        <div className="flex flex-col gap-1">
+          <label className={lbl}>{t.ui.location_label}</label>
+          <LocationSelector
+            onChange={handleLocationChange}
+            searchable
+            showPrecise
+            showCoords={true}
+            enableGpsAutofill={true}
+            defaultValue={product ? {
+              region: product.location?.region,
+              zone: product.location?.zone,
+              subcity: product.location?.subcity,
+              woreda: product.location?.woreda,
+              kebele: product.kebele,
+              specific_area: product.specific_area,
+              latitude: product.latitude,
+              longitude: product.longitude,
+              location_hierarchy_id: product.location_hierarchy_id,
+            } : {}}
+          />
+        </div>
 
-      <div className="flex flex-col gap-1">
-        <label className={lbl}>{t.ui.location_label}</label>
-        <LocationSelector onChange={handleLocationChange} searchable showPrecise
-          showCoords={true} enableGpsAutofill={true}
-          defaultValue={product ? {
-            region: product.location?.region, zone: product.location?.zone,
-            subcity: product.location?.subcity, woreda: product.location?.woreda,
-            kebele: product.kebele, specific_area: product.specific_area,
-            latitude: product.latitude, longitude: product.longitude,
-            location_hierarchy_id: product.location_hierarchy_id,
-          } : {}} />
-      </div>
+        {/* Publisher Role & Transparency */}
+        <div className="space-y-2 p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/60">
+          <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+            Publisher Role &amp; Transparency
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {[
+              { id: 'owner', label: 'Direct Owner' },
+              { id: 'authorized_seller', label: 'Authorized Merchant' },
+              { id: 'broker_agent', label: 'Broker / Agent' },
+              { id: 'representative', label: 'Representative' },
+              { id: 'government_officer', label: 'Org / Official' },
+            ].map(r => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => {
+                  setPublisherRole(r.id as any);
+                  if (r.id === 'broker_agent' || r.id === 'representative') {
+                    setBrokerageDisclosureAgreed(true);
+                  }
+                }}
+                className={`p-2 rounded-xl text-[11px] font-bold border text-center transition-all cursor-pointer ${
+                  publisherRole === r.id
+                    ? 'border-[#1769E0] bg-[#1769E0]/10 text-[#1769E0] dark:text-[#38A5FF]'
+                    : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      {/* Gold & Premium Merchant Features: Verified Portfolio URL & Social Channels */}
-      {sellerTier === 'gold' || sellerTier === 'premium' ? (
-        <div className="border border-amber-300 dark:border-amber-700/60 bg-gradient-to-br from-amber-50/60 to-yellow-50/30 dark:from-amber-950/20 dark:to-yellow-950/10 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-amber-600 dark:text-amber-400" />
-              <p className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                {sellerTier === 'premium' ? 'Premium Merchant Channels & Portfolio' : 'Gold Merchant Channels & Portfolio'}
+        {/* External Reference / Profile Links (Open for all Announcements, or Gold / Premium Merchants) */}
+        {(isAnnouncement || (tierLoaded && (sellerTier === 'gold' || sellerTier === 'premium'))) ? (
+          <div className={`border rounded-2xl p-4 space-y-3 ${
+            isAnnouncement
+              ? 'border-indigo-300 dark:border-indigo-700/60 bg-indigo-50/40 dark:bg-indigo-950/20'
+              : 'border-amber-300 dark:border-amber-700/60 bg-amber-50/40 dark:bg-amber-950/20'
+          }`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${
+                isAnnouncement ? 'text-indigo-800 dark:text-indigo-300' : 'text-amber-800 dark:text-amber-300'
+              }`}>
+                <Globe size={14} /> {isAnnouncement ? 'External Profile, Portfolio & Application Links (Optional)' : `${sellerTier} Portfolio & Channels`}
+              </span>
+              {isAnnouncement && (
+                <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-zinc-900 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800">
+                  Available to all users
+                </span>
+              )}
+            </div>
+
+            {isAnnouncement && (
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                Include your LinkedIn, portfolio, official website, or application URL. Links are checked for safe https:// or http:// format only.
               </p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <Input
+                type="url"
+                label={isAnnouncement ? 'Official Company / Event Website' : 'Website / Portfolio URL'}
+                placeholder="https://example.com"
+                value={customURL}
+                onChange={e => setCustomURL(e.target.value)}
+              />
+              {isAnnouncement && (
+                <>
+                  <Input
+                    type="url"
+                    label="LinkedIn Profile / Job Post"
+                    placeholder="https://linkedin.com/in/your-profile"
+                    value={socialLinkedin}
+                    onChange={e => setSocialLinkedin(e.target.value)}
+                  />
+                  <Input
+                    type="url"
+                    label="Portfolio / CV / Work Samples"
+                    placeholder="https://portfolio.example.com"
+                    value={socialPortfolio}
+                    onChange={e => setSocialPortfolio(e.target.value)}
+                  />
+                  <Input
+                    type="url"
+                    label="Application / Registration URL"
+                    placeholder="https://careers.example.com/apply"
+                    value={socialApplicationUrl}
+                    onChange={e => setSocialApplicationUrl(e.target.value)}
+                  />
+                </>
+              )}
             </div>
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500 text-white shadow-sm">
-              Unlocked
-            </span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <Input type="text" label="Telegram" placeholder="@channel" value={socialTelegram} onChange={e => setSocialTelegram(e.target.value)} />
+              <Input type="text" label="YouTube" placeholder="@channel" value={socialYoutube} onChange={e => setSocialYoutube(e.target.value)} />
+              <Input type="text" label="TikTok" placeholder="@handle" value={socialTiktok} onChange={e => setSocialTiktok(e.target.value)} />
+            </div>
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
-            Link your official website, Telegram channel, YouTube showcase, or TikTok portfolio directly to your listing.
-          </p>
-          <div className="space-y-2.5">
-            <Input
-              type="url"
-              label="Official Website or Portfolio URL"
-              placeholder="https://yourwebsite.com or https://portfolio.et"
-              value={customURL}
-              onChange={e => setCustomURL(e.target.value)}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <Input
-                type="text"
-                label="Telegram (@channel or link)"
-                placeholder="@mychannel or t.me/..."
-                value={socialTelegram}
-                onChange={e => setSocialTelegram(e.target.value)}
-              />
-              <Input
-                type="text"
-                label="YouTube Channel"
-                placeholder="@youtubechannel"
-                value={socialYoutube}
-                onChange={e => setSocialYoutube(e.target.value)}
-              />
-              <Input
-                type="text"
-                label="TikTok Handle"
-                placeholder="@tiktokhandle"
-                value={socialTiktok}
-                onChange={e => setSocialTiktok(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="border border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl p-4 bg-zinc-50/50 dark:bg-zinc-800/20 flex items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
-              <Sparkles size={14} className="text-amber-500" />
-              <span>Gold & Premium Exclusive: Custom URL & Social Channels</span>
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              Showcase external websites, verified TikTok/YouTube links, and direct Telegram channels on your listings.
+        ) : null}
+
+        <ListingFeeSlider
+          price={Number(isRental ? rentalForm.rental_price : form.price) || 0}
+          tier={sellerTier}
+          selectedDays={listingDays}
+          onChange={setListingDays}
+        />
+
+        <div className="space-y-1.5">
+          {isAnnouncement && (
+            <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              Poster, brochure, or profile image is optional for Announcements (0 photos required).
             </p>
+          )}
+          <ImageUploader urls={imageURLs} onChange={setImageURLs} maxImages={maxImages} />
+        </div>
+      </section>
+
+      {/* ── STEP 6: LIVE PREVIEW & READINESS SUMMARY ── */}
+      <section className="p-4 rounded-3xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+            <h4 className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+              Submission Preview
+            </h4>
           </div>
-          <button
-            type="button"
-            onClick={() => router.push('/pricing')}
-            className="shrink-0 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 px-3 py-1.5 rounded-xl transition-colors"
-          >
-            Upgrade →
-          </button>
+          <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#1769E0]/10 text-[#1769E0]">
+            {selectedType}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+          <div><span className="text-zinc-400">Title:</span> <strong className="text-zinc-900 dark:text-white">{form.title || '—'}</strong></div>
+          <div><span className="text-zinc-400">{isAnnouncement ? 'Subtype:' : 'Category:'}</span> <strong>{isAnnouncement ? (announcementSubtype || classification?.announcement_subtype_label || activeCategoryLabel || '—') : (activeCategoryLabel || '—')}</strong></div>
+          <div>
+            <span className="text-zinc-400">Rate / Price:</span>{' '}
+            <strong>
+              {isRental
+                ? (rentalForm.rental_price ? `ETB ${Number(rentalForm.rental_price).toLocaleString()} / ${rentalForm.rental_duration_unit}` : '—')
+                : isAnnouncement && isFreeOrInquiry
+                ? 'Contact / Apply'
+                : form.price
+                ? `ETB ${Number(form.price).toLocaleString()}`
+                : '—'}
+            </strong>
+          </div>
+          <div><span className="text-zinc-400">Images:</span> <strong>{imageURLs.length} / {maxImages}</strong> {isAnnouncement ? '(optional)' : '(min 2)'}</div>
+        </div>
+      </section>
+
+      {error && (
+        <div className="text-red-600 dark:text-red-400 text-xs font-medium bg-red-50 dark:bg-red-900/20 px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-800 space-y-2">
+          <p>{error}</p>
+          {!product && uploadEligibility && !uploadEligibility.can_upload && (
+            <Link
+              href="/seller/pay?mode=reupload"
+              className="inline-flex items-center gap-1.5 font-black text-[#1769E0] hover:underline"
+            >
+              <CreditCard size={13} /> Go to Upload Fee Payment →
+            </Link>
+          )}
         </div>
       )}
 
-      <ListingFeeSlider price={Number(isRental ? rentalForm.rental_price : form.price) || 0}
-        tier={sellerTier} selectedDays={listingDays} onChange={setListingDays} />
-
-      {/* Brokerage & Publisher Classification */}
-      <div className="space-y-3 p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/60">
-        <label className="block text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-          Publisher Role & Intermediary Disclosure
-        </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {[
-            { id: 'owner', label: 'Direct Owner' },
-            { id: 'authorized_seller', label: 'Authorized Merchant' },
-            { id: 'broker_agent', label: 'Broker / Agent' },
-            { id: 'representative', label: 'Representative' },
-          ].map(r => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                setPublisherRole(r.id as any);
-                if (r.id === 'broker_agent' || r.id === 'representative') {
-                  setBrokerageDisclosureAgreed(true);
-                }
-              }}
-              className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
-                publisherRole === r.id
-                  ? 'border-[#1769E0] bg-[#1769E0]/10 dark:bg-[#1769E0]/20 text-[#1769E0] dark:text-[#38A5FF] shadow-xs'
-                  : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        {publisherRole === 'broker_agent' && (
-          <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-900 dark:text-blue-200 text-xs">
-            <span className="font-bold">Intermediary Transparency:</span> This listing will display a verified <span className="font-mono font-black">[BROKER]</span> badge and standard marketplace brokerage disclosure.
-          </div>
-        )}
-      </div>
-
-      <ImageUploader urls={imageURLs} onChange={setImageURLs} maxImages={maxImages} />
-
-      {error && <p className="text-red-500 text-xs bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-xl">{error}</p>}
-
-      <Button type="submit" size="lg" disabled={loading} className={`w-full mt-2 tap-bounce min-h-[48px] ${isRental ? 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20' : 'bg-[#1769E0] hover:bg-[#1055BD] shadow-[#1769E0]/20'}`}>
-        {loading ? t.ui.saving : product ? t.ui.update_product : (isRental ? 'Post for Rent' : t.ui.createProduct)}
+      <Button
+        type="submit"
+        size="lg"
+        disabled={loading || (!product && Boolean(uploadEligibility && !uploadEligibility.can_upload))}
+        className={`w-full min-h-[48px] ${
+          isRental
+            ? 'bg-teal-600 hover:bg-teal-700'
+            : isAnnouncement
+            ? 'bg-indigo-600 hover:bg-indigo-700'
+            : 'bg-[#1769E0] hover:bg-[#1055BD]'
+        }`}
+      >
+        {loading
+          ? t.ui.saving
+          : product
+          ? t.ui.update_product
+          : isRental
+          ? 'Publish Rental Listing'
+          : isAnnouncement
+          ? 'Publish Announcement'
+          : t.ui.createProduct}
       </Button>
+
+      <CategoryCatalogModal
+        open={showCatalogModal}
+        onClose={() => setShowCatalogModal(false)}
+        selectedId={form.category_hierarchy_id}
+        onSelect={(cat: CatalogItem) => {
+          applyCategorySelection(cat.id, cat.name_en);
+        }}
+      />
     </form>
   );
 }

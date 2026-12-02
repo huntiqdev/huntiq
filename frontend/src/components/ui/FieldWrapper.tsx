@@ -2,16 +2,30 @@ import { ReactNode } from 'react';
 
 interface FieldWrapperProps {
   label?: string;
+  htmlFor?: string;
+  required?: boolean;
   error?: string;
   children: ReactNode;
 }
 
-export function FieldWrapper({ label, error, children }: FieldWrapperProps) {
+export function FieldWrapper({ label, htmlFor, required, error, children }: FieldWrapperProps) {
   return (
-    <div className="flex flex-col gap-1">
-      {label && <label className="text-xs font-black uppercase tracking-wider opacity-60">{label}</label>}
+    <div className="flex flex-col gap-1.5 min-w-0">
+      {label && (
+        <label
+          htmlFor={htmlFor}
+          className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]"
+        >
+          {label}
+          {required && <span className="text-[var(--color-danger)] ml-1" aria-hidden="true">*</span>}
+        </label>
+      )}
       {children}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-medium text-[var(--color-danger)]">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -24,7 +24,7 @@ func appendCond(b *strings.Builder, args []interface{}, col string, val interfac
 func (r *AdminRepo) ListPending(ctx context.Context) ([]models.Product, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+		SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 		       COALESCE(p.description,''), p.category_id,
 		       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 		       p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at
@@ -45,7 +45,7 @@ func (r *AdminRepo) ListPending(ctx context.Context) ([]models.Product, error) {
 func (r *AdminRepo) ListAllProducts(ctx context.Context) ([]models.Product, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+		SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 		       COALESCE(p.description,''), p.category_id,
 		       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 		       p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at
@@ -67,7 +67,7 @@ func (r *AdminRepo) ListAllProducts(ctx context.Context) ([]models.Product, erro
 func (r *AdminRepo) ListProductsByStatus(ctx context.Context, status string) ([]models.Product, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+		SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 		       COALESCE(p.description,''), p.category_id,
 		       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 		       p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at
@@ -98,7 +98,7 @@ func (r *AdminRepo) ListAllProductsPaged(ctx context.Context, page, limit int) (
 	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM products`).Scan(&total) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 	rows, err :=                                                         //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+		SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 		       COALESCE(p.description,''), p.category_id,
 		       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 		       p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at
@@ -129,7 +129,7 @@ func (r *AdminRepo) ListProductsByStatusPaged(ctx context.Context, status string
 	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM products WHERE status=$1`, status).Scan(&total) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 	rows, err :=                                                                                 //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT p.id, p.seller_id, p.location_id, p.title, p.price,
+		SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 		       COALESCE(p.description,''), p.category_id,
 		       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
 		       p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at
@@ -413,28 +413,22 @@ func (r *AdminRepo) attachImages(ctx context.Context, products []models.Product)
 // ReviewProduct updates product status to approved or rejected with admin notes.
 // When approving, the listing clock starts NOW (not at creation time).
 // Rejected products remain visible to the seller so they can see the notes and resubmit.
-// Approving requires fee_paid=TRUE — admin must verify the listing fee payment first.
+// When an admin explicitly approves a product, if a listing fee was required but not yet marked paid,
+// admin approval automatically marks the fee as verified/waived by admin authorization so listings are not blocked.
 func (r *AdminRepo) ReviewProduct(ctx context.Context, productID, adminID int, status, notes string) error {
-	// Gate approval on fee_paid — prevents approving a product whose fee hasn't been verified.
-	if status == "approved" {
-		var feePaid bool
-		var feeAmount *float64
-		_ = r.db.QueryRow(ctx, //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
-			`SELECT fee_paid, total_fee_amount FROM products WHERE id=$1`, productID,
-		).Scan(&feePaid, &feeAmount)
-		// Only block approval if there's actually a listing fee configured for the product.
-		// Products with no fee (total_fee_amount IS NULL or 0) can be approved freely.
-		if feeAmount != nil && *feeAmount > 0 && !feePaid {
-			return fmt.Errorf("cannot approve: listing fee has not been verified yet — verify the payment in the Fee Payments panel first")
-		}
-	}
-
 	var tag interface{ RowsAffected() int64 }
 	var err error
 	if status == "approved" {
 		tag, err = r.db.Exec(ctx, `
 			UPDATE products
-			SET status=$1, admin_notes=$2, reviewed_by=$3, reviewed_at=NOW(), updated_at=NOW(),
+			SET status=$1,
+			    admin_notes=$2,
+			    reviewed_by=$3,
+			    reviewed_at=NOW(),
+			    updated_at=NOW(),
+			    fee_paid=TRUE,
+			    fee_paid_at=COALESCE(fee_paid_at, NOW()),
+			    fee_payment_pending=FALSE,
 			    expires_at = CASE
 			      WHEN listing_duration_days IS NOT NULL
 			      THEN NOW() + (listing_duration_days || ' days')::interval
@@ -458,9 +452,18 @@ func (r *AdminRepo) ReviewProduct(ctx context.Context, productID, adminID int, s
 	return nil
 }
 
+// DeleteProduct deletes any listing anytime regardless of status, recording audit trail and enforcing post-delete payment.
 func (r *AdminRepo) DeleteProduct(ctx context.Context, productID int) error {
-	_, err := r.db.Exec(ctx, `DELETE FROM products WHERE id=$1`, productID) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	return err
+	return deleteProductAndLockReupload(ctx, r.db, productID, nil, "admin", nil)
+}
+
+// DeleteProductByAdmin deletes a listing on behalf of a specific admin ID, recording audit history & seller re-upload lock.
+func (r *AdminRepo) DeleteProductByAdmin(ctx context.Context, productID, adminID int) error {
+	var actor *int
+	if adminID > 0 {
+		actor = &adminID
+	}
+	return deleteProductAndLockReupload(ctx, r.db, productID, actor, "admin", nil)
 }
 
 // GetProductSellerID returns the seller_id for a product (used for seller notifications).

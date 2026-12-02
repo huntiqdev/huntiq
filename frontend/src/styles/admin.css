@@ -1,0 +1,181 @@
+/* ============================================================================
+   HUNTIQ ISOLATED ENTERPRISE ADMIN DESIGN SYSTEM
+   - Strictly scoped to [data-theme-scope="admin"]
+   - Operational clarity, information-dense surfaces, crisp tables & statuses
+   - Supports independent Dark & Light Admin Appearance without public texture leak
+   ============================================================================ */
+
+[data-theme-scope="admin"] {
+  --adm-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+  --adm-radius: 0.75rem;
+  --adm-radius-lg: 1rem;
+
+  /* Default Admin Dark Theme Tokens (Operational Command) */
+  --adm-bg: #080f1c;
+  --adm-surface: #0e1729;
+  --adm-surface-elevated: #142139;
+  --adm-surface-hover: #192946;
+  --adm-sidebar-bg: #050b15;
+  --adm-topbar-bg: rgba(8, 15, 28, 0.92);
+  --adm-border: rgba(148, 163, 184, 0.16);
+  --adm-border-strong: rgba(59, 130, 246, 0.34);
+  --adm-text: #f1f5f9;
+  --adm-text-secondary: #cbd5e1;
+  --adm-text-muted: #94a3b8;
+  --adm-accent: #2563eb;
+  --adm-accent-light: #60a5fa;
+  --adm-success: #10b981;
+  --adm-warning: #f59e0b;
+  --adm-danger: #ef4444;
+  --adm-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  background-color: var(--adm-bg);
+  color: var(--adm-text);
+  font-family: var(--adm-font-sans);
+  min-height: 100vh;
+}
+
+[data-theme-scope="admin"][data-admin-appearance="light"] {
+  /* Clean High-Contrast Admin Light Theme Tokens */
+  --adm-bg: #eef2f6;
+  --adm-surface: #ffffff;
+  --adm-surface-elevated: #f8fafc;
+  --adm-surface-hover: #f1f5f9;
+  --adm-sidebar-bg: #0f172a;
+  --adm-topbar-bg: rgba(255, 255, 255, 0.94);
+  --adm-border: #d0dae6;
+  --adm-border-strong: #94a3b8;
+  --adm-text: #0f172a;
+  --adm-text-secondary: #334155;
+  --adm-text-muted: #475569;
+  --adm-accent: #1d4ed8;
+  --adm-accent-light: #1e40af;
+  --adm-success: #047857;
+  --adm-warning: #b45309;
+  --adm-danger: #dc2626;
+  --adm-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Isolated Admin Surfaces & Structural Helpers */
+[data-theme-scope="admin"] .adm-shell {
+  background-color: var(--adm-bg);
+  color: var(--adm-text);
+}
+
+[data-theme-scope="admin"] .adm-sidebar {
+  background-color: var(--adm-sidebar-bg);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+[data-theme-scope="admin"] .adm-topbar {
+  background-color: var(--adm-topbar-bg);
+  border-color: var(--adm-border);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme-scope="admin"] .adm-card {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  box-shadow: var(--adm-shadow);
+}
+
+[data-theme-scope="admin"] .adm-card-muted {
+  background-color: var(--adm-surface-elevated);
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+
+[data-theme-scope="admin"] .adm-table th {
+  color: var(--adm-text-muted);
+  border-bottom: 1px solid var(--adm-border);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+}
+
+[data-theme-scope="admin"] .adm-table td {
+  border-bottom: 1px solid var(--adm-border);
+  color: var(--adm-text-secondary);
+}
+
+[data-theme-scope="admin"] .adm-table tbody tr:hover {
+  background-color: var(--adm-surface-hover);
+}
+
+/* Light Admin Overrides for Subpages Built with Dark Tailwind Utilities */
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main h1,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main h2,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main h3,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .text-white {
+  color: #0f172a;
+}
+
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-slate-900,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-slate-900\/80,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-slate-900\/70,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-zinc-900,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-zinc-900\/80,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-zinc-900\/70,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-\[\#0E1B33\],
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-\[\#101F37\] {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-slate-950,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-zinc-950,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-\[\#091426\] {
+  background-color: #f1f5f9;
+}
+
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .text-slate-300,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .text-zinc-300 {
+  color: #334155;
+}
+
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .text-slate-400,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .text-zinc-400,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .text-zinc-500 {
+  color: #475569;
+}
+
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .border-slate-800,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .border-slate-800\/80,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .border-zinc-800,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .border-zinc-800\/80 {
+  border-color: #d0dae6;
+}
+
+/* Preserve white text inside intentional solid semantic/brand buttons even in admin light mode */
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main button.text-white,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main a.text-white,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-blue-600,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-emerald-600,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-rose-600,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-red-600,
+[data-theme-scope="admin"][data-admin-appearance="light"] .adm-main .bg-\[\#1769E0\] {
+  color: #ffffff;
+}
+
+/* Operational Admin Scrollbars */
+.admin-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.admin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.25);
+  border-radius: 9999px;
+}
+.admin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.45);
+}
+.admin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.28) transparent;
+}

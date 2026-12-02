@@ -15,10 +15,10 @@ export function Footer() {
   const { t } = useLocale();
 
   return (
-    <footer className="mt-12 sm:mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060D1A] transition-colors">
+    <footer className="hq-site-footer mt-10 sm:mt-14 border-t border-[var(--color-border)] backdrop-blur-md transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-20 md:pb-10">
         {/* Brand identity on top on mobile, column 1 on desktop */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-slate-150 dark:border-slate-800/80">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-[var(--color-border)]">
           <div className="max-w-sm space-y-1.5">
             <HuntiqLogo
               size="md"
@@ -163,7 +163,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Strip */}
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-slate-150 dark:border-slate-800/60 gap-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-4 border-t border-[var(--color-border)] gap-2">
           <p className="text-[10px] sm:text-xs font-medium text-slate-500 text-center sm:text-left">
             {t.footer.copyright ?? '© 2026 HUNTIQ. All rights reserved across Ethiopia.'}
           </p>

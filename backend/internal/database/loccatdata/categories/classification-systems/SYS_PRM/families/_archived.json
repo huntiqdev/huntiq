@@ -1,0 +1,27 @@
+{
+  "classification_system": "SYS_PRM",
+  "categories": [
+    {
+      "id": 3,
+      "slug": "property",
+      "names": {
+        "en": "Property",
+        "am": "ቤቶች",
+        "om": "Qabeenya",
+        "ti": "ገዛው"
+      },
+      "is_leaf": true,
+      "display_order": 3,
+      "is_archived": true,
+      "is_active": false,
+      "icon": "Home",
+      "aliases": [
+        "Property & Real Estate (Legacy)",
+        "Qabeenya fi Manneen",
+        "Real Estate (Legacy)",
+        "ቤቶችና ይዞታዎች",
+        "ገዛውን ንብረትን"
+      ]
+    }
+  ]
+}

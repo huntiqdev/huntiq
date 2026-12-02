@@ -293,3 +293,71 @@ type ConceptSearchFilter struct {
 	Lang        string
 }
 
+// AnnouncementSubtypeOption describes a candidate announcement classification subtype
+type AnnouncementSubtypeOption struct {
+	Code    string `json:"code"`
+	LabelEn string `json:"label_en"`
+	LabelAm string `json:"label_am,omitempty"`
+}
+
+// ClassifyProductRequest represents a product-name-first classification query
+type ClassifyProductRequest struct {
+	Query    string `json:"query"`
+	Activity string `json:"activity"` // sale | rent | announce
+	Lang     string `json:"lang"`     // en | am | om | ti
+	Subtype  string `json:"subtype,omitempty"`
+}
+
+// ClassifyProductResponse holds the full multi-stage classification result without mutating title
+type ClassifyProductResponse struct {
+	PreservedTitle       string                    `json:"preserved_title"`
+	NormalizedQuery      string                    `json:"normalized_query"`
+	DetectedLanguage     string                    `json:"detected_language"`
+	Activity             string                    `json:"activity"`
+	HasMatch             bool                      `json:"has_match"`
+	InputRole            string                    `json:"input_role,omitempty"` // root_family | category | subtype | leaf | brand | model | condition | attribute | synonym | general
+	IsBrandOnly          bool                      `json:"is_brand_only,omitempty"`
+	DetectedCondition    string                    `json:"detected_condition,omitempty"` // new | used
+	ClassificationHint   string                    `json:"classification_hint,omitempty"`
+	IsAmbiguous          bool                      `json:"is_ambiguous"`
+	ClarificationPrompt  string                    `json:"clarification_prompt,omitempty"`
+	SuggestedCorrection  string                    `json:"suggested_correction,omitempty"`
+	MatchLevel           string                    `json:"match_level"`
+	ConfidenceTier       string                    `json:"confidence_tier"`
+	CanonicalEntity      *CanonicalEntity          `json:"canonical_entity,omitempty"`
+	PrimaryCategory      *CategoryHierarchy        `json:"primary_category,omitempty"`
+	SuggestedSubtype     *CategoryChildChip        `json:"suggested_subtype,omitempty"`
+	Subtypes             []CategoryChildChip       `json:"subtypes,omitempty"`
+	Candidates           []CategoryIntentCandidate `json:"candidates,omitempty"`
+	DiscoveryPaths       []EntityDiscoveryPath     `json:"discovery_paths,omitempty"`
+	DetectedBrand        string                    `json:"detected_brand,omitempty"`
+	DetectedModel        string                    `json:"detected_model,omitempty"`
+	PrefilledAttributes      map[string]interface{}      `json:"prefilled_attributes,omitempty"`
+	ApplicableAttributes     []ApplicableAttribute       `json:"applicable_attributes,omitempty"`
+	AnnouncementSubtype      string                      `json:"announcement_subtype,omitempty"`
+	AnnouncementSubtypeLabel string                      `json:"announcement_subtype_label,omitempty"`
+	RecommendedSubtypes      []AnnouncementSubtypeOption `json:"recommended_subtypes,omitempty"`
+}
+
+// CatalogFilter filters paginated database-driven catalog browsing
+type CatalogFilter struct {
+	Query    string
+	Letter   string
+	Activity string
+	Lang     string
+	RootID   int
+	Page     int
+	Limit    int
+}
+
+// CatalogPageResponse represents a server-paginated page from the 20,500+ category catalog
+type CatalogPageResponse struct {
+	Items      []CategorySearchResult `json:"items"`
+	Total      int                    `json:"total"`
+	Page       int                    `json:"page"`
+	Limit      int                    `json:"limit"`
+	TotalPages int                    `json:"total_pages"`
+	Letter     string                 `json:"letter,omitempty"`
+}
+
+

@@ -2,94 +2,67 @@ package service
 
 import (
 	"context"
-	"strings"
+	"encoding/json"
 	"testing"
+
+	"github.com/your-org/used-tools-marketplace/internal/config"
 )
 
-func TestMockFaydaDevProvider(t *testing.T) {
-	provider := &MockFaydaDevProvider{}
+func TestOfficialNIDPAdapterAndNoMockApproval(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("Valid 12-digit FIN succeeds with simulated official eKYC verification", func(t *testing.T) {
-		req := &FaydaVerificationRequest{
+	t.Run("MockFaydaDevProvider must refuse fake auto-verification", func(t *testing.T) {
+		prov := NewMockFaydaDevProvider()
+		if _, err := prov.VerifyIdentity(ctx, &FaydaVerificationRequest{
 			UserID:       101,
 			FIN:          "123456789012",
-			FullName:     "Abebe Kebede Bikila",
-			Phone:        "+251911223344",
 			ConsentGiven: true,
+		}); err == nil {
+			t.Fatalf("expected error from deprecated mock provider; fake identity approval must remain disabled")
 		}
+	})
 
-		res, err := provider.VerifyIdentity(ctx, req)
+	t.Run("OfficialEthiopianNIDPAdapter returns honest unavailable state when unconfigured", func(t *testing.T) {
+		adapter := NewOfficialEthiopianNIDPAdapter(&config.Config{
+			NIDPEnabled: false,
+		})
+		if adapter.IsConfigured() {
+			t.Fatalf("expected unconfigured NIDP adapter")
+		}
+		res, err := adapter.InitiateVerification(ctx, 101, "123456789012", "nonce-1", "http://localhost/cb")
 		if err != nil {
-			t.Fatalf("expected success, got error: %v", err)
+			t.Fatalf("expected structured unavailable result, got error: %v", err)
 		}
-
-		if !res.IsValid {
-			t.Fatalf("expected res.IsValid to be true")
+		if res.Available || res.Status != "unavailable" {
+			t.Fatalf("expected Available=false Status=unavailable, got available=%v status=%s", res.Available, res.Status)
 		}
-		if provider.ProviderCode() != "fayda_dev_mock" {
-			t.Fatalf("unexpected provider code: %s", provider.ProviderCode())
-		}
-		if !strings.HasPrefix(res.AuthReference, "FAYDA-AUTH-") {
-			t.Fatalf("unexpected auth reference: %s", res.AuthReference)
-		}
-		if res.PhoneMatched {
-			t.Fatalf("phone_matched must be false under privacy-preserving Level 1 eKYC")
-		}
-		if res.PhoneMatchStatus != "unsupported_by_provider" {
-			t.Fatalf("phone_match_status must be 'unsupported_by_provider', got %s", res.PhoneMatchStatus)
+		if err := adapter.VerifyWebhookSignature([]byte(`{"status":"verified"}`), "deadbeef"); err == nil {
+			t.Fatalf("expected webhook signature verification to fail closed when NIDPWebhookSecret is absent")
 		}
 	})
 
-	t.Run("Rejects FIN with non-numeric characters", func(t *testing.T) {
-		req := &FaydaVerificationRequest{
-			UserID:       102,
-			FIN:          "1234ABCD9012",
-			FullName:     "Abebe Kebede",
-			ConsentGiven: true,
+	t.Run("OfficialEthiopianNIDPAdapter verifies genuine HMAC callback signatures", func(t *testing.T) {
+		secret := "nidp-test-webhook-secret-xyz"
+		adapter := NewOfficialEthiopianNIDPAdapter(&config.Config{
+			NIDPEnabled:       true,
+			NIDPEndpoint:      "https://nidp.example.et",
+			NIDPClientID:      "client",
+			NIDPClientSecret:  "secret",
+			NIDPWebhookSecret: secret,
+		})
+		payload, _ := json.Marshal(map[string]interface{}{
+			"session_uid":      "NID-SESS-123",
+			"provider_tx_id":   "NIDP-TX-1",
+			"status":           "verified",
+			"legal_name":       "Dawit Abebe Bekele",
+			"registered_phone": "+251911223344",
+		})
+		validSig := ComputeCallbackHMAC(secret, payload)
+		if err := adapter.VerifyWebhookSignature(payload, validSig); err != nil {
+			t.Fatalf("expected valid HMAC signature to pass, got: %v", err)
 		}
-		_, err := provider.VerifyIdentity(ctx, req)
-		if err == nil {
-			t.Fatalf("expected error for non-digit FIN")
-		}
-	})
-
-	t.Run("Rejects FIN with invalid length", func(t *testing.T) {
-		req := &FaydaVerificationRequest{
-			UserID:       103,
-			FIN:          "12345",
-			FullName:     "Abebe Kebede",
-			ConsentGiven: true,
-		}
-		_, err := provider.VerifyIdentity(ctx, req)
-		if err == nil {
-			t.Fatalf("expected error for short FIN")
-		}
-	})
-
-	t.Run("Rejects empty legal name", func(t *testing.T) {
-		req := &FaydaVerificationRequest{
-			UserID:       104,
-			FIN:          "123456789012",
-			FullName:     "   ",
-			ConsentGiven: true,
-		}
-		_, err := provider.VerifyIdentity(ctx, req)
-		if err == nil {
-			t.Fatalf("expected error for empty legal name")
-		}
-	})
-
-	t.Run("Rejects without explicit user consent", func(t *testing.T) {
-		req := &FaydaVerificationRequest{
-			UserID:       105,
-			FIN:          "123456789012",
-			FullName:     "Abebe Kebede",
-			ConsentGiven: false,
-		}
-		_, err := provider.VerifyIdentity(ctx, req)
-		if err == nil {
-			t.Fatalf("expected error for missing consent")
+		if err := adapter.VerifyWebhookSignature(payload, "tampered-sig"); err == nil {
+			t.Fatalf("expected tampered signature to fail")
 		}
 	})
 }

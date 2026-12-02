@@ -5,15 +5,21 @@ interface Props {
   children: ReactNode;
   className?: string;
   padding?: boolean;
+  variant?: 'default' | 'raised' | 'subtle' | 'dots';
 }
 
-export function Card({ children, className, padding = true }: Props) {
+export function Card({ children, className, padding = true, variant = 'default' }: Props) {
+  const variantCls =
+    variant === 'raised'
+      ? 'hq-surface-raised'
+      : variant === 'subtle'
+        ? 'hq-surface-subtle'
+        : variant === 'dots'
+          ? 'hq-surface surface-dots-soft'
+          : 'hq-surface';
+
   return (
-    <div className={cn(
-      'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl',
-      padding && 'p-5',
-      className,
-    )}>
+    <div className={cn(variantCls, 'rounded-2xl', padding && 'p-5', className)}>
       {children}
     </div>
   );

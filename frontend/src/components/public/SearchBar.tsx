@@ -157,6 +157,7 @@ export function SearchBar() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
   const [categoryIntent, setCategoryIntent] = useState<CategoryIntentData | null>(null);
+  const [activeContext, setActiveContext] = useState<'sale' | 'rent' | 'announce' | ''>('');
 
   // ── Recursive In-Popover Drilldown State ─────────────────────────────────────
   const [drilldownStack, setDrilldownStack] = useState<DrilldownCrumb[]>([]);
@@ -168,8 +169,19 @@ export function SearchBar() {
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intentDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const locationDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchAbortRef = useRef<AbortController | null>(null);
+  const intentAbortRef = useRef<AbortController | null>(null);
+  const locAbortRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      searchAbortRef.current?.abort();
+      intentAbortRef.current?.abort();
+      locAbortRef.current?.abort();
+    };
+  }, []);
 
   // Helper to extract localized category name
   const extractLocalizedName = useCallback(
@@ -268,8 +280,25 @@ export function SearchBar() {
     });
   }, [drilldownStack, locale, extractLocalizedName]);
 
+  const getActiveContext = useCallback((): 'sale' | 'rent' | 'announce' | '' => {
+    if (pathname === '/rent') return 'rent';
+    if (pathname === '/demand') return 'announce';
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const t = (sp.get('type') || sp.get('listing_type') || '').toLowerCase();
+      if (t === 'sale' || t === 'rent' || t === 'announce') return t;
+    }
+    return '';
+  }, [pathname]);
+
+  useEffect(() => {
+    setActiveContext(getActiveContext());
+  }, [pathname, open, getActiveContext]);
+
   const buildLocationUrl = (r: any) => {
     const p = new URLSearchParams();
+    const ctx = getActiveContext();
+    if (ctx) p.set('type', ctx);
     if (r.region) p.set('region', r.region);
     if (r.zone) p.set('zone', r.zone);
     if (r.subcity) p.set('subcity', r.subcity);
@@ -283,6 +312,8 @@ export function SearchBar() {
 
   const buildUrl = (e: SearchEntry) => {
     const p = new URLSearchParams();
+    const ctx = getActiveContext();
+    if (ctx) p.set('type', ctx);
     p.set('category_hierarchy_id', String(e.id));
     p.set('cat', e.catSlug);
     if (e.subSlug) p.set('subcategory', e.subSlug);
@@ -315,14 +346,18 @@ export function SearchBar() {
   const searchAllInCurrentCategory = (current: DrilldownCrumb) => {
     setOpen(false);
     setDrilldownStack([]);
-    router.push(`/products?category_hierarchy_id=${current.id}&cat=${current.slug}`);
+    const ctx = getActiveContext();
+    const prefix = ctx ? `type=${ctx}&` : '';
+    router.push(`/products?${prefix}category_hierarchy_id=${current.id}&cat=${current.slug}`);
   };
 
   const selectChildCategory = (child: DrilldownChild) => {
     if (child.is_leaf) {
       setOpen(false);
       setDrilldownStack([]);
-      router.push(`/products?category_hierarchy_id=${child.id}&cat=${child.slug}`);
+      const ctx = getActiveContext();
+      const prefix = ctx ? `type=${ctx}&` : '';
+      router.push(`/products?${prefix}category_hierarchy_id=${child.id}&cat=${child.slug}`);
     } else {
       startDrilldown({
         id: child.id,
@@ -347,32 +382,41 @@ export function SearchBar() {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     if (intentDebounceRef.current) clearTimeout(intentDebounceRef.current);
     if (locationDebounceRef.current) clearTimeout(locationDebounceRef.current);
+    searchAbortRef.current?.abort();
+    intentAbortRef.current?.abort();
+    locAbortRef.current?.abort();
 
     const clean = val.trim();
     if (clean) {
       setSearchLoading(true);
 
-      // Category Intent Auto-Discovery
+      // Category & Entity Intent Auto-Discovery with AbortController request cancellation
+      const currentCtx = getActiveContext();
+      setActiveContext(currentCtx);
       if (clean.length >= 2) {
+        const intentCtrl = new AbortController();
+        intentAbortRef.current = intentCtrl;
         intentDebounceRef.current = setTimeout(async () => {
           try {
-            const intent = await api.resolveCategoryIntent(clean, locale);
+            const intent = await api.resolveCategoryIntent(clean, locale, intentCtrl.signal, currentCtx || 'sale');
             if (intent && intent.has_intent) {
               setCategoryIntent(intent);
             } else {
               setCategoryIntent(null);
             }
-          } catch {
-            setCategoryIntent(null);
+          } catch (err: any) {
+            if (err?.name !== 'AbortError') setCategoryIntent(null);
           }
         }, 120);
       } else {
         setCategoryIntent(null);
       }
 
+      const searchCtrl = new AbortController();
+      searchAbortRef.current = searchCtrl;
       searchDebounceRef.current = setTimeout(async () => {
         try {
-          const results = await api.searchCategories(clean, locale, 20);
+          const results = await api.searchCategories(clean, locale, 20, searchCtrl.signal);
           if (Array.isArray(results)) {
             const mapped: SearchEntry[] = results.map(r => {
               const bcs = Array.isArray(r.breadcrumbs) ? r.breadcrumbs : [];
@@ -398,25 +442,31 @@ export function SearchBar() {
             });
             setLiveResults(mapped);
           }
-        } catch {
-          setLiveResults([]);
+        } catch (err: any) {
+          if (err?.name !== 'AbortError') setLiveResults([]);
         } finally {
-          setSearchLoading(false);
+          if (!searchCtrl.signal.aborted) setSearchLoading(false);
         }
       }, 150);
 
+      const locCtrl = new AbortController();
+      locAbortRef.current = locCtrl;
       locationDebounceRef.current = setTimeout(async () => {
         try {
-          const results = await api.searchLocations(clean);
+          const results = await api.searchLocations(clean, locCtrl.signal);
           setLocationSuggestions(results.slice(0, 3));
-        } catch {
-          setLocationSuggestions([]);
+        } catch (err: any) {
+          if (err?.name !== 'AbortError') setLocationSuggestions([]);
         }
       }, 300);
 
       if (pathname === '/products') {
         debounceRef.current = setTimeout(() => {
-          router.replace(`/products?search=${encodeURIComponent(clean)}`);
+          const ctx = getActiveContext();
+          const p = new URLSearchParams();
+          if (ctx) p.set('type', ctx);
+          p.set('search', clean);
+          router.replace(`/products?${p.toString()}`);
         }, 500);
       }
     } else {
@@ -426,7 +476,8 @@ export function SearchBar() {
       setCategoryIntent(null);
       if (pathname === '/products') {
         debounceRef.current = setTimeout(() => {
-          router.replace('/products');
+          const ctx = getActiveContext();
+          router.replace(ctx ? `/products?type=${ctx}` : '/products');
         }, 300);
       }
     }
@@ -451,12 +502,16 @@ export function SearchBar() {
       }
     }
 
+    const ctx = getActiveContext();
     if (highlighted >= 0 && displayList[highlighted]) {
       selectEntry(displayList[highlighted]);
     } else if (q.trim()) {
-      router.push(`/products?search=${encodeURIComponent(q.trim())}`);
+      const p = new URLSearchParams();
+      if (ctx) p.set('type', ctx);
+      p.set('search', q.trim());
+      router.push(`/products?${p.toString()}`);
     } else {
-      router.push('/products');
+      router.push(ctx ? `/products?type=${ctx}` : '/products');
     }
   };
 
@@ -485,8 +540,14 @@ export function SearchBar() {
     setLocationSuggestions([]);
     setCategoryIntent(null);
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     if (intentDebounceRef.current) clearTimeout(intentDebounceRef.current);
-    router.push('/products');
+    if (locationDebounceRef.current) clearTimeout(locationDebounceRef.current);
+    searchAbortRef.current?.abort();
+    intentAbortRef.current?.abort();
+    locAbortRef.current?.abort();
+    const ctx = getActiveContext();
+    router.push(ctx ? `/products?type=${ctx}` : '/products');
     inputRef.current?.focus();
   };
 
@@ -517,11 +578,17 @@ export function SearchBar() {
           type="text"
           value={q}
           onChange={handleChange}
-          onFocus={() => setOpen(true)}
+          onFocus={() => { setActiveContext(getActiveContext()); setOpen(true); }}
           onKeyDown={handleKeyDown}
-          placeholder={t.nav?.search || 'Search products, vehicles, electronics...'}
+          placeholder={
+            activeContext === 'announce'
+              ? 'Search jobs, professionals, services, announcements...'
+              : activeContext === 'rent'
+              ? 'Search houses, cars, machinery for rent...'
+              : t.nav?.search || 'Search products, rentals, jobs & announcements...'
+          }
           autoComplete="off"
-          className="w-full pl-9 pr-9 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-base sm:text-sm outline-none focus:ring-2 focus:ring-[#1769E0] transition-all"
+          className="hq-input pl-9 pr-9 py-2 rounded-full text-base sm:text-sm"
         />
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
           {q && (
@@ -537,9 +604,9 @@ export function SearchBar() {
         </div>
       </form>
 
-      {/* Popover Dropdown */}
+      {/* Popover Dropdown (Viewport-safe for mobile keyboards via dvh) */}
       {open && (
-        <div className="absolute top-full left-0 right-0 mt-2 rounded-2xl border shadow-2xl z-[200] bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 max-h-96 overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 mt-2 rounded-2xl hq-surface-raised shadow-2xl z-[200] max-h-[min(24rem,58dvh)] overflow-y-auto">
           {/* VIEW A: RECURSIVE DRILLDOWN VIEW */}
           {isDrilldownActive && currentCrumb ? (
             <div className="flex flex-col">
@@ -679,8 +746,10 @@ export function SearchBar() {
                               e.stopPropagation();
                               setOpen(false);
                               setDrilldownStack([]);
+                              const ctx = getActiveContext();
+                              const prefix = ctx ? `type=${ctx}&` : '';
                               router.push(
-                                `/products?category_hierarchy_id=${child.id}&cat=${child.slug}`
+                                `/products?${prefix}category_hierarchy_id=${child.id}&cat=${child.slug}`
                               );
                             }}
                             className="p-1 text-zinc-400 hover:text-[#1769E0] hover:bg-zinc-200/50 dark:hover:bg-zinc-700/50 rounded transition-colors"
@@ -742,19 +811,77 @@ export function SearchBar() {
           ) : (
             /* VIEW B: SEARCH RESULTS & INITIAL BROWSING VIEW */
             <div>
-              {/* Category Intent Auto-Discovery & 1-Tap Subcategories */}
+              {/* Non-category Filter Recognition (Condition / Spec Attribute / Brand Typo / Model) */}
+              {categoryIntent && categoryIntent.has_intent && (categoryIntent.input_role === 'condition' || categoryIntent.input_role === 'attribute') && (
+                <div className="p-3 bg-gradient-to-r from-emerald-50 to-teal-50/70 dark:from-[#0B1E34] dark:to-[#0E2742] border-b border-[var(--color-border)] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      {categoryIntent.input_role === 'condition' ? 'Condition Filter (Not a Category)' : 'Technical Specification (Not a Category)'}
+                    </p>
+                    <p className="text-xs font-bold text-[var(--color-text-primary)] truncate">
+                      {categoryIntent.input_role === 'condition'
+                        ? `Show ${categoryIntent.detected_condition === 'used' ? 'Used / Pre-Owned' : 'Brand New'} listings`
+                        : Object.entries(categoryIntent.prefilled_attributes || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(' · ')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onMouseDown={() => {
+                      setOpen(false);
+                      const ctx = getActiveContext();
+                      const p = new URLSearchParams();
+                      if (ctx) p.set('type', ctx);
+                      if (categoryIntent.input_role === 'condition' && categoryIntent.detected_condition) {
+                        p.set('condition', categoryIntent.detected_condition);
+                      } else {
+                        p.set('search', q.trim());
+                      }
+                      router.push(`/products?${p.toString()}`);
+                    }}
+                    className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shrink-0 flex items-center gap-1 shadow-xs"
+                  >
+                    <span>Apply Filter</span>
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
+              )}
+
+              {/* Category Intent Auto-Discovery & Semantic Understanding */}
               {categoryIntent && categoryIntent.has_intent && categoryIntent.category && (
-                <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50/80 dark:from-blue-950/40 dark:to-indigo-950/40 border-b border-blue-200/80 dark:border-blue-900/60">
+                <div className="p-3 bg-gradient-to-r from-blue-50/90 to-indigo-50/70 dark:from-[#0F2444] dark:to-[#13294B] border-b border-[var(--color-border)]">
+                  {(categoryIntent.suggested_correction || categoryIntent.detected_brand || categoryIntent.detected_model) && (
+                    <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                      {categoryIntent.suggested_correction && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                          Matched: {categoryIntent.suggested_correction}
+                        </span>
+                      )}
+                      {categoryIntent.detected_brand && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-700 dark:text-sky-300 border border-blue-500/30">
+                          Brand: {categoryIntent.detected_brand}
+                        </span>
+                      )}
+                      {categoryIntent.detected_model && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                          Model: {categoryIntent.detected_model}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                         <FolderOpen size={14} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                          {i18n.categories}
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:text-sky-300">
+                          {categoryIntent.is_brand_only
+                            ? `Brand Context • Matching Product Family`
+                            : categoryIntent.input_role === 'model'
+                            ? 'Resolved Product Family'
+                            : i18n.categories}
                         </p>
-                        <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                        <p className="text-xs font-bold text-[var(--color-text-primary)] truncate">
                           {categoryIntent.breadcrumbs && categoryIntent.breadcrumbs.length > 0
                             ? categoryIntent.breadcrumbs.map(b => b.name).join(' › ')
                             : (categoryIntent.category.name_en || categoryIntent.category.slug)}
@@ -765,11 +892,23 @@ export function SearchBar() {
                       type="button"
                       onMouseDown={() => {
                         setOpen(false);
-                        router.push(`/products?category_hierarchy_id=${categoryIntent.category!.id}&cat=${categoryIntent.category!.slug}`);
+                        const ctx = getActiveContext();
+                        const p = new URLSearchParams();
+                        if (ctx) p.set('type', ctx);
+                        if (categoryIntent.is_brand_only && categoryIntent.detected_brand) {
+                          p.set('search', categoryIntent.detected_brand);
+                        } else {
+                          p.set('category_hierarchy_id', String(categoryIntent.category!.id));
+                          p.set('cat', categoryIntent.category!.slug);
+                          if (categoryIntent.detected_model || categoryIntent.detected_brand) {
+                            p.set('search', q.trim());
+                          }
+                        }
+                        router.push(`/products?${p.toString()}`);
                       }}
                       className="px-2.5 py-1 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shrink-0 flex items-center gap-1 shadow-sm transition-colors"
                     >
-                      <span>Explore</span>
+                      <span>{categoryIntent.is_brand_only && categoryIntent.detected_brand ? `Search ${categoryIntent.detected_brand}` : 'Explore'}</span>
                       <ArrowRight size={12} />
                     </button>
                   </div>
@@ -788,7 +927,9 @@ export function SearchBar() {
                             type="button"
                             onMouseDown={() => {
                               setOpen(false);
-                              router.push(`/products?category_hierarchy_id=${ch.id}&cat=${ch.slug}`);
+                              const ctx = getActiveContext();
+                              const prefix = ctx ? `type=${ctx}&` : '';
+                              router.push(`/products?${prefix}category_hierarchy_id=${ch.id}&cat=${ch.slug}`);
                             }}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-400 border border-zinc-200 dark:border-zinc-700 shadow-2xs transition-all"
                           >
@@ -1046,7 +1187,11 @@ export function SearchBar() {
                     type="button"
                     onMouseDown={() => {
                       setOpen(false);
-                      router.push(`/products?search=${encodeURIComponent(q.trim())}`);
+                      const ctx = getActiveContext();
+                      const p = new URLSearchParams();
+                      if (ctx) p.set('type', ctx);
+                      p.set('search', q.trim());
+                      router.push(`/products?${p.toString()}`);
                     }}
                     className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors"
                   >

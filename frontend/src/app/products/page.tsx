@@ -12,7 +12,7 @@ import { LocationSelector } from '@/components/location/LocationSelector';
 import { NearMeFindButton } from '@/components/location/NearMeFindButton';
 import { Spinner } from '@/components/ui/Spinner';
 import { useLocale } from '@/hooks/useLocale';
-import { resolveCategoryTitle, findCategoryPath, getCategoryEmoji } from '@/lib/taxonomy';
+import { resolveCategoryTitle, findCategoryPath, getCategoryEmoji, PUBLIC_CATEGORY_SLUGS } from '@/lib/taxonomy';
 import { useAuth } from '@/context/AuthContext';
 import {
   ShoppingBag, ChevronDown, SlidersHorizontal, X,
@@ -24,9 +24,9 @@ import { formatLocationParts } from '@/lib/location';
 
 // ── Tier banner shown to buyers ───────────────────────────────────────────────
 function TierBanner() {
-  const { isBuyer, buyerTier } = useAuth();
+  const { isBuyer, buyerTier, entitlements } = useAuth();
   const { t } = useLocale();
-  if (!isBuyer || buyerTier === 'premium') return null;
+  if (!isBuyer || buyerTier === 'premium' || buyerTier === 'ultra' || entitlements?.capabilities?.includes('gallery_full_view')) return null;
   const u = t.ui;
   return (
     <div className={`mx-[2%] sm:mx-[4%] lg:mx-[6%] mt-3 rounded-2xl px-4 py-2.5 flex items-center gap-3 text-xs font-semibold border ${buyerTier === 'gold'
@@ -54,6 +54,17 @@ function ProductsContent() {
   const searchParams = useSearchParams();
 
   const [categories, setCategories] = useState<Category[]>([]);
+
+  // chipCategories: filtered and ordered by PUBLIC_CATEGORY_SLUGS so the
+  // chip bar only shows consumer-relevant root categories, in a logical order,
+  // with no duplicates and no niche B2B/regulatory roots.
+  const chipCategories = useMemo<Category[]>(() => {
+    if (categories.length === 0) return [];
+    const bySlug = new Map(categories.map(c => [c.slug, c]));
+    return PUBLIC_CATEGORY_SLUGS
+      .map(slug => bySlug.get(slug))
+      .filter((c): c is Category => c !== undefined);
+  }, [categories]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -68,7 +79,7 @@ function ProductsContent() {
   const [activeSubcity, setActiveSubcity] = useState<string>('');
   const [activeWoreda, setActiveWoreda] = useState<string>('');
   const [activeCondition, setActiveCondition] = useState<'all' | 'new' | 'used'>('all');
-  const [listingType, setListingType] = useState<'all' | 'sale' | 'rent'>('all');
+  const [listingType, setListingType] = useState<'all' | 'sale' | 'rent' | 'announce'>('all');
   const [sortBy, setSortBy] = useState<'trending' | 'newest' | 'nearest' | 'views' | 'price_asc' | 'price_desc'>('trending');
   const [maxDistance, setMaxDistance] = useState<number | undefined>(undefined);
 
@@ -85,7 +96,7 @@ function ProductsContent() {
 
   // Slide-over Filter Drawer State & Drafts
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
-  const [drawerType, setDrawerType] = useState<'all' | 'sale' | 'rent'>('all');
+  const [drawerType, setDrawerType] = useState<'all' | 'sale' | 'rent' | 'announce'>('all');
   const [drawerCondition, setDrawerCondition] = useState<'all' | 'new' | 'used'>('all');
   const [drawerMinPrice, setDrawerMinPrice] = useState<string>('');
   const [drawerMaxPrice, setDrawerMaxPrice] = useState<string>('');
@@ -129,15 +140,26 @@ function ProductsContent() {
     const sub = searchParams.get('subcategory');
     const item = searchParams.get('item');
 
-    const typeParam = searchParams.get('type');
-    if (typeParam === 'sale' || typeParam === 'rent' || typeParam === 'all') {
-      setListingType(typeParam);
-    }
+    const typeParam = searchParams.get('type') || searchParams.get('listing_type');
+    const resolvedType: 'all' | 'sale' | 'rent' | 'announce' =
+      typeParam === 'sale' || typeParam === 'rent' || typeParam === 'announce' ? typeParam : 'all';
+    setListingType(resolvedType);
 
     if (search) f.search = search;
 
+    const ANNOUNCE_SUBTYPES = new Set([
+      'job_vacancy',
+      'recruitment',
+      'professional_availability',
+      'service_announcement',
+      'business_opportunity',
+      'event',
+      'community_notice',
+    ]);
+    const isAnnounceSubtype = resolvedType === 'announce' && !!sub && ANNOUNCE_SUBTYPES.has(sub);
+
     // Resolve category path from most specific identifier to least specific
-    const targetCategoryKey = item || sub || catHierarchyId || catId || catSlugParam;
+    const targetCategoryKey = item || (isAnnounceSubtype ? undefined : sub) || catHierarchyId || catId || catSlugParam;
     const resolvedPath = targetCategoryKey ? findCategoryPath(categories, targetCategoryKey) : [];
     const activeTargetNode = resolvedPath.length > 0 ? resolvedPath[resolvedPath.length - 1] : undefined;
 
@@ -152,9 +174,9 @@ function ProductsContent() {
     if (sub) { f.subcategory = sub; setActiveSub(sub); } else { setActiveSub(undefined); }
     if (item) { f.item = item; setActiveItem(item); } else { setActiveItem(undefined); }
 
-    // Resolve Category Intent for keyword search or category browsing
+    // Resolve Category Intent for keyword search or physical category browsing (skip retail hardware hints on announcements)
     const queryToResolve = search?.trim() || catSlugParam || (activeTargetNode?.name);
-    if (queryToResolve && queryToResolve.length >= 2) {
+    if (resolvedType !== 'announce' && queryToResolve && queryToResolve.length >= 2) {
       api.resolveCategoryIntent(queryToResolve, locale)
         .then(res => {
           if (res && res.has_intent) {
@@ -256,7 +278,7 @@ function ProductsContent() {
     setFetchError(null);
     setVisibleCount(24);
     const apiFilters: ProductFilters = { ...filters };
-    if (activeCondition !== 'all') apiFilters.condition = activeCondition;
+    if (activeCondition !== 'all' && listingType !== 'announce') apiFilters.condition = activeCondition;
     if (listingType !== 'all') apiFilters.listing_type = listingType;
     if (activeMinPrice !== undefined) apiFilters.min_price = activeMinPrice;
     if (activeMaxPrice !== undefined) apiFilters.max_price = activeMaxPrice;
@@ -307,7 +329,7 @@ function ProductsContent() {
       item?: string;
       search?: string;
       loc?: { region?: string; zone?: string; subcity?: string; woreda?: string };
-      overrideType?: 'all' | 'sale' | 'rent';
+      overrideType?: 'all' | 'sale' | 'rent' | 'announce';
       overrideCond?: 'all' | 'new' | 'used';
       minP?: string;
       maxP?: string;
@@ -319,7 +341,7 @@ function ProductsContent() {
     itemArg?: string,
     searchArg?: string,
     locArg?: { region?: string; zone?: string; subcity?: string; woreda?: string },
-    overrideTypeArg?: 'all' | 'sale' | 'rent'
+    overrideTypeArg?: 'all' | 'sale' | 'rent' | 'announce'
   ) => {
     let opts: {
       catId?: number;
@@ -328,7 +350,7 @@ function ProductsContent() {
       item?: string;
       search?: string;
       loc?: { region?: string; zone?: string; subcity?: string; woreda?: string };
-      overrideType?: 'all' | 'sale' | 'rent';
+      overrideType?: 'all' | 'sale' | 'rent' | 'announce';
       overrideCond?: 'all' | 'new' | 'used';
       minP?: string;
       maxP?: string;
@@ -354,7 +376,7 @@ function ProductsContent() {
     if (typeToUse && typeToUse !== 'all') p.set('type', typeToUse);
 
     const condToUse = opts?.overrideCond !== undefined ? opts.overrideCond : activeCondition;
-    if (condToUse && condToUse !== 'all') p.set('condition', condToUse);
+    if (condToUse && condToUse !== 'all' && typeToUse !== 'announce') p.set('condition', condToUse);
 
     const catToUse = ('catId' in opts) ? opts.catId : activeCatId;
     if (catToUse) {
@@ -366,7 +388,7 @@ function ProductsContent() {
     if (catSlugToUse && catToUse) p.set('cat', catSlugToUse);
 
     const subToUse = ('sub' in opts) ? opts.sub : activeSub;
-    if (subToUse && catToUse) p.set('subcategory', subToUse);
+    if (subToUse && (catToUse || typeToUse === 'announce')) p.set('subcategory', subToUse);
 
     const itemToUse = ('item' in opts) ? opts.item : activeItem;
     if (itemToUse && catToUse) p.set('item', itemToUse);
@@ -559,10 +581,110 @@ function ProductsContent() {
 
   return (
     <>
-      {/* ── Progressive Drill-Down Category Bar (Sticky) ── */}
-      <div className="sticky top-[104px] md:top-[88px] z-30 bg-white/95 dark:bg-[#091426]/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
-        <div className="px-[2%] sm:px-[4%] lg:px-[6%] py-2">
-          {activeNode ? (
+      {/* ── Progressive Drill-Down Category & Context Bar (Sticky) ── */}
+      <div className="sticky top-[104px] md:top-[88px] z-30 bg-[var(--color-nav-bg)] backdrop-blur-xl border-b border-[var(--color-border)] shadow-xs">
+        <div className="px-[2%] sm:px-[4%] lg:px-[6%] py-2 space-y-2">
+          {/* ── Contextual Experience Switcher + Secondary Publish Path ── */}
+          <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5 shrink-0">
+              {[
+                { id: 'all' as const, label: (t.ui as any)?.all_modes ?? (t.ui as any)?.all_activities ?? 'All Marketplace', activeCls: 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900' },
+                { id: 'sale' as const, label: `🛒 ${(t.ui as any)?.buyer_seller_pair ?? 'Buy / Sell'}`, activeCls: 'bg-orange-600 text-white' },
+                { id: 'rent' as const, label: `🏠 ${(t.ui as any)?.renter_landlord_pair ?? 'Rent / Landlord'}`, activeCls: 'bg-teal-600 text-white' },
+                { id: 'announce' as const, label: `📢 ${(t.ui as any)?.badge_announce ?? 'Announcements'}`, activeCls: 'bg-indigo-600 text-white' },
+              ].map(tab => {
+                const isActive = listingType === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setListingType(tab.id);
+                      if (tab.id === 'announce') {
+                        setActiveCondition('all');
+                        setActiveCatId(undefined);
+                        setActiveItem(undefined);
+                        router.push(buildUrl({ overrideType: 'announce', overrideCond: 'all', catId: undefined, catSlug: undefined, item: undefined }));
+                      } else {
+                        const clearAnnounceSub = listingType === 'announce' ? undefined : activeSub;
+                        if (listingType === 'announce') setActiveSub(undefined);
+                        router.push(buildUrl({ overrideType: tab.id, sub: clearAnnounceSub }));
+                      }
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer ${
+                      isActive
+                        ? `${tab.activeCls} shadow-xs`
+                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Link
+              href={
+                listingType === 'rent'
+                  ? '/seller/product/new?type=rent'
+                  : listingType === 'announce'
+                  ? '/seller/product/new?type=announce'
+                  : listingType === 'sale'
+                  ? '/seller/product/new?type=sale'
+                  : '/seller/product/new'
+              }
+              className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border transition-all shrink-0 ${
+                listingType === 'rent'
+                  ? 'border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100'
+                  : listingType === 'announce'
+                  ? 'border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100'
+                  : 'border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-[#1769E0] dark:text-[#38A5FF] hover:bg-blue-100'
+              }`}
+            >
+              {listingType === 'rent'
+                ? ((t.ui as any)?.rent_asset_btn ?? '+ List Rental Asset')
+                : listingType === 'announce'
+                ? ((t.ui as any)?.announce_btn ?? '+ Post Announcement')
+                : listingType === 'sale'
+                ? ((t.ui as any)?.sell_product_btn ?? '+ Sell Product')
+                : ((t.ui as any)?.add_listing ?? '+ Publish Listing')}
+            </Link>
+          </div>
+
+          {listingType === 'announce' ? (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              {[
+                { slug: '', label: (t.ui as any)?.announce_all ?? 'All' },
+                { slug: 'job_vacancy', label: `💼 ${(t.ui as any)?.announce_jobs ?? 'Jobs & Vacancies'}` },
+                { slug: 'recruitment', label: `🏢 ${(t.ui as any)?.announce_recruitment ?? 'Recruitment'}` },
+                { slug: 'professional_availability', label: `👷 ${(t.ui as any)?.announce_pros ?? 'Available Pros'}` },
+                { slug: 'service_announcement', label: `🛠️ ${(t.ui as any)?.announce_services ?? 'Services'}` },
+                { slug: 'business_opportunity', label: `🤝 ${(t.ui as any)?.announce_business ?? 'Business Opp'}` },
+                { slug: 'event', label: `📅 ${(t.ui as any)?.announce_events ?? 'Events'}` },
+                { slug: 'community_notice', label: `📣 ${(t.ui as any)?.announce_community ?? 'Community'}` },
+              ].map(st => {
+                const isSelected = (!activeSub && st.slug === '') || activeSub === st.slug;
+                return (
+                  <button
+                    key={st.slug || 'all-announce'}
+                    type="button"
+                    onClick={() => {
+                      const nextSub = st.slug || undefined;
+                      setActiveSub(nextSub);
+                      router.push(buildUrl({ overrideType: 'announce', catId: undefined, catSlug: undefined, sub: nextSub, item: undefined }));
+                    }}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap font-bold text-xs transition-all shrink-0 cursor-pointer ${
+                      isSelected
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'bg-indigo-50/70 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800/60'
+                    }`}
+                  >
+                    <span>{st.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : activeNode ? (
             <div className="flex flex-col gap-2">
               {/* Row 1: Lineage Breadcrumbs + Back Action + Clear */}
               <div className="flex items-center justify-between gap-2">
@@ -577,10 +699,10 @@ function ProductsContent() {
                       }
                     }}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-[#1769E0] hover:text-white dark:hover:bg-[#1769E0] text-slate-700 dark:text-slate-300 font-bold transition-all text-xs shrink-0 border border-slate-200/80 dark:border-slate-700/80"
-                    title={parentNode ? `Back to ${getCatDisplayName(parentNode)}` : 'Back to All Categories'}
+                    title={parentNode ? getCatDisplayName(parentNode) : t.categories.all}
                   >
                     <ChevronRight size={13} className="rotate-180" />
-                    <span>{parentNode ? `Back to ${getCatDisplayName(parentNode)}` : t.categories.all}</span>
+                    <span>{parentNode ? getCatDisplayName(parentNode) : t.categories.all}</span>
                   </button>
 
                   <span className="text-slate-300 dark:text-slate-700 select-none">|</span>
@@ -602,7 +724,9 @@ function ProductsContent() {
                         <ChevronRight size={11} className="text-slate-400 dark:text-slate-600" />
                         {isLast ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#1769E0] text-white font-black text-xs shadow-xs">
-                            <span>{getCategoryEmoji(stepNode.slug, stepNode.icon)}</span>
+                            {getCategoryEmoji(stepNode.slug, stepNode.icon) && (
+                              <span>{getCategoryEmoji(stepNode.slug, stepNode.icon)}</span>
+                            )}
                             <span>{getCatDisplayName(stepNode)}</span>
                           </span>
                         ) : (
@@ -610,7 +734,9 @@ function ProductsContent() {
                             onClick={() => navigateToCategory(stepNode)}
                             className="font-bold text-slate-700 hover:text-[#1769E0] dark:text-slate-300 dark:hover:text-[#38A5FF] transition-colors flex items-center gap-1"
                           >
-                            <span>{getCategoryEmoji(stepNode.slug, stepNode.icon)}</span>
+                            {getCategoryEmoji(stepNode.slug, stepNode.icon) && (
+                              <span>{getCategoryEmoji(stepNode.slug, stepNode.icon)}</span>
+                            )}
                             <span>{getCatDisplayName(stepNode)}</span>
                           </button>
                         )}
@@ -632,9 +758,9 @@ function ProductsContent() {
 
               {/* Row 2: Choices BELOW the selected category */}
               {childOptions.length > 0 ? (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-150 dark:border-slate-800">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[var(--color-border)]">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 shrink-0 mr-1">
-                    In {getCatDisplayName(activeNode)}:
+                    {(t.ui as any)?.in_prefix ?? 'In'} {getCatDisplayName(activeNode)}:
                   </span>
                   {childOptions.map((child: Category) => (
                     <button
@@ -642,7 +768,9 @@ function ProductsContent() {
                       onClick={() => navigateToCategory(child)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-[#1769E0] hover:text-white dark:hover:bg-[#1769E0] dark:hover:text-white transition-all shrink-0 border border-slate-200/60 dark:border-slate-700/60 group"
                     >
-                      <span className="text-sm">{getCategoryEmoji(child.slug, child.icon)}</span>
+                      {getCategoryEmoji(child.slug, child.icon) && (
+                        <span className="text-sm">{getCategoryEmoji(child.slug, child.icon)}</span>
+                      )}
                       <span>{getCatDisplayName(child)}</span>
                       {child.children && child.children.length > 0 && (
                         <span className="text-[10px] text-slate-400 group-hover:text-white/80">›</span>
@@ -653,7 +781,7 @@ function ProductsContent() {
                   {categoryIntent?.is_ambiguous && categoryIntent?.alternatives && categoryIntent.alternatives.length > 0 && (
                     <div className="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200 dark:border-slate-700">
                       <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 shrink-0">
-                        Also:
+                        {(t.ui as any)?.also_label ?? 'Also:'}
                       </span>
                       {categoryIntent.alternatives.slice(0, 3).map(alt => (
                         <button
@@ -677,11 +805,11 @@ function ProductsContent() {
                 <div className="flex items-center justify-between gap-2 py-0.5 text-xs text-slate-500 dark:text-slate-400">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                    <span>Browsing verified listings under <strong>{getCatDisplayName(activeNode)}</strong></span>
+                    <span>{(t.ui as any)?.browsing_verified_under ?? 'Browsing verified listings filed under'} <strong>{getCatDisplayName(activeNode)}</strong></span>
                   </div>
                   {categoryIntent?.is_ambiguous && categoryIntent?.alternatives && categoryIntent.alternatives.length > 0 && (
                     <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
-                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 shrink-0">Also:</span>
+                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 shrink-0">{(t.ui as any)?.also_label ?? 'Also:'}</span>
                       {categoryIntent.alternatives.slice(0, 3).map(alt => (
                         <button
                           key={alt.id}
@@ -713,13 +841,15 @@ function ProductsContent() {
                 <span>{t.categories.all}</span>
               </button>
 
-              {categories.map(cat => (
+              {chipCategories.map(cat => (
                 <button
                   key={cat.id}
                   onClick={() => navigateToCategory(cat)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-[#1769E0] transition-all shrink-0 border border-slate-200/50 dark:border-slate-700/50"
                 >
-                  <span className="text-sm">{getCategoryEmoji(cat.slug, cat.icon)}</span>
+                  {getCategoryEmoji(cat.slug, cat.icon) && (
+                    <span className="text-sm">{getCategoryEmoji(cat.slug, cat.icon)}</span>
+                  )}
                   <span>{getCatDisplayName(cat)}</span>
                 </button>
               ))}
@@ -736,7 +866,7 @@ function ProductsContent() {
         {/* Products area — full-width, clean layout */}
         <div className="w-full">
           {/* ── CLEAN FILTER BAR: Results & Active Chips on Left, Sort & Filters on Right ── */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl px-4 py-3 mb-4 shadow-xs flex items-center justify-between gap-3">
+          <div className="hq-surface rounded-2xl px-4 py-3 mb-4 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
             {/* Left: Results count & Active filter tags */}
             <div className="flex items-center flex-wrap gap-2 min-w-0">
               <p className="text-sm font-black text-zinc-800 dark:text-zinc-200 tracking-tight">
@@ -746,7 +876,11 @@ function ProductsContent() {
               {/* Active filter badges with 1-click remove */}
               {listingType !== 'all' && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800 text-xs font-bold">
-                  <span>{listingType === 'sale' ? `🛒 ${t.nav?.buy ?? 'Buy'}` : `🏠 ${t.nav?.rental ?? 'Rent'}`}</span>
+                  <span>
+                    {listingType === 'sale' ? `🛒 ${t.nav?.buy ?? 'Buy'}`
+                      : listingType === 'rent' ? `🏠 ${t.nav?.rental ?? 'Rent'}`
+                      : '📢 Announce'}
+                  </span>
                   <button
                     type="button"
                     onClick={() => { setListingType('all'); router.push(buildUrl({ overrideType: 'all' })); }}
@@ -758,7 +892,21 @@ function ProductsContent() {
                 </span>
               )}
 
-              {activeCondition !== 'all' && (
+              {listingType === 'announce' && activeSub && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold capitalize">
+                  <span>📢 {activeSub.replace(/_/g, ' ')}</span>
+                  <button
+                    type="button"
+                    onClick={() => { setActiveSub(undefined); router.push(buildUrl({ overrideType: 'announce', sub: undefined })); }}
+                    className="hover:text-red-500 font-black ml-0.5 cursor-pointer"
+                    title="Remove announcement subtype filter"
+                  >
+                    ×
+                  </button>
+                </span>
+              )}
+
+              {activeCondition !== 'all' && listingType !== 'announce' && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold">
                   <span>{activeCondition === 'new' ? (t.ui?.condition_new_badge ?? '🆕 New') : (t.ui?.condition_used_badge ?? '♻️ Used')}</span>
                   <button
@@ -876,12 +1024,12 @@ function ProductsContent() {
                   }}
                   className="appearance-none bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl pl-3 pr-7 py-2 text-xs font-extrabold text-zinc-800 dark:text-zinc-200 outline-none focus:ring-2 focus:ring-[#1769E0] cursor-pointer shadow-xs"
                 >
-                  <option value="trending">🔥 {locale === 'am' ? 'ተፈላጊ / ምርጥ' : 'Trending'}</option>
-                  <option value="newest">🆕 {locale === 'am' ? 'አዳዲስ' : 'Newest'}</option>
-                  <option value="nearest">📍 {locale === 'am' ? 'በአቅራቢያዎ' : 'Nearest GPS'}</option>
-                  <option value="views">👁️ {locale === 'am' ? 'በጣም የታዩ' : 'Most Viewed'}</option>
-                  <option value="price_asc">💰 {locale === 'am' ? 'ዋጋ፡ ዝቅተኛ' : 'Price: Low'}</option>
-                  <option value="price_desc">💎 {locale === 'am' ? 'ዋጋ፡ ከፍተኛ' : 'Price: High'}</option>
+                  <option value="trending">🔥 {(t.ui as any)?.badge_trending ?? 'Trending'}</option>
+                  <option value="newest">🆕 {t.ui?.sort_options?.newest ?? 'Newest'}</option>
+                  <option value="nearest">📍 {(t.ui as any)?.nearest_to_me ?? 'Nearest GPS'}</option>
+                  <option value="views">👁️ {(t.ui as any)?.views_label ?? 'Most Viewed'}</option>
+                  <option value="price_asc">💰 {t.ui?.sort_options?.price_low ?? 'Price: Low'}</option>
+                  <option value="price_desc">💎 {t.ui?.sort_options?.price_high ?? 'Price: High'}</option>
                 </select>
                 <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
               </div>
@@ -1012,7 +1160,7 @@ function ProductsContent() {
           />
 
           {/* Drawer / Bottom-sheet Panel */}
-          <div className="relative w-full sm:max-w-md bg-white dark:bg-zinc-900 shadow-2xl max-h-[50vh] sm:max-h-full sm:h-full rounded-t-3xl sm:rounded-none flex flex-col z-10 border-t sm:border-t-0 sm:border-l border-zinc-200 dark:border-zinc-800 animate-slide-up sm:animate-slide-in-right overflow-hidden">
+          <div className="relative w-full sm:max-w-md bg-[var(--color-surface)] shadow-2xl max-h-[70dvh] sm:max-h-full sm:h-full rounded-t-3xl sm:rounded-none flex flex-col z-10 border-t sm:border-t-0 sm:border-l border-[var(--color-border)] animate-slide-up sm:animate-slide-in-right overflow-hidden">
             {/* Mobile Grab Bar & Close Button (No header on mobile) */}
             <div className="sm:hidden pt-2.5 pb-1 px-4 flex items-center justify-between shrink-0">
               <div className="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto" />
@@ -1056,7 +1204,7 @@ function ProductsContent() {
                 <label className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-zinc-500">
                   {(t.ui as any)?.marketplace_pillar ?? 'Marketplace Mode'}
                 </label>
-                <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg sm:rounded-xl">
+                <div className="grid grid-cols-4 gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg sm:rounded-xl">
                   <button
                     type="button"
                     onClick={() => setDrawerType('all')}
@@ -1087,10 +1235,21 @@ function ProductsContent() {
                   >
                     🏠 {t.nav?.rental ?? 'Rent'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerType('announce')}
+                    className={`py-1.5 sm:py-2 text-[10px] sm:text-xs font-black uppercase rounded-md sm:rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer ${drawerType === 'announce'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-zinc-500 hover:text-indigo-600'
+                      }`}
+                  >
+                    📢 Info
+                  </button>
                 </div>
               </div>
 
-              {/* Filter 2: Condition */}
+              {/* Filter 2: Condition (physical sale & rental assets only, not announcements) */}
+              {drawerType !== 'announce' && (
               <div className="space-y-1">
                 <label className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-zinc-500">
                   {t.ui?.condition ?? 'Condition'}
@@ -1115,6 +1274,7 @@ function ProductsContent() {
                   ))}
                 </div>
               </div>
+              )}
 
               {/* Filter 3: Price Range */}
               <div className="space-y-1">

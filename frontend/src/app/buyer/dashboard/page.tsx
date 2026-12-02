@@ -5,49 +5,62 @@ import { api } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
 import Link from 'next/link';
 import {
-  ShoppingCart, Crown, Star, ArrowUpRight, Package,
+  ShoppingCart, Crown, Star, Gem, ArrowUpRight, Package,
   CheckCircle, Clock, Sparkles, Lock, Images, PhoneCall,
   ShoppingBag, Zap,
 } from 'lucide-react';
+import { MasterAccountPanels } from '@/components/shared/MasterAccountPanels';
+import { nextProgressiveTier } from '@/lib/constants/tiers';
 import { useLocale } from '@/hooks/useLocale';
+import { fmtTpl } from '@/lib/i18n';
 
 const TIER_COLOR: Record<string, string> = {
-  normal:  'text-zinc-400',
-  gold:    'text-yellow-500',
+  normal: 'text-zinc-400',
+  gold: 'text-yellow-500',
   premium: 'text-purple-500',
+  ultra: 'text-emerald-500',
 };
 
 const TIER_GRADIENT: Record<string, string> = {
-  normal:  'from-zinc-500 to-zinc-600',
-  gold:    'from-yellow-400 via-amber-400 to-orange-400',
+  normal: 'from-zinc-500 to-zinc-600',
+  gold: 'from-yellow-400 via-amber-400 to-orange-400',
   premium: 'from-purple-500 via-violet-500 to-indigo-500',
-};
-
-// What each tier unlocks for buyers
-const TIER_PERKS: Record<string, { icon: any; text: string; color: string }[]> = {
-  normal: [
-    { icon: Star,      text: 'Gold: access exclusive gold-tier products',    color: 'text-yellow-400' },
-    { icon: Crown,     text: 'Premium: access all premium-tier products',    color: 'text-purple-400' },
-    { icon: Images,    text: 'Premium: priority support & early access',     color: 'text-purple-400' },
-  ],
-  gold: [
-    { icon: CheckCircle, text: 'Gold products unlocked',                     color: 'text-yellow-400' },
-    { icon: Crown,       text: 'Premium: access all premium-tier products',  color: 'text-purple-400' },
-    { icon: Sparkles,    text: 'Premium: priority support & early access',   color: 'text-purple-400' },
-  ],
-  premium: [
-    { icon: CheckCircle, text: 'All products unlocked',                      color: 'text-purple-400' },
-    { icon: Sparkles,    text: 'Priority support & early access',            color: 'text-purple-400' },
-    { icon: Zap,         text: 'Maximum tier — all features active',         color: 'text-purple-400' },
-  ],
+  ultra: 'from-emerald-500 via-teal-500 to-cyan-500',
 };
 
 export default function BuyerDashboardPage() {
-  const { user, buyerTier } = useAuth();
+  const { user, buyerTier: rawBuyerTier, membershipTier } = useAuth();
+  const buyerTier = membershipTier || rawBuyerTier || 'normal';
+  const nextTier = nextProgressiveTier(buyerTier);
   const { t } = useLocale();
   const d = (t as any).dashboard ?? {};
+  const u = (t as any).ui ?? {};
+  const tierDict = (t as any).tier ?? {};
+
+  const TIER_PERKS: Record<string, { icon: any; text: string; color: string }[]> = {
+    normal: [
+      { icon: Star, text: u.buyer_perk_1 ?? 'Browse all products & rentals', color: 'text-yellow-400' },
+      { icon: Images, text: u.buyer_perk_2 ?? 'View standard product images', color: 'text-yellow-400' },
+      { icon: ShoppingCart, text: u.buyer_perk_3 ?? 'Place direct orders & rental requests', color: 'text-yellow-400' },
+      { icon: Crown, text: u.buyer_perk_4 ?? 'Upgrade to Gold to unlock progressive higher tiers', color: 'text-purple-400' },
+    ],
+    gold: [
+      { icon: CheckCircle, text: u.gold_buyer_perk_1 ?? 'All Normal benefits included', color: 'text-yellow-400' },
+      { icon: Images, text: u.gold_buyer_perk_2 ?? 'Unlock Gold seller & rental photos', color: 'text-yellow-400' },
+      { icon: Star, text: u.gold_buyer_perk_3 ?? 'Verified Gold Buyer badge', color: 'text-yellow-400' },
+    ],
+    premium: [
+      { icon: CheckCircle, text: u.premium_buyer_perk_1 ?? 'All Gold benefits included', color: 'text-purple-400' },
+      { icon: Sparkles, text: u.premium_buyer_perk_2 ?? 'Unlock ALL Premium & Gold photos', color: 'text-purple-400' },
+      { icon: Zap, text: u.premium_buyer_perk_3 ?? 'VIP priority support & alerts', color: 'text-purple-400' },
+    ],
+    ultra: [
+      { icon: Gem, text: 'All Premium benefits + Enterprise Workspaces unlocked', color: 'text-emerald-400' },
+      { icon: Sparkles, text: 'Custom Domains, Staff RBAC, API Keys & Automations', color: 'text-emerald-400' },
+    ],
+  };
   const [profile, setProfile] = useState<any>(null);
-  const [orders, setOrders]   = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -58,42 +71,48 @@ export default function BuyerDashboardPage() {
     ]).then(([p, o]) => {
       setProfile(p);
       setOrders(o ?? []);
-    }).catch(() => {}).finally(() => setLoading(false));
+    }).catch(() => { }).finally(() => setLoading(false));
   }, [user]);
 
   if (loading) return <div className="flex items-center justify-center h-64"><Spinner /></div>;
 
-  const pending   = orders.filter(o => o.status === 'pending').length;
-  const accepted  = orders.filter(o => o.status === 'accepted').length;
+  const pending = orders.filter(o => o.status === 'pending').length;
+  const accepted = orders.filter(o => o.status === 'accepted').length;
   const completed = orders.filter(o => o.status === 'completed').length;
-  const perks     = TIER_PERKS[buyerTier] ?? TIER_PERKS.normal;
+  const perks = TIER_PERKS[buyerTier] ?? TIER_PERKS.normal;
+  const localizedTier = tierDict[buyerTier] ?? buyerTier;
 
   return (
     <div className="space-y-5 max-w-2xl">
       {/* Header */}
       <div>
         <h1 className="text-xl font-black text-zinc-900 dark:text-white">
-          Welcome{profile?.name ? `, ${profile.name}` : ''}
+          {profile?.name
+            ? fmtTpl(u.welcome_user_tpl ?? 'Welcome, {name}', { name: profile.name })
+            : (u.welcome ?? 'Welcome')}
         </h1>
         <div className="flex items-center gap-1.5 mt-0.5">
-          {buyerTier === 'gold'    && <Star  size={11} className="text-yellow-500" />}
+          {buyerTier === 'gold' && <Star size={11} className="text-yellow-500" />}
           {buyerTier === 'premium' && <Crown size={11} className="text-purple-500" />}
-          <p className={`text-xs font-bold capitalize ${TIER_COLOR[buyerTier]}`}>{buyerTier} customer (Buyer & Renter)</p>
+          {buyerTier === 'ultra' && <Gem size={11} className="text-emerald-500" />}
+          <p className={`text-xs font-bold ${TIER_COLOR[buyerTier]}`}>
+            {localizedTier} · {u.customer_buyer_renter ?? 'customer (Buyer & Renter)'}
+          </p>
         </div>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
-          { label: 'Pending Requests',   value: pending,   color: 'text-blue-500',    bg: 'bg-blue-100 dark:bg-blue-900/30' },
-          { label: 'Accepted Orders',  value: accepted,  color: 'text-green-500',   bg: 'bg-green-100 dark:bg-green-900/30' },
-          { label: 'Completed Deals', value: completed, color: 'text-emerald-500', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
-        ].map(({ label, value, color, bg }) => (
-          <div key={label} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-2.5 sm:p-4 transition-all">
+          { key: 'pending', label: u.pending_requests ?? 'Pending Requests', value: pending, color: 'text-blue-500', bg: 'bg-blue-100 dark:bg-blue-900/30' },
+          { key: 'accepted', label: u.accepted_orders ?? 'Accepted Orders', value: accepted, color: 'text-green-500', bg: 'bg-green-100 dark:bg-green-900/30' },
+          { key: 'completed', label: u.completed_deals ?? 'Completed Deals', value: completed, color: 'text-emerald-500', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
+        ].map(({ key, label, value, color, bg }) => (
+          <div key={key} className="hq-surface rounded-2xl p-2.5 sm:p-4 transition-all">
             <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${bg} flex items-center justify-center mb-1.5 sm:mb-2`}>
-              {label.startsWith('Pending')   && <Clock       size={13} className={color} />}
-              {label.startsWith('Accepted')  && <CheckCircle size={13} className={color} />}
-              {label.startsWith('Completed') && <Sparkles    size={13} className={color} />}
+              {key === 'pending' && <Clock size={13} className={color} />}
+              {key === 'accepted' && <CheckCircle size={13} className={color} />}
+              {key === 'completed' && <Sparkles size={13} className={color} />}
             </div>
             <p className={`text-lg sm:text-2xl font-black ${color}`}>{value}</p>
             <p className="text-[10px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-tight">{label}</p>
@@ -107,18 +126,20 @@ export default function BuyerDashboardPage() {
         <div className="p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${TIER_GRADIENT[buyerTier]} flex items-center justify-center shadow-lg`}>
-                {buyerTier === 'premium' ? <Crown size={16} className="text-white" /> : <Star size={16} className="text-white" />}
+              <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${TIER_GRADIENT[buyerTier] ?? TIER_GRADIENT.normal} flex items-center justify-center shadow-lg`}>
+                {buyerTier === 'ultra' ? <Gem size={16} className="text-white" /> : buyerTier === 'premium' ? <Crown size={16} className="text-white" /> : <Star size={16} className="text-white" />}
               </div>
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-white/30">{d.customer_access_tier ?? 'Customer Access Tier'}</p>
-                <p className="text-sm font-black text-white capitalize">{buyerTier} Member</p>
+                <p className="text-sm font-black text-white">
+                  {fmtTpl(u.tier_member_tpl ?? '{tier} Member', { tier: localizedTier })}
+                </p>
               </div>
             </div>
-            {buyerTier !== 'premium' && (
+            {nextTier && (
               <Link href="/buyer/upgrade"
-                className="flex items-center gap-1.5 bg-[#1769E0] hover:bg-[#1055BD] text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all tap-bounce active:scale-95 shadow-md shadow-[#1769E0]/20">
-                Upgrade <ArrowUpRight size={11} />
+                className="flex items-center gap-1.5 bg-[#1769E0] hover:bg-[#1055BD] text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all tap-bounce active:scale-95 shadow-md shadow-[#1769E0]/20 capitalize">
+                Upgrade to {nextTier} <ArrowUpRight size={11} />
               </Link>
             )}
           </div>
@@ -126,7 +147,7 @@ export default function BuyerDashboardPage() {
           <div className="grid grid-cols-1 gap-1.5">
             {perks.map((p, i) => (
               <div key={i} className="flex items-center gap-2 bg-white/[0.03] border border-white/5 rounded-xl px-3 py-2">
-                {buyerTier === 'premium' || (buyerTier === 'gold' && p.color === 'text-yellow-400')
+                {buyerTier === 'ultra' || buyerTier === 'premium' || (buyerTier === 'gold' && p.color === 'text-yellow-400')
                   ? <CheckCircle size={11} className={p.color} />
                   : <Lock size={9} className="text-white/20 shrink-0" />
                 }
@@ -137,6 +158,9 @@ export default function BuyerDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Unified Master Account & Progressive Membership Suite */}
+      <MasterAccountPanels />
 
       {/* Quick links: Buy vs Rent */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -169,7 +193,7 @@ export default function BuyerDashboardPage() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
           <h2 className="font-bold text-zinc-900 dark:text-white text-sm">{d.recent_requests ?? 'Recent Requests'}</h2>
           {orders.length > 0 && (
-            <Link href="/buyer/orders" className="text-xs text-[#1769E0] font-bold hover:underline">View all →</Link>
+            <Link href="/buyer/orders" className="text-xs text-[#1769E0] font-bold hover:underline">{u.view_all ?? 'View all →'}</Link>
           )}
         </div>
 
@@ -179,7 +203,7 @@ export default function BuyerDashboardPage() {
             <p className="text-sm font-semibold">{d.no_requests_yet ?? 'No order requests yet'}</p>
             <Link href="/products"
               className="text-xs text-[#1769E0] font-bold hover:underline flex items-center gap-1">
-              Browse products <ArrowUpRight size={11} />
+              {u.browse_products ?? 'Browse products'} <ArrowUpRight size={11} />
             </Link>
           </div>
         ) : (
@@ -195,13 +219,12 @@ export default function BuyerDashboardPage() {
                     {new Date(o.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase shrink-0 ${
-                  o.status === 'pending'   ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600' :
-                  o.status === 'accepted'  ? 'bg-green-100 dark:bg-green-900/30 text-green-600' :
-                  o.status === 'completed' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600' :
-                  o.status === 'rejected'  ? 'bg-red-100 dark:bg-red-900/30 text-red-500' :
-                  'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
-                }`}>{o.status}</span>
+                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase shrink-0 ${o.status === 'pending' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600' :
+                  o.status === 'accepted' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' :
+                    o.status === 'completed' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600' :
+                      o.status === 'rejected' ? 'bg-red-100 dark:bg-red-900/30 text-red-500' :
+                        'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                  }`}>{o.status}</span>
               </div>
             ))}
           </div>

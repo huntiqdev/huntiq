@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 import {
   ClassificationScheme,
   PlacementTreeNode,
@@ -17,12 +18,26 @@ import {
   ArrowRight,
   Sliders,
   CheckCircle2,
-  Info
+  Info,
+  Plus,
+  Trash2,
+  Languages,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 
+interface AliasItem {
+  id: number;
+  category_id: number;
+  alias: string;
+  normalized_alias: string;
+  language: string;
+  created_at: string;
+}
+
 export default function AdminClassificationPage() {
+  const { user } = useAuth();
   const [schemes, setSchemes] = useState<ClassificationScheme[]>([]);
   const [selectedScheme, setSelectedScheme] = useState<string>('SYS_TOOLS');
   const [tree, setTree] = useState<PlacementTreeNode[]>([]);
@@ -32,7 +47,25 @@ export default function AdminClassificationPage() {
   const [effectiveAttributes, setEffectiveAttributes] = useState<any[]>([]);
   const [attrLoading, setAttrLoading] = useState<boolean>(false);
   const [relationships, setRelationships] = useState<ClassificationRelationship[]>([]);
+  const [aliases, setAliases] = useState<AliasItem[]>([]);
+  const [aliasInput, setAliasInput] = useState('');
+  const [aliasLang, setAliasLang] = useState<'en' | 'am' | 'om' | 'ti'>('en');
+  const [aliasBusy, setAliasBusy] = useState(false);
   const [expandedNodes, setExpandedNodes] = useState<Set<number>>(new Set());
+
+  // Concept + Placement creation modal
+  const [showConceptModal, setShowConceptModal] = useState(false);
+  const [conceptForm, setConceptForm] = useState({
+    canonical_name: '',
+    name_en: '',
+    name_am: '',
+    name_om: '',
+    name_ti: '',
+    concept_type: 'PRODUCT' as const,
+    role: 'CATEGORY' as const,
+  });
+  const [creatingConcept, setCreatingConcept] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   // Load active schemes
   useEffect(() => {
@@ -58,7 +91,6 @@ export default function AdminClassificationPage() {
     try {
       const data = await api.getTree(code, 'en', 6);
       setTree(data || []);
-      // auto-expand root nodes
       if (data && data.length > 0) {
         setExpandedNodes(new Set(data.map((d: PlacementTreeNode) => d.id)));
       }
@@ -75,31 +107,122 @@ export default function AdminClassificationPage() {
       loadTree(selectedScheme);
       setSelectedNode(null);
       setEffectiveAttributes([]);
+      setAliases([]);
     }
   }, [selectedScheme, loadTree]);
 
-  // Load attributes and relationships when selectedNode changes
+  const loadAliases = useCallback(async (catId: number) => {
+    try {
+      const list = await api.getCategoryAliases(catId);
+      setAliases(Array.isArray(list) ? list : []);
+    } catch {
+      setAliases([]);
+    }
+  }, []);
+
+  // Load attributes, relationships, and aliases when selectedNode changes
   useEffect(() => {
     if (!selectedNode) {
       setEffectiveAttributes([]);
       setRelationships([]);
+      setAliases([]);
       return;
     }
     setAttrLoading(true);
 
-    // Fetch effective inherited attributes
     api.getEffectiveAttributes(selectedNode.id)
       .then(attrs => setEffectiveAttributes(attrs || []))
       .catch(() => setEffectiveAttributes([]))
       .finally(() => setAttrLoading(false));
 
-    // Fetch relationships if concept exists
     if (selectedNode.concept_id) {
       api.getRelationships(selectedNode.concept_id)
         .then((rels: ClassificationRelationship[]) => setRelationships(rels || []))
         .catch(() => setRelationships([]));
+      loadAliases(selectedNode.concept_id);
     }
-  }, [selectedNode]);
+  }, [selectedNode, loadAliases]);
+
+  const handleAddAlias = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.token || !selectedNode || !aliasInput.trim()) return;
+    setAliasBusy(true);
+    setFeedback(null);
+    try {
+      await api.adminAddCategoryAlias(selectedNode.concept_id || selectedNode.id, {
+        alias: aliasInput.trim(),
+        language: aliasLang,
+      }, user.token);
+      setAliasInput('');
+      await loadAliases(selectedNode.concept_id || selectedNode.id);
+      setFeedback({ type: 'ok', msg: 'Synonym alias added successfully.' });
+    } catch (err: any) {
+      setFeedback({ type: 'err', msg: err?.message || 'Failed to add alias' });
+    } finally {
+      setAliasBusy(false);
+    }
+  };
+
+  const handleDeleteAlias = async (aliasId: number) => {
+    if (!user?.token || !selectedNode) return;
+    setAliasBusy(true);
+    try {
+      await api.adminDeleteCategoryAlias(selectedNode.concept_id || selectedNode.id, aliasId, user.token);
+      await loadAliases(selectedNode.concept_id || selectedNode.id);
+    } catch (err: any) {
+      setFeedback({ type: 'err', msg: err?.message || 'Failed to delete alias' });
+    } finally {
+      setAliasBusy(false);
+    }
+  };
+
+  const handleCreateConcept = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.token || !conceptForm.name_en.trim()) return;
+    setCreatingConcept(true);
+    setFeedback(null);
+    try {
+      const scheme = schemes.find(s => s.code === selectedScheme);
+      const concept = await api.adminCreateConcept({
+        canonical_name: conceptForm.canonical_name.trim() || conceptForm.name_en.trim(),
+        name_en: conceptForm.name_en.trim(),
+        name_am: conceptForm.name_am.trim() || undefined,
+        name_om: conceptForm.name_om.trim() || undefined,
+        name_ti: conceptForm.name_ti.trim() || undefined,
+        concept_type: conceptForm.concept_type,
+        status: 'ACTIVE',
+      }, user.token);
+      if (scheme && concept?.id) {
+        const slug = conceptForm.name_en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        await api.adminCreatePlacement({
+          scheme_id: scheme.id,
+          concept_id: concept.id,
+          parent_placement_id: selectedNode?.id,
+          role: conceptForm.role,
+          slug: `${slug}-${Date.now()}`,
+          is_leaf: true,
+          is_active: true,
+          status: 'PUBLISHED',
+        }, user.token);
+      }
+      setShowConceptModal(false);
+      setConceptForm({
+        canonical_name: '',
+        name_en: '',
+        name_am: '',
+        name_om: '',
+        name_ti: '',
+        concept_type: 'PRODUCT',
+        role: 'CATEGORY',
+      });
+      await loadTree(selectedScheme);
+      setFeedback({ type: 'ok', msg: 'Classification concept and placement created.' });
+    } catch (err: any) {
+      setFeedback({ type: 'err', msg: err?.message || 'Failed to create concept' });
+    } finally {
+      setCreatingConcept(false);
+    }
+  };
 
   const toggleExpand = (id: number) => {
     setExpandedNodes(prev => {
@@ -181,11 +304,19 @@ export default function AdminClassificationPage() {
             Universal Classification Platform
           </h1>
           <p className="text-sm text-zinc-500 mt-1">
-            Database-driven multi-scheme classification, 7-layer hierarchy, cross-sector relationships, and inherited attributes.
+            Database-driven taxonomy, canonical concepts, multilingual aliases, inherited attributes &amp; relationships.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Button
+            size="sm"
+            onClick={() => setShowConceptModal(true)}
+            className="flex items-center gap-1.5 bg-[#1769E0] hover:bg-[#1055BD] text-white"
+          >
+            <Plus className="w-4 h-4" />
+            New Concept
+          </Button>
           <Button
             size="sm"
             variant="secondary"
@@ -197,6 +328,16 @@ export default function AdminClassificationPage() {
           </Button>
         </div>
       </div>
+
+      {feedback && (
+        <div className={`px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+          feedback.type === 'ok'
+            ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+            : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+        }`}>
+          {feedback.msg}
+        </div>
+      )}
 
       {/* Scheme Selector Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -251,7 +392,7 @@ export default function AdminClassificationPage() {
           </div>
         </div>
 
-        {/* Right Column: Node Details & Inherited Attributes & Cross-Sector Links */}
+        {/* Right Column */}
         <div className="lg:col-span-6 space-y-6">
           {selectedNode ? (
             <>
@@ -291,6 +432,61 @@ export default function AdminClassificationPage() {
                       {selectedNode.concept_type || 'PRODUCT'}
                     </span>
                   </div>
+                </div>
+              </div>
+
+              {/* Multilingual Synonym / Alias Management */}
+              <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+                <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                  <h4 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                    <Languages className="w-4 h-4 text-[#1769E0]" />
+                    Multilingual Aliases &amp; Synonyms ({aliases.length})
+                  </h4>
+                </div>
+                <form onSubmit={handleAddAlias} className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={aliasInput}
+                    onChange={e => setAliasInput(e.target.value)}
+                    placeholder="Add synonym (e.g., ስልክ, Bilbila, Mobile)..."
+                    className="flex-1 px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  />
+                  <select
+                    value={aliasLang}
+                    onChange={e => setAliasLang(e.target.value as any)}
+                    className="px-2.5 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  >
+                    <option value="en">EN</option>
+                    <option value="am">AM</option>
+                    <option value="om">OM</option>
+                    <option value="ti">TI</option>
+                  </select>
+                  <Button type="submit" size="sm" disabled={aliasBusy || !aliasInput.trim()}>
+                    <Plus className="w-3.5 h-3.5 mr-1" /> Add
+                  </Button>
+                </form>
+                <div className="flex flex-wrap gap-1.5">
+                  {aliases.map(a => (
+                    <span
+                      key={a.id}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700"
+                    >
+                      <span className="text-[10px] font-mono uppercase text-zinc-400">{a.language}</span>
+                      <span>{a.alias}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAlias(a.id)}
+                        disabled={aliasBusy}
+                        className="text-zinc-400 hover:text-red-500 cursor-pointer"
+                        title="Remove alias"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                  {aliases.length === 0 && (
+                    <span className="text-xs text-zinc-400">No aliases registered yet for this category.</span>
+                  )}
                 </div>
               </div>
 
@@ -392,12 +588,98 @@ export default function AdminClassificationPage() {
                 No Node Selected
               </h3>
               <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-                Click on any node in the left hierarchy tree to inspect its 7-layer depth, inherited attribute rules, and cross-sector graph relationships.
+                Click any node in the left hierarchy tree to inspect inherited attributes, cross-sector links, and manage multilingual synonyms.
               </p>
             </div>
           )}
         </div>
       </div>
+
+      {/* Create Concept & Placement Modal */}
+      {showConceptModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+              <h3 className="font-bold text-base text-zinc-900 dark:text-white">
+                Create Classification Concept &amp; Placement
+              </h3>
+              <button type="button" onClick={() => setShowConceptModal(false)} className="text-zinc-400 hover:text-zinc-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateConcept} className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="font-bold text-zinc-500 block mb-1">English Name *</label>
+                  <input
+                    required
+                    value={conceptForm.name_en}
+                    onChange={e => setConceptForm(f => ({ ...f, name_en: e.target.value, canonical_name: f.canonical_name || e.target.value }))}
+                    placeholder="e.g., Gaming PC"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-500 block mb-1">Amharic (አማርኛ)</label>
+                  <input
+                    value={conceptForm.name_am}
+                    onChange={e => setConceptForm(f => ({ ...f, name_am: e.target.value }))}
+                    placeholder="ጌሚንግ ፒሲ"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-500 block mb-1">Afaan Oromo</label>
+                  <input
+                    value={conceptForm.name_om}
+                    onChange={e => setConceptForm(f => ({ ...f, name_om: e.target.value }))}
+                    placeholder="Kompiitara Taphaa"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-500 block mb-1">Tigrinya (ትግርኛ)</label>
+                  <input
+                    value={conceptForm.name_ti}
+                    onChange={e => setConceptForm(f => ({ ...f, name_ti: e.target.value }))}
+                    placeholder="ኮምፒዩተር ጸወታ"
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="font-bold text-zinc-500 block mb-1">Concept Type</label>
+                  <select
+                    value={conceptForm.concept_type}
+                    onChange={e => setConceptForm(f => ({ ...f, concept_type: e.target.value as any }))}
+                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
+                  >
+                    <option value="PRODUCT">PRODUCT</option>
+                    <option value="SERVICE">SERVICE</option>
+                    <option value="EQUIPMENT">EQUIPMENT</option>
+                    <option value="PROPERTY">PROPERTY</option>
+                    <option value="EMPLOYMENT">EMPLOYMENT</option>
+                    <option value="MATERIAL">MATERIAL</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-500 block mb-1">Parent Node</label>
+                  <div className="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 truncate">
+                    {selectedNode ? `#${selectedNode.id} ${selectedNode.name_en || selectedNode.name}` : 'Root Level'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button type="button" variant="secondary" onClick={() => setShowConceptModal(false)}>Cancel</Button>
+                <Button type="submit" disabled={creatingConcept}>
+                  {creatingConcept ? 'Creating...' : 'Create Concept'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

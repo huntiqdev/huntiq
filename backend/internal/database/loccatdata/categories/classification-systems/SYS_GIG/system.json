@@ -1,17 +1,16 @@
 {
   "code": "SYS_GIG",
   "names": {
-    "en": "Gig & Freelance",
-    "am": "ጊግና የጊዚያዊ ስራዎች",
-    "om": "Hojiiwwan Yeroo fi Freelance",
-    "ti": "ጊግን ግዝያዊ ስራሕን"
+    "en": "Freelance & Digital Gigs",
+    "am": "ፍሪላንስ እና ዲጂታል ሥራዎች",
+    "om": "Tajaajila Bilisaa (Freelance)",
+    "ti": "ፍሪላንስን ዲጂታል ስራሕትን"
   },
-  "description": "On-demand task marketplace, micro-jobs, freelance digital projects and piecework",
-  "icon": "Clock",
-  "display_order": 3,
-  "primary_root_slug": "services",
+  "description": "Project-based digital, creative, and freelance services",
+  "display_order": 5,
+  "is_active": true,
   "total_families": 1,
-  "total_categories": 103,
+  "total_categories": 106,
   "families": [
     "freelance-gig-services"
   ]

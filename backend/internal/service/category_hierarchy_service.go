@@ -300,6 +300,22 @@ func (s *CategoryHierarchyService) ResolveLegacyCategoryID(ctx context.Context, 
 	return s.repo.ResolveLegacyCategoryID(ctx, rootSlug, rootID)
 }
 
+func (s *CategoryHierarchyService) BrowseCatalog(ctx context.Context, f models.CatalogFilter) (*models.CatalogPageResponse, error) {
+	return s.repo.BrowseCatalog(ctx, f)
+}
+
+func (s *CategoryHierarchyService) ListAliases(ctx context.Context, categoryID int) ([]repository.CategoryAliasRecord, error) {
+	return s.repo.ListAliases(ctx, categoryID)
+}
+
+func (s *CategoryHierarchyService) AddAlias(ctx context.Context, categoryID int, alias, lang string) (*repository.CategoryAliasRecord, error) {
+	return s.repo.AddAlias(ctx, categoryID, alias, lang)
+}
+
+func (s *CategoryHierarchyService) DeleteAlias(ctx context.Context, categoryID, aliasID int) error {
+	return s.repo.DeleteAlias(ctx, categoryID, aliasID)
+}
+
 // Helper functions
 
 func generateSlug(name string) string {

@@ -2,6 +2,9 @@ package payment
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -35,11 +38,24 @@ func (a *EthioTelecomAdapter) ProviderName() string {
 	return "Ethio Telecom TelePay / Direct Carrier Billing"
 }
 
+func (a *EthioTelecomAdapter) IsConfigured() bool {
+	return a.config.MerchantID != "" && a.config.APIKey != "" && a.config.APIEndpoint != ""
+}
+
 func (a *EthioTelecomAdapter) HealthCheck(ctx context.Context) error {
-	if a.config.IsProd && (a.config.MerchantID == "" || a.config.APIKey == "") {
-		return errors.New("ethio telecom production merchant credentials incomplete (FAIL-CLOSED)")
+	if !a.IsConfigured() {
+		if a.config.IsProd {
+			return errors.New("ethio telecom production merchant credentials incomplete (FAIL-CLOSED)")
+		}
+		return errors.New("ethio telecom merchant credentials not configured")
 	}
 	return nil
+}
+
+func (a *EthioTelecomAdapter) ComputeHMACSignature(payload []byte) string {
+	h := hmac.New(sha256.New, []byte(a.config.APIKey))
+	h.Write(payload)
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 func (a *EthioTelecomAdapter) InitiatePayment(ctx context.Context, order *models.PaymentOrder) (*InitiateResult, error) {
@@ -100,6 +116,16 @@ func (a *EthioTelecomAdapter) ProcessWebhook(ctx context.Context, rawBody []byte
 
 	if payload.Reference == "" {
 		return nil, errors.New("missing reference in ethio telecom webhook")
+	}
+	if a.config.APIKey == "" {
+		return nil, errors.New("ethio telecom API key unconfigured: refusing unverified webhook (FAIL-CLOSED)")
+	}
+	sigToVerify := signature
+	if sigToVerify == "" {
+		sigToVerify = payload.AuthSignature
+	}
+	if !hmac.Equal([]byte(strings.ToLower(strings.TrimSpace(sigToVerify))), []byte(a.ComputeHMACSignature(rawBody))) {
+		return nil, errors.New("invalid ethio telecom cryptographic webhook signature")
 	}
 
 	status := models.PaymentStatusFailed

@@ -453,7 +453,7 @@ export function CategoryDrawer({ isOpen, onClose }: CategoryDrawerProps) {
                                               `/products?category_hierarchy_id=${child.id}&cat=${activeCategory.slug}&subcategory=${sub.slug}&item=${item.slug}`
                                             )
                                           }
-                                          className="text-[10px] text-zinc-500 dark:text-zinc-400 hover:text-[#1769E0] dark:hover:text-white px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-850 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+                                          className="text-[11px] text-[var(--color-text-secondary)] hover:text-[#1769E0] dark:hover:text-[#38A5FF] px-2 py-1 rounded-md bg-[var(--color-surface-subtle)] border border-[var(--color-border)] transition-colors"
                                         >
                                           {child.name || child.name_en || child.slug}
                                         </button>

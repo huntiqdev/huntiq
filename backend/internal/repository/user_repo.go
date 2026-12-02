@@ -179,29 +179,24 @@ func (r *UserRepo) Create(ctx context.Context, u *models.User) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	buyerTier := u.BuyerTier
-	if buyerTier != "gold" && buyerTier != "premium" {
-		buyerTier = "normal"
+	displayName := strings.TrimSpace(u.DisplayName)
+	if displayName == "" {
+		displayName = strings.TrimSpace(u.Name)
 	}
-	//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+	// Progressive hierarchy invariant: all newly registered users ALWAYS start as NORMAL.
 	err = r.db.QueryRow(ctx, `
-		INSERT INTO users (name, phone, business_name, email, password_hash, role, is_active, referral_code, seller_preference, buyer_tier)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::buyer_tier)
+		INSERT INTO users (name, display_name, phone, business_name, email, password_hash, role, is_active, referral_code, seller_preference, membership_tier, tier, buyer_tier)
+		VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, 'normal', 'normal'::seller_tier, 'normal'::buyer_tier)
 		RETURNING id`,
-		u.Name, u.Phone, u.BusinessName, u.Email, u.PasswordHash, role, u.IsActive, refCode, sellerPref, buyerTier,
+		displayName, u.Phone, u.BusinessName, u.Email, u.PasswordHash, role, u.IsActive, refCode, sellerPref,
 	).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
 
-	if buyerTier == "gold" || buyerTier == "premium" {
-		_, _ = r.db.Exec(ctx, `UPDATE users SET buyer_tier_paid_at=NOW(), buyer_tier_expires_at=NOW() + INTERVAL '30 days' WHERE id=$1`, id)
-	}
-
-	// In HUNTIQ marketplace: all registered accounts are granted marketplace capabilities:
-	// 'buyer', 'seller', and 'landlord' so users can seamlessly browse, buy, post items for sale, and list rentals.
+	// Single Unified Master Account: every non-admin user holds all additive marketplace capabilities.
 	if role != "admin" {
-		for _, cap := range []string{"buyer", "seller", "landlord"} {
+		for _, cap := range []string{"buyer", "renter", "seller", "landlord", "service_provider", "advertiser"} {
 			_, _ = r.db.Exec(ctx, `
 				INSERT INTO user_capabilities (user_id, capability, status) 
 				VALUES ($1, $2, 'active') 
@@ -321,7 +316,7 @@ func (r *UserRepo) SuspendCapability(ctx context.Context, userID int, capability
 	return err
 }
 
-// PopulateCapabilities populates the Capabilities slice on a models.User
+// PopulateCapabilities populates the Capabilities slice and unified membership/identity metadata on models.User.
 func (r *UserRepo) PopulateCapabilities(ctx context.Context, u *models.User) {
 	if u == nil {
 		return
@@ -330,8 +325,55 @@ func (r *UserRepo) PopulateCapabilities(ctx context.Context, u *models.User) {
 	if err == nil && len(caps) > 0 {
 		u.Capabilities = caps
 	} else if u.Role != "admin" {
-		u.Capabilities = []string{"buyer", "seller", "landlord"}
+		u.Capabilities = []string{"buyer", "renter", "seller", "landlord", "service_provider", "advertiser"}
 	}
+
+	var disp, idSt, memTier, entType string
+	var legal, idRef *string
+	var legalVerAt *time.Time
+	var orgID *int
+	var showBadge, idVer bool
+	err = r.db.QueryRow(ctx, `
+		SELECT COALESCE(NULLIF(display_name,''), name, ''),
+		       legal_name, legal_name_verified_at,
+		       COALESCE(identity_verification_status, 'unverified'),
+		       identity_provider_reference,
+		       COALESCE(membership_tier, 'normal'),
+		       COALESCE(show_membership_badge, TRUE),
+		       COALESCE(identity_verified, FALSE),
+		       COALESCE(account_entity_type::text, 'INDIVIDUAL'),
+		       organization_id
+		FROM users WHERE id = $1`, u.ID).Scan(
+		&disp, &legal, &legalVerAt, &idSt, &idRef, &memTier, &showBadge, &idVer, &entType, &orgID,
+	)
+	if err == nil {
+		u.DisplayName = disp
+		u.LegalName = legal
+		u.LegalNameVerifiedAt = legalVerAt
+		u.IdentityVerificationStatus = idSt
+		u.IdentityProviderReference = idRef
+		u.MembershipTier = memTier
+		u.ShowMembershipBadge = showBadge
+		u.IdentityVerified = idVer
+		u.AccountEntityType = entType
+		u.OrganizationID = orgID
+		eff := u.EffectiveTier()
+		u.MembershipTier = eff
+		u.Tier = eff
+		u.BuyerTier = eff
+	}
+}
+
+// GetNonAdminByPhone returns a non-admin master user account matching any canonical Ethiopian variant of phone.
+func (r *UserRepo) GetNonAdminByPhone(ctx context.Context, phone string) (*models.User, error) {
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	u, err := scanUser(r.db.QueryRow(ctx,
+		"SELECT id, name, phone, COALESCE(business_name,''), COALESCE(email,''), password_hash, rating, role, COALESCE(admin_role::varchar,''), is_active, COALESCE(deactivation_reason,''), COALESCE(tier::varchar,'normal'), COALESCE(total_value_sold,0), COALESCE(buyer_tier::varchar,'normal'), COALESCE(otp_verified,false), COALESCE(seller_preference,'sale'), created_at, updated_at, COALESCE(avatar_url,'') FROM users WHERE role != 'admin' AND (phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%') ORDER BY created_at DESC LIMIT 1",
+		pCanon, pLocal, pBare, raw, digits))
+	if err == nil && u != nil {
+		r.PopulateCapabilities(ctx, u)
+	}
+	return u, err
 }
 
 func (r *UserRepo) GetByPhone(ctx context.Context, phone string) (*models.User, error) {
@@ -415,7 +457,7 @@ func (r *UserRepo) GetTier(ctx context.Context, id int) (string, float64, error)
 	var tier string
 	var totalValueSold float64
 	err := r.db.QueryRow(ctx, //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		`SELECT COALESCE(tier::text,'normal'), COALESCE(total_value_sold,0) FROM users WHERE id=$1`, id,
+		`SELECT COALESCE(NULLIF(membership_tier,''), tier::text,'normal'), COALESCE(total_value_sold,0) FROM users WHERE id=$1`, id,
 	).Scan(&tier, &totalValueSold)
 	return tier, totalValueSold, err
 }
@@ -636,25 +678,37 @@ func (r *UserRepo) VerifyEmailOTP(ctx context.Context, email, code, purpose stri
 // calcPhoneVariants computes phone format variants (canon +251..., local 09..., bare 251..., etc.)
 func calcPhoneVariants(phone string) (pCanon, pLocal, pBare, raw, digits string) {
 	raw = strings.TrimSpace(phone)
+	if raw == "" {
+		return "__NOMATCH__", "__NOMATCH__", "__NOMATCH__", "__NOMATCH__", "__NOMATCH__"
+	}
 	if strings.HasPrefix(raw, "251") {
 		raw = "+" + raw
 	}
 	pCanon = raw
 	pLocal = raw
 	pBare = raw
-	digits = strings.TrimLeft(raw, " +")
-	if strings.HasPrefix(digits, "251") && len(digits) >= 12 {
-		pCanon = "+" + digits
-		pBare = digits
-		pLocal = "0" + digits[3:]
-	} else if strings.HasPrefix(digits, "09") || strings.HasPrefix(digits, "07") {
-		pLocal = digits
-		pCanon = "+251" + digits[1:]
-		pBare = "251" + digits[1:]
-	} else if strings.HasPrefix(digits, "9") || strings.HasPrefix(digits, "7") {
-		pLocal = "0" + digits
-		pCanon = "+251" + digits
-		pBare = "251" + digits
+	cleanDigits := strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, raw)
+	digits = "__NOMATCH__"
+	if strings.HasPrefix(cleanDigits, "251") && len(cleanDigits) == 12 {
+		pCanon = "+" + cleanDigits
+		pBare = cleanDigits
+		pLocal = "0" + cleanDigits[3:]
+		digits = cleanDigits[3:]
+	} else if (strings.HasPrefix(cleanDigits, "09") || strings.HasPrefix(cleanDigits, "07")) && len(cleanDigits) == 10 {
+		pLocal = cleanDigits
+		pCanon = "+251" + cleanDigits[1:]
+		pBare = "251" + cleanDigits[1:]
+		digits = cleanDigits[1:]
+	} else if (strings.HasPrefix(cleanDigits, "9") || strings.HasPrefix(cleanDigits, "7")) && len(cleanDigits) == 9 {
+		pLocal = "0" + cleanDigits
+		pCanon = "+251" + cleanDigits
+		pBare = "251" + cleanDigits
+		digits = cleanDigits
 	}
 	return
 }
@@ -1038,7 +1092,7 @@ func (r *UserRepo) ListOrdersByBuyerPhone(ctx context.Context, phone string) ([]
 // registration form after OTP expiry so the new password they typed is stored.
 func (r *UserRepo) UpdateUnverifiedRegistration(ctx context.Context, phone, role, passwordHash, name, email string) error {
 	_, err := r.db.Exec(ctx, //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		`UPDATE users SET name=$1, email=$2, password_hash=$3, updated_at=NOW()
+		`UPDATE users SET name=$1, display_name=$1, email=$2, password_hash=$3, updated_at=NOW()
 		 WHERE phone=$4 AND role=$5 AND otp_verified=FALSE`,
 		name, email, passwordHash, phone, role)
 	return err
@@ -1071,6 +1125,17 @@ func (r *UserRepo) SetOTPVerifiedForRole(ctx context.Context, phone, role string
 	return err
 }
 
+// SetOTPVerifiedForNonAdmin marks otp_verified=TRUE on the user's single non-admin master account.
+func (r *UserRepo) SetOTPVerifiedForNonAdmin(ctx context.Context, phone string) error {
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	_, err := r.db.Exec(ctx, //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+		`UPDATE users SET otp_verified=TRUE, updated_at=NOW()
+		 WHERE role != 'admin'
+		   AND (phone=$1 OR phone=$2 OR phone=$3 OR phone=$4 OR phone LIKE '%' || $5 || '%')`,
+		pCanon, pLocal, pBare, raw, digits)
+	return err
+}
+
 // RecordFirstLogin sets last_login_at=NOW() only if it was NULL (first ever login).
 // Returns true if this was the first login.
 func (r *UserRepo) RecordFirstLogin(ctx context.Context, userID int) (bool, error) {
@@ -1097,7 +1162,7 @@ func (r *UserRepo) DeleteOTPLogs(ctx context.Context, status string) (int64, err
 	return tag.RowsAffected(), nil
 }
 
-// DevPeekOTP decrypts and returns the latest active OTP for a phone — DEV ONLY.
+// DevPeekOTP decrypts and returns the latest active OTP strictly for the requested phone — DEV ONLY.
 func (r *UserRepo) DevPeekOTP(ctx context.Context, phone string) (string, error) {
 	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
 
@@ -1108,20 +1173,13 @@ func (r *UserRepo) DevPeekOTP(ctx context.Context, phone string) (string, error)
 		WHERE (
 			phone = $1 OR phone = $2 OR phone = $3 OR phone = $4
 			OR phone LIKE '%' || $5 || '%'
-		) AND used=FALSE AND expires_at > NOW()
+		) AND COALESCE(otp_category, 'normal_sms') = 'normal_sms'
+		  AND used=FALSE AND expires_at > NOW()
 		ORDER BY created_at DESC LIMIT 1`, pCanon, pLocal, pBare, raw, digits,
 	).Scan(&matchedPhone, &encryptedCode)
 
 	if err != nil {
-		// If specific phone not found, fall back to the very latest active OTP in dev mode
-		err2 := r.db.QueryRow(ctx, `
-			SELECT phone, code FROM otp_codes
-			WHERE used=FALSE AND expires_at > NOW()
-			ORDER BY created_at DESC LIMIT 1`,
-		).Scan(&matchedPhone, &encryptedCode)
-		if err2 != nil {
-			return "", fmt.Errorf("no active OTP for %s: %w", sanitizeLog(phone), err)
-		}
+		return "", fmt.Errorf("no active OTP for %s: %w", sanitizeLog(phone), err)
 	}
 
 	if r.otpCrypto == nil {
@@ -1243,7 +1301,18 @@ func (r *UserRepo) ListActivityLogs(ctx context.Context, f ActivityLogFilter) ([
 	return out, total, rows.Err()
 }
 
-// UpdateBuyerProfile updates name, email, and avatar_url for a buyer.
+// UpdateDisplayName updates only the user-selected display_name (and syncs legacy users.name) without touching legal_name.
+func (r *UserRepo) UpdateDisplayName(ctx context.Context, userID int, displayName string) error {
+	_, err := r.db.Exec(ctx, `
+		UPDATE users
+		SET display_name = $1,
+		    name = $1,
+		    updated_at = NOW()
+		WHERE id = $2`, strings.TrimSpace(displayName), userID)
+	return err
+}
+
+// UpdateBuyerProfile updates display_name (and legacy name), email, and avatar_url without touching legal_name.
 func (r *UserRepo) UpdateBuyerProfile(ctx context.Context, userID int, name, email string, avatarURL *string) error {
 	avatar := ""
 	if avatarURL != nil {
@@ -1252,12 +1321,12 @@ func (r *UserRepo) UpdateBuyerProfile(ctx context.Context, userID int, name, ema
 	if email != "" {
 		//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		_, err := r.db.Exec(ctx,
-			`UPDATE users SET name=$1, email=$2, avatar_url=COALESCE(NULLIF($3,''), avatar_url), updated_at=NOW() WHERE id=$4 AND role != 'admin'`,
+			`UPDATE users SET name=$1, display_name=$1, email=$2, avatar_url=COALESCE(NULLIF($3,''), avatar_url), updated_at=NOW() WHERE id=$4 AND role != 'admin'`,
 			name, email, avatar, userID)
 		return err
 	}
 	_, err := r.db.Exec(ctx,
-		`UPDATE users SET name=$1, avatar_url=COALESCE(NULLIF($2,''), avatar_url), updated_at=NOW() WHERE id=$3 AND role != 'admin'`,
+		`UPDATE users SET name=$1, display_name=$1, avatar_url=COALESCE(NULLIF($2,''), avatar_url), updated_at=NOW() WHERE id=$3 AND role != 'admin'`,
 		name, avatar, userID)
 	return err
 }

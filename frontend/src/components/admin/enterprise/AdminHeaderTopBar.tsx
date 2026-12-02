@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Search, Bell, Plus, Building2, ChevronDown, Menu, ShieldCheck, ShieldAlert, Monitor, Terminal, Lock, ExternalLink, X, RefreshCw } from 'lucide-react';
+import { Search, Bell, Plus, Building2, ChevronDown, Menu, ShieldCheck, ShieldAlert, Monitor, Terminal, Lock, ExternalLink, X, RefreshCw, Sun, Moon } from 'lucide-react';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { NotificationDrawer } from './NotificationDrawer';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/lib/api';
 
 interface AdminHeaderTopBarProps {
@@ -41,11 +42,11 @@ interface SecurityTelemetry {
 }
 
 const BRANCHES = [
-  { id: 'all',          name: 'All Regions',             badge: 'Global' },
-  { id: 'addis-metro',  name: 'Addis Ababa',             badge: 'Metro' },
-  { id: 'bole-hub',     name: 'Bole District',           badge: 'Hub' },
-  { id: 'hawassa',      name: 'Hawassa',                 badge: 'South' },
-  { id: 'dire-dawa',    name: 'Dire Dawa',               badge: 'East' },
+  { id: 'all', name: 'All Regions', badge: 'Global' },
+  { id: 'addis-metro', name: 'Addis Ababa', badge: 'Metro' },
+  { id: 'bole-hub', name: 'Bole District', badge: 'Hub' },
+  { id: 'hawassa', name: 'Hawassa', badge: 'South' },
+  { id: 'dire-dawa', name: 'Dire Dawa', badge: 'East' },
 ];
 
 export function AdminHeaderTopBar({
@@ -55,6 +56,7 @@ export function AdminHeaderTopBar({
   onToggleMobileSidebar,
 }: AdminHeaderTopBarProps) {
   const { user } = useAuth();
+  const { adminTheme, toggleAdminTheme } = useTheme();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
@@ -100,9 +102,9 @@ export function AdminHeaderTopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-[#091426]/90 backdrop-blur-xl border-b border-slate-800/80 px-3 sm:px-6 lg:px-8 py-2.5 transition-all">
+      <header className="adm-topbar sticky top-0 z-30 w-full border-b px-3 sm:px-6 lg:px-8 py-2.5 transition-all">
         <div className="flex items-center justify-between gap-3">
-          
+
           {/* Left: Mobile Drawer Trigger + Sector / Branch Switcher */}
           <div className="flex items-center gap-2 sm:gap-3">
             {onToggleMobileSidebar && (
@@ -147,11 +149,10 @@ export function AdminHeaderTopBar({
                           onBranchChange(b.id);
                           setIsBranchDropdownOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-left transition-all ${
-                          selectedBranch === b.id
-                            ? 'bg-[#1769E0]/20 text-[#38A5FF] border border-[#1769E0]/30'
-                            : 'text-slate-300 hover:bg-slate-800'
-                        }`}
+                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-left transition-all ${selectedBranch === b.id
+                          ? 'bg-[#1769E0]/20 text-[#38A5FF] border border-[#1769E0]/30'
+                          : 'text-slate-300 hover:bg-slate-800'
+                          }`}
                       >
                         <span className="truncate">{b.name}</span>
                         <span className="text-[10px] text-slate-400 font-mono shrink-0 ml-2">{b.badge}</span>
@@ -183,7 +184,7 @@ export function AdminHeaderTopBar({
 
           {/* Right: Security Telemetry Badge + Quick Action + Notifications */}
           <div className="flex items-center gap-2 sm:gap-3">
-            
+
             {/* Real-time Sub-Security Audit Telemetry Badge */}
             <div className="relative" ref={telemetryDropdownRef}>
               <button
@@ -350,6 +351,17 @@ export function AdminHeaderTopBar({
             >
               <Plus size={16} />
               <span className="hidden sm:inline">New Listing</span>
+            </button>
+
+            {/* Independent Admin Light/Dark Appearance Switch */}
+            <button
+              type="button"
+              onClick={toggleAdminTheme}
+              className="p-2 bg-[#0E1B33] hover:bg-slate-800 border border-slate-700/80 text-slate-200 hover:text-white rounded-xl transition-colors tap-bounce"
+              aria-label={`Switch admin to ${adminTheme === 'dark' ? 'light' : 'dark'} theme`}
+              title={`Admin Appearance: ${adminTheme === 'dark' ? 'Dark' : 'Light'}`}
+            >
+              {adminTheme === 'dark' ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-sky-300" />}
             </button>
 
             {/* Notification Drawer Bell */}

@@ -5,7 +5,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { api } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
 import {
-  Star, Crown, Phone, User, Mail, ArrowUpRight,
+  Star, Crown, Gem, ShieldCheck, Phone, User, Mail, ArrowUpRight,
   Lock, Eye, EyeOff, Check, AlertCircle, Calendar,
   ShoppingBag, Home, Sparkles, Camera,
 } from 'lucide-react';
@@ -19,10 +19,11 @@ const TIER_CONFIG = {
   normal: { label: 'Normal', icon: null, color: 'text-zinc-500', badge: 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400' },
   gold: { label: 'Gold', icon: Star, color: 'text-yellow-500', badge: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400' },
   premium: { label: 'Premium', icon: Crown, color: 'text-purple-500', badge: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400' },
+  ultra: { label: 'Ultra', icon: Gem, color: 'text-emerald-500', badge: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' },
 } as const;
 
 export default function BuyerProfilePage() {
-  const { user, buyerTier, isSeller, isLandlord, updateUserProfile } = useAuth();
+  const { user, buyerTier, membershipTier, entitlements, isSeller, isLandlord, updateUserProfile } = useAuth();
   const { t, locale } = useLocale();
   const u = (t as any)?.ui ?? {};
   const [profile, setProfile] = useState<any>(null);
@@ -113,7 +114,7 @@ export default function BuyerProfilePage() {
         avatar_url: profile?.avatar_url,
       }, user.token);
       setProfile((p: any) => ({ ...p, name: editName, email: editEmail }));
-      updateUserProfile({ name: editName, avatarURL: profile?.avatar_url });
+      updateUserProfile({ name: editName, displayName: editName, avatarURL: profile?.avatar_url });
       setProfileSuccess('Profile updated successfully!');
       setIsEditing(false);
     } catch (err: any) {
@@ -152,8 +153,8 @@ export default function BuyerProfilePage() {
 
   if (loading) return <div className="flex items-center justify-center h-64"><Spinner /></div>;
 
-  const tier = (buyerTier || 'normal') as keyof typeof TIER_CONFIG;
-  const cfg = TIER_CONFIG[tier];
+  const tier = ((membershipTier || buyerTier || 'normal') as keyof typeof TIER_CONFIG);
+  const cfg = TIER_CONFIG[tier] ?? TIER_CONFIG.normal;
   const TierIcon = cfg.icon;
 
   const cls = 'w-full border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-base sm:text-sm min-h-[44px] outline-none focus:ring-2 focus:ring-[#1769E0] focus:border-[#1769E0] bg-zinc-50 dark:bg-zinc-800 transition-all text-zinc-900 dark:text-zinc-100';
@@ -228,13 +229,13 @@ export default function BuyerProfilePage() {
         {isEditing ? (
           <form onSubmit={handleProfileSubmit} className="space-y-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
             <div>
-              <label className="text-xs font-bold text-zinc-500 block mb-1">{u.full_name || 'Full Name'}</label>
+              <label className="text-xs font-bold text-zinc-500 block mb-1">{u.display_name || 'Display Name (Public Identity)'}</label>
               <input
                 required
                 value={editName}
                 onChange={e => setEditName(e.target.value)}
                 className={cls}
-                placeholder="Your name"
+                placeholder="Your public display name"
               />
             </div>
             <div>
@@ -265,6 +266,23 @@ export default function BuyerProfilePage() {
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{u.phone || 'Phone'}</p>
                 <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{profile?.phone ?? '—'}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                <ShieldCheck size={13} className="text-zinc-500" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Verified Legal Name (NIDP)</p>
+                  <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    {entitlements?.identity_verification_status ?? 'unverified'}
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                  {entitlements?.legal_name || 'Not yet retrieved from official National ID provider'}
+                </p>
               </div>
             </div>
 
@@ -429,9 +447,15 @@ export default function BuyerProfilePage() {
               : <Star size={16} className="text-yellow-500" />}
           </div>
           <div>
-            <p className="font-bold text-sm">{tier === 'gold' ? 'Upgrade to Premium' : 'Upgrade to Gold or Premium'}</p>
+            <p className="font-bold text-sm">
+              {tier === 'gold'
+                ? ((u as any).upgrade_cta_premium ?? 'Upgrade to Premium')
+                : ((u as any).upgrade_cta_gold_premium ?? 'Upgrade to Gold or Premium')}
+            </p>
             <p className="text-xs text-zinc-400">
-              {tier === 'gold' ? 'Unlock all seller images' : 'Unlock gold & premium seller images'}
+              {tier === 'gold'
+                ? ((u as any).premium_buyer_perk_2 ?? 'Unlock all seller images')
+                : ((u as any).buyer_upgrade_sub ?? 'Unlock gold & premium seller images')}
             </p>
           </div>
         </div>

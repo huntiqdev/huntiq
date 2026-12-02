@@ -93,6 +93,10 @@ func (s *AdminService) DeleteProduct(ctx context.Context, productID int) error {
 	return s.repo.DeleteProduct(ctx, productID)
 }
 
+func (s *AdminService) DeleteProductByAdmin(ctx context.Context, productID, adminID int) error {
+	return s.repo.DeleteProductByAdmin(ctx, productID, adminID)
+}
+
 func (s *AdminService) ListSellers(ctx context.Context, page, limit int) ([]models.User, int, error) {
 	return s.repo.ListSellersPaged(ctx, page, limit)
 }

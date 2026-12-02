@@ -1,0 +1,41 @@
+{
+  "classification_system": "SYS_PROD",
+  "categories": [
+    {
+      "id": 1012991,
+      "slug": "other-miscellaneous",
+      "names": {
+        "en": "Other & Specialized Goods",
+        "am": "ሌሎች እና ልዩ ምርቶች",
+        "om": "Meeshaalee Biroo fi Addaa",
+        "ti": "ካልኦትን ፍሉያትን ኣቑሑ"
+      },
+      "is_leaf": false,
+      "display_order": 140,
+      "icon": "MoreHorizontal",
+      "aliases": [
+        "Custom",
+        "Kan Addaa fi Filatamaa & Miscellaneous",
+        "Miscellaneous",
+        "Specialized & Custom & Miscellaneous",
+        "ልዩና ብጁ & Miscellaneous",
+        "ፍሉይን ዝተዳለወን & Miscellaneous"
+      ],
+      "children": [
+        {
+          "id": 1012992,
+          "slug": "other-general-uncategorized",
+          "names": {
+            "en": "General Uncategorized Items",
+            "am": "አጠቃላይ ያልተመደቡ እቃዎች",
+            "om": "Meeshaalee Walii Galaa Hin Ramadamne",
+            "ti": "ሓፈሻዊ ዘይተመደቡ ኣቑሑት"
+          },
+          "is_leaf": true,
+          "display_order": 999,
+          "icon": "MoreHorizontal"
+        }
+      ]
+    }
+  ]
+}

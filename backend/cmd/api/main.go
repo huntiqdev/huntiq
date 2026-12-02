@@ -23,6 +23,7 @@ import (
 	handlers "github.com/your-org/used-tools-marketplace/internal/handler"
 	"github.com/your-org/used-tools-marketplace/internal/middleware"
 	"github.com/your-org/used-tools-marketplace/internal/models"
+	"github.com/your-org/used-tools-marketplace/internal/payment"
 	"github.com/your-org/used-tools-marketplace/internal/repository"
 	"github.com/your-org/used-tools-marketplace/internal/security"
 	"github.com/your-org/used-tools-marketplace/internal/service"
@@ -68,61 +69,8 @@ func main() {
 	// Always verify migrations and seeds on every run with auto-recovery
 	startupCtx, startupCancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	if err := database.AutoMigrateAndSeed(startupCtx, db); err != nil {
-		log.Printf("[HUNTIQ DB] Warning: auto-migrate/seed encountered error: %v (continuing)", err)
+		log.Fatalf("Database auto-migrate/seed failed: %v", err)
 	}
-
-	// Ensure critical schema columns exist across any connected database instance
-	_, _ = db.Exec(startupCtx, `
-		DO $$ BEGIN
-			IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'account_entity_type') THEN
-				CREATE TYPE account_entity_type AS ENUM ('INDIVIDUAL', 'COMPANY', 'GOVERNMENT', 'OTHER_LEGALLY_APPROVED_ENTITY');
-			END IF;
-			IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'org_verification_status') THEN
-				CREATE TYPE org_verification_status AS ENUM ('DRAFT', 'SUBMITTED', 'IDENTITY_PENDING', 'DOCUMENT_REVIEW', 'VERIFIED', 'REJECTED', 'SUSPENDED', 'EXPIRED', 'REVERIFICATION_REQUIRED');
-			END IF;
-			IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'identity_verification_status') THEN
-				CREATE TYPE identity_verification_status AS ENUM ('pending', 'verified', 'rejected', 'escalated', 'expired');
-			END IF;
-		END $$;
-
-		CREATE TABLE IF NOT EXISTS organizations (
-			id SERIAL PRIMARY KEY,
-			name VARCHAR(200) NOT NULL,
-			entity_type account_entity_type NOT NULL DEFAULT 'INDIVIDUAL',
-			registration_number VARCHAR(100),
-			tin_number VARCHAR(50),
-			official_address TEXT,
-			official_email VARCHAR(150),
-			official_phone VARCHAR(25),
-			publishing_authority_evidence TEXT,
-			verification_status org_verification_status NOT NULL DEFAULT 'DRAFT',
-			reviewed_by INT,
-			reviewed_at TIMESTAMPTZ,
-			review_notes TEXT,
-			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-		);
-
-		ALTER TABLE products ADD COLUMN IF NOT EXISTS custom_url character varying(500);
-		ALTER TABLE products ADD COLUMN IF NOT EXISTS social_links jsonb DEFAULT '{}'::jsonb;
-		ALTER TABLE products ADD COLUMN IF NOT EXISTS publisher_role VARCHAR(50) NOT NULL DEFAULT 'seller';
-		ALTER TABLE products ADD COLUMN IF NOT EXISTS organization_id INT;
-		ALTER TABLE products ADD COLUMN IF NOT EXISTS brokerage_disclosure_agreed BOOLEAN NOT NULL DEFAULT true;
-
-		ALTER TABLE users ADD COLUMN IF NOT EXISTS custom_url character varying(500);
-		ALTER TABLE users ADD COLUMN IF NOT EXISTS account_entity_type account_entity_type NOT NULL DEFAULT 'INDIVIDUAL';
-		ALTER TABLE users ADD COLUMN IF NOT EXISTS identity_verified BOOLEAN NOT NULL DEFAULT false;
-		ALTER TABLE users ADD COLUMN IF NOT EXISTS organization_id INT;
-
-		-- Clean any legacy mixed-language category names where Amharic in parentheses leaked into English
-		UPDATE category_hierarchy 
-		SET name_en = TRIM(REGEXP_REPLACE(name_en, '\s*\([^)]*[\u1200-\u137F][^)]*\)', ''))
-		WHERE name_en ~ '[\u1200-\u137F]';
-
-		UPDATE categories 
-		SET name = TRIM(REGEXP_REPLACE(name, '\s*\([^)]*[\u1200-\u137F][^)]*\)', ''))
-		WHERE name ~ '[\u1200-\u137F]';
-	`)
 	startupCancel()
 
 	searchConfigCandidates := []string{
@@ -218,7 +166,10 @@ func main() {
 		WithCategoryHierarchyRepo(categoryHierarchyRepo)
 	locationSvc := service.NewLocationService(locationRepo).WithHierarchy(locationHierarchyRepo)
 	categoryHierarchySvc := service.NewCategoryHierarchyService(categoryHierarchyRepo)
-	classificationSvc := service.NewClassificationService(classificationRepo)
+	classificationSvc := service.NewClassificationService(classificationRepo).
+		WithHierarchyRepo(categoryHierarchyRepo).
+		WithEntityRepo(entityRepo).
+		WithAttributeRepo(attributeRepo)
 	attributeSvc := service.NewAttributeService(attributeRepo)
 	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret).WithDevMode(cfg.DevMode).WithOTPCrypto(otpCrypto)
 	sessionSvc := service.NewSessionService(sessionRepo, userRepo, cfg.JWTSecret, cfg.DevMode)
@@ -249,8 +200,38 @@ func main() {
 	identitySvc := service.NewIdentityService(identityRepo, cfg.DevMode)
 	orgSvc := service.NewOrganizationService(orgRepo)
 	masterDataSvc := service.NewMasterDataService(masterDataRepo)
-	paymentSvc := service.NewPaymentService(paymentRepo, userRepo, smsMgr, cfg.FrontendURL)
+	sellerSvc.WithIdentityService(identitySvc)
+	paymentSvc := service.NewPaymentService(paymentRepo, userRepo, smsMgr, cfg.FrontendURL).
+		WithIdentityService(identitySvc)
 	entitySvc := service.NewEntityService(entityRepo)
+
+	// Master Account, Dual-OTP, Entitlements, Official NIDP, Progressive Membership & ULTRA Services
+	entitlementRepo := repository.NewEntitlementRepo(db)
+	dualOTPRepo := repository.NewDualOTPRepo(db, otpCrypto)
+	nidpRepo := repository.NewNIDPRepo(db)
+	membershipRepo := repository.NewMembershipRepo(db)
+	ultraRepo := repository.NewUltraRepo(db)
+
+	entitlementSvc := service.NewEntitlementService(entitlementRepo)
+	productSvc.WithEntitlementService(entitlementSvc)
+	normalOTPSvc := service.NewNormalSMSOTPService(dualOTPRepo, smsMgr, cfg.DevMode)
+	nidOTPSvc := service.NewNationalIDOTPService(dualOTPRepo, smsMgr, cfg.DevMode)
+	nidpAdapter := service.NewOfficialEthiopianNIDPAdapter(cfg)
+	nidpSvc := service.NewNIDPService(nidpRepo, userRepo, normalOTPSvc, nidOTPSvc, nidpAdapter, otpCrypto, cfg.AppBaseURL)
+	telebirrPaymentAdapter := payment.NewTelebirrAdapter(payment.TelebirrAdapterConfig{
+		AppID:       cfg.TelebirrAppID,
+		AppKey:      cfg.TelebirrAppKey,
+		ShortCode:   cfg.TelebirrShortCode,
+		APIEndpoint: cfg.TelebirrAPIEndpoint,
+		NotifyURL:   cfg.TelebirrNotifyURL,
+		ReturnURL:   cfg.TelebirrReturnURL,
+		IsProd:      !cfg.DevMode,
+	})
+	ethioPaymentAdapter := payment.NewEthioTelecomAdapter(payment.EthioTelecomAdapterConfig{
+		IsProd: !cfg.DevMode,
+	})
+	membershipSvc := service.NewMembershipService(membershipRepo, entitlementRepo, entitlementSvc, nidpRepo, telebirrPaymentAdapter, ethioPaymentAdapter, cfg)
+	ultraSvc := service.NewUltraService(ultraRepo, entitlementSvc, cfg.UltraBaseCNAME)
 
 	txSvc.WithReferralService(referralSvc)
 	authSvc.WithReferralService(referralSvc).
@@ -259,7 +240,8 @@ func main() {
 		WithReferralTokenService(referralTokenSvc).
 		WithRecoveryRepo(recoveryRepo).
 		WithIdentityService(identitySvc).
-		WithOrganizationService(orgSvc)
+		WithOrganizationService(orgSvc).
+		WithDualOTPRepo(dualOTPRepo)
 	adminSvc.WithReferralService(referralSvc).WithSellerService(sellerSvc)
 
 	// WebAuthn Manager
@@ -331,10 +313,7 @@ func main() {
 			if err != nil {
 				return "normal", err
 			}
-			if u.Tier == "" {
-				return "normal", nil
-			}
-			return u.Tier, nil
+			return u.EffectiveTier(), nil
 		}).
 		WithPermissionChecker(func(adminID int, permission string) (bool, error) {
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -353,7 +332,7 @@ func main() {
 	// Handlers
 	productHandler := handlers.NewProductHandler(productSvc, authSvc).WithSearchLogger(searchRepo).WithCategoryHierarchy(categoryHierarchySvc).WithCache(appCache)
 	locationHandler := handlers.NewLocationHandler(locationSvc)
-	categoryHandler := handlers.NewCategoryHandler(categoryHierarchySvc).WithCache(appCache).WithAdminLogger(func(ctx context.Context, adminID int, action, notes string) {
+	categoryHandler := handlers.NewCategoryHandler(categoryHierarchySvc).WithClassificationService(classificationSvc).WithCache(appCache).WithAdminLogger(func(ctx context.Context, adminID int, action, notes string) {
 		adminSvc.InsertAdminLog(ctx, models.AdminLog{AdminID: adminID, Action: action, Notes: notes})
 	})
 	attributeHandler := handlers.NewAttributeHandler(attributeSvc).WithProductService(productSvc)
@@ -381,10 +360,12 @@ func main() {
 	telebirrHandler := handlers.NewTelebirrHandler(telebirrSvc)
 	walletHandler := handlers.NewWalletHandler(ledgerSvc, referralTokenSvc, cfg.FrontendURL)
 	adminFinancialHandler := handlers.NewAdminFinancialHandler(ledgerSvc, smsRepo)
-	identityHandler := handlers.NewIdentityHandler(identitySvc)
+	identityHandler := handlers.NewIdentityHandler(identitySvc).WithNIDP(nidpSvc, entitlementRepo)
 	organizationHandler := handlers.NewOrganizationHandler(orgSvc)
 	masterDataHandler := handlers.NewMasterDataHandler(masterDataSvc)
-	paymentHandler := handlers.NewPaymentHandler(paymentSvc, adminRepo)
+	paymentHandler := handlers.NewPaymentHandler(paymentSvc, adminRepo).WithMembershipService(membershipSvc)
+	membershipHandler := handlers.NewMembershipHandler(entitlementSvc, entitlementRepo, membershipSvc, membershipRepo, nidpSvc, nidpRepo, userRepo, sellerRepo)
+	ultraHandler := handlers.NewUltraHandler(ultraSvc)
 	uploadHandler := handlers.NewUploadHandler(cfg.AppBaseURL, handlers.UploadDir, 20).WithUserRepo(userRepo)
 	entityHandler := handlers.NewEntityHandler(entitySvc)
 
@@ -494,6 +475,8 @@ func main() {
 		OrganizationHandler:   organizationHandler,
 		MasterDataHandler:     masterDataHandler,
 		PaymentHandler:        paymentHandler,
+		MembershipHandler:     membershipHandler,
+		UltraHandler:          ultraHandler,
 		UploadHandler:         uploadHandler,
 		AIHandler:             aiHandler,
 		EntityHandler:         entityHandler,

@@ -1,1232 +1,1152 @@
 {
   "classification_system": "SYS_SRV",
-  "family_slug": "tourism-travel",
   "categories": [
     {
       "id": 3161,
-      "parent_id": null,
-      "parent_code": null,
-      "classification_system_code": "SYS_SRV",
       "slug": "tourism-travel",
       "names": {
-        "en": "Tourism",
-        "am": "ቱሪዝም",
-        "om": "Faala imalaa",
-        "ti": "ቱሪዝም"
+        "en": "Tourism & Travel Services",
+        "am": "የቱሪዝም እና የጉዞ አገልግሎቶች",
+        "om": "Tajaajila Tuurizimii fi Imalaa",
+        "ti": "ኣገልግሎታት ቱሪዝምን ጉዕዞን"
       },
-      "description": "Tour packages, travel services, heritage tourism, eco-tourism, and travel agency services.",
-      "level": 0,
-      "path": "/3161/",
-      "display_order": 22,
-      "icon": "Plane",
-      "image_url": null,
-      "is_active": true,
       "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
+      "display_order": 290,
+      "description": "Tour packages, travel services, heritage tourism, eco-tourism, and travel agency services.",
+      "icon": "Plane",
       "aliases": [
         "Tourism & Travel",
         "Travel",
         "ቱሪዝምና ጉዞ",
         "ቱሪዝምን ጉዕዞን"
       ],
-      "redirects": []
-    },
-    {
-      "id": 3162,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "eco-adventure-tourism",
-      "names": {
-        "en": "Eco",
-        "am": "የኢኮ",
-        "om": "Faala Uumamaa",
-        "ti": "ኢኮ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3162/",
-      "display_order": 0,
-      "icon": "Mountain",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Adventure Tourism",
-        "Eco & Adventure Tourism",
-        "ኢኮን ጀብደን ቱሪዝምን",
-        "የኢኮና ጀብዱ ቱሪዝም"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3167,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "heritage-cultural-tourism",
-      "names": {
-        "en": "Heritage",
-        "am": "የቅርስ",
-        "om": "Faala Aadaa",
-        "ti": "ቱሪዝም ቅርስ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3167/",
-      "display_order": 0,
-      "icon": "Landmark",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Cultural Tourism",
-        "Heritage & Cultural Tourism",
-        "ቱሪዝም ቅርስን ባህልን",
-        "የቅርስና የባህል ቱሪዝም"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3172,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "medical-tourism",
-      "names": {
-        "en": "Medical Tourism",
-        "am": "የህክምና ቱሪዝም",
-        "om": "Faala Qorichaa",
-        "ti": "ቱሪዝም ሕክምና"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3172/",
-      "display_order": 0,
-      "icon": "HeartPulse",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3177,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "pilgrimage-tourism",
-      "names": {
-        "en": "Pilgrimage",
-        "am": "የአምልኮ ጉዞ ቱሪዝም",
-        "om": "Faala Amantii",
-        "ti": "ቱሪዝም ሃይማኖት"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3177/",
-      "display_order": 0,
-      "icon": "Church",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Pilgrimage & Religious Tourism",
-        "Religious Tourism"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3182,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "ticketing-reservation-services",
-      "names": {
-        "en": "Ticketing Services",
-        "am": "የቲኬት",
-        "om": "Tajaajila Tikeetii",
-        "ti": "ኣገልግሎት ቲኬት"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3182/",
-      "display_order": 0,
-      "icon": "Ticket",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Reservation Services",
-        "Ticketing & Reservation Services",
-        "ኣገልግሎት ቲኬትን ምዕጻንን",
-        "የቲኬትና የቦታ ማስያዣ አገልግሎት"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3187,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "tour-packages-services",
-      "names": {
-        "en": "Tour Packages",
-        "am": "የጉዞ ጥቅሎች",
-        "om": "Tajaajila Imalaa",
-        "ti": "ጥቅሎታት"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3187/",
-      "display_order": 0,
-      "icon": "Map",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Services",
-        "Tour Packages & Services",
-        "የጉዞ ጥቅሎችና አገልግሎት",
-        "ጥቅሎታትን ኣገልግሎትን ጉዕዞ"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3192,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "travel-agency-services",
-      "names": {
-        "en": "Travel Agency Services",
-        "am": "የጉዞ ኤጀንሲ አገልግሎት",
-        "om": "Tajaajila Imalaa",
-        "ti": "ኣገልግሎት ኤጀንሲ ጉዕዞ"
-      },
-      "description": "",
-      "level": 1,
-      "path": "/3161/3192/",
-      "display_order": 0,
-      "icon": "Plane",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": false,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 1013014,
-      "parent_id": 3161,
-      "parent_code": "tourism-travel",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-tourism-travel",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 1,
-      "path": "/3161/1013014/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Tourism",
-        "Kan Addaa fi Filatamaa Tourism & Travel",
-        "Specialized & Custom Tourism & Travel",
-        "Travel",
-        "ልዩና ብጁ Tourism & Travel",
-        "ፍሉይን ዝተዳለወን Tourism & Travel"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 3163,
-      "parent_id": 3162,
-      "parent_code": "eco-adventure-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "bale-mountains",
-      "names": {
-        "en": "Bale Mountains",
-        "am": "ሰ ስ3",
-        "om": "Imalaa Balee",
-        "ti": "ስ3 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3162/3163/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3164,
-      "parent_id": 3162,
-      "parent_code": "eco-adventure-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "danakil-depression",
-      "names": {
-        "en": "Danakil Depression",
-        "am": "ሰ ስ4",
-        "om": "Imalaa Danakil",
-        "ti": "ስ4 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3162/3164/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3165,
-      "parent_id": 3162,
-      "parent_code": "eco-adventure-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "simien-mountains",
-      "names": {
-        "en": "Simien Mountains",
-        "am": "ሰ ስ2",
-        "om": "Imalaa Simiiyeen",
-        "ti": "ስ2 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3162/3165/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3166,
-      "parent_id": 3162,
-      "parent_code": "eco-adventure-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "trekking-tours",
-      "names": {
-        "en": "Trekking Tours",
-        "am": "ሰ ስ",
-        "om": "Imalaa Heeyyamaa",
-        "ti": "ስ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3162/3166/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3168,
-      "parent_id": 3167,
-      "parent_code": "heritage-cultural-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "axum-tourism",
-      "names": {
-        "en": "Axum Tourism",
-        "am": "ሰ ቅ2",
-        "om": "Imalaa Aksum",
-        "ti": "ቅ2 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3167/3168/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3169,
-      "parent_id": 3167,
-      "parent_code": "heritage-cultural-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "gondar-tourism",
-      "names": {
-        "en": "Gondar Tourism",
-        "am": "ሰ ቅ3",
-        "om": "Imalaa Goondar",
-        "ti": "ቅ3 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3167/3169/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3170,
-      "parent_id": 3167,
-      "parent_code": "heritage-cultural-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "lalibela-tourism",
-      "names": {
-        "en": "Lalibela Tourism",
-        "am": "ሰ ቅ",
-        "om": "Imalaa Laalibala",
-        "ti": "ቅ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3167/3170/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3171,
-      "parent_id": 3167,
-      "parent_code": "heritage-cultural-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "omo-valley",
-      "names": {
-        "en": "Omo Valley Tourism",
-        "am": "ሰ ቅ4",
-        "om": "Imalaa Omo",
-        "ti": "ቅ4 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3167/3171/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3173,
-      "parent_id": 3172,
-      "parent_code": "medical-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "cosmetic-tourism",
-      "names": {
-        "en": "Cosmetic Tourism",
-        "am": "ሰ ሕ2",
-        "om": "Imalaa Fayyaa Kozmootikii",
-        "ti": "ሕ2 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3172/3173/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3174,
-      "parent_id": 3172,
-      "parent_code": "medical-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "dental-tourism",
-      "names": {
-        "en": "Dental Tourism",
-        "am": "ሰ ሕ",
-        "om": "Imalaa Fayyaa Ilkoo",
-        "ti": "ሕ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3172/3174/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3175,
-      "parent_id": 3172,
-      "parent_code": "medical-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "rehabilitation-tourism",
-      "names": {
-        "en": "Rehabilitation Tourism",
-        "am": "ሰ ሕ4",
-        "om": "Imalaa Deebi'uu Fayyaa",
-        "ti": "ሕ4 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3172/3175/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3176,
-      "parent_id": 3172,
-      "parent_code": "medical-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "wellness-tourism",
-      "names": {
-        "en": "Wellness Tourism",
-        "am": "ሰ ሕ3",
-        "om": "Imalaa Fayyaa Qaamaa",
-        "ti": "ሕ3 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3172/3176/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3178,
-      "parent_id": 3177,
-      "parent_code": "pilgrimage-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "hajj-packages",
-      "names": {
-        "en": "Hajj Packages",
-        "am": "ሰ ሃ",
-        "om": "Paakeejii Hajji",
-        "ti": "ሃ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3177/3178/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3179,
-      "parent_id": 3177,
-      "parent_code": "pilgrimage-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "holy-land-packages",
-      "names": {
-        "en": "Holy Land Packages",
-        "am": "ሰ ሃ2",
-        "om": "Paakeejii Lafa Qulqulluu",
-        "ti": "ሃ2 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3177/3179/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3180,
-      "parent_id": 3177,
-      "parent_code": "pilgrimage-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "orthodox-pilgrimage",
-      "names": {
-        "en": "Orthodox Pilgrimage",
-        "am": "ሰ ሃ3",
-        "om": "Imalaa Ortodoks",
-        "ti": "ሃ3 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3177/3180/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3181,
-      "parent_id": 3177,
-      "parent_code": "pilgrimage-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "religious-cruises",
-      "names": {
-        "en": "Religious Cruises",
-        "am": "ሰ ሃ4",
-        "om": "Imalaa Doonii Amantii",
-        "ti": "ሃ4 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3177/3181/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3183,
-      "parent_id": 3182,
-      "parent_code": "ticketing-reservation-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "airline-tickets",
-      "names": {
-        "en": "Airline Tickets",
-        "am": "ሰ ቲ",
-        "om": "Tiikeetii Xiyyaaraa",
-        "ti": "ቲ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3182/3183/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3184,
-      "parent_id": 3182,
-      "parent_code": "ticketing-reservation-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "bus-tickets",
-      "names": {
-        "en": "Bus Tickets",
-        "am": "ሰ ቲ2",
-        "om": "Tiikeetii Baasii",
-        "ti": "ቲ2 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3182/3184/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3185,
-      "parent_id": 3182,
-      "parent_code": "ticketing-reservation-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "event-tickets",
-      "names": {
-        "en": "Event Tickets",
-        "am": "ሰ ቲ4",
-        "om": "Tiikeetii Sagantaa",
-        "ti": "ቲ4 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3182/3185/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3186,
-      "parent_id": 3182,
-      "parent_code": "ticketing-reservation-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "hotel-reservations",
-      "names": {
-        "en": "Hotel Reservations",
-        "am": "ሰ ቲ3",
-        "om": "Kuusaa Hoteela",
-        "ti": "ቲ3 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3182/3186/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3188,
-      "parent_id": 3187,
-      "parent_code": "tour-packages-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "adventure-tours",
-      "names": {
-        "en": "Adventure Tours",
-        "am": "ሰ ጉ2",
-        "om": "Imalaa Adventure",
-        "ti": "ጉ2 ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3187/3188/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3189,
-      "parent_id": 3187,
-      "parent_code": "tour-packages-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "bird-watching",
-      "names": {
-        "en": "Bird Watching Tours",
-        "am": "ወ ጉ",
-        "om": "Imalaa Shimbirroo",
-        "ti": "ጉ ወ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3187/3189/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3190,
-      "parent_id": 3187,
-      "parent_code": "tour-packages-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "cultural-tours",
-      "names": {
-        "en": "Cultural Tours",
-        "am": "ባ ጉ",
-        "om": "Imalaa Aadaa",
-        "ti": "ጉ ባ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3187/3190/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3191,
-      "parent_id": 3187,
-      "parent_code": "tour-packages-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "historical-tours",
-      "names": {
-        "en": "Historical Tours",
-        "am": "ሰ ጉ",
-        "om": "Imalaa Seena",
-        "ti": "ጉ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3187/3191/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3193,
-      "parent_id": 3192,
-      "parent_code": "travel-agency-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "flight-booking",
-      "names": {
-        "en": "Flight Booking",
-        "am": "ሰ ሰ",
-        "om": "Kuusaa Xiyyaaraa",
-        "ti": "ሰ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3192/3193/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3194,
-      "parent_id": 3192,
-      "parent_code": "travel-agency-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "hotel-booking",
-      "names": {
-        "en": "Hotel Booking",
-        "am": "ሆ ሰ",
-        "om": "Kuusaa Hoteela",
-        "ti": "ሰ ሆ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3192/3194/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3195,
-      "parent_id": 3192,
-      "parent_code": "travel-agency-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "travel-insurance-svc",
-      "names": {
-        "en": "Travel Insurance",
-        "am": "ሰ ኢ",
-        "om": "Inshuraansii Imalaa",
-        "ti": "ኢ ሰ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3192/3195/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 3196,
-      "parent_id": 3192,
-      "parent_code": "travel-agency-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "visa-travel",
-      "names": {
-        "en": "Visa Services Travel",
-        "am": "ቪ ሰ",
-        "om": "Tajaajila Visa",
-        "ti": "ሰ ቪ"
-      },
-      "description": "",
-      "level": 2,
-      "path": "/3161/3192/3196/",
-      "display_order": 0,
-      "icon": "",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [],
-      "redirects": []
-    },
-    {
-      "id": 1013342,
-      "parent_id": 3162,
-      "parent_code": "eco-adventure-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-eco-adventure-tourism",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3162/1013342/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Adventure Tourism",
-        "Custom Eco",
-        "Kan Addaa fi Filatamaa Eco & Adventure Tourism",
-        "Specialized & Custom Eco & Adventure Tourism",
-        "ልዩና ብጁ Eco & Adventure Tourism",
-        "ፍሉይን ዝተዳለወን Eco & Adventure Tourism"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013343,
-      "parent_id": 3167,
-      "parent_code": "heritage-cultural-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-heritage-cultural-tourism",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3167/1013343/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Cultural Tourism",
-        "Custom Heritage",
-        "Kan Addaa fi Filatamaa Heritage & Cultural Tourism",
-        "Specialized & Custom Heritage & Cultural Tourism",
-        "ልዩና ብጁ Heritage & Cultural Tourism",
-        "ፍሉይን ዝተዳለወን Heritage & Cultural Tourism"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013344,
-      "parent_id": 3172,
-      "parent_code": "medical-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-medical-tourism",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3172/1013344/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Medical Tourism",
-        "Kan Addaa fi Filatamaa Medical Tourism",
-        "Specialized & Custom Medical Tourism",
-        "ልዩና ብጁ Medical Tourism",
-        "ፍሉይን ዝተዳለወን Medical Tourism"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013345,
-      "parent_id": 3177,
-      "parent_code": "pilgrimage-tourism",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-pilgrimage-religious-tourism",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3177/1013345/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Pilgrimage",
-        "Kan Addaa fi Filatamaa Pilgrimage & Religious Tourism",
-        "Religious Tourism",
-        "Specialized & Custom Pilgrimage & Religious Tourism",
-        "ልዩና ብጁ Pilgrimage & Religious Tourism",
-        "ፍሉይን ዝተዳለወን Pilgrimage & Religious Tourism"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013346,
-      "parent_id": 3182,
-      "parent_code": "ticketing-reservation-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-ticketing-reservation-services",
-      "names": {
-        "en": "Specialized Services",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3182/1013346/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Ticketing",
-        "Kan Addaa fi Filatamaa Ticketing & Reservation Services",
-        "Reservation Services",
-        "Specialized & Custom Ticketing & Reservation Services",
-        "ልዩና ብጁ Ticketing & Reservation Services",
-        "ፍሉይን ዝተዳለወን Ticketing & Reservation Services"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013347,
-      "parent_id": 3187,
-      "parent_code": "tour-packages-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-tour-packages-services",
-      "names": {
-        "en": "Specialized",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3187/1013347/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Tour Packages",
-        "Kan Addaa fi Filatamaa Tour Packages & Services",
-        "Services",
-        "Specialized & Custom Tour Packages & Services",
-        "ልዩና ብጁ Tour Packages & Services",
-        "ፍሉይን ዝተዳለወን Tour Packages & Services"
-      ],
-      "redirects": []
-    },
-    {
-      "id": 1013348,
-      "parent_id": 3192,
-      "parent_code": "travel-agency-services",
-      "classification_system_code": "SYS_SRV",
-      "slug": "specialized-custom-travel-agency-services",
-      "names": {
-        "en": "Specialized Services",
-        "am": "ልዩ",
-        "om": "Kan Addaa",
-        "ti": "ፍሉይ"
-      },
-      "description": null,
-      "level": 2,
-      "path": "/3161/3192/1013348/",
-      "display_order": 999,
-      "icon": "MoreHorizontal",
-      "image_url": null,
-      "is_active": true,
-      "is_leaf": true,
-      "is_archived": false,
-      "meta_title": null,
-      "meta_description": null,
-      "aliases": [
-        "Custom Travel Agency Services",
-        "Kan Addaa fi Filatamaa Travel Agency Services",
-        "Specialized & Custom Travel Agency Services",
-        "ልዩና ብጁ Travel Agency Services",
-        "ፍሉይን ዝተዳለወን Travel Agency Services"
-      ],
-      "redirects": []
+      "children": [
+        {
+          "id": 2895,
+          "slug": "pilgrimage-services",
+          "names": {
+            "en": "Pilgrimage",
+            "am": "የአምልኮ ጉዞ",
+            "om": "Imala Amantii",
+            "ti": "ጉዕዞ ሃይማኖት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Map",
+          "aliases": [
+            "Pilgrimage & Religious Travel",
+            "Religious Travel"
+          ],
+          "children": [
+            {
+              "id": 2896,
+              "slug": "holy-land-tours",
+              "names": {
+                "en": "Holy Land Tours",
+                "am": "የቅድስት ሀገር ጉዞዎች",
+                "om": "Imalaa Lafa Qulqulluu",
+                "ti": "ጉዕዞታት ቅድስቲ ሃገር"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 2897,
+              "slug": "pilgrimage-packages",
+              "names": {
+                "en": "Pilgrimage Packages",
+                "am": "ጥ ሰ",
+                "om": "Paakeejii Hajji",
+                "ti": "ሰ ጥ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 2898,
+              "slug": "religious-travel",
+              "names": {
+                "en": "Religious Travel",
+                "am": "ሃይማኖታዊ ጉዞዎች",
+                "om": "Imalaa Amantii",
+                "ti": "ሃይማኖታዊ ጉዕዞታት"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 2899,
+              "slug": "umrah-services",
+              "names": {
+                "en": "Umrah Services",
+                "am": "የዑምራ አገልግሎቶች",
+                "om": "Tajaajila Umra",
+                "ti": "ኣገልግሎታት ዑምራ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013307,
+              "slug": "specialized-custom-pilgrimage-religious-travel",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": false,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Pilgrimage",
+                "Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                "Religious Travel",
+                "Specialized & Custom Pilgrimage & Religious Travel",
+                "ልዩና ብጁ Pilgrimage & Religious Travel",
+                "ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+              ],
+              "children": [
+                {
+                  "id": 1025239,
+                  "slug": "premium-grade-certified-specialized-custom-pilgrimage-religious-travel-unit",
+                  "names": {
+                    "en": "Premium Grade Certified Specialized",
+                    "am": "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩ",
+                    "om": "Kan Qulqullina Olaanaa Kan Addaa",
+                    "ti": "ብሉጽ ዝተረጋገጸ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Kan Qulqullina Olaanaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Premium Grade Certified Specialized & Custom Pilgrimage & Religious Travel Unit",
+                    "Religious Travel Unit",
+                    "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
+                    "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025240,
+                  "slug": "heavy-duty-commercial-specialized-custom-pilgrimage-religious-travel-component",
+                  "names": {
+                    "en": "Heavy-Duty Commercial Specialized",
+                    "am": "ጠንካራ የንግድ ልዩ",
+                    "om": "Meeshaa Hojii Cimaa Kan Addaa",
+                    "ti": "ከቢድ ናይ ንግዲ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Heavy-Duty Commercial Specialized & Custom Pilgrimage & Religious Travel Component",
+                    "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Component",
+                    "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
+                    "ጠንካራ የንግድ ልዩና ብጁ Pilgrimage & Religious Travel መለዋወጫ"
+                  ]
+                },
+                {
+                  "id": 1025241,
+                  "slug": "eco-friendly-energy-saving-specialized-custom-pilgrimage-religious-travel-model",
+                  "names": {
+                    "en": "Eco-Friendly Energy-Saving Specialized",
+                    "am": "ኃይል ቆጣቢ",
+                    "om": "Qusataa Humnaa Kan Addaa",
+                    "ti": "ሓይሊ ዝቑጥብ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Eco-Friendly Energy-Saving Specialized & Custom Pilgrimage & Religious Travel Model",
+                    "Qusataa Humnaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Model",
+                    "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
+                    "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025242,
+                  "slug": "standard-industrial-specialized-custom-pilgrimage-religious-travel-assembly",
+                  "names": {
+                    "en": "Standard Industrial Specialized",
+                    "am": "መደበኛ የኢንዱስትሪ ልዩ",
+                    "om": "Asambilii Indaastirii Kan Addaa",
+                    "ti": "ስሩዕ ናይ ኢንዱስትሪ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Asambilii Indaastirii Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Custom Pilgrimage",
+                    "Religious Travel Assembly",
+                    "Standard Industrial Specialized & Custom Pilgrimage & Religious Travel Assembly",
+                    "መደበኛ የኢንዱስትሪ ልዩና ብጁ Pilgrimage & Religious Travel ስብስብ",
+                    "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025243,
+                  "slug": "compact-portable-specialized-custom-pilgrimage-religious-travel-system",
+                  "names": {
+                    "en": "Compact Portable Specialized",
+                    "am": "ቀላል",
+                    "om": "Sirna Salphaa",
+                    "ti": "ተንቀሳቓሲ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Compact Portable Specialized & Custom Pilgrimage & Religious Travel System",
+                    "Custom Pilgrimage",
+                    "Religious Travel System",
+                    "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Pilgrimage & Religious Travel ስርዓት",
+                    "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025244,
+                  "slug": "digital-automated-specialized-custom-pilgrimage-religious-travel-module",
+                  "names": {
+                    "en": "Digital Automated Specialized",
+                    "am": "ዲጂታል አውቶሜትድ ልዩ",
+                    "om": "Moojiyulii Dijitaalaa Kan Addaa",
+                    "ti": "ዲጂታል ኣውቶሜትድ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Digital Automated Specialized & Custom Pilgrimage & Religious Travel Module",
+                    "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Module",
+                    "ዲጂታል አውቶሜትድ ልዩና ብጁ Pilgrimage & Religious Travel ሞጁል",
+                    "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025245,
+                  "slug": "high-capacity-multi-function-specialized-custom-pilgrimage-religious-travel-device",
+                  "names": {
+                    "en": "High-Capacity Multi-Function Specialized",
+                    "am": "ከፍተኛ አቅም ያለው ሁለገብ ልዩ",
+                    "om": "Meeshaa Dandeettii Guddaa Kan Addaa",
+                    "ti": "ዓብዪ ዓቕሚ ዘለዎ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "High-Capacity Multi-Function Specialized & Custom Pilgrimage & Religious Travel Device",
+                    "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Device",
+                    "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Pilgrimage & Religious Travel",
+                    "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025246,
+                  "slug": "reinforced-weatherproof-specialized-custom-pilgrimage-religious-travel-fixture",
+                  "names": {
+                    "en": "Reinforced Weatherproof Specialized",
+                    "am": "አየር የማይበግረው የተጠናከረ ልዩ",
+                    "om": "Kan Qilleensa Dandamatu Kan Addaa",
+                    "ti": "ንኵነታት ኣየር ዝጻወር ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Kan Qilleensa Dandamatu Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Reinforced Weatherproof Specialized & Custom Pilgrimage & Religious Travel Fixture",
+                    "Religious Travel Fixture",
+                    "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
+                    "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025247,
+                  "slug": "precision-engineered-specialized-custom-pilgrimage-religious-travel-hardware",
+                  "names": {
+                    "en": "Precision Engineered Specialized",
+                    "am": "በትክክለኛነት የተሰራ ልዩ",
+                    "om": "Haardiweerii Qulqullinaa Kan Addaa",
+                    "ti": "ብልክዕ ዝተሰርሐ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Haardiweerii Qulqullinaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Precision Engineered Specialized & Custom Pilgrimage & Religious Travel Hardware",
+                    "Religious Travel Hardware",
+                    "በትክክለኛነት የተሰራ ልዩና ብጁ Pilgrimage & Religious Travel ሃርድዌር",
+                    "ብልክዕ ዝተሰርሐ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025248,
+                  "slug": "custom-fabricated-specialized-custom-pilgrimage-religious-travel-pack",
+                  "names": {
+                    "en": "Custom Fabricated Specialized",
+                    "am": "ብጁ የተዘጋጀ የልዩ",
+                    "om": "Paakii Addaa Kan Addaa",
+                    "ti": "ብፍሉይ ዝተዳለወ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Fabricated Specialized & Custom Pilgrimage & Religious Travel Pack",
+                    "Custom Pilgrimage",
+                    "Paakii Addaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Pack",
+                    "ብጁ የተዘጋጀ የልዩና ብጁ Pilgrimage & Religious Travel ጥቅል",
+                    "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025249,
+                  "slug": "universal-compatible-specialized-custom-pilgrimage-religious-travel-kit",
+                  "names": {
+                    "en": "Universal Compatible Specialized",
+                    "am": "ሁለንተናዊ የሚስማማ የልዩ",
+                    "om": "Kiitii Waliigalaa Kan Addaa",
+                    "ti": "ንኹሉ ዝሰማማዕ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Kiitii Waliigalaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Kit",
+                    "Universal Compatible Specialized & Custom Pilgrimage & Religious Travel Kit",
+                    "ሁለንተናዊ የሚስማማ የልዩና ብጁ Pilgrimage & Religious Travel ኪት",
+                    "ንኹሉ ዝሰማማዕ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025250,
+                  "slug": "professional-grade-specialized-custom-pilgrimage-religious-travel-tooling",
+                  "names": {
+                    "en": "Professional Grade Specialized",
+                    "am": "ሙያዊ ደረጃ ያለው የልዩ",
+                    "om": "Meeshaa Ogummaa Kan Addaa",
+                    "ti": "ሞያዊ ደረጃ ዘለዎ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Meeshaa Ogummaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Professional Grade Specialized & Custom Pilgrimage & Religious Travel Tooling",
+                    "Religious Travel Tooling",
+                    "ሙያዊ ደረጃ ያለው የልዩና ብጁ Pilgrimage & Religious Travel መሣሪያ",
+                    "ሞያዊ ደረጃ ዘለዎ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025251,
+                  "slug": "specialized-laboratory-specialized-custom-pilgrimage-religious-travel-tester",
+                  "names": {
+                    "en": "Specialized Laboratory Specialized",
+                    "am": "ልዩ የላቦራቶሪ ልዩ",
+                    "om": "Meeshaa Qorannoo Kan Addaa",
+                    "ti": "ናይ ላቦራቶሪ መመርመሪ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Meeshaa Qorannoo Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Tester",
+                    "Specialized Laboratory Specialized & Custom Pilgrimage & Religious Travel Tester",
+                    "ልዩ የላቦራቶሪ ልዩና ብጁ Pilgrimage & Religious Travel መመርመሪያ",
+                    "ናይ ላቦራቶሪ መመርመሪ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025252,
+                  "slug": "high-speed-synchronized-specialized-custom-pilgrimage-religious-travel-unit",
+                  "names": {
+                    "en": "High-Speed Synchronized Specialized",
+                    "am": "ከፍተኛ ፍጥነት ያለው ልዩ",
+                    "om": "Yuunitii Saffisa Ol'aanaa Kan Addaa",
+                    "ti": "ልዑል ቅልጣፈ ዘለዎ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "High-Speed Synchronized Specialized & Custom Pilgrimage & Religious Travel Unit",
+                    "Religious Travel Unit",
+                    "Yuunitii Saffisa Ol'aanaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "ልዑል ቅልጣፈ ዘለዎ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
+                    "ከፍተኛ ፍጥነት ያለው ልዩና ብጁ Pilgrimage & Religious Travel ክፍል"
+                  ]
+                },
+                {
+                  "id": 1025253,
+                  "slug": "stainless-steel-corrosion-resistant-specialized-custom-pilgrimage-religious-travel",
+                  "names": {
+                    "en": "Stainless Steel Corrosion-Resistant Specialized",
+                    "am": "ከማይዝግ ብረት የተሰራ ልዩ",
+                    "om": "Sibila Hin Xuraofne Kan Addaa",
+                    "ti": "ዘይመጽእ ሓጺ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Religious Travel",
+                    "Sibila Hin Xuraofne Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Stainless Steel Corrosion-Resistant Specialized & Custom Pilgrimage & Religious Travel",
+                    "ከማይዝግ ብረት የተሰራ ልዩና ብጁ Pilgrimage & Religious Travel",
+                    "ዘይመጽእ ሓጺን ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025254,
+                  "slug": "thermal-insulated-specialized-custom-pilgrimage-religious-travel-panel",
+                  "names": {
+                    "en": "Thermal Insulated Specialized",
+                    "am": "ሙቀት መከላከያ ያለው የልዩ",
+                    "om": "Paanaalii Ho'a Ittisu Kan Addaa",
+                    "ti": "ሙቐት መከላኸሊ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Paanaalii Ho'a Ittisu Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Panel",
+                    "Thermal Insulated Specialized & Custom Pilgrimage & Religious Travel Panel",
+                    "ሙቀት መከላከያ ያለው የልዩና ብጁ Pilgrimage & Religious Travel ፓነል",
+                    "ሙቐት መከላኸሊ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025255,
+                  "slug": "wireless-smart-integrated-specialized-custom-pilgrimage-religious-travel",
+                  "names": {
+                    "en": "Wireless Smart Integrated Specialized",
+                    "am": "ሽቦ አልባ ዘመናዊ የተቀናጀ ልዩ",
+                    "om": "Kan Qunnamtii Shiboo Hin Qabne Kan Addaa",
+                    "ti": "ዘይብሉ ሽቦ ዘመናዊ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Kan Qunnamtii Shiboo Hin Qabne Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel",
+                    "Wireless Smart Integrated Specialized & Custom Pilgrimage & Religious Travel",
+                    "ሽቦ አልባ ዘመናዊ የተቀናጀ ልዩና ብጁ Pilgrimage & Religious Travel",
+                    "ዘይብሉ ሽቦ ዘመናዊ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025256,
+                  "slug": "heavy-mechanical-calibration-specialized-custom-pilgrimage-religious-travel",
+                  "names": {
+                    "en": "Heavy Mechanical Calibration Specialized",
+                    "am": "ከባድ መካኒካል ማስተካከያ ልዩ",
+                    "om": "Sirreeffama Mekaaniikaa Kan Addaa",
+                    "ti": "ናይ መካኒካል ምዕራይ ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Heavy Mechanical Calibration Specialized & Custom Pilgrimage & Religious Travel",
+                    "Religious Travel",
+                    "Sirreeffama Mekaaniikaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "ናይ መካኒካል ምዕራይ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
+                    "ከባድ መካኒካል ማስተካከያ ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025257,
+                  "slug": "ergonomic-safety-specialized-custom-pilgrimage-religious-travel-gear",
+                  "names": {
+                    "en": "Ergonomic Safety Specialized Gear",
+                    "am": "ምቹ",
+                    "om": "Meeshaa Eegumsaa Mijaawaa Kan Addaa",
+                    "ti": "ምቹእ ናይ ድሕንነት ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Custom Pilgrimage",
+                    "Ergonomic Safety Specialized & Custom Pilgrimage & Religious Travel Gear",
+                    "Meeshaa Eegumsaa Mijaawaa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Religious Travel Gear",
+                    "ምቹና ደህንነቱ የተጠበቀ ልዩና ብጁ Pilgrimage & Religious Travel",
+                    "ምቹእ ናይ ድሕንነት ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                },
+                {
+                  "id": 1025258,
+                  "slug": "modular-expandable-specialized-custom-pilgrimage-religious-travel-station",
+                  "names": {
+                    "en": "Modular Expandable Specialized",
+                    "am": "ተገጣጣሚ",
+                    "om": "Buufata Babal'ifamu Kan Addaa",
+                    "ti": "ክሰፍሕ ዝኽእል ፍሉይ"
+                  },
+                  "is_leaf": true,
+                  "display_order": 0,
+                  "aliases": [
+                    "Buufata Babal'ifamu Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
+                    "Custom Pilgrimage",
+                    "Modular Expandable Specialized & Custom Pilgrimage & Religious Travel Station",
+                    "Religious Travel Station",
+                    "ተገጣጣሚና የሚሰፋ የልዩና ብጁ Pilgrimage & Religious Travel ጣቢያ",
+                    "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3162,
+          "slug": "eco-adventure-tourism",
+          "names": {
+            "en": "Eco",
+            "am": "የኢኮ",
+            "om": "Faala Uumamaa",
+            "ti": "ኢኮ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Mountain",
+          "aliases": [
+            "Adventure Tourism",
+            "Eco & Adventure Tourism",
+            "ኢኮን ጀብደን ቱሪዝምን",
+            "የኢኮና ጀብዱ ቱሪዝም"
+          ],
+          "children": [
+            {
+              "id": 3163,
+              "slug": "bale-mountains",
+              "names": {
+                "en": "Bale Mountains",
+                "am": "የባሌ ተራሮች ቱሪዝም",
+                "om": "Imalaa Balee",
+                "ti": "ቱሪዝም ጎቦታት ባሌ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3164,
+              "slug": "danakil-depression",
+              "names": {
+                "en": "Danakil Depression",
+                "am": "የዳናኪል ዲፕሬሽን ቱሪዝም",
+                "om": "Imalaa Danakil",
+                "ti": "ቱሪዝም ዳናኪል"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3165,
+              "slug": "simien-mountains",
+              "names": {
+                "en": "Simien Mountains",
+                "am": "የሰሜን ተራሮች ቱሪዝም",
+                "om": "Imalaa Simiiyeen",
+                "ti": "ቱሪዝም ጎቦታት ሰሜን"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3166,
+              "slug": "trekking-tours",
+              "names": {
+                "en": "Trekking Tours",
+                "am": "ሰ ስ",
+                "om": "Imalaa Heeyyamaa",
+                "ti": "ስ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013342,
+              "slug": "specialized-custom-eco-adventure-tourism",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Adventure Tourism",
+                "Custom Eco",
+                "Kan Addaa fi Filatamaa Eco & Adventure Tourism",
+                "Specialized & Custom Eco & Adventure Tourism",
+                "ልዩና ብጁ Eco & Adventure Tourism",
+                "ፍሉይን ዝተዳለወን Eco & Adventure Tourism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3167,
+          "slug": "heritage-cultural-tourism",
+          "names": {
+            "en": "Heritage",
+            "am": "የቅርስ",
+            "om": "Faala Aadaa",
+            "ti": "ቱሪዝም ቅርስ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Landmark",
+          "aliases": [
+            "Cultural Tourism",
+            "Heritage & Cultural Tourism",
+            "ቱሪዝም ቅርስን ባህልን",
+            "የቅርስና የባህል ቱሪዝም"
+          ],
+          "children": [
+            {
+              "id": 3168,
+              "slug": "axum-tourism",
+              "names": {
+                "en": "Axum Tourism",
+                "am": "የአክሱም ቱሪዝም",
+                "om": "Imalaa Aksum",
+                "ti": "ቱሪዝም ኣኽሱም"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3169,
+              "slug": "gondar-tourism",
+              "names": {
+                "en": "Gondar Tourism",
+                "am": "የጎንደር ቱሪዝም",
+                "om": "Imalaa Goondar",
+                "ti": "ቱሪዝም ጎንደር"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3170,
+              "slug": "lalibela-tourism",
+              "names": {
+                "en": "Lalibela Tourism",
+                "am": "ሰ ቅ",
+                "om": "Imalaa Laalibala",
+                "ti": "ቅ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3171,
+              "slug": "omo-valley",
+              "names": {
+                "en": "Omo Valley Tourism",
+                "am": "የኦሞ ሸለቆ ቱሪዝም",
+                "om": "Imalaa Omo",
+                "ti": "ቱሪዝም ስንጭሮ ኦሞ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013343,
+              "slug": "specialized-custom-heritage-cultural-tourism",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Cultural Tourism",
+                "Custom Heritage",
+                "Kan Addaa fi Filatamaa Heritage & Cultural Tourism",
+                "Specialized & Custom Heritage & Cultural Tourism",
+                "ልዩና ብጁ Heritage & Cultural Tourism",
+                "ፍሉይን ዝተዳለወን Heritage & Cultural Tourism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3172,
+          "slug": "medical-tourism",
+          "names": {
+            "en": "Medical Tourism",
+            "am": "የህክምና ቱሪዝም",
+            "om": "Faala Qorichaa",
+            "ti": "ቱሪዝም ሕክምና"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "HeartPulse",
+          "children": [
+            {
+              "id": 3173,
+              "slug": "cosmetic-tourism",
+              "names": {
+                "en": "Cosmetic Tourism",
+                "am": "የውበት ህክምና ቱሪዝም",
+                "om": "Imalaa Fayyaa Kozmootikii",
+                "ti": "ቱሪዝም ሕክምና ጽባቐ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3174,
+              "slug": "dental-tourism",
+              "names": {
+                "en": "Dental Tourism",
+                "am": "ሰ ሕ",
+                "om": "Imalaa Fayyaa Ilkoo",
+                "ti": "ሕ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3175,
+              "slug": "rehabilitation-tourism",
+              "names": {
+                "en": "Rehabilitation Tourism",
+                "am": "የማገገሚያ ቱሪዝም",
+                "om": "Imalaa Deebi'uu Fayyaa",
+                "ti": "ቱሪዝም ምሕዋይ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3176,
+              "slug": "wellness-tourism",
+              "names": {
+                "en": "Wellness Tourism",
+                "am": "የጤንነት እና ስፓ ቱሪዝም",
+                "om": "Imalaa Fayyaa Qaamaa",
+                "ti": "ቱሪዝም ጥዕናን ስፓን"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013344,
+              "slug": "specialized-custom-medical-tourism",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Medical Tourism",
+                "Kan Addaa fi Filatamaa Medical Tourism",
+                "Specialized & Custom Medical Tourism",
+                "ልዩና ብጁ Medical Tourism",
+                "ፍሉይን ዝተዳለወን Medical Tourism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3177,
+          "slug": "pilgrimage-tourism",
+          "names": {
+            "en": "Pilgrimage",
+            "am": "የአምልኮ ጉዞ ቱሪዝም",
+            "om": "Faala Amantii",
+            "ti": "ቱሪዝም ሃይማኖት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Church",
+          "aliases": [
+            "Pilgrimage & Religious Tourism",
+            "Religious Tourism"
+          ],
+          "children": [
+            {
+              "id": 3178,
+              "slug": "hajj-packages",
+              "names": {
+                "en": "Hajj Packages",
+                "am": "ሰ ሃ",
+                "om": "Paakeejii Hajji",
+                "ti": "ሃ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3179,
+              "slug": "holy-land-packages",
+              "names": {
+                "en": "Holy Land Packages",
+                "am": "የቅድስት ሀገር የጉዞ ጥቅሎች",
+                "om": "Paakeejii Lafa Qulqulluu",
+                "ti": "ፓኬጃት ጉዕዞ ቅድስቲ ሃገር"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3180,
+              "slug": "orthodox-pilgrimage",
+              "names": {
+                "en": "Orthodox Pilgrimage",
+                "am": "የኦርቶዶክስ ሃይማኖታዊ ጉዞዎች",
+                "om": "Imalaa Ortodoks",
+                "ti": "ኦርቶዶክሳዊ ጉዕዞታት"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3181,
+              "slug": "religious-cruises",
+              "names": {
+                "en": "Religious Cruises",
+                "am": "ሃይማኖታዊ የመርከብ ጉዞዎች",
+                "om": "Imalaa Doonii Amantii",
+                "ti": "ሃይማኖታዊ ጉዕዞ መርከብ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013345,
+              "slug": "specialized-custom-pilgrimage-religious-tourism",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Pilgrimage",
+                "Kan Addaa fi Filatamaa Pilgrimage & Religious Tourism",
+                "Religious Tourism",
+                "Specialized & Custom Pilgrimage & Religious Tourism",
+                "ልዩና ብጁ Pilgrimage & Religious Tourism",
+                "ፍሉይን ዝተዳለወን Pilgrimage & Religious Tourism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3182,
+          "slug": "ticketing-reservation-services",
+          "names": {
+            "en": "Ticketing Services",
+            "am": "የቲኬት",
+            "om": "Tajaajila Tikeetii",
+            "ti": "ኣገልግሎት ቲኬት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Ticket",
+          "aliases": [
+            "Reservation Services",
+            "Ticketing & Reservation Services",
+            "ኣገልግሎት ቲኬትን ምዕጻንን",
+            "የቲኬትና የቦታ ማስያዣ አገልግሎት"
+          ],
+          "children": [
+            {
+              "id": 3183,
+              "slug": "airline-tickets",
+              "names": {
+                "en": "Airline Tickets",
+                "am": "ሰ ቲ",
+                "om": "Tiikeetii Xiyyaaraa",
+                "ti": "ቲ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3184,
+              "slug": "bus-tickets",
+              "names": {
+                "en": "Bus Tickets",
+                "am": "የአውቶቡስ ትኬቶች",
+                "om": "Tiikeetii Baasii",
+                "ti": "ቲኬታት ኣውቶቡስ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3185,
+              "slug": "event-tickets",
+              "names": {
+                "en": "Event Tickets",
+                "am": "የዝግጅት እና ኮንሰርት ትኬቶች",
+                "om": "Tiikeetii Sagantaa",
+                "ti": "ቲኬታት ኣጋጣሚታት"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3186,
+              "slug": "hotel-reservations",
+              "names": {
+                "en": "Hotel Reservations",
+                "am": "የሆቴል ቦታ ማስያዝ",
+                "om": "Kuusaa Hoteela",
+                "ti": "ምሓዝ ክፍሊ ሆቴል"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013346,
+              "slug": "specialized-custom-ticketing-reservation-services",
+              "names": {
+                "en": "Specialized Services",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Ticketing",
+                "Kan Addaa fi Filatamaa Ticketing & Reservation Services",
+                "Reservation Services",
+                "Specialized & Custom Ticketing & Reservation Services",
+                "ልዩና ብጁ Ticketing & Reservation Services",
+                "ፍሉይን ዝተዳለወን Ticketing & Reservation Services"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3187,
+          "slug": "tour-packages-services",
+          "names": {
+            "en": "Tour Packages",
+            "am": "የጉዞ ጥቅሎች",
+            "om": "Tajaajila Imalaa",
+            "ti": "ጥቅሎታት"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Map",
+          "aliases": [
+            "Services",
+            "Tour Packages & Services",
+            "የጉዞ ጥቅሎችና አገልግሎት",
+            "ጥቅሎታትን ኣገልግሎትን ጉዕዞ"
+          ],
+          "children": [
+            {
+              "id": 3188,
+              "slug": "adventure-tours",
+              "names": {
+                "en": "Adventure Tours",
+                "am": "የጀብዱ እና ተፈጥሮ ጉዞዎች",
+                "om": "Imalaa Adventure",
+                "ti": "ጉዕዞታት ተፈጥሮ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3189,
+              "slug": "bird-watching",
+              "names": {
+                "en": "Bird Watching Tours",
+                "am": "ወ ጉ",
+                "om": "Imalaa Shimbirroo",
+                "ti": "ጉ ወ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3190,
+              "slug": "cultural-tours",
+              "names": {
+                "en": "Cultural Tours",
+                "am": "ባ ጉ",
+                "om": "Imalaa Aadaa",
+                "ti": "ጉ ባ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3191,
+              "slug": "historical-tours",
+              "names": {
+                "en": "Historical Tours",
+                "am": "ሰ ጉ",
+                "om": "Imalaa Seena",
+                "ti": "ጉ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013347,
+              "slug": "specialized-custom-tour-packages-services",
+              "names": {
+                "en": "Specialized",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Tour Packages",
+                "Kan Addaa fi Filatamaa Tour Packages & Services",
+                "Services",
+                "Specialized & Custom Tour Packages & Services",
+                "ልዩና ብጁ Tour Packages & Services",
+                "ፍሉይን ዝተዳለወን Tour Packages & Services"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3192,
+          "slug": "travel-agency-services",
+          "names": {
+            "en": "Travel Agency Services",
+            "am": "የጉዞ ኤጀንሲ አገልግሎት",
+            "om": "Tajaajila Imalaa",
+            "ti": "ኣገልግሎት ኤጀንሲ ጉዕዞ"
+          },
+          "is_leaf": false,
+          "display_order": 0,
+          "icon": "Plane",
+          "children": [
+            {
+              "id": 3193,
+              "slug": "flight-booking",
+              "names": {
+                "en": "Flight Booking",
+                "am": "ሰ ሰ",
+                "om": "Kuusaa Xiyyaaraa",
+                "ti": "ሰ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3194,
+              "slug": "hotel-booking",
+              "names": {
+                "en": "Hotel Booking",
+                "am": "ሆ ሰ",
+                "om": "Kuusaa Hoteela",
+                "ti": "ሰ ሆ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3195,
+              "slug": "travel-insurance-svc",
+              "names": {
+                "en": "Travel Insurance",
+                "am": "ሰ ኢ",
+                "om": "Inshuraansii Imalaa",
+                "ti": "ኢ ሰ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 3196,
+              "slug": "visa-travel",
+              "names": {
+                "en": "Visa Services Travel",
+                "am": "ቪ ሰ",
+                "om": "Tajaajila Visa",
+                "ti": "ሰ ቪ"
+              },
+              "is_leaf": true,
+              "display_order": 0
+            },
+            {
+              "id": 1013348,
+              "slug": "specialized-custom-travel-agency-services",
+              "names": {
+                "en": "Specialized Services",
+                "am": "ልዩ",
+                "om": "Kan Addaa",
+                "ti": "ፍሉይ"
+              },
+              "is_leaf": true,
+              "display_order": 999,
+              "icon": "MoreHorizontal",
+              "aliases": [
+                "Custom Travel Agency Services",
+                "Kan Addaa fi Filatamaa Travel Agency Services",
+                "Specialized & Custom Travel Agency Services",
+                "ልዩና ብጁ Travel Agency Services",
+                "ፍሉይን ዝተዳለወን Travel Agency Services"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1013014,
+          "slug": "specialized-custom-tourism-travel",
+          "names": {
+            "en": "Specialized",
+            "am": "ልዩ",
+            "om": "Kan Addaa",
+            "ti": "ፍሉይ"
+          },
+          "is_leaf": true,
+          "display_order": 999,
+          "icon": "MoreHorizontal",
+          "aliases": [
+            "Custom Tourism",
+            "Kan Addaa fi Filatamaa Tourism & Travel",
+            "Specialized & Custom Tourism & Travel",
+            "Travel",
+            "ልዩና ብጁ Tourism & Travel",
+            "ፍሉይን ዝተዳለወን Tourism & Travel"
+          ]
+        }
+      ]
     }
   ]
 }

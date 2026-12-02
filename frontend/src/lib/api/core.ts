@@ -283,6 +283,9 @@ export async function fetchAPIWithMeta<T, M = any>(endpoint: string, options?: R
       };
       
     } catch (error: any) {
+      if (error?.name === 'AbortError') {
+        throw error;
+      }
       lastError = error;
       
       // Network errors - retry if online

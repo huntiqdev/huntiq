@@ -3,11 +3,15 @@ package security
 import (
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"io"
+	"strings"
 )
 
 // OTPCrypto handles OTP encryption/decryption with injected key
@@ -69,4 +73,47 @@ func (o *OTPCrypto) DecryptOTP(hexCipher string) (string, error) {
 		return "", errors.New("OTP decryption failed — tampered or wrong key")
 	}
 	return string(plain), nil
+}
+
+// HashOTP computes an HMAC-SHA256 digest bound to category, identifier, and purpose so raw OTPs are never persisted.
+func (o *OTPCrypto) HashOTP(category, identifier, purpose, plainCode string) string {
+	mac := hmac.New(sha256.New, o.key)
+	mac.Write([]byte(strings.ToLower(strings.TrimSpace(category))))
+	mac.Write([]byte("|"))
+	mac.Write([]byte(strings.TrimSpace(identifier)))
+	mac.Write([]byte("|"))
+	mac.Write([]byte(strings.ToLower(strings.TrimSpace(purpose))))
+	mac.Write([]byte("|"))
+	mac.Write([]byte(strings.TrimSpace(plainCode)))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// VerifyOTPHash verifies a candidate OTP code against the stored HMAC digest using constant-time comparison.
+func (o *OTPCrypto) VerifyOTPHash(category, identifier, purpose, candidateCode, expectedHash string) bool {
+	if expectedHash == "" || candidateCode == "" {
+		return false
+	}
+	actualHash := o.HashOTP(category, identifier, purpose, candidateCode)
+	return subtle.ConstantTimeCompare([]byte(actualHash), []byte(expectedHash)) == 1
+}
+
+// HashIdentifier produces a deterministic keyed HMAC-SHA256 digest for identity numbers and provider phone indexing.
+func (o *OTPCrypto) HashIdentifier(namespace, value string) string {
+	mac := hmac.New(sha256.New, o.key)
+	mac.Write([]byte(namespace))
+	mac.Write([]byte(":"))
+	mac.Write([]byte(strings.TrimSpace(value)))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// RandomHexToken generates a cryptographically random hex string of nBytes*2 length.
+func RandomHexToken(nBytes int) (string, error) {
+	if nBytes <= 0 {
+		nBytes = 16
+	}
+	b := make([]byte, nBytes)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
 }

@@ -1,0 +1,164 @@
+/* ============================================================================
+   HUNTIQ MASTER DESIGN TOKENS (LIGHT + DEEP-NAVY DARK)
+   ============================================================================ */
+
+:root,
+[data-theme-scope="public"] {
+  /* Brand Palette */
+  --brand-primary: #1769e0;
+  --brand-hover: #1055bd;
+  --brand-deep: #103b78;
+  --brand-secondary: #38a5ff;
+  --brand-surface: #e6f0ff;
+  --dark-navy: #071122;
+
+  /* Semantic Purpose Tokens */
+  --color-accent: #1769e0;
+  --color-accent-hover: #1055bd;
+  --color-accent-soft: #e4efff;
+  --color-cyan: #0891b2;
+  --color-success: #16a36a;
+  --color-success-soft: #e6f7ef;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-info: #1769e0;
+  --color-premium: #7c3aed;
+  --color-premium-soft: #f3e8ff;
+
+  /* Light Theme Foundation — Warm Sunlit Cream-Yellow & Soft Lavender Surfaces (never sterile white) */
+  --color-background: #f9f3df;
+  --color-background-secondary: #f1e8fc;
+  --color-surface: #fbf7e8;
+  --color-surface-raised: #f5effe;
+  --color-surface-subtle: #f2eafb;
+  --color-input-bg: #fdfaf0;
+  --color-nav-bg: rgba(250, 245, 228, 0.93);
+  --color-nav-sub-bg: rgba(242, 234, 252, 0.95);
+
+  /* Text Hierarchy */
+  --color-text-primary: #161426;
+  --color-text-secondary: #3f3959;
+  --color-text-muted: #675e84;
+
+  /* Hairlines & Outlines */
+  --color-border: #e1d4ee;
+  --color-border-strong: #c7b4de;
+
+  /* Legacy Aliases (Backwards Compatibility) */
+  --bg-page: var(--color-background);
+  --bg-surface: var(--color-surface);
+  --bg-surface-elevated: var(--color-surface-raised);
+  --border-subtle: var(--color-border);
+  --border-default: var(--color-border-strong);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+
+  /* Glassmorphism & Elevation */
+  --glass-bg: rgba(251, 247, 232, 0.88);
+  --glass-border: rgba(199, 180, 222, 0.68);
+  --glass-shadow: 0 10px 30px -8px rgba(76, 29, 149, 0.1);
+  --shadow-surface: 0 2px 10px -2px rgba(22, 20, 38, 0.08), 0 1px 3px rgba(22, 20, 38, 0.05);
+  --shadow-elevated: 0 12px 30px -8px rgba(76, 29, 149, 0.14);
+  --glow-accent: 0 0 0 1px rgba(23, 105, 224, 0.2), 0 6px 18px -6px rgba(23, 105, 224, 0.22);
+  --focus-ring: 0 0 0 3px rgba(23, 105, 224, 0.28);
+
+  /* Layout, Spacing & Shape */
+  --content-max-width: 1520px;
+  --page-padding: clamp(0.75rem, 2.5vw, 2rem);
+  --section-gap: clamp(1.25rem, 3vw, 2.25rem);
+  --radius-small: 0.5rem;
+  --radius-medium: 0.75rem;
+  --radius-large: 1rem;
+  --radius-xl: 1.5rem;
+  --min-touch-target: 44px;
+
+  /* Multi-tone Subtle Dotted Texture Palette (Light Mode — crisp pinpoint red, blue, black, green, amber, purple) */
+  --dot-red: rgba(220, 38, 38, 0.82);
+  --dot-blue: rgba(29, 78, 216, 0.84);
+  --dot-black: rgba(10, 12, 20, 0.78);
+  --dot-ink: var(--dot-black);
+  --dot-grey: rgba(30, 41, 59, 0.56);
+  --dot-green: rgba(5, 150, 105, 0.80);
+  --dot-amber: rgba(217, 119, 6, 0.74);
+  --dot-purple: rgba(124, 58, 237, 0.78);
+
+  /* Distinct Multi-Hue Gradient Tokens (Light Mode) */
+  --grad-header: linear-gradient(96deg, rgba(254, 240, 195, 0.90) 0%, rgba(223, 237, 255, 0.90) 34%, rgba(217, 249, 236, 0.90) 68%, rgba(253, 226, 232, 0.90) 100%);
+  --grad-header-sub: linear-gradient(90deg, rgba(244, 232, 253, 0.92) 0%, rgba(228, 242, 254, 0.92) 50%, rgba(254, 243, 208, 0.92) 100%);
+  --grad-footer: linear-gradient(122deg, rgba(254, 241, 198, 0.90) 0%, rgba(224, 238, 254, 0.90) 35%, rgba(220, 248, 235, 0.90) 68%, rgba(252, 228, 234, 0.90) 100%);
+  --grad-card: linear-gradient(142deg, rgba(253, 249, 234, 0.86) 0%, rgba(243, 237, 253, 0.84) 52%, rgba(235, 245, 254, 0.86) 100%);
+}
+
+html.dark,
+html.dark [data-theme-scope="public"] {
+  /* Deep Navy-Blue Dark Theme Foundation */
+  --color-accent: #257af4;
+  --color-accent-hover: #38a5ff;
+  --color-accent-soft: rgba(37, 122, 244, 0.16);
+  --color-cyan: #22d3ee;
+  --color-success: #22c55e;
+  --color-success-soft: rgba(34, 197, 94, 0.14);
+  --color-warning: #f59e0b;
+  --color-warning-soft: rgba(245, 158, 11, 0.14);
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+  --color-premium: #a78bfa;
+  --color-premium-soft: rgba(167, 139, 250, 0.14);
+
+  /* Differentiated Navy Elevation Tiers */
+  --color-background: #071122;
+  --color-background-secondary: #0b182e;
+  --color-surface: #0f1f3b;
+  --color-surface-raised: #15294b;
+  --color-surface-subtle: #0c1a32;
+  --color-input-bg: #0a162b;
+  --color-nav-bg: rgba(7, 17, 34, 0.9);
+  --color-nav-sub-bg: rgba(10, 22, 43, 0.92);
+
+  /* Comfortable Light Typography on Dark Navy */
+  --color-text-primary: #f1f6fe;
+  --color-text-secondary: #cbd9ee;
+  --color-text-muted: #8ea9ce;
+
+  /* Fine Blue Technical Outlines */
+  --color-border: rgba(56, 139, 253, 0.2);
+  --color-border-strong: rgba(56, 165, 255, 0.36);
+
+  /* Legacy Aliases */
+  --bg-page: var(--color-background);
+  --bg-surface: var(--color-surface);
+  --bg-surface-elevated: var(--color-surface-raised);
+  --border-subtle: var(--color-border);
+  --border-default: var(--color-border-strong);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+
+  /* Glassmorphism & Subtle Illumination */
+  --glass-bg: rgba(15, 31, 59, 0.86);
+  --glass-border: rgba(56, 139, 253, 0.24);
+  --glass-shadow: 0 12px 34px -8px rgba(2, 6, 16, 0.65);
+  --shadow-surface: 0 2px 12px -2px rgba(2, 6, 18, 0.45), inset 0 1px 0 rgba(147, 197, 253, 0.06);
+  --shadow-elevated: 0 14px 36px -8px rgba(2, 8, 22, 0.72), 0 0 0 1px rgba(56, 165, 255, 0.14);
+  --glow-accent: 0 0 0 1px rgba(56, 165, 255, 0.28), 0 8px 26px -8px rgba(37, 122, 244, 0.38);
+  --focus-ring: 0 0 0 3px rgba(56, 165, 255, 0.32);
+
+  /* Multi-tone Subtle Dotted Texture Palette (Dark Mode — pinpoint red, blue, black/slate, green, amber, purple) */
+  --dot-red: rgba(248, 113, 113, 0.74);
+  --dot-blue: rgba(56, 165, 255, 0.78);
+  --dot-black: rgba(2, 6, 16, 0.86);
+  --dot-ink: rgba(203, 213, 225, 0.52);
+  --dot-grey: rgba(203, 213, 225, 0.50);
+  --dot-green: rgba(52, 211, 153, 0.74);
+  --dot-amber: rgba(251, 191, 36, 0.68);
+  --dot-purple: rgba(192, 132, 252, 0.72);
+
+  /* Distinct Multi-Hue Gradient Tokens (Dark Mode) */
+  --grad-header: linear-gradient(96deg, rgba(26, 14, 28, 0.92) 0%, rgba(11, 29, 62, 0.92) 35%, rgba(8, 35, 36, 0.92) 68%, rgba(20, 15, 42, 0.92) 100%);
+  --grad-header-sub: linear-gradient(90deg, rgba(16, 13, 34, 0.94) 0%, rgba(9, 25, 48, 0.94) 50%, rgba(9, 32, 28, 0.94) 100%);
+  --grad-footer: linear-gradient(122deg, rgba(11, 22, 46, 0.92) 0%, rgba(10, 34, 38, 0.92) 36%, rgba(24, 14, 34, 0.92) 70%, rgba(8, 17, 34, 0.92) 100%);
+  --grad-card: linear-gradient(142deg, rgba(15, 31, 59, 0.86) 0%, rgba(16, 26, 52, 0.86) 52%, rgba(12, 34, 42, 0.86) 100%);
+}

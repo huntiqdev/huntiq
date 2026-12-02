@@ -208,9 +208,9 @@ export function CategoryBrowser({
   const activeParent = breadcrumbs.length > 0 ? breadcrumbs[breadcrumbs.length - 1] : null;
 
   return (
-    <div className={`w-full rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xl overflow-hidden ${className}`}>
+    <div className={`w-full rounded-3xl hq-surface shadow-xl overflow-hidden ${className}`}>
       {/* Top Header & Search Bar */}
-      <div className="p-5 sm:p-7 border-b border-zinc-150 dark:border-zinc-800 bg-gradient-to-r from-blue-50/50 via-indigo-50/30 to-purple-50/50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900">
+      <div className="p-5 sm:p-7 border-b border-[var(--color-border)] surface-dots-soft">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
@@ -392,7 +392,7 @@ export function CategoryBrowser({
           <div>
             {/* Header when inside a branch */}
             {activeParent && (
-              <div className="flex items-center justify-between mb-4 pb-2 border-b border-zinc-150 dark:border-zinc-800">
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--color-border)]">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                   {locale === 'am' ? 'የቅርንጫፍ ዝርዝሮች' : `Subcategories under ${getCategoryName(activeParent)}`} ({filteredChildren.length})
                 </span>

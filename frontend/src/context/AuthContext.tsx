@@ -1,16 +1,22 @@
 'use client';
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo, ReactNode } from 'react';
 import { API_URL, api } from '@/lib/api';
+import type { AccountEntitlements } from '@/lib/api/membership';
 
 export interface AuthUser {
   id: number;
   name?: string;
+  displayName?: string;
+  legalName?: string | null;
+  identityVerificationStatus?: string;
   phone?: string;
   role: string;
   adminRole: string; // normal | super (admins only)
   buyerTier: string;
+  membershipTier: string;
+  showMembershipBadge?: boolean;
   tier?: string;
-  sellerPreference?: string; // sale | rent | both (sellers only)
+  sellerPreference?: string; // sale | rent | both
   capabilities: string[];
   avatarURL?: string;
   token: string;
@@ -19,6 +25,8 @@ export interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
+  entitlements: AccountEntitlements | null;
+  refreshEntitlements: () => Promise<void>;
   login: (token: string, sessionToken?: string, profile?: { name?: string; phone?: string; [key: string]: any }) => Promise<void>;
   logout: () => Promise<void>;
   updateUserProfile: (data: Partial<AuthUser>) => void;
@@ -39,23 +47,28 @@ interface AuthContextValue {
   hasCapability: (cap: string) => boolean;
   activateCapability: (capability: string, businessName?: string, preference?: string) => Promise<{ success: boolean; error?: string }>;
   buyerTier: string;
+  membershipTier: string;
+  displayName: string;
   sellerPreference: string;
   canViewGoldImages: boolean;
   canViewPremiumImages: boolean;
+  canAccessUltra: boolean;
   adminPermissions: string[];
   hasAdminPermission: (perm: string) => boolean;
   refreshAdminPermissions: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
-  user: null, loading: true, login: async () => {}, logout: async () => {}, updateUserProfile: () => {},
+  user: null, loading: true, entitlements: null, refreshEntitlements: async () => {},
+  login: async () => {}, logout: async () => {}, updateUserProfile: () => {},
   isAdmin: false, isSuperAdmin: false,
   isPlatformOwner: false, isPlatformAdmin: false, isSecurityAdmin: false,
   isOperationsAdmin: false, isModerator: false, isSupportAgent: false,
   adminRole: '',
   isSeller: false, isBuyer: false, isLandlord: false, isRenter: false,
   capabilities: [], hasCapability: () => false, activateCapability: async () => ({ success: false }),
-  buyerTier: 'normal', sellerPreference: 'sale', canViewGoldImages: false, canViewPremiumImages: false,
+  buyerTier: 'normal', membershipTier: 'normal', displayName: '', sellerPreference: 'sale',
+  canViewGoldImages: false, canViewPremiumImages: false, canAccessUltra: false,
   adminPermissions: [], hasAdminPermission: () => false, refreshAdminPermissions: async () => {},
 });
 
@@ -98,11 +111,14 @@ function userFromToken(token: string, fallbackProfile?: Partial<AuthUser>): Auth
 
   return {
     id: p.user_id,
-    name: p.name || fallbackProfile?.name || '',
+    name: (p as any).display_name || p.name || fallbackProfile?.name || '',
+    displayName: (p as any).display_name || p.name || fallbackProfile?.displayName || fallbackProfile?.name || '',
     phone: p.phone || fallbackProfile?.phone || '',
     role: p.role,
     adminRole: p.admin_role ?? '',
-    buyerTier: p.buyer_tier ?? 'normal',
+    buyerTier: (p as any).membership_tier ?? p.buyer_tier ?? 'normal',
+    membershipTier: (p as any).membership_tier ?? p.buyer_tier ?? 'normal',
+    tier: (p as any).membership_tier ?? p.buyer_tier ?? 'normal',
     sellerPreference: p.seller_preference,
     capabilities: caps,
     avatarURL: (p as any).avatar_url || (fallbackProfile as any)?.avatar_url || fallbackProfile?.avatarURL,
@@ -155,6 +171,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [adminPermissions, setAdminPermissions] = useState<string[]>([]);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [entitlements, setEntitlements] = useState<AccountEntitlements | null>(null);
+
+  const loadEntitlements = useCallback(async (tok?: string, role?: string) => {
+    if (!tok || role === 'admin') {
+      setEntitlements(null);
+      return;
+    }
+    try {
+      const ent = await api.getMyEntitlements(tok);
+      setEntitlements(ent);
+    } catch {
+      // Keep cached entitlements if temporary network failure
+    }
+  }, []);
+
+  const refreshEntitlements = useCallback(async () => {
+    await loadEntitlements(user?.token, user?.role);
+  }, [loadEntitlements, user?.token, user?.role]);
 
   const fetchPermissions = useCallback(async (u: AuthUser): Promise<void> => {
     if (u.role !== 'admin') {
@@ -251,8 +285,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   } catch {}
                 }
                 if (!isCancelled) {
+                  if (me?.display_name) u.displayName = me.display_name;
+                  if (me?.legal_name !== undefined) u.legalName = me.legal_name;
+                  if (me?.identity_verification_status) u.identityVerificationStatus = me.identity_verification_status;
+                  if (me?.membership_tier) {
+                    u.membershipTier = me.membership_tier;
+                    u.buyerTier = me.membership_tier;
+                    u.tier = me.membership_tier;
+                  }
+                  if (typeof me?.show_membership_badge === 'boolean') u.showMembershipBadge = me.show_membership_badge;
                   setUser(u);
                   await fetchPermissions(u);
+                  await loadEntitlements(effectiveToken, u.role);
                 }
                 return;
               } else if (res.status === 401 || res.status === 403) {
@@ -351,6 +395,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(u);
       setLoading(false);
       await fetchPermissions(u);
+      await loadEntitlements(token, u.role);
     }
   };
 
@@ -404,10 +449,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) await fetchPermissions(user);
   };
 
-  const buyerTier = user?.buyerTier ?? 'normal';
+  const membershipTier = entitlements?.membership_tier ?? user?.membershipTier ?? user?.buyerTier ?? 'normal';
+  const buyerTier = membershipTier;
+  const displayName = entitlements?.display_name || user?.displayName || user?.name || '';
   const sellerPreference = user?.sellerPreference ?? 'sale';
-  const capabilities = useMemo(() => user?.capabilities ?? [], [user?.capabilities]);
+  const capabilities = useMemo(() => entitlements?.capabilities ?? user?.capabilities ?? [], [entitlements?.capabilities, user?.capabilities]);
   const adminRole = user?.adminRole ?? '';
+
+  const canViewGoldImages = entitlements?.features?.can_view_gold_listings ?? (membershipTier === 'gold' || membershipTier === 'premium' || membershipTier === 'ultra');
+  const canViewPremiumImages = entitlements?.features?.can_view_premium_listings ?? (membershipTier === 'premium' || membershipTier === 'ultra');
+  const canAccessUltra = entitlements?.features?.ultra_workspace_enabled ?? (membershipTier === 'ultra');
 
   const isPlatformOwner = adminRole === 'platform_owner' || adminRole === 'super';
   const isPlatformAdmin = adminRole === 'platform_admin' || isPlatformOwner;
@@ -449,7 +500,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{
-      user, loading, login, logout, updateUserProfile,
+      user, loading, entitlements, refreshEntitlements, login, logout, updateUserProfile,
       isAdmin:  user?.role === 'admin',
       isSuperAdmin: isPlatformOwner || isSuperAdmin,
       isPlatformOwner,
@@ -467,9 +518,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasCapability,
       activateCapability,
       buyerTier,
+      membershipTier,
+      displayName,
       sellerPreference,
-      canViewGoldImages:    buyerTier === 'gold' || buyerTier === 'premium',
-      canViewPremiumImages: buyerTier === 'premium',
+      canViewGoldImages,
+      canViewPremiumImages,
+      canAccessUltra,
       adminPermissions,
       hasAdminPermission,
       refreshAdminPermissions,

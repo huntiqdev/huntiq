@@ -91,3 +91,79 @@ func (s *OrganizationService) ListOrganizations(ctx context.Context, status, ent
 	return s.repo.ListOrganizations(ctx, status, entityType, limit, offset)
 }
 
+func isValidStaffRole(role string) bool {
+	switch role {
+	case models.OrgRoleAdmin, models.OrgRolePublisher, models.OrgRoleFinance, models.OrgRoleViewer:
+		return true
+	default:
+		return false
+	}
+}
+
+// ListMyMembers lists all staff members of the caller's active organization.
+func (s *OrganizationService) ListMyMembers(ctx context.Context, callerUserID int) (*models.Organization, []models.OrganizationMemberDetail, error) {
+	org, _, err := s.repo.GetUserMembership(ctx, callerUserID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if org == nil {
+		return nil, nil, errors.New("user does not belong to an organization")
+	}
+	members, err := s.repo.ListMembers(ctx, org.ID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return org, members, nil
+}
+
+// AddMember invites/attaches an existing master account to a verified organization with a role.
+func (s *OrganizationService) AddMember(ctx context.Context, callerUserID int, identifier, orgRole string) (*models.OrganizationMemberDetail, error) {
+	org, _, err := s.repo.GetUserMembership(ctx, callerUserID)
+	if err != nil {
+		return nil, err
+	}
+	if org == nil {
+		return nil, errors.New("user does not belong to an organization")
+	}
+	cleanID := strings.TrimSpace(identifier)
+	if cleanID == "" {
+		return nil, errors.New("member phone or email is required")
+	}
+	cleanRole := strings.ToLower(strings.TrimSpace(orgRole))
+	if cleanRole == "" {
+		cleanRole = models.OrgRolePublisher
+	}
+	if !isValidStaffRole(cleanRole) {
+		return nil, errors.New("invalid org_role: must be admin, publisher, finance, or viewer")
+	}
+	return s.repo.AddMemberByIdentifier(ctx, org.ID, callerUserID, cleanID, cleanRole)
+}
+
+// UpdateMemberRole changes a staff member's permission role within the caller's organization.
+func (s *OrganizationService) UpdateMemberRole(ctx context.Context, callerUserID, targetUserID int, orgRole string) error {
+	org, _, err := s.repo.GetUserMembership(ctx, callerUserID)
+	if err != nil {
+		return err
+	}
+	if org == nil {
+		return errors.New("user does not belong to an organization")
+	}
+	cleanRole := strings.ToLower(strings.TrimSpace(orgRole))
+	if !isValidStaffRole(cleanRole) {
+		return errors.New("invalid org_role: must be admin, publisher, finance, or viewer")
+	}
+	return s.repo.UpdateMemberRole(ctx, org.ID, callerUserID, targetUserID, cleanRole)
+}
+
+// RemoveMember removes a staff member from the caller's organization.
+func (s *OrganizationService) RemoveMember(ctx context.Context, callerUserID, targetUserID int) error {
+	org, _, err := s.repo.GetUserMembership(ctx, callerUserID)
+	if err != nil {
+		return err
+	}
+	if org == nil {
+		return errors.New("user does not belong to an organization")
+	}
+	return s.repo.RemoveMember(ctx, org.ID, callerUserID, targetUserID)
+}
+

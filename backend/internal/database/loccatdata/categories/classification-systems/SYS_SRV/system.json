@@ -1,30 +1,31 @@
 {
   "code": "SYS_SRV",
   "names": {
-    "en": "Services & Trades",
-    "am": "አገልግሎቶችና ሙያዎች",
-    "om": "Tajaajiloota fi Ogummaawwan",
-    "ti": "ኣገልግሎታትን ሞያታትን"
+    "en": "Professional & Local Services",
+    "am": "ሙያዊ እና አካባቢያዊ አገልግሎቶች",
+    "om": "Tajaajiloota Ogummaa fi Naannoo",
+    "ti": "ሞያውን ከባብያውን ኣገልግሎታት"
   },
-  "description": "Service providers, contractors, professional trades, repair and personal services",
-  "icon": "Briefcase",
+  "description": "Services, trades, consulting, repairs, and civic organizations",
   "display_order": 1,
-  "primary_root_slug": "services",
-  "total_families": 13,
-  "total_categories": 1702,
+  "is_active": true,
+  "total_families": 15,
+  "total_categories": 9096,
   "families": [
     "business-professional-services",
+    "finance-insurance",
+    "building-trades-construction-contracting",
+    "automotive-maintenance-mechanical-trades",
+    "communications-media",
     "cleaning-facility-management",
+    "waste-management-recycling",
     "education-training",
     "events-exhibitions",
-    "hospitality-accommodation",
     "legal-regulatory",
     "logistics-supply-chain",
     "personal-household-services",
     "security-protective",
-    "services",
     "tourism-travel",
-    "waste-management-recycling",
-    "water-sanitation"
+    "community-social-development"
   ]
 }

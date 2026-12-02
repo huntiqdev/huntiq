@@ -23,6 +23,7 @@ const (
 const (
 	OrderTypeTierUpgrade = "tier_upgrade"
 	OrderTypeListingFee  = "listing_fee"
+	OrderTypeReuploadFee = "reupload_fee"
 	OrderTypeMembership  = "membership"
 )
 

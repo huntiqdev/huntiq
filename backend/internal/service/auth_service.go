@@ -55,10 +55,12 @@ type AuthService struct {
 	recoveryRepo   *repository.RecoveryRepo
 	identitySvc    *IdentityService
 	orgSvc         *OrganizationService
+	dualOTPRepo    *repository.DualOTPRepo
 	otpCrypto      *security.OTPCrypto
 	settingsReader func(ctx context.Context, key string) string
 	sessionCreator func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, error)
 	sessionRevoker func(ctx context.Context, userID int, reason string) error
+	otpObserver    func(phone, code, purpose string)
 	// cached otp_required setting — refreshed every 60s to avoid a DB hit on every login
 	otpRequiredCache    bool
 	otpRequiredCachedAt time.Time
@@ -135,6 +137,12 @@ func (s *AuthService) WithOrganizationService(svc *OrganizationService) *AuthSer
 	return s
 }
 
+// WithDualOTPRepo injects the partitioned hashed OTP store so normal SMS OTPs are isolated from National ID OTPs.
+func (s *AuthService) WithDualOTPRepo(r *repository.DualOTPRepo) *AuthService {
+	s.dualOTPRepo = r
+	return s
+}
+
 // WithOTPCrypto injects the OTP encryption/decryption handler
 func (s *AuthService) WithOTPCrypto(otpCrypto *security.OTPCrypto) *AuthService {
 	s.otpCrypto = otpCrypto
@@ -159,9 +167,35 @@ func (s *AuthService) WithSessionRevoker(revoker func(ctx context.Context, userI
 	return s
 }
 
+// WithOTPObserver registers an in-memory callback invoked when Normal SMS OTPs are generated.
+func (s *AuthService) WithOTPObserver(fn func(phone, code, purpose string)) *AuthService {
+	s.otpObserver = fn
+	return s
+}
+
 // Register creates a new seller or buyer account.
 // Email is optional for sellers/buyers — a placeholder is generated if omitted.
 // Email is required for admins (they are created via CreateAdmin, not this method).
+// checkExistingPhoneOnRegister prevents splitting one person across multiple buyer/seller accounts
+// on the same phone number, while safely refreshing unverified pending OTP registrations.
+func (s *AuthService) checkExistingPhoneOnRegister(ctx context.Context, phone, sourceTag, hash, displayName, email string) error {
+	existing, err := s.repo.GetNonAdminByPhone(ctx, phone)
+	if err != nil || existing == nil {
+		return nil
+	}
+	if !existing.OTPVerified {
+		_ = s.repo.UpdateUnverifiedRegistration(ctx, existing.Phone, existing.Role, hash, displayName, email)
+		safeGo(func() {
+			s.logActivity(context.Background(), "register_retry", phone, email, sourceTag, "", "unverified re-register")
+		})
+		return errors.New("otp_pending: phone registered but not yet verified — resend OTP")
+	}
+	safeGo(func() {
+		s.logActivity(context.Background(), "register_fail", phone, email, sourceTag, "", "duplicate phone")
+	})
+	return errors.New("phone number already registered — please sign in to your single master account instead")
+}
+
 func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*models.User, error) {
 	if req.Name == "" || req.Phone == "" || req.Password == "" {
 		return nil, errors.New("name, phone and password are required")
@@ -183,21 +217,20 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*m
 	if role != "buyer" {
 		role = "seller"
 	}
-	buyerTier := strings.ToLower(strings.TrimSpace(req.BuyerTier))
-	if role == "buyer" {
-		if buyerTier != "gold" && buyerTier != "premium" {
-			return nil, errors.New("buyer registration is restricted to paid tiers: Gold Buyer or Premium Buyer — free normal registration is disabled")
-		}
-		if req.PaymentMethod == "" {
-			req.PaymentMethod = "telebirr"
-		}
+	if strings.TrimSpace(req.NationalID) != "" || strings.TrimSpace(req.FIN) != "" || strings.TrimSpace(req.LegalName) != "" {
+		return nil, errors.New("National ID and legal name are not collected during normal registration")
+	}
+	displayName := strings.TrimSpace(req.DisplayName)
+	if displayName == "" {
+		displayName = strings.TrimSpace(req.Name)
+	}
+	if displayName == "" {
+		return nil, errors.New("display name is required")
 	}
 	hash, err := security.HashPassword(req.Password)
 	if err != nil {
 		return nil, err
 	}
-	// Generate placeholder email only when needed (req.Email is empty).
-	// Deferred here so retries on duplicate-phone don't waste crypto/rand entropy.
 	email := req.Email
 	if email == "" {
 		suffix, err := randHex(4)
@@ -206,8 +239,12 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*m
 		}
 		email = fmt.Sprintf("%s_%s@noemail.local", role, suffix) //nolint:gosec // G117/G201: internal values only, no user-controlled input reaches this format string
 	}
+	if preErr := s.checkExistingPhoneOnRegister(ctx, req.Phone, role, hash, displayName, email); preErr != nil {
+		return nil, preErr
+	}
 	u := &models.User{
-		Name:             req.Name,
+		Name:             displayName,
+		DisplayName:      displayName,
 		Phone:            req.Phone,
 		BusinessName:     req.BusinessName,
 		Email:            email,
@@ -215,36 +252,12 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*m
 		Role:             role,
 		IsActive:         true,
 		SellerPreference: req.SellerPreference,
-		BuyerTier:        buyerTier,
+		MembershipTier:   "normal",
+		Tier:             "normal",
+		BuyerTier:        "normal",
 	}
 	id, err := s.repo.Create(ctx, u)
-	if err == nil && role == "buyer" && (buyerTier == "gold" || buyerTier == "premium") {
-		cost := 299.0
-		if buyerTier == "premium" {
-			cost = 599.0
-		}
-		ref := req.PaymentRef
-		if ref == "" {
-			ref = fmt.Sprintf("TB-REG-%d", time.Now().Unix())
-		}
-		payerPhone := req.PayerPhone
-		if payerPhone == "" {
-			payerPhone = req.Phone
-		}
-		method := req.PaymentMethod
-		if method == "" {
-			method = "telebirr"
-		}
-		dur := req.DurationDays
-		if dur <= 0 {
-			dur = 30
-		}
-		reqID, uErr := s.repo.SubmitBuyerUpgradeRequest(ctx, id, buyerTier, cost, ref, payerPhone, method, dur)
-		if uErr == nil && (method == "telebirr" || s.devMode) {
-			_ = s.repo.ApproveBuyerUpgradeRequest(ctx, reqID, 1)
-			u.BuyerTier = buyerTier
-		}
-	}
+	_ = id
 	if err != nil {
 		if isDuplicatePhone(err) {
 			existing, lookupErr := s.repo.GetByPhoneAndRole(ctx, req.Phone, role)
@@ -331,22 +344,22 @@ func (s *AuthService) LoginAsRole(ctx context.Context, req dto.LoginRequest, req
 	return s.loginWithRole(ctx, req, requiredRole)
 }
 
-// SellerExists checks if a phone number belongs to a registered seller
+// SellerExists checks if a phone number belongs to a registered master account with seller capability
 func (s *AuthService) SellerExists(ctx context.Context, phone string) (bool, error) {
-	u, err := s.repo.GetByPhoneAndRole(ctx, phone, "seller")
+	u, err := s.repo.GetNonAdminByPhone(ctx, phone)
 	if err != nil {
 		return false, nil // not found = doesn't exist
 	}
-	return u.Role == "seller", nil
+	return u.Role == "seller" || u.HasCapability("seller"), nil
 }
 
-// BuyerExists checks if a phone number belongs to a registered buyer
+// BuyerExists checks if a phone number belongs to a registered master account with buyer capability
 func (s *AuthService) BuyerExists(ctx context.Context, phone string) (bool, error) {
-	u, err := s.repo.GetByPhoneAndRole(ctx, phone, "buyer")
+	u, err := s.repo.GetNonAdminByPhone(ctx, phone)
 	if err != nil {
 		return false, nil // not found = doesn't exist
 	}
-	return u.Role == "buyer", nil
+	return u.Role == "buyer" || u.HasCapability("buyer"), nil
 }
 
 func (s *AuthService) loginWithRole(ctx context.Context, req dto.LoginRequest, requiredRole string) (string, error) {
@@ -365,12 +378,14 @@ func (s *AuthService) loginWithRole(ctx context.Context, req dto.LoginRequest, r
 		}
 		u, err = s.repo.GetByEmail(ctx, req.Email)
 	case req.Phone != "":
-		// Phone-based login — use role-scoped lookup when role is known
-		// so the same phone can exist as both seller and buyer
+		// Single Master Account phone lookup with legacy role fallback
 		if requiredRole != "" {
 			u, err = s.repo.GetByPhoneAndRole(ctx, req.Phone, requiredRole)
+			if err != nil {
+				u, err = s.repo.GetNonAdminByPhone(ctx, req.Phone)
+			}
 		} else {
-			u, err = s.repo.GetByPhone(ctx, req.Phone)
+			u, err = s.repo.GetNonAdminByPhone(ctx, req.Phone)
 		}
 	default:
 		return "", errors.New("email or phone is required")
@@ -382,7 +397,7 @@ func (s *AuthService) loginWithRole(ctx context.Context, req dto.LoginRequest, r
 		}
 		return "", err
 	}
-	if requiredRole != "" && u.Role != requiredRole {
+	if requiredRole != "" && (u.Role == "admin" || (u.Role != requiredRole && !u.HasCapability(requiredRole))) {
 		// Don't reveal whether the account exists under a different role
 		return "", errors.New("invalid credentials")
 	}
@@ -400,7 +415,7 @@ func (s *AuthService) loginWithRole(ctx context.Context, req dto.LoginRequest, r
 	if s.IsOTPRequired(ctx) && !u.OTPVerified {
 		return "", errors.New("otp_pending: phone not verified — please complete OTP verification first")
 	}
-	token, err := security.GenerateJWTWithProfile(u.ID, u.Name, u.Phone, u.Role, u.AdminRole, u.BuyerTier, u.SellerPreference, u.Capabilities, s.jwtSecret)
+	token, err := security.GenerateJWTWithProfile(u.ID, u.VisibleDisplayName(), u.Phone, u.Role, u.AdminRole, u.EffectiveTier(), u.SellerPreference, u.Capabilities, s.jwtSecret)
 	if err != nil {
 		return "", err
 	}
@@ -423,38 +438,47 @@ func (s *AuthService) SendOTP(ctx context.Context, req dto.OTPRequest) error {
 	if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, req.Phone); blocked {
 		return fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
 	}
-	// Allowlist purpose — prevents arbitrary strings being stored in otp_codes
-	switch req.Purpose {
-	case "register", "login", "reset_password":
-		// valid
-	default:
-		return errors.New("invalid purpose: must be register, login, or reset_password")
+	// Strict separation: reject National ID purposes on Normal SMS OTP endpoint.
+	if repository.AllowedNationalIDPurposes[strings.ToLower(strings.TrimSpace(req.Purpose))] {
+		return errors.New("OTP_SYSTEM_MISMATCH: National ID verification OTPs must use the National ID OTP channel, not normal SMS OTP")
 	}
-	// Allowlist user_type
+	switch req.Purpose {
+	case "register", "login", "reset_password", "phone_change", "account_security":
+		// valid normal SMS OTP purposes
+	default:
+		return errors.New("invalid purpose: must be register, login, reset_password, phone_change, or account_security")
+	}
 	userType := req.UserType
 	switch userType {
 	case "seller", "buyer", "admin":
-		// valid
 	case "":
-		userType = "seller" // safe default
+		userType = "seller"
 	default:
 		return errors.New("invalid user_type: must be seller, buyer, or admin")
 	}
-	code, err := s.repo.GenerateOTPWithType(ctx, req.Phone, req.Purpose, userType)
+	var code string
+	var err error
+	if s.dualOTPRepo != nil {
+		code, err = s.dualOTPRepo.CreateNormalSMSOTP(ctx, req.Phone, "", req.Purpose, userType, "", nil, 10)
+	} else {
+		code, err = s.repo.GenerateOTPWithType(ctx, req.Phone, req.Purpose, userType)
+	}
 	if err != nil {
 		safeGo(func() { s.logActivity(context.Background(), "otp_send_fail", req.Phone, "", userType, "", err.Error()) })
 		return err
 	}
 	safeGo(func() { s.logActivity(context.Background(), "otp_send", req.Phone, "", userType, "", req.Purpose) })
 
-	// Load dynamic OTP gateway setting
 	gateway, _ := s.repo.GetSetting(ctx, "otp_gateway")
 	if gateway == "" {
 		gateway = "log"
 	}
 
 	if s.devMode {
-		log.Printf("🔑 [DEV OTP] phone=%s purpose=%s code=%s (gateway: %s)", sanitizeLog(req.Phone), sanitizeLog(req.Purpose), code, gateway)
+		log.Printf("🔑 [NORMAL OTP DISPATCH] phone=%s purpose=%s code=****** (hashed in DB, gateway: %s)", sanitizeLog(MaskPhoneNumber(req.Phone)), sanitizeLog(req.Purpose), gateway)
+	}
+	if s.otpObserver != nil {
+		s.otpObserver(req.Phone, code, req.Purpose)
 	}
 
 	switch gateway {
@@ -468,8 +492,14 @@ func (s *AuthService) SendOTP(ctx context.Context, req dto.OTPRequest) error {
 		}
 	case "email":
 		// If the user has an email, we can send it there too
-		u, err := s.repo.GetByPhoneAndRole(ctx, req.Phone, userType)
-		if err == nil && u.Email != "" && s.emailSender != nil {
+		var u *models.User
+		var err error
+		if userType == "admin" {
+			u, err = s.repo.GetByPhoneAndRole(ctx, req.Phone, "admin")
+		} else {
+			u, err = s.repo.GetNonAdminByPhone(ctx, req.Phone)
+		}
+		if err == nil && u != nil && u.Email != "" && s.emailSender != nil {
 			_ = s.emailSender.SendOTP(u.Email, code, req.Purpose)
 		}
 	default:
@@ -536,33 +566,46 @@ func (s *AuthService) VerifyOTP(ctx context.Context, req dto.OTPVerifyRequest) e
 			return errors.New("invalid OTP format")
 		}
 	}
-	// Enforce purpose allowlist — defaults to "register" if omitted
 	if req.Purpose == "" {
 		req.Purpose = "register"
 	}
+	if repository.AllowedNationalIDPurposes[strings.ToLower(strings.TrimSpace(req.Purpose))] {
+		return errors.New("OTP_SYSTEM_MISMATCH: cannot verify National ID OTP through normal SMS verification")
+	}
 	switch req.Purpose {
-	case "register", "login", "reset_password":
+	case "register", "login", "reset_password", "phone_change", "account_security":
 		// valid
 	default:
 		return errors.New("invalid purpose")
 	}
-	// Resolve user_type from the OTP row so the activity log is accurate
 	userType := s.repo.GetOTPUserType(ctx, req.Phone)
-	if err := s.repo.VerifyOTP(ctx, req.Phone, req.Code, req.Purpose); err != nil {
+	var verifyErr error
+	if s.dualOTPRepo != nil {
+		verifyErr = s.dualOTPRepo.VerifyNormalSMSOTP(ctx, req.Phone, "", req.Code, req.Purpose)
+	} else {
+		verifyErr = s.repo.VerifyOTP(ctx, req.Phone, req.Code, req.Purpose)
+	}
+	if verifyErr != nil {
 		safeGo(func() {
-			s.logActivity(context.Background(), "otp_verify_fail", req.Phone, "", userType, "", err.Error())
+			s.logActivity(context.Background(), "otp_verify_fail", req.Phone, "", userType, "", verifyErr.Error())
 		})
-		return err
+		return verifyErr
 	}
 	safeGo(func() { s.logActivity(context.Background(), "otp_verify_ok", req.Phone, "", userType, "", req.Purpose) })
-	// Mark otp_verified on the correct role row
-	if err := s.repo.SetOTPVerifiedForRole(ctx, req.Phone, userType); err != nil {
-		return err
+	// Mark otp_verified on the user's master account (or specific admin role if admin OTP)
+	if userType == "admin" {
+		if err := s.repo.SetOTPVerifiedForRole(ctx, req.Phone, userType); err != nil {
+			return err
+		}
+	} else {
+		if err := s.repo.SetOTPVerifiedForNonAdmin(ctx, req.Phone); err != nil {
+			return err
+		}
 	}
 
 	// If phone verification completes for registration, trigger Reward A credit to inviter
 	if req.Purpose == "register" && s.tokenSvc != nil {
-		u, lookupErr := s.repo.GetByPhoneAndRole(ctx, req.Phone, userType)
+		u, lookupErr := s.repo.GetNonAdminByPhone(ctx, req.Phone)
 		if lookupErr == nil && u != nil {
 			safeGo(func() {
 				inviterID, iErr := s.tokenSvc.GetUserInviter(context.Background(), u.ID)
@@ -602,7 +645,7 @@ func (s *AuthService) LoginWithOTP(ctx context.Context, phone, code, role string
 	}
 	// Mark phone as verified — OTP login proves ownership
 	_ = s.repo.SetOTPVerifiedForRole(ctx, phone, role)
-	token, err := security.GenerateJWTWithProfile(u.ID, u.Name, u.Phone, u.Role, u.AdminRole, u.BuyerTier, u.SellerPreference, u.Capabilities, s.jwtSecret)
+	token, err := security.GenerateJWTWithProfile(u.ID, u.VisibleDisplayName(), u.Phone, u.Role, u.AdminRole, u.EffectiveTier(), u.SellerPreference, u.Capabilities, s.jwtSecret)
 	if err != nil {
 		return "", err
 	}
@@ -692,9 +735,7 @@ func (s *AuthService) AdminLoginStep1(ctx context.Context, req dto.LoginRequest,
 
 // AdminLoginStep2 verifies the email OTP for sub-admins and issues a session-bound JWT and raw session token.
 func (s *AuthService) AdminLoginStep2(ctx context.Context, email, code, ip, userAgent string) (string, string, error) {
-	if s.devMode && code == "123456" {
-		// Dev mode accepted OTP code
-	} else if err := s.repo.VerifyEmailOTP(ctx, email, code, "login"); err != nil {
+	if err := s.repo.VerifyEmailOTP(ctx, email, code, "login"); err != nil {
 		return "", "", err
 	}
 	u, err := s.repo.GetAdminByEmail(ctx, email)
@@ -1039,38 +1080,58 @@ func (s *AuthService) ChangePassword(ctx context.Context, userID int, currentPw,
 // Upgrade prices are read from platform_settings (buyer_gold_upgrade_price / buyer_premium_upgrade_price)
 // so the admin can change them without a code deploy.
 func (s *AuthService) UpgradeBuyerTier(ctx context.Context, userID int, req dto.BuyerUpgradeRequest) error {
-	if req.Tier != "gold" && req.Tier != "premium" {
-		return errors.New("invalid tier: must be gold or premium")
+	targetReq := strings.ToLower(strings.TrimSpace(req.Tier))
+	if targetReq != "gold" && targetReq != "premium" && targetReq != "ultra" {
+		return errors.New("invalid tier: must be gold, premium, or ultra")
 	}
+	req.Tier = targetReq
 	if req.Reference == "" {
 		return errors.New("payment reference is required")
 	}
 	if req.PayerPhone == "" {
 		return errors.New("payer_phone is required")
 	}
-	validMethods := map[string]bool{"telebirr": true}
+	validMethods := map[string]bool{"telebirr": true, "ethio_telecom": true}
 	if !validMethods[req.PaymentMethod] {
-		return errors.New("payment_method must be telebirr")
+		return errors.New("payment_method must be telebirr or ethio_telecom")
 	}
 
-	// Prevent downgrade or same-tier request
+	// Prevent downgrade, skip, or non-progressive upgrades
 	u, lookupErr := s.repo.GetByID(ctx, userID)
 	if lookupErr != nil {
 		return errors.New("user not found")
 	}
-	if TierRank[req.Tier] <= TierRank[u.BuyerTier] {
-		return errors.New("you are already at this tier or higher — you can only upgrade to a higher tier")
+	effCur := u.EffectiveTier()
+	if TierRank[targetReq] != TierRank[effCur]+1 {
+		return fmt.Errorf("progressive membership upgrade required: %s cannot skip directly to %s", effCur, targetReq)
 	}
 
-	// Load price from platform_settings — admin-controlled, no hardcoded amounts.
-	settingKey := "buyer_gold_upgrade_price"
-	fallback := repository.BuyerGoldCost
-	if req.Tier == "premium" {
-		settingKey = "buyer_premium_upgrade_price"
-		fallback = repository.BuyerPremiumCost
+	if s.identitySvc != nil {
+		if _, kycErr := s.identitySvc.ValidateUpgradeKYC(ctx, userID, "buyer", req.Tier, req.PayerPhone); kycErr != nil {
+			return kycErr
+		}
+	}
+
+	// Load authoritative tier pricing from platform_settings — unified keys first.
+	settingKey := "buyer_gold_price_etb"
+	legacyKey := "buyer_gold_upgrade_price"
+	fallback := 200.0
+	switch req.Tier {
+	case "premium":
+		settingKey = "buyer_premium_price_etb"
+		legacyKey = "buyer_premium_upgrade_price"
+		fallback = 500.0
+	case "ultra":
+		settingKey = "buyer_ultra_price_etb"
+		legacyKey = "seller_ultra_price_etb"
+		fallback = 7500.0
 	}
 	cost := fallback
 	if v, err := s.repo.GetSetting(ctx, settingKey); err == nil && v != "" {
+		if f, err2 := strconv.ParseFloat(v, 64); err2 == nil && f > 0 {
+			cost = f
+		}
+	} else if v, err := s.repo.GetSetting(ctx, legacyKey); err == nil && v != "" {
 		if f, err2 := strconv.ParseFloat(v, 64); err2 == nil && f > 0 {
 			cost = f
 		}
@@ -1119,14 +1180,10 @@ func (s *AuthService) UpgradeBuyerTier(ctx context.Context, userID int, req dto.
 		return errors.New("payment amount exceeds the required amount for this tier and duration — please submit the exact amount")
 	}
 
-	reqID, err := s.repo.SubmitBuyerUpgradeRequest(ctx, userID, req.Tier, cost, req.Reference, req.PayerPhone, req.PaymentMethod, req.DurationDays)
-	if err != nil {
-		return err
+	if _, submitErr := s.repo.SubmitBuyerUpgradeRequest(ctx, userID, targetReq, cost, req.Reference, req.PayerPhone, req.PaymentMethod, req.DurationDays); submitErr != nil {
+		return submitErr
 	}
-	if req.PaymentMethod == "telebirr" {
-		// Telebirr payment is automatically approved by the system gateway
-		_ = s.repo.ApproveBuyerUpgradeRequest(ctx, reqID, 1)
-	}
+	// Never auto-approve payment without cryptographic provider verification or admin reconciliation
 	return nil
 }
 
@@ -1325,18 +1382,20 @@ func (s *AuthService) UnifiedRegister(ctx context.Context, req dto.RegisterReque
 		return nil, "", errors.New(validations.PasswordErrorMessage(errKey))
 	}
 
+	if strings.TrimSpace(req.NationalID) != "" || strings.TrimSpace(req.FIN) != "" || strings.TrimSpace(req.LegalName) != "" {
+		return nil, "", errors.New("National ID and legal name are not collected during normal registration")
+	}
+	displayName := strings.TrimSpace(req.DisplayName)
+	if displayName == "" {
+		displayName = strings.TrimSpace(req.Name)
+	}
+	if displayName == "" {
+		return nil, "", errors.New("display_name is required")
+	}
+
 	role := req.Role
 	if role != "seller" {
 		role = "buyer"
-	}
-	buyerTier := strings.ToLower(strings.TrimSpace(req.BuyerTier))
-	if role == "buyer" {
-		if buyerTier != "gold" && buyerTier != "premium" {
-			return nil, "", errors.New("buyer registration is restricted to paid tiers: Gold Buyer or Premium Buyer — free normal registration is disabled")
-		}
-		if req.PaymentMethod == "" {
-			req.PaymentMethod = "telebirr"
-		}
 	}
 
 	hash, err := security.HashPassword(req.Password)
@@ -1354,12 +1413,18 @@ func (s *AuthService) UnifiedRegister(ctx context.Context, req dto.RegisterReque
 	}
 
 	sellerPref := req.SellerPreference
-	if sellerPref == "" && role == "seller" {
+	if sellerPref == "" {
 		sellerPref = "sale"
 	}
 
+	if preErr := s.checkExistingPhoneOnRegister(ctx, req.Phone, "unified", hash, displayName, email); preErr != nil {
+		return nil, "", preErr
+	}
+
+	// All new registrations ALWAYS start on NORMAL with unified master account capabilities.
 	u := &models.User{
-		Name:             req.Name,
+		Name:             displayName,
+		DisplayName:      displayName,
 		Phone:            req.Phone,
 		BusinessName:     req.BusinessName,
 		Email:            email,
@@ -1367,45 +1432,14 @@ func (s *AuthService) UnifiedRegister(ctx context.Context, req dto.RegisterReque
 		Role:             role,
 		IsActive:         true,
 		SellerPreference: sellerPref,
-		BuyerTier:        buyerTier,
-		Capabilities:     []string{"buyer"},
-	}
-
-	if role == "seller" {
-		u.Capabilities = append(u.Capabilities, "seller")
-	}
-	if sellerPref == "rent" || sellerPref == "both" {
-		u.Capabilities = append(u.Capabilities, "landlord")
+		MembershipTier:   "normal",
+		Tier:             "normal",
+		BuyerTier:        "normal",
+		Capabilities:     []string{"buyer", "renter", "seller", "landlord", "service_provider", "advertiser"},
 	}
 
 	id, err := s.repo.Create(ctx, u)
-	if err == nil && role == "buyer" && (buyerTier == "gold" || buyerTier == "premium") {
-		cost := 299.0
-		if buyerTier == "premium" {
-			cost = 599.0
-		}
-		ref := req.PaymentRef
-		if ref == "" {
-			ref = fmt.Sprintf("TB-REG-%d", time.Now().Unix())
-		}
-		payerPhone := req.PayerPhone
-		if payerPhone == "" {
-			payerPhone = req.Phone
-		}
-		method := req.PaymentMethod
-		if method == "" {
-			method = "telebirr"
-		}
-		dur := req.DurationDays
-		if dur <= 0 {
-			dur = 30
-		}
-		reqID, uErr := s.repo.SubmitBuyerUpgradeRequest(ctx, id, buyerTier, cost, ref, payerPhone, method, dur)
-		if uErr == nil && (method == "telebirr" || s.devMode) {
-			_ = s.repo.ApproveBuyerUpgradeRequest(ctx, reqID, 1)
-			u.BuyerTier = buyerTier
-		}
-	}
+	_ = id
 	if err != nil {
 		if isDuplicatePhone(err) {
 			existing, lookupErr := s.repo.GetByPhone(ctx, req.Phone)
@@ -1461,7 +1495,7 @@ func (s *AuthService) UnifiedRegister(ctx context.Context, req dto.RegisterReque
 		})
 	}
 
-	token, err := security.GenerateJWTWithProfile(u.ID, u.Name, u.Phone, u.Role, u.AdminRole, u.BuyerTier, u.SellerPreference, u.Capabilities, s.jwtSecret)
+	token, err := security.GenerateJWTWithProfile(u.ID, u.VisibleDisplayName(), u.Phone, u.Role, u.AdminRole, u.EffectiveTier(), u.SellerPreference, u.Capabilities, s.jwtSecret)
 	if err != nil {
 		return nil, "", err
 	}
@@ -1494,7 +1528,7 @@ func (s *AuthService) UnifiedLogin(ctx context.Context, req dto.LoginRequest) (*
 		if blocked, reason, _ := s.repo.IsPhoneBlocked(ctx, req.Phone); blocked {
 			return nil, "", fmt.Errorf("this phone number is blocked for security reasons: %s — contact support", reason)
 		}
-		u, err = s.repo.GetByPhone(ctx, req.Phone)
+		u, err = s.repo.GetNonAdminByPhone(ctx, req.Phone)
 	default:
 		return nil, "", errors.New("email or phone is required")
 	}
@@ -1504,6 +1538,9 @@ func (s *AuthService) UnifiedLogin(ctx context.Context, req dto.LoginRequest) (*
 			return nil, "", errors.New("invalid credentials")
 		}
 		return nil, "", err
+	}
+	if u.Role == "admin" {
+		return nil, "", errors.New("administrators must sign in through the administrative portal")
 	}
 
 	if !u.IsActive {
@@ -1523,7 +1560,7 @@ func (s *AuthService) UnifiedLogin(ctx context.Context, req dto.LoginRequest) (*
 
 	s.repo.PopulateCapabilities(ctx, u)
 
-	token, err := security.GenerateJWTWithProfile(u.ID, u.Name, u.Phone, u.Role, u.AdminRole, u.BuyerTier, u.SellerPreference, u.Capabilities, s.jwtSecret)
+	token, err := security.GenerateJWTWithProfile(u.ID, u.VisibleDisplayName(), u.Phone, u.Role, u.AdminRole, u.EffectiveTier(), u.SellerPreference, u.Capabilities, s.jwtSecret)
 	if err != nil {
 		return nil, "", err
 	}
@@ -1544,17 +1581,19 @@ func (s *AuthService) GetMe(ctx context.Context, userID int) (*models.User, erro
 	return u, nil
 }
 
-// ActivateCapability activates an additional capability (seller, landlord, renter) for an authenticated user.
+// ActivateCapability activates an additional capability for an authenticated master account.
 func (s *AuthService) ActivateCapability(ctx context.Context, userID int, req dto.ActivateCapabilityRequest) (*models.User, string, error) {
 	allowedCaps := map[string]bool{
-		"seller":   true,
-		"landlord": true,
-		"renter":   true,
-		"buyer":    true,
+		"seller":           true,
+		"landlord":         true,
+		"renter":           true,
+		"buyer":            true,
+		"service_provider": true,
+		"advertiser":       true,
 	}
 	capName := strings.ToLower(strings.TrimSpace(req.Capability))
 	if !allowedCaps[capName] {
-		return nil, "", fmt.Errorf("invalid capability: %s (must be buyer, seller, landlord, or renter)", req.Capability)
+		return nil, "", fmt.Errorf("invalid capability: %s (must be buyer, seller, landlord, renter, service_provider, or advertiser)", req.Capability)
 	}
 
 	u, err := s.repo.GetByID(ctx, userID)
@@ -1587,7 +1626,7 @@ func (s *AuthService) ActivateCapability(ctx context.Context, userID int, req dt
 	}
 	s.repo.PopulateCapabilities(ctx, u)
 
-	token, err := security.GenerateJWTWithProfile(u.ID, u.Name, u.Phone, u.Role, u.AdminRole, u.BuyerTier, u.SellerPreference, u.Capabilities, s.jwtSecret)
+	token, err := security.GenerateJWTWithProfile(u.ID, u.VisibleDisplayName(), u.Phone, u.Role, u.AdminRole, u.EffectiveTier(), u.SellerPreference, u.Capabilities, s.jwtSecret)
 	if err != nil {
 		return nil, "", err
 	}

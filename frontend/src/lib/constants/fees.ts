@@ -53,13 +53,14 @@ export function getTierThresholds(settings?: any) {
   };
 }
 
-export type SellerTier = 'normal' | 'gold' | 'premium';
+export type SellerTier = 'normal' | 'gold' | 'premium' | 'ultra';
 
-/** Default Fee params per tier — MUST MATCH BACKEND platform_settings defaults */
+/** Default Fee params per tier — authoritative values loaded from DB entitlements */
 export const DEFAULT_TIER_FEE_PARAMS: Record<SellerTier, { startupPct: number; weeklyIncrementPct: number }> = {
-  normal:  { startupPct: 1.0,  weeklyIncrementPct: 0.5  },  // ✅ Matches backend defaults
-  gold:    { startupPct: 0.5,  weeklyIncrementPct: 0.25 },  // ✅ Matches backend defaults
-  premium: { startupPct: 0.25, weeklyIncrementPct: 0.1  },  // ✅ Matches backend defaults
+  normal:  { startupPct: 2.0,  weeklyIncrementPct: 0.25 },
+  gold:    { startupPct: 1.5,  weeklyIncrementPct: 0.15 },
+  premium: { startupPct: 1.2,  weeklyIncrementPct: 0.10 },
+  ultra:   { startupPct: 0.75, weeklyIncrementPct: 0.05 },
 };
 
 export function getTierFeeParams(tier: SellerTier, settings?: any) {
@@ -72,16 +73,17 @@ export function getTierFeeParams(tier: SellerTier, settings?: any) {
 }
 
 export function getMaxImages(tier: SellerTier, settings?: any) {
-  const defaults: Record<SellerTier, number> = { normal: 2, gold: 7, premium: 20 };
-  if (!settings) return defaults[tier];
-  return parseInt(settings[`${tier}_max_images`] ?? defaults[tier]);
+  const defaults: Record<SellerTier, number> = { normal: 2, gold: 7, premium: 20, ultra: 35 };
+  if (!settings) return defaults[tier] ?? 2;
+  return parseInt(settings[`${tier}_max_images`] ?? defaults[tier] ?? 2);
 }
 
-/** Maximum images per tier (for UI reference) */
+/** Maximum images per tier (for UI reference; backend entitlements enforce authoritatively) */
 export const MAX_IMAGES_PER_TIER: Record<SellerTier, number> = {
   normal: 2,
   gold: 7,
   premium: 20,
+  ultra: 35,
 };
 
 export interface FeeBreakdown {

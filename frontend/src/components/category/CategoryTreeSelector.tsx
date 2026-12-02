@@ -136,7 +136,6 @@ export default function CategoryTreeSelector({
       case 'am':
         return node.name_am || node.name || node.name_en || node.slug || '';
       case 'om':
-      case 'or':
         return node.name_om || node.name || node.name_en || node.slug || '';
       case 'ti':
         return node.name_ti || node.name || node.name_en || node.slug || '';
@@ -394,12 +393,12 @@ export default function CategoryTreeSelector({
 
   // Localized texts
   const tLabels = {
-    allBranches: language === 'am' ? 'ሁሉም መዳረሻ ቅርንጫፎች' : language === 'or' ? 'Dameewwan Hundaa' : language === 'ti' ? 'ኩሎም ቅርንጫፋት' : 'All Leaf Destinations',
-    hierarchyTree: language === 'am' ? 'የደረጃ ዛፍ' : language === 'or' ? 'Muka Qindoominaa' : language === 'ti' ? 'ናይ ደረጃ ዛፍ' : 'Hierarchy Tree',
-    searchPlaceholder: language === 'am' ? 'ቅርንጫፍ ወይም መዳረሻ ይፈልጉ...' : language === 'or' ? 'Damee ykn galma barbaadi...' : language === 'ti' ? 'ቅርንጫፍ ወይ መዕረፊ ድለዩ...' : 'Search leaf destinations, branches, or keywords...',
-    noResults: language === 'am' ? 'ምንም አይነት ተዛማጅ ቅርንጫፍ አልተገኘም' : language === 'or' ? 'Dameen walsimu hin argamne' : language === 'ti' ? 'ዝተዛመደ ቅርንጫፍ ኣይተረኸበን' : 'No matching branch destinations found',
-    leafBadge: language === 'am' ? 'መዳረሻ' : language === 'or' ? 'Galma' : language === 'ti' ? 'መዕረፊ' : 'Leaf Destination',
-    selectPrompt: language === 'am' ? 'እባክዎ የተፈለገውን መዳረሻ ይምረጡ' : language === 'or' ? 'Mee galma barbaaddan filadhaa' : language === 'ti' ? 'በጃኹም ዝደለይዎ መዕረፊ ምረጹ' : 'Click any leaf destination below to select',
+    allBranches: language === 'am' ? 'ሁሉም መዳረሻ ቅርንጫፎች' : language === 'om' ? 'Dameewwan Hundaa' : language === 'ti' ? 'ኩሎም ቅርንጫፋት' : 'All Leaf Destinations',
+    hierarchyTree: language === 'am' ? 'የደረጃ ዛፍ' : language === 'om' ? 'Muka Qindoominaa' : language === 'ti' ? 'ናይ ደረጃ ዛፍ' : 'Hierarchy Tree',
+    searchPlaceholder: language === 'am' ? 'ቅርንጫፍ ወይም መዳረሻ ይፈልጉ...' : language === 'om' ? 'Damee ykn galma barbaadi...' : language === 'ti' ? 'ቅርንጫፍ ወይ መዕረፊ ድለዩ...' : 'Search leaf destinations, branches, or keywords...',
+    noResults: language === 'am' ? 'ምንም አይነት ተዛማጅ ቅርንጫፍ አልተገኘም' : language === 'om' ? 'Dameen walsimu hin argamne' : language === 'ti' ? 'ዝተዛመደ ቅርንጫፍ ኣይተረኸበን' : 'No matching branch destinations found',
+    leafBadge: language === 'am' ? 'መዳረሻ' : language === 'om' ? 'Galma' : language === 'ti' ? 'መዕረፊ' : 'Leaf Destination',
+    selectPrompt: language === 'am' ? 'እባክዎ የተፈለገውን መዳረሻ ይምረጡ' : language === 'om' ? 'Mee galma barbaaddan filadhaa' : language === 'ti' ? 'በጃኹም ዝደለይዎ መዕረፊ ምረጹ' : 'Click any leaf destination below to select',
   };
 
   const renderTreeNode = (node: CategoryNode, depth: number = 0) => {
@@ -502,11 +501,10 @@ export default function CategoryTreeSelector({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full border rounded-2xl px-3.5 py-2.5 min-h-[44px] text-left flex items-center justify-between transition-all outline-none focus:ring-2 focus:ring-[#1769E0] tap-bounce active:scale-[0.99] ${
-          isItemSelected
-            ? 'border-[#1769E0]/40 bg-[#1769E0]/5 dark:bg-[#1769E0]/20 text-zinc-900 dark:text-zinc-100'
-            : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
-        }`}
+        className={`w-full border rounded-2xl px-3.5 py-2.5 min-h-[44px] text-left flex items-center justify-between transition-all outline-none focus:ring-2 focus:ring-[#1769E0] tap-bounce active:scale-[0.99] ${isItemSelected
+          ? 'border-[#1769E0]/40 bg-[#1769E0]/5 dark:bg-[#1769E0]/20 text-zinc-900 dark:text-zinc-100'
+          : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+          }`}
       >
         <div className="flex items-center gap-2.5 overflow-hidden flex-1 mr-2">
           <Compass className={`w-4 h-4 shrink-0 ${isItemSelected ? 'text-[#1769E0] dark:text-[#38A5FF]' : 'text-zinc-400'}`} />
@@ -526,9 +524,8 @@ export default function CategoryTreeSelector({
             </span>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
-              isOpen ? 'transform rotate-180 text-[#1769E0]' : ''
-            }`}
+            className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${isOpen ? 'transform rotate-180 text-[#1769E0]' : ''
+              }`}
           />
         </div>
       </button>
@@ -546,8 +543,7 @@ export default function CategoryTreeSelector({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={tLabels.searchPlaceholder}
-                className="w-full pl-9 pr-8 py-2 text-base sm:text-xs min-h-[44px] border border-zinc-200 dark:border-zinc-700 rounded-xl bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-[#1769E0] focus:border-[#1769E0] transition-all"
-                autoFocus
+                className="hq-input pl-9 pr-8 py-2 text-base sm:text-xs"
               />
               {searchQuery && (
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -571,11 +567,10 @@ export default function CategoryTreeSelector({
                 <button
                   type="button"
                   onClick={() => setViewMode('leaves')}
-                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all ${
-                    viewMode === 'leaves'
-                      ? 'bg-white dark:bg-zinc-700 text-[#1769E0] dark:text-[#38A5FF] shadow-sm'
-                      : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all ${viewMode === 'leaves'
+                    ? 'bg-white dark:bg-zinc-700 text-[#1769E0] dark:text-[#38A5FF] shadow-sm'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                    }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>{tLabels.allBranches}</span>
@@ -587,11 +582,10 @@ export default function CategoryTreeSelector({
                 <button
                   type="button"
                   onClick={() => setViewMode('tree')}
-                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all ${
-                    viewMode === 'tree'
-                      ? 'bg-white dark:bg-zinc-700 text-[#1769E0] dark:text-[#38A5FF] shadow-sm'
-                      : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all ${viewMode === 'tree'
+                    ? 'bg-white dark:bg-zinc-700 text-[#1769E0] dark:text-[#38A5FF] shadow-sm'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                    }`}
                 >
                   <Folder className="w-3.5 h-3.5" />
                   <span>{tLabels.hierarchyTree}</span>
@@ -693,21 +687,27 @@ export default function CategoryTreeSelector({
             )}
           </div>
           {/* Quick "Other / Can't Find" Bar */}
-          <div className="p-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-850/80 flex items-center justify-between text-xs">
+          <div className="p-2.5 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] flex items-center justify-between text-xs">
             <span className="text-[11px] text-zinc-500 font-medium">
-              {language === 'am' ? 'የሚፈልጉትን ምድብ አላገኙም?' : language === 'or' ? 'Ramaddii hin argannee?' : language === 'ti' ? 'ዝደለይዎ ምድብ ኣይረኸብኩምን?' : "Can't find your category?"}
+              {language === 'am' ? 'የሚፈልጉትን ምድብ አላገኙም?' : language === 'om' ? 'Ramaddii hin argannee?' : language === 'ti' ? 'ዝደለይዎ ምድብ ኣይረኸብኩምን?' : "Can't find your category?"}
             </span>
             <button
               type="button"
               onClick={() => {
-                const otherBranch = allLeafBranches.find(b => b.slug.startsWith('other-')) || allLeafBranches[allLeafBranches.length - 1];
+                // Find the "Other" / "Other Miscellaneous" leaf by trying multiple
+                // slug patterns. If nothing matches, do nothing — don't silently
+                // assign a random first leaf.
+                const otherBranch =
+                  allLeafBranches.find(b => b.slug === 'other') ||
+                  allLeafBranches.find(b => b.slug === 'other-miscellaneous') ||
+                  allLeafBranches.find(b => b.slug.startsWith('other-'));
                 if (otherBranch) {
                   handleSelectLeaf(otherBranch);
                 }
               }}
               className="px-3 py-1.5 rounded-lg bg-[#1769E0] text-white font-bold hover:bg-[#1055BD] transition-all text-xs shadow-sm shadow-[#1769E0]/20 active:scale-95"
             >
-              {language === 'am' ? 'ሌላ ምድብ ምረጥ (Other)' : language === 'or' ? 'Biroo Filadhu' : language === 'ti' ? 'ካልእ ምረጽ' : 'Select "Other"'}
+              {language === 'am' ? 'ሌላ ምድብ ምረጥ (Other)' : language === 'om' ? 'Biroo Filadhu' : language === 'ti' ? 'ካልእ ምረጽ' : 'Select "Other"'}
             </button>
           </div>
         </div>

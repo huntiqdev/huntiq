@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -11,7 +12,35 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/repository"
 	"github.com/your-org/used-tools-marketplace/pkg/constants"
 	"github.com/your-org/used-tools-marketplace/pkg/dto"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 )
+
+// sanitizeExternalURL validates untrusted user-submitted URLs (LinkedIn, portfolio, website, application URL),
+// strictly enforcing http:// or https:// with a non-empty host and no dangerous schemes or control characters.
+func sanitizeExternalURL(raw string) (string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return "", nil
+	}
+	low := strings.ToLower(trimmed)
+	if strings.HasPrefix(low, "javascript:") || strings.HasPrefix(low, "data:") || strings.HasPrefix(low, "vbscript:") {
+		return "", errors.New("unsafe URL scheme is not allowed")
+	}
+	if strings.ContainsAny(trimmed, "\r\n\t<>\"' ") {
+		return "", errors.New("URL contains invalid characters or whitespace")
+	}
+	if !strings.HasPrefix(low, "http://") && !strings.HasPrefix(low, "https://") {
+		trimmed = "https://" + trimmed
+	}
+	parsed, err := url.ParseRequestURI(trimmed)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" || !strings.Contains(parsed.Host, ".") {
+		return "", errors.New("external URL must be a valid http:// or https:// web address")
+	}
+	if len(trimmed) > 500 {
+		return "", errors.New("external URL must be 500 characters or fewer")
+	}
+	return trimmed, nil
+}
 
 // isAllowedImageURL accepts /uploads/ paths from our own backend (both relative and absolute).
 func (s *ProductService) isAllowedImageURL(u string) bool {
@@ -37,11 +66,18 @@ type ProductService struct {
 	locRepo          *repository.LocationRepo
 	userRepo         *repository.UserRepo
 	attrRepo         *repository.AttributeRepo
+	entitlementSvc   *EntitlementService
 	backendBase      string // base URL of this server, used to validate /uploads/ image URLs
 }
 
 func NewProductService(repo repository.ProductRepository, catRepo repository.CategoryRepository, locRepo repository.LocationRepository, userRepo repository.UserRepository) *ProductService {
 	return &ProductService{repo: repo, catRepo: catRepo, locRepo: locRepo, userRepo: userRepo}
+}
+
+// WithEntitlementService wires the centralized DB entitlement engine for tier limits and fee rates.
+func (s *ProductService) WithEntitlementService(entSvc *EntitlementService) *ProductService {
+	s.entitlementSvc = entSvc
+	return s
 }
 
 // WithCategoryHierarchyRepo sets the category hierarchy repository for strict database taxonomy validation.
@@ -110,6 +146,16 @@ func (s *ProductService) loadFeeSettings(ctx context.Context) FeeSettings {
 	}
 	if v, ok := getInt("listing_free_weeks"); ok {
 		fs.FreeWeeks = v
+	}
+	if s.entitlementSvc != nil {
+		fs.NormalStartupFee = s.entitlementSvc.GetRateForTier(ctx, "normal", "startup_fee_pct", fs.NormalStartupFee)
+		fs.GoldStartupFee = s.entitlementSvc.GetRateForTier(ctx, "gold", "startup_fee_pct", fs.GoldStartupFee)
+		fs.PremiumStartupFee = s.entitlementSvc.GetRateForTier(ctx, "premium", "startup_fee_pct", fs.PremiumStartupFee)
+		fs.UltraStartupFee = s.entitlementSvc.GetRateForTier(ctx, "ultra", "startup_fee_pct", fs.UltraStartupFee)
+		fs.NormalWeeklyIncrement = s.entitlementSvc.GetRateForTier(ctx, "normal", "weekly_increment_pct", fs.NormalWeeklyIncrement)
+		fs.GoldWeeklyIncrement = s.entitlementSvc.GetRateForTier(ctx, "gold", "weekly_increment_pct", fs.GoldWeeklyIncrement)
+		fs.PremiumWeeklyIncrement = s.entitlementSvc.GetRateForTier(ctx, "premium", "weekly_increment_pct", fs.PremiumWeeklyIncrement)
+		fs.UltraWeeklyIncrement = s.entitlementSvc.GetRateForTier(ctx, "ultra", "weekly_increment_pct", fs.UltraWeeklyIncrement)
 	}
 	return fs
 }
@@ -196,6 +242,11 @@ func (s *ProductService) PreviewListingFee(ctx context.Context, sellerID int, pr
 	return CalculateListingFeeWithSettings(SellerTier(tierStr), price, durationDays, feeSettings), nil
 }
 
+// GetUploadEligibility checks if a seller is allowed to publish a listing or must pay first due to prior deletion.
+func (s *ProductService) GetUploadEligibility(ctx context.Context, sellerID int) (*models.UploadEligibility, error) {
+	return s.repo.GetUploadEligibility(ctx, sellerID)
+}
+
 // prohibitedKeywords defines illicit and dangerous goods blocked across EN, AM, OR, and TI.
 var prohibitedKeywords = []struct {
 	term     string
@@ -230,12 +281,29 @@ func checkProhibitedContent(title, description string) error {
 }
 
 func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req dto.CreateProductRequest) (*models.Product, error) {
+	// Pre-flight check: if seller previously deleted a listing, require an unconsumed paid upload credit (normal/gold/premium)
+	if el, elErr := s.repo.GetUploadEligibility(ctx, sellerID); elErr == nil && !el.CanUpload {
+		return nil, apperrors.PayReuploadPaymentRequired()
+	}
+
 	// Load all content limits from DB — admin can change these at any time
 	minImages := s.getSettingInt(ctx, constants.SettingMinImagesPerListing, constants.DefaultMinImages)
 	maxTitle := s.getSettingInt(ctx, constants.SettingMaxTitleLength, constants.DefaultMaxTitleLength)
-	maxDesc := s.getSettingInt(ctx, constants.SettingMaxDescriptionLength, constants.DefaultMaxDescriptionLength)
+	maxDesc := s.getSettingInt(ctx, constants.SettingMaxDescriptionLength, 20)
+	if maxDesc > 20 {
+		maxDesc = 20
+	}
 
-	if len(req.ImageURLs) < minImages {
+	// ── Listing type validation ──
+	listingType := req.ListingType
+	if listingType == "" {
+		listingType = "sale" // default
+	}
+	if listingType != "sale" && listingType != "rent" && listingType != "announce" {
+		return nil, errors.New("listing_type must be 'sale', 'rent', or 'announce'")
+	}
+
+	if listingType != "announce" && len(req.ImageURLs) < minImages {
 		return nil, fmt.Errorf("minimum %d images required", minImages)
 	}
 
@@ -249,15 +317,6 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		if *req.Longitude < -180.0 || *req.Longitude > 180.0 {
 			return nil, errors.New("longitude must be between -180 and 180 degrees")
 		}
-	}
-
-	// ── Listing type validation ──
-	listingType := req.ListingType
-	if listingType == "" {
-		listingType = "sale" // default
-	}
-	if listingType != "sale" && listingType != "rent" {
-		return nil, errors.New("listing_type must be 'sale' or 'rent'")
 	}
 
 	// ── Rental-specific validation & price synchronization ──
@@ -278,17 +337,27 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		if req.AvailableFrom == nil || *req.AvailableFrom == "" {
 			return nil, errors.New("available_from date is required for rent listings")
 		}
-		// For rental listings, synchronize price from rental_price if not set to satisfy DB CHECK (price > 0)
+		// For rental listings, synchronize price from rental_price if not set
 		if req.Price <= 0 {
 			req.Price = *req.RentalPrice
+		}
+	} else if listingType == "announce" {
+		// Announcements / Job Vacancies / Services: price can be 0 or omitted
+		if req.Price < 0 {
+			return nil, errors.New("price cannot be negative")
+		}
+	} else {
+		// Physical sales must have a positive price
+		if req.Price <= 0 {
+			return nil, errors.New("a valid positive price is required for sale listings")
 		}
 	}
 	if req.DepositAmount != nil && *req.DepositAmount < 0 {
 		return nil, errors.New("deposit_amount cannot be negative")
 	}
 
-	if req.Title == "" || req.Price <= 0 {
-		return nil, errors.New("title and a positive price are required")
+	if strings.TrimSpace(req.Title) == "" {
+		return nil, errors.New("title is required")
 	}
 	if len(req.Title) > maxTitle {
 		return nil, fmt.Errorf("title must be %d characters or fewer", maxTitle)
@@ -305,11 +374,15 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		return nil, errors.New("you already posted a similar product recently — please wait or edit the existing listing")
 	}
 
-	if len(strings.TrimSpace(req.Description)) < 30 {
-		return nil, errors.New("description must be at least 30 characters with detailed condition and specifications for buyers/tenants")
+	if len([]rune(strings.TrimSpace(req.Description))) < 1 {
+		return nil, errors.New("description is required")
 	}
-	if len(req.Description) > maxDesc {
-		return nil, fmt.Errorf("description must be %d characters or fewer", maxDesc)
+	effectiveMaxDesc := maxDesc
+	if listingType == "announce" && effectiveMaxDesc < 500 {
+		effectiveMaxDesc = 500
+	}
+	if len([]rune(req.Description)) > effectiveMaxDesc {
+		return nil, fmt.Errorf("description must be %d characters (letters) or fewer", effectiveMaxDesc)
 	}
 
 	// Validate image URLs — must be /uploads/ paths or trusted CDN URLs
@@ -335,36 +408,74 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		tierStr = string(TierNormal)
 	}
 
-	// Enforce: seller cannot gate their product to a buyer tier higher than their own.
-	// A normal seller creating a premium-only product creates unreachable inventory.
+	// Enforce: seller cannot gate their product to a buyer tier higher than their own unified tier.
 	if req.RequiredBuyerTier != "" && req.RequiredBuyerTier != "normal" {
-		tierRank := map[string]int{"normal": 0, "gold": 1, "premium": 2}
+		tierRank := map[string]int{"normal": 0, "gold": 1, "premium": 2, "ultra": 3}
 		if tierRank[req.RequiredBuyerTier] > tierRank[tierStr] {
-			return nil, fmt.Errorf("your %s seller tier cannot restrict products to %s buyers — you must first upgrade your own tier", tierStr, req.RequiredBuyerTier)
+			return nil, fmt.Errorf("your %s tier cannot restrict products to %s buyers — you must first upgrade your own tier", tierStr, req.RequiredBuyerTier)
 		}
 	}
 
-	// Enforce per-tier image limits from DB settings
+	// Enforce per-tier active listing & image limits from centralized EntitlementService / DB settings
+	if s.entitlementSvc != nil {
+		maxListings := s.entitlementSvc.GetIntLimitForTier(ctx, tierStr, "max_active_listings", 5)
+		if maxListings > 0 {
+			if activeCnt, cErr := s.repo.CountActiveBySeller(ctx, sellerID); cErr == nil && activeCnt >= maxListings {
+				return nil, fmt.Errorf("active listing limit (%d) reached for %s tier — upgrade membership to publish more", maxListings, strings.ToUpper(tierStr))
+			}
+		}
+	}
+
 	maxImages := s.maxImagesForTier(ctx, SellerTier(tierStr))
 	if len(req.ImageURLs) > maxImages {
 		return nil, errors.New("too many images for your tier")
 	}
 
-	// Gold & Premium benefit: external custom_url and verified social channels
+	// External links: safe LinkedIn / Portfolio / Company website / Application URLs are permitted
+	// on announcements for all accounts, while merchant showcase links on sales/rentals require Gold/Premium/ULTRA.
 	var customURL *string
 	var socialLinks map[string]interface{}
-	if (req.CustomURL != nil && strings.TrimSpace(*req.CustomURL) != "") || len(req.SocialLinks) > 0 {
-		if tierStr != "gold" && tierStr != "premium" {
-			return nil, errors.New("custom URLs and verified social channels are an exclusive benefit for Gold and Premium tiers")
+	hasExternalLinks := (req.CustomURL != nil && strings.TrimSpace(*req.CustomURL) != "") || len(req.SocialLinks) > 0
+	if hasExternalLinks {
+		if listingType != "announce" && tierStr != "gold" && tierStr != "premium" && tierStr != "ultra" {
+			return nil, errors.New("custom URLs and verified social channels on sales/rentals are an exclusive benefit for Gold, Premium, and ULTRA tiers")
 		}
 		if req.CustomURL != nil && strings.TrimSpace(*req.CustomURL) != "" {
-			trimmedURL := strings.TrimSpace(*req.CustomURL)
-			if !strings.HasPrefix(trimmedURL, "http://") && !strings.HasPrefix(trimmedURL, "https://") {
-				trimmedURL = "https://" + trimmedURL
+			cleanURL, urlErr := sanitizeExternalURL(*req.CustomURL)
+			if urlErr != nil {
+				return nil, fmt.Errorf("invalid custom_url: %w", urlErr)
 			}
-			customURL = &trimmedURL
+			if cleanURL != "" {
+				customURL = &cleanURL
+			}
 		}
-		socialLinks = req.SocialLinks
+		if len(req.SocialLinks) > 0 {
+			sanitizedSocial := make(map[string]interface{}, len(req.SocialLinks))
+			urlKeys := map[string]bool{
+				"linkedin": true, "portfolio": true, "website": true, "application_url": true,
+			}
+			for k, v := range req.SocialLinks {
+				sVal := strings.TrimSpace(fmt.Sprintf("%v", v))
+				if sVal == "" {
+					continue
+				}
+				if urlKeys[strings.ToLower(k)] || strings.HasPrefix(strings.ToLower(sVal), "http") || strings.Contains(sVal, "javascript:") {
+					cleanVal, urlErr := sanitizeExternalURL(sVal)
+					if urlErr != nil {
+						return nil, fmt.Errorf("invalid %s URL: %w", k, urlErr)
+					}
+					sanitizedSocial[k] = cleanVal
+				} else {
+					if len(sVal) > 120 || strings.ContainsAny(sVal, "<>\"'\r\n") {
+						return nil, fmt.Errorf("invalid handle for %s", k)
+					}
+					sanitizedSocial[k] = sVal
+				}
+			}
+			if len(sanitizedSocial) > 0 {
+				socialLinks = sanitizedSocial
+			}
+		}
 	}
 	duration := req.ListingDurationDays
 	if duration < 1 {
@@ -432,7 +543,9 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		rootID, rootSlug, err := s.catHierarchyRepo.GetRootAncestor(ctx, *catHierarchyID)
 		if err == nil {
 			mappedID := s.catHierarchyRepo.ResolveLegacyCategoryID(ctx, rootSlug, rootID)
-			legacyCatID = &mappedID
+			if mappedID > 0 {
+				legacyCatID = &mappedID
+			}
 		} else if req.CategoryID != nil && *req.CategoryID > 0 {
 			legacyCatID = req.CategoryID
 		}
@@ -462,6 +575,11 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		Description:            req.Description,
 		CategoryID:             legacyCatID,
 		CategoryHierarchyID:    catHierarchyID,
+		ConceptID:              req.ConceptID,
+		PlacementID:            req.PlacementID,
+		CanonicalEntityID:      req.CanonicalEntityID,
+		CustomModelName:        req.CustomModelName,
+		AttributesJSON:         req.Attributes,
 		Subcategory:            req.Subcategory,
 		Item:                   req.Item,
 		Condition:              cond,
@@ -548,7 +666,7 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 	priceChanged := false
 	if len(req.ImageURLs) > 0 {
 		minImages := s.getSettingInt(ctx, constants.SettingMinImagesPerListing, constants.DefaultMinImages)
-		if len(req.ImageURLs) < minImages {
+		if existing.ListingType != "announce" && len(req.ImageURLs) < minImages {
 			return fmt.Errorf("minimum %d images required", minImages)
 		}
 		for _, u := range req.ImageURLs {
@@ -566,7 +684,10 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 	}
 
 	maxTitle := s.getSettingInt(ctx, constants.SettingMaxTitleLength, constants.DefaultMaxTitleLength)
-	maxDesc := s.getSettingInt(ctx, constants.SettingMaxDescriptionLength, constants.DefaultMaxDescriptionLength)
+	maxDesc := s.getSettingInt(ctx, constants.SettingMaxDescriptionLength, 20)
+	if maxDesc > 20 {
+		maxDesc = 20
+	}
 
 	if req.Title != nil {
 		if *req.Title == "" {
@@ -585,6 +706,11 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 			} else if existing.RentalPrice != nil && *existing.RentalPrice > 0 {
 				newP = *existing.RentalPrice
 			}
+		} else if existing.ListingType == "announce" {
+			if *req.Price < 0 {
+				return errors.New("price cannot be negative")
+			}
+			newP = *req.Price
 		} else {
 			if *req.Price <= 0 {
 				return errors.New("price must be greater than zero")
@@ -597,11 +723,15 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 		}
 	}
 	if req.Description != nil {
-		if len(strings.TrimSpace(*req.Description)) < 30 {
-			return errors.New("description must be at least 30 characters with detailed condition and specifications for buyers/tenants")
+		if len([]rune(strings.TrimSpace(*req.Description))) < 1 {
+			return errors.New("description is required")
 		}
-		if len(*req.Description) > maxDesc {
-			return fmt.Errorf("description must be %d characters or fewer", maxDesc)
+		effectiveMaxDesc := maxDesc
+		if existing.ListingType == "announce" && effectiveMaxDesc < 500 {
+			effectiveMaxDesc = 500
+		}
+		if len([]rune(*req.Description)) > effectiveMaxDesc {
+			return fmt.Errorf("description must be %d characters (letters) or fewer", effectiveMaxDesc)
 		}
 		existing.Description = *req.Description
 	}
@@ -637,7 +767,9 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 			rootID, rootSlug, err := s.catHierarchyRepo.GetRootAncestor(ctx, *catHierarchyID)
 			if err == nil {
 				mappedID := s.catHierarchyRepo.ResolveLegacyCategoryID(ctx, rootSlug, rootID)
-				legacyCatID = &mappedID
+				if mappedID > 0 {
+					legacyCatID = &mappedID
+				}
 			} else if req.CategoryID != nil && *req.CategoryID > 0 {
 				legacyCatID = req.CategoryID
 			} else if existing.CategoryID != nil && *existing.CategoryID > 0 {
@@ -665,6 +797,21 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 
 		existing.CategoryHierarchyID = catHierarchyID
 		existing.CategoryID = legacyCatID
+	}
+	if req.ConceptID != nil {
+		existing.ConceptID = req.ConceptID
+	}
+	if req.PlacementID != nil {
+		existing.PlacementID = req.PlacementID
+	}
+	if req.CanonicalEntityID != nil {
+		existing.CanonicalEntityID = req.CanonicalEntityID
+	}
+	if req.CustomModelName != nil {
+		existing.CustomModelName = *req.CustomModelName
+	}
+	if len(req.Attributes) > 0 {
+		existing.AttributesJSON = req.Attributes
 	}
 	if req.Condition != nil {
 		cond := *req.Condition
@@ -773,23 +920,45 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 			tierStr = string(TierNormal)
 		}
 		if (req.CustomURL != nil && strings.TrimSpace(*req.CustomURL) != "") || len(req.SocialLinks) > 0 {
-			if tierStr != "gold" && tierStr != "premium" {
-				return errors.New("custom URLs and verified social channels are an exclusive benefit for Gold and Premium tiers")
+			if existing.ListingType != "announce" && tierStr != "gold" && tierStr != "premium" && tierStr != "ultra" {
+				return errors.New("custom URLs and verified social channels on sales/rentals are an exclusive benefit for Gold, Premium, and ULTRA tiers")
 			}
 		}
 		if req.CustomURL != nil {
-			trimmedURL := strings.TrimSpace(*req.CustomURL)
-			if trimmedURL != "" && !strings.HasPrefix(trimmedURL, "http://") && !strings.HasPrefix(trimmedURL, "https://") {
-				trimmedURL = "https://" + trimmedURL
+			cleanURL, urlErr := sanitizeExternalURL(*req.CustomURL)
+			if urlErr != nil {
+				return fmt.Errorf("invalid custom_url: %w", urlErr)
 			}
-			if trimmedURL == "" {
+			if cleanURL == "" {
 				existing.CustomURL = nil
 			} else {
-				existing.CustomURL = &trimmedURL
+				existing.CustomURL = &cleanURL
 			}
 		}
 		if req.SocialLinks != nil {
-			existing.SocialLinks = req.SocialLinks
+			sanitizedSocial := make(map[string]interface{}, len(req.SocialLinks))
+			urlKeys := map[string]bool{
+				"linkedin": true, "portfolio": true, "website": true, "application_url": true,
+			}
+			for k, v := range req.SocialLinks {
+				sVal := strings.TrimSpace(fmt.Sprintf("%v", v))
+				if sVal == "" {
+					continue
+				}
+				if urlKeys[strings.ToLower(k)] || strings.HasPrefix(strings.ToLower(sVal), "http") || strings.Contains(sVal, "javascript:") {
+					cleanVal, urlErr := sanitizeExternalURL(sVal)
+					if urlErr != nil {
+						return fmt.Errorf("invalid %s URL: %w", k, urlErr)
+					}
+					sanitizedSocial[k] = cleanVal
+				} else {
+					if len(sVal) > 120 || strings.ContainsAny(sVal, "<>\"'\r\n") {
+						return fmt.Errorf("invalid handle for %s", k)
+					}
+					sanitizedSocial[k] = sVal
+				}
+			}
+			existing.SocialLinks = sanitizedSocial
 		}
 	}
 
@@ -853,7 +1022,7 @@ func (s *ProductService) getSettingInt(ctx context.Context, key string, defaultV
 	return n
 }
 
-// maxImagesForTier returns the max images allowed for a tier from DB settings.
+// maxImagesForTier returns the max images allowed for a tier from centralized EntitlementService / platform_settings.
 func (s *ProductService) maxImagesForTier(ctx context.Context, tier SellerTier) int {
 	key := constants.SettingNormalMaxImages
 	defaultVal := constants.DefaultNormalMax
@@ -864,6 +1033,14 @@ func (s *ProductService) maxImagesForTier(ctx context.Context, tier SellerTier) 
 	case TierPremium:
 		key = constants.SettingPremiumMaxImages
 		defaultVal = constants.DefaultPremiumMax
+	case TierUltra:
+		defaultVal = 35
+	}
+	if s.entitlementSvc != nil {
+		return s.entitlementSvc.GetIntLimitForTier(ctx, string(tier), "max_images", s.getSettingInt(ctx, key, defaultVal))
+	}
+	if tier == TierUltra {
+		return defaultVal
 	}
 	return s.getSettingInt(ctx, key, defaultVal)
 }

@@ -1,43 +1,59 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "total_categories": 20528,
-  "last_updated": "2026-11-24",
-  "languages": ["en", "am", "om", "ti"],
+  "active_categories": 19881,
+  "archived_categories": 647,
+  "active_roots": 34,
+  "family_files": 37,
+  "last_updated": "2026-12-01",
+  "languages": [
+    "en",
+    "am",
+    "om",
+    "ti"
+  ],
   "classification_systems": [
     {
       "code": "SYS_PROD",
       "name": "Products & Merchandise",
-      "count": 18274
+      "count": 10733,
+      "active_roots": 14
     },
     {
       "code": "SYS_SRV",
       "name": "Professional & Local Services",
-      "count": 1416
-    },
-    {
-      "code": "SYS_MED",
-      "name": "Healthcare & Medical Services",
-      "count": 307
-    },
-    {
-      "code": "SYS_EMP",
-      "name": "Jobs & Employment",
-      "count": 277
+      "count": 9096,
+      "active_roots": 15
     },
     {
       "code": "SYS_PRM",
-      "name": "Real Estate & Property",
-      "count": 178
+      "name": "Property & Real Estate",
+      "count": 143,
+      "active_roots": 1
+    },
+    {
+      "code": "SYS_MED",
+      "name": "Healthcare & Medical",
+      "count": 230,
+      "active_roots": 1
+    },
+    {
+      "code": "SYS_EMP",
+      "name": "Jobs & Workforce",
+      "count": 174,
+      "active_roots": 1
     },
     {
       "code": "SYS_GIG",
-      "name": "Freelance & Gig Economy",
-      "count": 62
+      "name": "Freelance & Digital Gigs",
+      "count": 106,
+      "active_roots": 1
     },
     {
       "code": "SYS_OPP",
       "name": "Tenders & Business Opportunities",
-      "count": 14
+      "count": 46,
+      "active_roots": 1
     }
   ]
 }

@@ -78,28 +78,28 @@ const ENTERPRISE_ROLES: RoleOption[] = [
 ];
 
 const AVAILABLE_PERMISSIONS = [
-  { id: 'pending',             name: 'Listing Moderation',       desc: 'Review and approve/reject pending listings' },
-  { id: 'products',            name: 'All Products',             desc: 'View and manage all marketplace listings' },
-  { id: 'sellers',             name: 'Seller Management',        desc: 'View sellers, activate/deactivate accounts' },
-  { id: 'analytics',           name: 'Analytics',                desc: 'View platform analytics and charts' },
-  { id: 'settings',            name: 'System Settings',          desc: 'Modify platform settings and fee rates' },
-  { id: 'transactions',        name: 'Transactions',             desc: 'View and update transaction status' },
-  { id: 'notifications',       name: 'Notifications',            desc: 'View and manage admin notifications' },
-  { id: 'categories',          name: 'Categories',               desc: 'Manage category tree and attributes' },
-  { id: 'seller_verification', name: 'Seller Verification',      desc: 'Review identity and business documents' },
-  { id: 'trust_safety',        name: 'Trust & Safety',           desc: 'Manage abuse reports and enforcement' },
-  { id: 'refunds',             name: 'Refund Management',        desc: 'Review and process refund requests' },
-  { id: 'appeals',             name: 'Account Appeals',          desc: 'Review ban/suspension appeals' },
-  { id: 'operations',          name: 'Operations Monitor',       desc: 'View background jobs and system health' },
-  { id: 'seller_upgrades',     name: 'Seller Upgrades',          desc: 'Approve/reject seller tier upgrade requests' },
-  { id: 'buyer_upgrades',      name: 'Buyer Upgrades',           desc: 'Approve/reject buyer tier upgrade requests' },
-  { id: 'locations',           name: 'Locations & GIS',          desc: 'Manage administrative locations and GPS boundaries' },
-  { id: 'profit',              name: 'Profit Analytics',         desc: 'View financial planning and historical profit' },
-  { id: 'finance',             name: 'Financial Ledger',         desc: 'Manage financial accounts and treasury' },
-  { id: 'referrals',           name: 'Referral System',          desc: 'Manage referral commissions and payouts' },
-  { id: 'logs',                name: 'Security Logs',            desc: 'Inspect security audit logs and events' },
-  { id: 'premium_users',       name: 'Premium Subscribers',      desc: 'Manage VIP and premium memberships' },
-  { id: 'banners',             name: 'Marketing Banners',        desc: 'Manage platform promotional banners' },
+  { id: 'pending', name: 'Listing Moderation', desc: 'Review and approve/reject pending listings' },
+  { id: 'products', name: 'All Products', desc: 'View and manage all marketplace listings' },
+  { id: 'sellers', name: 'Seller Management', desc: 'View sellers, activate/deactivate accounts' },
+  { id: 'analytics', name: 'Analytics', desc: 'View platform analytics and charts' },
+  { id: 'settings', name: 'System Settings', desc: 'Modify platform settings and fee rates' },
+  { id: 'transactions', name: 'Transactions', desc: 'View and update transaction status' },
+  { id: 'notifications', name: 'Notifications', desc: 'View and manage admin notifications' },
+  { id: 'categories', name: 'Categories', desc: 'Manage category tree and attributes' },
+  { id: 'seller_verification', name: 'Seller Verification', desc: 'Review identity and business documents' },
+  { id: 'trust_safety', name: 'Trust & Safety', desc: 'Manage abuse reports and enforcement' },
+  { id: 'refunds', name: 'Refund Management', desc: 'Review and process refund requests' },
+  { id: 'appeals', name: 'Account Appeals', desc: 'Review ban/suspension appeals' },
+  { id: 'operations', name: 'Operations Monitor', desc: 'View background jobs and system health' },
+  { id: 'seller_upgrades', name: 'Seller Upgrades', desc: 'Approve/reject seller tier upgrade requests' },
+  { id: 'buyer_upgrades', name: 'Buyer Upgrades', desc: 'Approve/reject buyer tier upgrade requests' },
+  { id: 'locations', name: 'Locations & GIS', desc: 'Manage administrative locations and GPS boundaries' },
+  { id: 'profit', name: 'Profit Analytics', desc: 'View financial planning and historical profit' },
+  { id: 'finance', name: 'Financial Ledger', desc: 'Manage financial accounts and treasury' },
+  { id: 'referrals', name: 'Referral System', desc: 'Manage referral commissions and payouts' },
+  { id: 'logs', name: 'Security Logs', desc: 'Inspect security audit logs and events' },
+  { id: 'premium_users', name: 'Premium Subscribers', desc: 'Manage VIP and premium memberships' },
+  { id: 'banners', name: 'Marketing Banners', desc: 'Manage platform promotional banners' },
 ];
 
 const DEPARTMENTS = [
@@ -187,7 +187,7 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity">
       <div className="w-full max-w-3xl bg-zinc-950 border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95">
-        
+
         {/* Header */}
         <div className="p-5 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -214,7 +214,7 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 flex-1 overflow-y-auto space-y-5">
-          
+
           {/* Department Filter Tabs */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -232,11 +232,10 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
                   key={dept}
                   type="button"
                   onClick={() => setSelectedDept(dept)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    selectedDept === dept
-                      ? 'bg-orange-600 text-white shadow-md'
-                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedDept === dept
+                    ? 'bg-orange-600 text-white shadow-md'
+                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
+                    }`}
                 >
                   {dept}
                 </button>
@@ -257,11 +256,10 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
                     key={role.id}
                     type="button"
                     onClick={() => handleRoleSelect(role)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
-                      isSelected
-                        ? 'bg-orange-600/15 border-orange-500 text-white shadow-md'
-                        : 'bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850 hover:text-white'
-                    }`}
+                    className={`p-3 rounded-xl border text-left transition-all ${isSelected
+                      ? 'bg-orange-600/15 border-orange-500 text-white shadow-md'
+                      : 'bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:bg-zinc-800 hover:text-white'
+                      }`}
                   >
                     <div className="flex items-center gap-1.5 font-bold text-xs text-white">
                       <Shield size={14} className={isSelected ? 'text-orange-400' : 'text-zinc-500'} />
@@ -351,11 +349,10 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div
                 onClick={() => setScopeType('national')}
-                className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
-                  scopeType === 'national'
-                    ? 'bg-orange-950/20 border-orange-500 text-white'
-                    : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-850'
-                }`}
+                className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${scopeType === 'national'
+                  ? 'bg-orange-950/20 border-orange-500 text-white'
+                  : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-800'
+                  }`}
               >
                 <div className="p-2 rounded-lg bg-orange-600/10 text-orange-400 shrink-0">
                   <Globe size={18} />
@@ -372,11 +369,10 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
 
               <div
                 onClick={() => setScopeType('regional')}
-                className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
-                  scopeType === 'regional'
-                    ? 'bg-orange-950/20 border-orange-500 text-white'
-                    : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-850'
-                }`}
+                className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${scopeType === 'regional'
+                  ? 'bg-orange-950/20 border-orange-500 text-white'
+                  : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-800'
+                  }`}
               >
                 <div className="p-2 rounded-lg bg-blue-600/10 text-blue-400 shrink-0">
                   <MapPin size={18} />
@@ -450,11 +446,10 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
                   <div
                     key={perm.id}
                     onClick={() => togglePermission(perm.id)}
-                    className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-start gap-2.5 ${
-                      isSelected
-                        ? 'bg-orange-950/20 border-orange-500/40 text-white'
-                        : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-800'
-                    }`}
+                    className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-start gap-2.5 ${isSelected
+                      ? 'bg-orange-950/20 border-orange-500/40 text-white'
+                      : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-800'
+                      }`}
                   >
                     <div className="mt-0.5 text-orange-400 shrink-0">
                       {isSelected ? <CheckSquare size={15} /> : <Square size={15} />}

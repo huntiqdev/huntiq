@@ -2,18 +2,16 @@
   "code": "SYS_PRM",
   "names": {
     "en": "Property & Real Estate",
-    "am": "ሪል እስቴትና ንብረት",
-    "om": "Qabeenya fi Manneen",
-    "ti": "ሪል እስቴትን ንብረትን"
+    "am": "ንብረት እና ሪል እስቴት",
+    "om": "Qabeenyaa fi Mana Jireenyaa",
+    "ti": "ንብረትን ሪል እስቴትን"
   },
-  "description": "Residential sales, rentals, commercial real estate, land plots and developments",
-  "icon": "Home",
-  "display_order": 6,
-  "primary_root_slug": "property-real-estate",
-  "total_families": 2,
-  "total_categories": 140,
+  "description": "Residential, commercial, and land listings for sale or lease",
+  "display_order": 2,
+  "is_active": true,
+  "total_families": 1,
+  "total_categories": 143,
   "families": [
-    "property",
     "property-real-estate"
   ]
 }

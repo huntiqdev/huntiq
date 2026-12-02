@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -50,6 +52,9 @@ func (r *IdentityRepo) CreateIdentityVerification(ctx context.Context, v *models
 			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW(), NOW()
 		)
 		ON CONFLICT (credential_id_hash) DO UPDATE SET
+			full_legal_name = EXCLUDED.full_legal_name,
+			provider_code = EXCLUDED.provider_code,
+			auth_reference = EXCLUDED.auth_reference,
 			status = EXCLUDED.status,
 			phone_matched = EXCLUDED.phone_matched,
 			phone_match_status = EXCLUDED.phone_match_status,
@@ -68,9 +73,18 @@ func (r *IdentityRepo) CreateIdentityVerification(ctx context.Context, v *models
 		return err
 	}
 
-	// Update user's identity status if verified
+	// Never overwrite users.name / display_name on identity verification.
+	// Only update authoritative verification metadata.
 	if v.Status == models.IdentityStatusVerified {
-		_, err = tx.Exec(ctx, `UPDATE users SET identity_verified = true, name = $1, updated_at = NOW() WHERE id = $2`, v.FullLegalName, v.UserID)
+		_, err = tx.Exec(ctx, `
+			UPDATE users
+			SET identity_verified = true,
+			    identity_verification_status = 'verified',
+			    legal_name = $1,
+			    legal_name_verified_at = COALESCE(legal_name_verified_at, NOW()),
+			    identity_provider_reference = COALESCE(NULLIF($2,''), identity_provider_reference),
+			    updated_at = NOW()
+			WHERE id = $3`, v.FullLegalName, v.AuthReference, v.UserID)
 		if err != nil {
 			return fmt.Errorf("failed to mark user identity verified: %w", err)
 		}
@@ -139,7 +153,11 @@ func (r *IdentityRepo) UpdateIdentityStatus(ctx context.Context, id int64, statu
 	}
 
 	isVerified := status == models.IdentityStatusVerified
-	_, err = tx.Exec(ctx, `UPDATE users SET identity_verified = $1, updated_at = NOW() WHERE id = $2`, isVerified, userID)
+	idStatus := status
+	if isVerified {
+		idStatus = "verified"
+	}
+	_, err = tx.Exec(ctx, `UPDATE users SET identity_verified = $1, identity_verification_status = $2, updated_at = NOW() WHERE id = $3`, isVerified, idStatus, userID)
 	if err != nil {
 		return err
 	}
@@ -191,4 +209,151 @@ func (r *IdentityRepo) ListPendingIdentityVerifications(ctx context.Context, lim
 	}
 
 	return list, total, nil
+}
+
+// RecordVerifiedPhone stores an OTP-verified phone proof tied to the authenticated user for integrated KYC upgrades.
+func (r *IdentityRepo) RecordVerifiedPhone(ctx context.Context, userID int, phone, purpose string) error {
+	if purpose == "" {
+		purpose = "tier_upgrade"
+	}
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	_, err = tx.Exec(ctx, `
+		INSERT INTO user_phone_verifications (user_id, phone, purpose, verified_at, expires_at)
+		VALUES ($1, $2, $3, NOW(), NOW() + INTERVAL '24 hours')
+	`, userID, phone, purpose)
+	if err != nil {
+		return fmt.Errorf("record phone verification: %w", err)
+	}
+
+	_, err = tx.Exec(ctx, `
+		UPDATE users
+		SET integrated_phone_verified = true,
+		    integrated_verified_phone = $1,
+		    integrated_phone_verified_at = NOW(),
+		    updated_at = NOW()
+		WHERE id = $2
+	`, phone, userID)
+	if err != nil {
+		return fmt.Errorf("update user integrated phone status: %w", err)
+	}
+
+	return tx.Commit(ctx)
+}
+
+// HasVerifiedPhoneForUpgrade verifies server-side whether the user has an active verified integrated phone.
+func (r *IdentityRepo) HasVerifiedPhoneForUpgrade(ctx context.Context, userID int, candidatePhone string) (bool, string, error) {
+	var userFlag bool
+	var storedPhone string
+	err := r.db.QueryRow(ctx, `
+		SELECT COALESCE(integrated_phone_verified, false), COALESCE(integrated_verified_phone, '')
+		FROM users WHERE id = $1
+	`, userID).Scan(&userFlag, &storedPhone)
+	if err != nil {
+		return false, "", err
+	}
+
+	var recentPhone string
+	err2 := r.db.QueryRow(ctx, `
+		SELECT phone
+		FROM user_phone_verifications
+		WHERE user_id = $1 AND expires_at > NOW()
+		ORDER BY verified_at DESC
+		LIMIT 1
+	`, userID).Scan(&recentPhone)
+	if err2 == nil && recentPhone != "" {
+		return true, recentPhone, nil
+	}
+
+	if userFlag && storedPhone != "" {
+		return true, storedPhone, nil
+	}
+	return false, storedPhone, nil
+}
+
+// GetUpgradeKYCRequirements evaluates authoritative National ID, Gold->Premium carry-over pass,
+// and direct-Premium integrated phone requirements for a given user & upgrade target.
+func (r *IdentityRepo) GetUpgradeKYCRequirements(ctx context.Context, userID int, track, targetTier string) (*models.UpgradeKYCRequirements, error) {
+	trackClean := strings.ToLower(strings.TrimSpace(track))
+	if trackClean != "buyer" {
+		trackClean = "seller"
+	}
+	targetClean := strings.ToLower(strings.TrimSpace(targetTier))
+	if targetClean != "gold" && targetClean != "premium" && targetClean != "ultra" {
+		targetClean = "gold"
+	}
+
+	var accountPhone, sellerTier, buyerTier, memTier, idStatus, storedVerifiedPhone string
+	var legalName *string
+	var userIDVerified, integratedPhoneVerified bool
+	err := r.db.QueryRow(ctx, `
+		SELECT COALESCE(phone, ''),
+		       COALESCE(tier::text, 'normal'),
+		       COALESCE(buyer_tier::text, 'normal'),
+		       COALESCE(membership_tier, 'normal'),
+		       COALESCE(identity_verification_status, 'unverified'),
+		       legal_name,
+		       COALESCE(identity_verified, false),
+		       COALESCE(integrated_phone_verified, false),
+		       COALESCE(integrated_verified_phone, '')
+		FROM users
+		WHERE id = $1
+	`, userID).Scan(&accountPhone, &sellerTier, &buyerTier, &memTier, &idStatus, &legalName, &userIDVerified, &integratedPhoneVerified, &storedVerifiedPhone)
+	if err != nil {
+		return nil, fmt.Errorf("user not found: %w", err)
+	}
+
+	effUser := models.User{MembershipTier: memTier, Tier: sellerTier, BuyerTier: buyerTier}
+	currentTier := effUser.EffectiveTier()
+
+	req := &models.UpgradeKYCRequirements{
+		Track:                trackClean,
+		CurrentTier:          currentTier,
+		TargetTier:           targetClean,
+		AccountPhone:         accountPhone,
+		RequiresNationalID:   true,
+		MissingRequirements:  []string{},
+		IsEligibleToCheckout: false,
+	}
+
+	if idStatus == "verified" && legalName != nil && strings.TrimSpace(*legalName) != "" {
+		req.HasVerifiedNationalID = true
+		req.FullLegalName = *legalName
+		if idVer, idErr := r.GetIdentityVerificationByUserID(ctx, userID); idErr == nil && idVer != nil {
+			req.NationalIDMasked = idVer.IDMasked
+			req.IdentityAuthReference = idVer.AuthReference
+			req.IdentityProviderCode = idVer.ProviderCode
+			if idVer.VerifiedAt != nil {
+				formatted := idVer.VerifiedAt.Format(time.RFC3339)
+				req.IdentityVerifiedAt = &formatted
+			}
+		}
+	} else {
+		_ = userIDVerified
+	}
+
+	// Strict progressive carry-over: verified National ID on Gold carries forward to Premium & ULTRA.
+	if (targetClean == "premium" || targetClean == "ultra") && (currentTier == "gold" || currentTier == "premium") && req.HasVerifiedNationalID {
+		req.CanCarryOverNationalID = true
+	}
+
+	hasPhone, verifiedPhone, _ := r.HasVerifiedPhoneForUpgrade(ctx, userID, "")
+	if hasPhone {
+		req.HasIntegratedPhoneVerified = true
+		req.IntegratedVerifiedPhone = verifiedPhone
+	} else if integratedPhoneVerified && storedVerifiedPhone != "" {
+		req.HasIntegratedPhoneVerified = true
+		req.IntegratedVerifiedPhone = storedVerifiedPhone
+	}
+
+	if !req.HasVerifiedNationalID {
+		req.MissingRequirements = append(req.MissingRequirements, "national_id")
+	}
+
+	req.IsEligibleToCheckout = len(req.MissingRequirements) == 0
+	return req, nil
 }
