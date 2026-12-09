@@ -1,4 +1,4 @@
-import { fetchAPI, API_URL, ApiError, getCSRFToken } from './core';
+import { fetchAPI, API_URL, ApiError, authHeaders, getCSRFToken } from './core';
 
 type UserRole = 'seller' | 'buyer';
 
@@ -88,7 +88,7 @@ export const authApi = {
     fetchAPI<any>('/auth/change-password', {
       method: 'PUT',
       body: JSON.stringify(data),
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: authHeaders(token),
     }),
 
   // Legacy endpoints maintained for backward compatibility
@@ -149,34 +149,34 @@ export const authApi = {
     fetchAPI<{ challenge_id: string; options: any }>('/admin/auth/passkey/register/begin', {
       method: 'POST',
       body: JSON.stringify({ friendly_name: friendlyName }),
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeaders(token),
     }),
   adminPasskeyRegisterVerify: (token: string, challengeId: string, friendlyName: string, response: any) =>
     fetchAPI<{ success: boolean; credential_id: number; message: string }>('/admin/auth/passkey/register/verify', {
       method: 'POST',
       body: JSON.stringify({ challenge_id: challengeId, friendly_name: friendlyName, response }),
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeaders(token),
     }),
   adminPasskeyList: (token: string) =>
     fetchAPI<{ authenticators: any[] }>('/admin/auth/passkey/list', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeaders(token),
     }),
   adminPasskeyDelete: (token: string, id: number) =>
     fetchAPI<{ success: boolean; message: string }>(`/admin/auth/passkey/${id}`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeaders(token),
     }),
   adminReauth: (token: string, password: string, purpose: string) =>
     fetchAPI<{ success: boolean; reauth_token: string; expires_in_seconds: number }>('/admin/auth/reauth', {
       method: 'POST',
       body: JSON.stringify({ password, purpose }),
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeaders(token),
     }),
   adminSessionRevoke: (token: string, sessionId: string) =>
     fetchAPI<{ success: boolean; message: string }>('/admin/auth/session/revoke', {
       method: 'POST',
       body: JSON.stringify({ session_id: sessionId }),
-      headers: { Authorization: `Bearer ${token}` },
+      headers: authHeaders(token),
     }),
 };
 

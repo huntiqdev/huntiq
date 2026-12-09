@@ -80,7 +80,7 @@ export const sellerApi = {
     const form = new FormData();
     form.append('image', file);
     const csrf = getCSRFToken();
-    const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+    const headers: Record<string, string> = { ...authHeaders(token) };
     if (csrf) headers['X-CSRF-Token'] = csrf;
     const res = await fetch(`${API_URL}/upload/image`, {
       method: 'POST',

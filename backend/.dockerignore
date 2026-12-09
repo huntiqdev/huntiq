@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+uploads
+tmp
+coverage.out
+*.test
+*_test.go

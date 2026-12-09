@@ -485,10 +485,15 @@ func main() {
 	// Background listener with resilience for port binding
 	serverErr := make(chan error, 1)
 	go func() {
-		log.Printf("Server starting on port %s", cfg.AppPort)
+		listenAddr := ":" + cfg.AppPort
+		if cfg.DevMode {
+			// Dev-only OTP inspection and MFA bypass routes must never be reachable from the LAN.
+			listenAddr = "127.0.0.1:" + cfg.AppPort
+		}
+		log.Printf("Server starting on %s", listenAddr)
 		var listenErr error
 		for attempt := 1; attempt <= 5; attempt++ {
-			listenErr = app.Listen(":" + cfg.AppPort)
+			listenErr = app.Listen(listenAddr)
 			if listenErr == nil || !strings.Contains(listenErr.Error(), "address already in use") {
 				break
 			}

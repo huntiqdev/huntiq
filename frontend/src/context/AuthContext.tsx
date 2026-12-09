@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo, ReactNode } from 'react';
-import { API_URL, api } from '@/lib/api';
+import { API_URL, api, COOKIE_SESSION_TOKEN } from '@/lib/api';
 import type { AccountEntitlements } from '@/lib/api/membership';
 
 export interface AuthUser {
@@ -72,17 +72,22 @@ const AuthContext = createContext<AuthContextValue>({
   adminPermissions: [], hasAdminPermission: () => false, refreshAdminPermissions: async () => {},
 });
 
-function parseJWT(token: string): {
+type AuthClaims = {
   user_id: number;
   name?: string;
+  display_name?: string;
   phone?: string;
   role: string;
   admin_role?: string;
   buyer_tier?: string;
+  membership_tier?: string;
   seller_preference?: string;
   capabilities?: string[];
+  avatar_url?: string;
   exp?: number;
-} | null {
+};
+
+function parseJWT(token: string): AuthClaims | null {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
@@ -95,7 +100,11 @@ function userFromToken(token: string, fallbackProfile?: Partial<AuthUser>): Auth
   const p = parseJWT(token);
   if (!p) return null;
   if (p.exp && p.exp * 1000 < Date.now() - 10_000) return null;
+  return userFromClaims(p, fallbackProfile);
+}
 
+function userFromClaims(p: AuthClaims, fallbackProfile?: Partial<AuthUser>): AuthUser | null {
+  if (!p.user_id || !p.role) return null;
   // Derive additive capabilities: Seller and Landlord are unified on the same merchant account
   let caps: string[] = Array.isArray(p.capabilities) && p.capabilities.length > 0 ? [...p.capabilities] : [];
   if (caps.length === 0) {
@@ -122,52 +131,41 @@ function userFromToken(token: string, fallbackProfile?: Partial<AuthUser>): Auth
     sellerPreference: p.seller_preference,
     capabilities: caps,
     avatarURL: (p as any).avatar_url || (fallbackProfile as any)?.avatar_url || fallbackProfile?.avatarURL,
-    token,
+    token: COOKIE_SESSION_TOKEN,
   };
 }
 
-const TOKEN_STORAGE_KEY = 'huntiq_token';
 const USER_STORAGE_KEY = 'huntiq_user';
 const LOGGED_OUT_KEY = 'huntiq_logged_out';
-
-function getSavedToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    if (localStorage.getItem(LOGGED_OUT_KEY) === 'true') return null;
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
 
 function getSavedUser(): Partial<AuthUser> | null {
   if (typeof window === 'undefined') return null;
   try {
     if (localStorage.getItem(LOGGED_OUT_KEY) === 'true') return null;
     const str = localStorage.getItem(USER_STORAGE_KEY);
-    return str ? JSON.parse(str) : null;
+    if (!str) return null;
+    const cached: Partial<AuthUser> = JSON.parse(str);
+    delete cached.token;
+    return cached;
   } catch {
     return null;
   }
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  // Synchronous initial state from safe browser storage to avoid flicker & unwanted redirects
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    const token = getSavedToken();
-    if (!token) return null;
-    const parsed = parseJWT(token);
-    if (!parsed?.exp || parsed.exp * 1000 <= Date.now()) return null;
-    const cachedProfile = getSavedUser();
-    return userFromToken(token, cachedProfile || undefined);
-  });
+function persistUserProfile(user: AuthUser) {
+  if (typeof window === 'undefined') return;
+  const profile: Partial<AuthUser> = { ...user };
+  delete profile.token;
+  try {
+    localStorage.removeItem('huntiq_token');
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(profile));
+  } catch {}
+}
 
-  const [loading, setLoading] = useState<boolean>(() => {
-    const token = getSavedToken();
-    if (!token) return true;
-    const parsed = parseJWT(token);
-    return !(parsed?.exp && parsed.exp * 1000 > Date.now());
-  });
+export function AuthProvider({ children }: { children: ReactNode }) {
+  // Keep access tokens out of browser storage; the browser uses HttpOnly cookies through the BFF.
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [adminPermissions, setAdminPermissions] = useState<string[]>([]);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
@@ -196,20 +194,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsSuperAdmin(false);
       return;
     }
-    const parsed = parseJWT(u.token);
-    if (parsed?.exp && parsed.exp * 1000 < Date.now()) {
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.removeItem(TOKEN_STORAGE_KEY);
-          localStorage.removeItem(USER_STORAGE_KEY);
-        } catch {}
-      }
-      await fetch('/api/auth/session', { method: 'DELETE' });
-      setUser(null);
-      setAdminPermissions([]);
-      setIsSuperAdmin(false);
-      return;
-    }
     try {
       const res = await api.adminGetMyPermissions(u.token);
       setAdminPermissions(res?.permissions ?? []);
@@ -218,7 +202,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (err?.status === 401 || err?.status === 403) {
         if (typeof window !== 'undefined') {
           try {
-            localStorage.removeItem(TOKEN_STORAGE_KEY);
             localStorage.removeItem(USER_STORAGE_KEY);
           } catch {}
         }
@@ -243,45 +226,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // 2. Read cached browser token
-      const cachedToken = getSavedToken();
+      // Discard legacy bearer tokens and keep only a non-secret profile cache.
+      try { localStorage.removeItem('huntiq_token'); } catch {}
       const cachedProfile = getSavedUser();
       let activeUser: AuthUser | null = null;
-      if (cachedToken) {
-        activeUser = userFromToken(cachedToken, cachedProfile || undefined);
-        if (activeUser && !isCancelled) {
-          setUser(activeUser);
-          setLoading(false); // Unblock immediately for smooth navigation
-        }
+      if (cachedProfile?.id && cachedProfile.role) {
+        activeUser = { ...cachedProfile, token: COOKIE_SESSION_TOKEN } as AuthUser;
+        if (!isCancelled) setUser(activeUser);
       }
 
-      // 3. Hydrate & verify with server session endpoint (/api/auth/session)
+      // Read public claims from the HttpOnly session cookie, then validate the session at the API.
       try {
-        const sessionRes = await fetch('/api/auth/session').catch(() => null);
+        const sessionRes = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
         const sessionData = sessionRes && sessionRes.ok ? await sessionRes.json().catch(() => null) : null;
         if (isCancelled) return;
 
-        const serverToken = sessionData?.token;
-        const effectiveToken = serverToken || cachedToken;
-
-        if (effectiveToken) {
-          const u = userFromToken(effectiveToken, cachedProfile || undefined);
+        const claims = sessionData?.profile;
+        if (claims) {
+          const u = userFromClaims(claims, cachedProfile || undefined);
           if (u) {
-            // Enrich with /auth/me to verify token validity and get freshest profile
+            // Enrich with /auth/me to verify the signature/session and get current profile data.
             try {
               const res = await fetch(`${API_URL}/auth/me`, {
                 credentials: 'include',
-                headers: { Authorization: `Bearer ${effectiveToken}` },
+                cache: 'no-store',
               });
               if (res.ok) {
-                const me = await res.json();
+                const payload = await res.json();
+                const me = payload?.data ?? payload;
                 if (me?.name) u.name = me.name;
                 if (me?.phone) u.phone = me.phone;
                 if (typeof window !== 'undefined') {
                   try {
                     localStorage.removeItem(LOGGED_OUT_KEY);
-                    localStorage.setItem(TOKEN_STORAGE_KEY, effectiveToken);
-                    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
                   } catch {}
                 }
                 if (!isCancelled) {
@@ -294,16 +271,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     u.tier = me.membership_tier;
                   }
                   if (typeof me?.show_membership_badge === 'boolean') u.showMembershipBadge = me.show_membership_badge;
+                  persistUserProfile(u);
                   setUser(u);
                   await fetchPermissions(u);
-                  await loadEntitlements(effectiveToken, u.role);
+                  await loadEntitlements(u.token, u.role);
                 }
                 return;
               } else if (res.status === 401 || res.status === 403) {
                 // Token revoked on server
                 if (typeof window !== 'undefined') {
                   try {
-                    localStorage.removeItem(TOKEN_STORAGE_KEY);
                     localStorage.removeItem(USER_STORAGE_KEY);
                   } catch {}
                 }
@@ -321,9 +298,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
 
-        // If no server token and no cached token
+        // No usable server session.
         if (!activeUser && !isCancelled) {
           setUser(null);
+        } else if (activeUser && !isCancelled) {
+          // Keep cached presentation data while the network is unavailable. Protected API calls still require cookies.
+          setUser(activeUser);
         }
       } catch {
         if (!activeUser && !isCancelled) {
@@ -339,7 +319,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       isCancelled = true;
     };
-  }, [fetchPermissions]);
+  }, [fetchPermissions, loadEntitlements]);
 
   const userRef = useRef<AuthUser | null>(null);
 
@@ -366,36 +346,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, fetchPermissions]);
 
   const login = async (token: string, sessionToken?: string, profile?: { name?: string; phone?: string; [key: string]: any }) => {
-    // 1. Persist to browser storage (cache setup)
+    // Establish an HttpOnly browser session; never persist the bearer token in JavaScript storage.
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem(LOGGED_OUT_KEY);
-        localStorage.setItem(TOKEN_STORAGE_KEY, token);
+        localStorage.removeItem('huntiq_token');
       } catch {}
     }
 
-    // 2. Persist to HttpOnly cookie session endpoint
-    await fetch('/api/auth/session', {
+    const sessionRes = await fetch('/api/auth/session', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token, session_token: sessionToken }),
-    }).catch(() => {});
+    });
+    if (!sessionRes.ok) throw new Error('Could not establish a secure browser session. Please sign in again.');
 
-    // 3. Construct user model
+    // Keep the access token only in the current React state as a non-secret cookie-session marker.
     const u = userFromToken(token, profile);
     if (u) {
       if (profile?.name) u.name = profile.name;
       if (profile?.phone) u.phone = profile.phone;
       if (profile?.avatar_url || profile?.avatarURL) u.avatarURL = profile.avatar_url || profile.avatarURL;
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
-        } catch {}
-      }
+      persistUserProfile(u);
       setUser(u);
       setLoading(false);
       await fetchPermissions(u);
-      await loadEntitlements(token, u.role);
+      await loadEntitlements(u.token, u.role);
     }
   };
 
@@ -403,11 +380,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(prev => {
       if (!prev) return null;
       const updated = { ...prev, ...data };
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updated));
-        } catch {}
-      }
+      persistUserProfile(updated);
       return updated;
     });
   }, []);
@@ -417,7 +390,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(LOGGED_OUT_KEY, 'true');
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem('huntiq_token');
         localStorage.removeItem(USER_STORAGE_KEY);
         sessionStorage.clear();
       } catch {}

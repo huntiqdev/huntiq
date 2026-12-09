@@ -11,20 +11,13 @@ export class ApiError extends Error {
 }
 
 export function getApiBaseUrl(): string {
-  const publicUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (publicUrl && (publicUrl.startsWith('http://') || publicUrl.startsWith('https://'))) {
-    return publicUrl.replace(/\/$/, '');
-  }
-
   if (typeof window !== 'undefined') {
-    // In browser: relative '/api' works natively with current window origin
-    return (publicUrl || '/api').replace(/\/$/, '');
+    // Browser requests stay same-origin so HttpOnly session cookies reach the backend through the BFF.
+    return '/api/backend';
   }
 
-  // In Node.js SSR / Server Components: fetch requires an absolute URL with scheme and host
   const backendBase = process.env.BACKEND_URL || process.env.INTERNAL_API_URL || 'http://127.0.0.1:8080';
-  const subpath = (publicUrl && publicUrl.startsWith('/')) ? publicUrl : '/api';
-  return `${backendBase.replace(/\/$/, '')}${subpath.replace(/\/$/, '')}`;
+  return `${backendBase.replace(/\/$/, '')}/api`;
 }
 
 export function resolveApiUrl(endpoint: string): string {
@@ -59,26 +52,19 @@ function isTokenExpired(token: string): boolean {
   return payload.exp * 1000 < Date.now() - 10_000;
 }
 
-// Extract Anti-CSRF token from cookie or localStorage in browser environment
+// Extract the double-submit Anti-CSRF token from its same-origin cookie.
 export function getCSRFToken(): string | null {
   if (typeof document === 'undefined') return null;
   const match = document.cookie.match(/(?:^|;\s*)huntiq_csrf=([^;]+)/);
   if (match) return decodeURIComponent(match[1]);
-  try {
-    const saved = localStorage.getItem('huntiq_csrf');
-    if (saved) {
-      document.cookie = `huntiq_csrf=${encodeURIComponent(saved)}; path=/; SameSite=Lax`;
-      return saved;
-    }
-  } catch {}
   // Generate on-the-fly double submit token if missing
   try {
     if (typeof window !== 'undefined' && window.crypto) {
       const array = new Uint8Array(16);
       window.crypto.getRandomValues(array);
       const token = Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
-      document.cookie = `huntiq_csrf=${encodeURIComponent(token)}; path=/; SameSite=Lax`;
-      try { localStorage.setItem('huntiq_csrf', token); } catch {}
+      const secure = window.isSecureContext ? '; Secure' : '';
+      document.cookie = `huntiq_csrf=${encodeURIComponent(token)}; path=/; SameSite=Lax${secure}`;
       return token;
     }
   } catch {}
@@ -155,16 +141,6 @@ export async function fetchAPIWithMeta<T, M = any>(endpoint: string, options?: R
         headers['X-CSRF-Token'] = csrf;
       }
     }
-  }
-
-  // Attach token from localStorage if not already provided
-  if (typeof window !== 'undefined' && !headers['Authorization']) {
-    try {
-      const savedToken = localStorage.getItem('huntiq_token');
-      if (savedToken && !isTokenExpired(savedToken)) {
-        headers['Authorization'] = `Bearer ${savedToken}`;
-      }
-    } catch {}
   }
 
   const authHeader = headers['Authorization'];
@@ -329,6 +305,8 @@ export async function fetchAPI<T>(endpoint: string, options?: RequestInit): Prom
 }
 
 export function authHeaders(token?: string): Record<string, string> {
-  if (!token) return {};
+  if (!token || (typeof window !== 'undefined' && token === COOKIE_SESSION_TOKEN)) return {};
   return { Authorization: `Bearer ${token}` };
 }
+
+export const COOKIE_SESSION_TOKEN = '__httponly_cookie_session__';

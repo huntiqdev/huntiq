@@ -16,18 +16,34 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND="$ROOT/backend"
 FRONTEND="$ROOT/frontend"
 
-# Database defaults
-DB_HOST="127.0.0.1"
-DB_PORT="5432"
-DB_PASSWORD="gedam"
-if [ -f "$BACKEND/.env" ]; then
-    DB_HOST=$(grep -E '^[[:space:]]*DB_HOST=' "$BACKEND/.env" | head -n 1 | cut -d '=' -f2- | tr -d ' "\r' || echo "127.0.0.1")
-    DB_PORT=$(grep -E '^[[:space:]]*DB_PORT=' "$BACKEND/.env" | head -n 1 | cut -d '=' -f2- | tr -d ' "\r' || echo "5432")
-    DB_PASSWORD=$(grep -E '^[[:space:]]*DB_PASSWORD=' "$BACKEND/.env" | head -n 1 | cut -d '=' -f2- | tr -d ' "\r' || echo "gedam")
-fi
-[ -z "$DB_HOST" ] && DB_HOST="127.0.0.1"
-[ -z "$DB_PORT" ] && DB_PORT="5432"
-export PGPASSWORD="${DB_PASSWORD:-gedam}"
+read_backend_env() {
+    local key="$1"
+    [ -f "$BACKEND/.env" ] || return 0
+    awk -v key="$key" '
+        $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
+            value = substr($0, index($0, "=") + 1)
+            sub(/^[[:space:]]+/, "", value)
+            sub(/[[:space:]]+$/, "", value)
+            if ((value ~ /^".*"$/) || (value ~ /^\047.*\047$/)) value = substr(value, 2, length(value) - 2)
+            sub(/\r$/, "", value)
+            print value
+            exit
+        }
+    ' "$BACKEND/.env"
+}
+
+# Local development may read database settings from backend/.env. Explicit
+# process environment variables take precedence, and passwords are never logged.
+DB_HOST="${DB_HOST:-$(read_backend_env DB_HOST)}"
+DB_PORT="${DB_PORT:-$(read_backend_env DB_PORT)}"
+DB_USER="${DB_USER:-$(read_backend_env DB_USER)}"
+DB_NAME="${DB_NAME:-$(read_backend_env DB_NAME)}"
+DB_PASSWORD="${DB_PASSWORD:-$(read_backend_env DB_PASSWORD)}"
+DB_HOST="${DB_HOST:-127.0.0.1}"
+DB_PORT="${DB_PORT:-5432}"
+DB_USER="${DB_USER:-postgres}"
+DB_NAME="${DB_NAME:-hulubedej_db}"
+export PGPASSWORD="$DB_PASSWORD"
 
 # Process tracking
 PG_PID=""
@@ -147,7 +163,7 @@ cleanup() {
 
 start_postgres() {
     # Check if PostgreSQL is already running and accessible
-    if psql -h "$DB_HOST" -p "$DB_PORT" -U postgres -d hulubedej_db -c "SELECT 1;" >/dev/null 2>&1; then
+    if psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -c "SELECT 1;" >/dev/null 2>&1; then
         echo "✓ PostgreSQL already running and accepting connections."
         return 0
     fi
@@ -188,7 +204,7 @@ start_postgres() {
     # Poll for database ready
     local ready=0
     for _ in {1..30}; do
-        if psql -h "$DB_HOST" -p "$DB_PORT" -U postgres -d hulubedej_db -c "SELECT 1;" >/dev/null 2>&1; then
+        if psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -c "SELECT 1;" >/dev/null 2>&1; then
             ready=1
             break
         fi
@@ -323,9 +339,9 @@ cmd_docker() {
 
 cmd_status() {
     echo "📊 HUNTIQ Stack Status Check:"
-    if psql -h "$DB_HOST" -p "$DB_PORT" -U postgres -d hulubedej_db -c "SELECT 1;" >/dev/null 2>&1; then
+    if psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -c "SELECT 1;" >/dev/null 2>&1; then
         local cat_count
-        cat_count=$(psql -h "$DB_HOST" -p "$DB_PORT" -U postgres -d hulubedej_db -t -A -c "SELECT count(*) FROM category_hierarchy;" 2>/dev/null || echo "0")
+        cat_count=$(psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -t -A -c "SELECT count(*) FROM category_hierarchy;" 2>/dev/null || echo "0")
         echo "  • Database : ONLINE (Port $DB_PORT, $cat_count categories verified)"
     else
         echo "  • Database : OFFLINE"

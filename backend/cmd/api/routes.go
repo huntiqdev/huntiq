@@ -66,6 +66,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Use(middleware.CSRFProtect(middleware.CSRFConfig{
 		CookieName:      "huntiq_csrf",
 		HeaderName:      "X-CSRF-Token",
+		Secure:          !d.Config.DevMode,
 		IsOriginAllowed: d.Config.IsAllowedOrigin,
 		ExemptPaths: []string{
 			"/api/chapa/webhook",
@@ -74,9 +75,9 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 			"/api/webhooks",
 			"/api/payments/webhook",
 			"/api/identity/callback",
-			"/api/ai/chat",     // AI chat should work for anonymous users
+			"/api/ai/chat",      // AI chat should work for anonymous users
 			"/api/ai/translate", // Multilingual translation for listing creation
-			"/api/ai/health",   // Health check is read-only
+			"/api/ai/health",    // Health check is read-only
 		},
 	}))
 
@@ -234,8 +235,8 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 
 	// ── HUNTIQ AI Marketplace Intelligence Route ──────────────────────
 	aiLimiter := limiter.New(limiter.Config{
-		Max:        30,
-		Expiration: 1 * time.Minute,
+		Max:          30,
+		Expiration:   1 * time.Minute,
 		KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
 		LimitReached: func(c *fiber.Ctx) error {
 			return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
@@ -677,4 +678,3 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 		log.Println("ℹ️  DEV MODE active: synthetic test OTP lookups restricted to authenticated admins via /api/admin/otp-logs")
 	}
 }
-

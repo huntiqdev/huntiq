@@ -1,0 +1,10 @@
+.git
+node_modules
+.next
+coverage
+.env
+.env.*
+**/.env
+**/.env.*
+AGENTS.md
+npm-debug.log*

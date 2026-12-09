@@ -1,4 +1,4 @@
-// seed purges non-admins and seeds/synchronizes all 33 enterprise administrator accounts.
+// seed verifies and populates authoritative master data without deleting marketplace data.
 // Usage: go run ./cmd/seed
 package main
 
@@ -26,16 +26,10 @@ func main() {
 
 	ctx := context.Background()
 
-	// 1. Purge any sellers, buyers, products, orders, transactions
-	if err := database.PurgeNonAdminsAndProducts(ctx, pool); err != nil {
-		log.Fatalf("purge failed: %v", err)
+	if err := database.VerifyOrSeed(ctx, pool, ""); err != nil {
+		log.Fatalf("master data seed failed: %v", err)
 	}
 
-	// 2. Seed all 33 enterprise admins
-	if err := database.SeedAdmins(ctx, pool); err != nil {
-		log.Fatalf("seed admins failed: %v", err)
-	}
-
-	fmt.Printf("\n🎉 Marketplace successfully initialized with ZERO products, ZERO sellers, ZERO buyers, and %d seeded enterprise administrators!\n", len(database.EnterpriseAdmins))
+	fmt.Println("\n✓ Authoritative master data verified. Existing users and marketplace data were preserved.")
 	os.Exit(0)
 }

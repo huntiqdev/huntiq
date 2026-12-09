@@ -1,4 +1,4 @@
-import { ApiError, fetchAPI, API_URL } from './core';
+import { ApiError, fetchAPI, API_URL, COOKIE_SESSION_TOKEN } from './core';
 import { publicApi, PublicPaymentSettings } from './public';
 import { authApi } from './auth';
 import { sellerApi } from './seller';
@@ -10,7 +10,7 @@ import { identityApi } from './identity';
 import { organizationApi } from './organization';
 import { paymentApi } from './payment';
 import { membershipApi, ultraApi } from './membership';
-export { ApiError, fetchAPI, API_URL };
+export { ApiError, fetchAPI, API_URL, COOKIE_SESSION_TOKEN };
 export type { PublicPaymentSettings, CategoryIntentData, CategoryChildChip, CategoryIntentCandidate, IntentQuickFilters } from './public';
 export * from './classification';
 export * from './identity';

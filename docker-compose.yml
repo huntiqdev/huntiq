@@ -5,16 +5,14 @@ services:
     container_name: huntiq-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME:-hulubedej_db}
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-    ports:
-      - "${DB_PORT:-5432}:5432"
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in the deployment environment}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in the deployment environment}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the deployment environment}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/internal/database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-hulubedej_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:?Set DB_USER in the deployment environment} -d ${DB_NAME:?Set DB_NAME in the deployment environment}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,9 +24,9 @@ services:
     image: redis:7.2-alpine
     container_name: huntiq-redis
     restart: unless-stopped
-    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in the deployment environment}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the deployment environment}
     volumes:
       - redis_data:/data
     healthcheck:
@@ -51,18 +49,20 @@ services:
       APP_PORT: 8080
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      DB_NAME: ${DB_NAME:-hulubedej_db}
+      DB_USER: ${DB_USER:?Set DB_USER in the deployment environment}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the deployment environment}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in the deployment environment}
       DB_SSLMODE: disable
       REDIS_ADDR: redis:6379
-      JWT_SECRET: ${JWT_SECRET:-super-secure-production-jwt-secret-at-least-32-chars!}
-      OTP_ENCRYPT_KEY: ${OTP_ENCRYPT_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
-      ALLOW_ORIGIN: ${ALLOW_ORIGIN:-http://localhost:3000}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
-      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in the deployment environment}
+      JWT_SECRET: ${JWT_SECRET:?Set a unique JWT_SECRET in the deployment environment}
+      OTP_ENCRYPT_KEY: ${OTP_ENCRYPT_KEY:?Set a unique base64 OTP_ENCRYPT_KEY in the deployment environment}
+      ALLOW_ORIGIN: ${ALLOW_ORIGIN:?Set the public frontend origin in the deployment environment}
+      FRONTEND_URL: ${FRONTEND_URL:?Set the public HTTPS frontend URL in the deployment environment}
+      APP_BASE_URL: ${APP_BASE_URL:?Set the public HTTPS API URL in the deployment environment}
     ports:
-      - "8080:8080"
+      # Keep the plain HTTP service reachable only by a host TLS reverse proxy.
+      - "127.0.0.1:8080:8080"
     volumes:
       - uploads_data:/app/uploads
     depends_on:
@@ -80,15 +80,17 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+        NEXT_PUBLIC_API_URL: /api/backend
     container_name: huntiq-frontend
     restart: unless-stopped
     environment:
       NODE_ENV: production
       PORT: 3000
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+      NEXT_PUBLIC_API_URL: /api/backend
+      BACKEND_URL: http://backend:8080
     ports:
-      - "3000:3000"
+      # Keep the frontend reachable only by a host TLS reverse proxy.
+      - "127.0.0.1:3000:3000"
     depends_on:
       - backend
     networks:
@@ -97,7 +99,7 @@ services:
 networks:
   internal-net:
     driver: bridge
-    internal: false
+    internal: true
   public-net:
     driver: bridge
 

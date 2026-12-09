@@ -12,27 +12,27 @@ import (
 )
 
 type Config struct {
-	DBHost        string
-	DBPort        string
-	DBUser        string
-	DBPassword    string
-	DBName        string
-	DBSSLMode     string
-	DBMaxConns    int
-	DBMinConns    int
-	AppPort       string
-	AppBaseURL    string
-	FrontendURL   string // public frontend URL used for referral links
-	JWTSecret     string
-	AllowOrigin   string
-	OTPEncryptKey string
-	DevMode       bool
-	UploadDir     string // directory for uploaded files
-	MaxUploadMB   int    // max file upload size in MB
-	RedisAddr     string // Redis server address (e.g. 127.0.0.1:6379)
-	RedisPassword string // Redis authentication password
-	RedisDB       int    // Redis database index (default: 0)
-	EnableEthiopiaGeoBlock bool // Restrict foreign public IP access
+	DBHost                 string
+	DBPort                 string
+	DBUser                 string
+	DBPassword             string
+	DBName                 string
+	DBSSLMode              string
+	DBMaxConns             int
+	DBMinConns             int
+	AppPort                string
+	AppBaseURL             string
+	FrontendURL            string // public frontend URL used for referral links
+	JWTSecret              string
+	AllowOrigin            string
+	OTPEncryptKey          string
+	DevMode                bool
+	UploadDir              string // directory for uploaded files
+	MaxUploadMB            int    // max file upload size in MB
+	RedisAddr              string // Redis server address (e.g. 127.0.0.1:6379)
+	RedisPassword          string // Redis authentication password
+	RedisDB                int    // Redis database index (default: 0)
+	EnableEthiopiaGeoBlock bool   // Restrict foreign public IP access
 
 	// Telebirr payment integration (empty in unconfigured environments -> fails closed / unavailable)
 	TelebirrAppID       string
@@ -104,26 +104,26 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DBHost:        getEnv("DB_HOST", "localhost"),
-		DBPort:        getEnv("DB_PORT", "5432"),
-		DBUser:        getEnv("DB_USER", ""),
-		DBPassword:    getEnv("DB_PASSWORD", ""),
-		DBName:        getEnv("DB_NAME", ""),
-		DBSSLMode:     getEnv("DB_SSLMODE", "disable"),
-		DBMaxConns:    getEnvInt("DB_MAX_CONNS", 25),
-		DBMinConns:    getEnvInt("DB_MIN_CONNS", 5),
-		AppPort:       getEnv("APP_PORT", "8080"),
-		AppBaseURL:    appBaseURL,
-		FrontendURL:   frontendURL,
-		JWTSecret:     secret,
-		AllowOrigin:   allowOrigin,
-		OTPEncryptKey: otpKey,
-		DevMode:       devMode,
-		UploadDir:     getEnv("UPLOAD_DIR", "./uploads"),
-		MaxUploadMB:   getEnvInt("MAX_UPLOAD_MB", 20),
-		RedisAddr:     getEnv("REDIS_ADDR", ""),
-		RedisPassword: getEnv("REDIS_PASSWORD", ""),
-		RedisDB:       getEnvInt("REDIS_DB", 0),
+		DBHost:                 getEnv("DB_HOST", "localhost"),
+		DBPort:                 getEnv("DB_PORT", "5432"),
+		DBUser:                 getEnv("DB_USER", ""),
+		DBPassword:             getEnv("DB_PASSWORD", ""),
+		DBName:                 getEnv("DB_NAME", ""),
+		DBSSLMode:              getEnv("DB_SSLMODE", "disable"),
+		DBMaxConns:             getEnvInt("DB_MAX_CONNS", 25),
+		DBMinConns:             getEnvInt("DB_MIN_CONNS", 5),
+		AppPort:                getEnv("APP_PORT", "8080"),
+		AppBaseURL:             appBaseURL,
+		FrontendURL:            frontendURL,
+		JWTSecret:              secret,
+		AllowOrigin:            allowOrigin,
+		OTPEncryptKey:          otpKey,
+		DevMode:                devMode,
+		UploadDir:              getEnv("UPLOAD_DIR", "./uploads"),
+		MaxUploadMB:            getEnvInt("MAX_UPLOAD_MB", 20),
+		RedisAddr:              getEnv("REDIS_ADDR", ""),
+		RedisPassword:          getEnv("REDIS_PASSWORD", ""),
+		RedisDB:                getEnvInt("REDIS_DB", 0),
 		EnableEthiopiaGeoBlock: getEnvBool("ENABLE_ETHIOPIA_GEOBLOCK", false),
 
 		TelebirrAppID:       getEnv("TELEBIRR_APP_ID", ""),
@@ -148,45 +148,24 @@ func Load() *Config {
 }
 
 // IsAllowedOrigin returns true if the request origin is permitted.
-// Allows:
-//   - The exact ALLOW_ORIGIN value (e.g. https://hulubebet.vercel.app)
-//   - Vercel preview URLs matching <project>-<hash>-<team>.vercel.app (only when ALLOW_ORIGIN is a vercel.app URL)
-//   - localhost on any port for local development only (DevMode)
+// Production allows only the configured origin. Development additionally
+// allows HTTP origins hosted on localhost or a loopback IP.
 func (c *Config) IsAllowedOrigin(origin string) bool {
 	// Exact match — production domain
-	if origin == c.AllowOrigin {
+	if origin != "" && origin == c.AllowOrigin {
 		return true
 	}
-	// Vercel preview deployments: hulubebet-<hash>-<team>.vercel.app
-	// Pattern: origin must start with "https://<project>-" and end with ".vercel.app"
-	// The team slug is required so "hulubebet-evil.vercel.app" does NOT match.
-	if strings.Contains(origin, ".vercel.app") && strings.Contains(c.AllowOrigin, ".vercel.app") {
-		project := strings.TrimPrefix(c.AllowOrigin, "https://")
-		project = strings.TrimSuffix(project, ".vercel.app")
-		originHost := strings.TrimPrefix(origin, "https://")
-		// Must match: <project>-<something>-<something>.vercel.app (at least 2 dashes after project)
-		prefix := project + "-"
-		if strings.HasPrefix(originHost, prefix) {
-			rest := strings.TrimPrefix(originHost, prefix)
-			rest = strings.TrimSuffix(rest, ".vercel.app")
-			// Require at least one more dash (hash-team pattern), blocking bare "hulubebet-evil"
-			if strings.Contains(rest, "-") {
-				return true
-			}
-		}
-	}
-	// Local development only — allow localhost, loopback, and private LAN IP addresses for mobile testing
+	// Local development only — never allow arbitrary private-LAN origins.
 	if c.DevMode {
-		if strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:") {
-			return true
-		}
 		if u, err := url.Parse(origin); err == nil {
-			h := u.Hostname()
-			if h == "localhost" {
-				return true
-			}
-			if ip := net.ParseIP(h); ip != nil && (ip.IsPrivate() || ip.IsLoopback()) {
-				return true
+			if u.Scheme == "http" && u.Host != "" && u.Path == "" && u.Opaque == "" && u.User == nil && u.RawQuery == "" && u.Fragment == "" {
+				h := u.Hostname()
+				if h == "localhost" {
+					return true
+				}
+				if ip := net.ParseIP(h); ip != nil && ip.IsLoopback() {
+					return true
+				}
 			}
 		}
 	}
@@ -235,26 +214,26 @@ func NewTestConfig() *Config {
 	}
 
 	return &Config{
-		DBHost:        getEnv("DB_HOST", "localhost"),
-		DBPort:        getEnv("DB_PORT", "5432"),
-		DBUser:        getEnv("DB_USER", "postgres"),
-		DBPassword:    getEnv("DB_PASSWORD", ""),
-		DBName:        getEnv("DB_NAME", "hulubedej_db"),
-		DBSSLMode:     getEnv("DB_SSLMODE", "disable"),
-		DBMaxConns:    5,
-		DBMinConns:    1,
-		AppPort:       "8080",
-		AppBaseURL:    "http://localhost:8080",
-		FrontendURL:   "http://localhost:3000",
-		JWTSecret:     secret,
-		AllowOrigin:   "http://localhost:3000",
-		OTPEncryptKey: otpKey,
-		DevMode:       true,
-		UploadDir:     "./uploads",
-		MaxUploadMB:   20,
-		RedisAddr:     "",
-		RedisPassword: "",
-		RedisDB:       0,
+		DBHost:                 getEnv("DB_HOST", "localhost"),
+		DBPort:                 getEnv("DB_PORT", "5432"),
+		DBUser:                 getEnv("DB_USER", "postgres"),
+		DBPassword:             getEnv("DB_PASSWORD", ""),
+		DBName:                 getEnv("DB_NAME", "hulubedej_db"),
+		DBSSLMode:              getEnv("DB_SSLMODE", "disable"),
+		DBMaxConns:             5,
+		DBMinConns:             1,
+		AppPort:                "8080",
+		AppBaseURL:             "http://localhost:8080",
+		FrontendURL:            "http://localhost:3000",
+		JWTSecret:              secret,
+		AllowOrigin:            "http://localhost:3000",
+		OTPEncryptKey:          otpKey,
+		DevMode:                true,
+		UploadDir:              "./uploads",
+		MaxUploadMB:            20,
+		RedisAddr:              "",
+		RedisPassword:          "",
+		RedisDB:                0,
 		EnableEthiopiaGeoBlock: false,
 	}
 }

@@ -13,6 +13,7 @@ import (
 type CSRFConfig struct {
 	CookieName      string
 	HeaderName      string
+	Secure          bool
 	IsOriginAllowed func(origin string) bool
 	ExemptPaths     []string
 }
@@ -42,6 +43,7 @@ func CSRFProtect(cfg CSRFConfig) fiber.Handler {
 						Value:    hex.EncodeToString(csrfToken),
 						Path:     "/",
 						HTTPOnly: false,
+						Secure:   cfg.Secure,
 						SameSite: "Lax",
 					})
 				}
