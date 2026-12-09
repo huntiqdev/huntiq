@@ -20,45 +20,46 @@ type ProductFilter struct {
 	Search              *string
 	Page                int
 	Limit               int
-	ListingType         *string // 'sale' or 'rent' filter
-	SortBy              *string // 'trending', 'popular', 'views', 'most_viewed', 'price_asc', 'price_desc', 'newest', 'nearest'
-	SellerTier          *string // 'gold', 'premium', or 'gold,premium'
-	Lat                 *float64 // User/Asker latitude for nearest recommendation
-	Lng                 *float64 // User/Asker longitude for nearest recommendation
-	MaxDistanceKM       *float64 // Maximum distance radius in kilometers
+	ListingType         *string           // 'sale' or 'rent' filter
+	SortBy              *string           // 'trending', 'popular', 'views', 'most_viewed', 'price_asc', 'price_desc', 'newest', 'nearest'
+	SellerTier          *string           // 'gold', 'premium', or 'gold,premium'
+	Lat                 *float64          // User/Asker latitude for nearest recommendation
+	Lng                 *float64          // User/Asker longitude for nearest recommendation
+	MaxDistanceKM       *float64          // Maximum distance radius in kilometers
 	Attributes          map[string]string // Dynamic key-value facet filters over products.attributes JSONB
 }
 
 // CreateProductRequest is used by sellers to submit a new product.
 type CreateProductRequest struct {
-	Title               string                 `json:"title"`
-	Price               float64                `json:"price"`
-	Description         string                 `json:"description"`
-	CategoryID          *int                   `json:"category_id"`
-	CategoryHierarchyID *int                   `json:"category_hierarchy_id,omitempty"`
-	ConceptID           *int                   `json:"concept_id,omitempty"`
-	PlacementID         *int                   `json:"placement_id,omitempty"`
-	CanonicalEntityID   *int                   `json:"canonical_entity_id,omitempty"`
-	CustomModelName     string                 `json:"custom_model_name,omitempty"`
-	Subcategory         string                 `json:"subcategory"`
-	Item                string                 `json:"item"`
-	Condition           string                 `json:"condition"`
-	LocationID          *int                   `json:"location_id"`
-	LocationHierarchyID *int                   `json:"location_hierarchy_id,omitempty"`
-	Region              string                 `json:"region"`
-	Zone                string                 `json:"zone,omitempty"`
-	Subcity             string                 `json:"subcity,omitempty"`
-	Woreda              string                 `json:"woreda,omitempty"`
-	Kebele              string                 `json:"kebele,omitempty"`
-	SpecificArea        string                 `json:"specific_area,omitempty"`
-	Latitude            *float64               `json:"latitude,omitempty"`
-	Longitude           *float64               `json:"longitude,omitempty"`
-	ImageURLs           []string               `json:"image_urls"`
-	ListingDurationDays int                    `json:"listing_duration_days"`
-	RequiredBuyerTier   string                 `json:"required_buyer_tier,omitempty"`
-	Attributes          map[string]interface{} `json:"attributes,omitempty"`
-	CustomURL           *string                `json:"custom_url,omitempty"`
-	SocialLinks         map[string]interface{} `json:"social_links,omitempty"`
+	Title                    string                 `json:"title"`
+	Price                    float64                `json:"price"`
+	Description              string                 `json:"description"`
+	CategoryID               *int                   `json:"category_id"`
+	CategoryHierarchyID      *int                   `json:"category_hierarchy_id,omitempty"`
+	ClassificationSystemCode string                 `json:"classification_system_code,omitempty"`
+	ConceptID                *int                   `json:"concept_id,omitempty"`
+	PlacementID              *int                   `json:"placement_id,omitempty"`
+	CanonicalEntityID        *int                   `json:"canonical_entity_id,omitempty"`
+	CustomModelName          string                 `json:"custom_model_name,omitempty"`
+	Subcategory              string                 `json:"subcategory"`
+	Item                     string                 `json:"item"`
+	Condition                string                 `json:"condition"`
+	LocationID               *int                   `json:"location_id"`
+	LocationHierarchyID      *int                   `json:"location_hierarchy_id,omitempty"`
+	Region                   string                 `json:"region"`
+	Zone                     string                 `json:"zone,omitempty"`
+	Subcity                  string                 `json:"subcity,omitempty"`
+	Woreda                   string                 `json:"woreda,omitempty"`
+	Kebele                   string                 `json:"kebele,omitempty"`
+	SpecificArea             string                 `json:"specific_area,omitempty"`
+	Latitude                 *float64               `json:"latitude,omitempty"`
+	Longitude                *float64               `json:"longitude,omitempty"`
+	ImageURLs                []string               `json:"image_urls"`
+	ListingDurationDays      int                    `json:"listing_duration_days"`
+	RequiredBuyerTier        string                 `json:"required_buyer_tier,omitempty"`
+	Attributes               map[string]interface{} `json:"attributes,omitempty"`
+	CustomURL                *string                `json:"custom_url,omitempty"`
+	SocialLinks              map[string]interface{} `json:"social_links,omitempty"`
 
 	// Listing type: 'sale' (default) or 'rent'
 	ListingType string `json:"listing_type"`
@@ -79,28 +80,29 @@ type CreateProductRequest struct {
 
 // UpdateProductRequest allows partial updates by the seller.
 type UpdateProductRequest struct {
-	Title               *string                `json:"title"`
-	Price               *float64               `json:"price"`
-	Description         *string                `json:"description"`
-	CategoryID          *int                   `json:"category_id"`
-	CategoryHierarchyID *int                   `json:"category_hierarchy_id,omitempty"`
-	ConceptID           *int                   `json:"concept_id,omitempty"`
-	PlacementID         *int                   `json:"placement_id,omitempty"`
-	CanonicalEntityID   *int                   `json:"canonical_entity_id,omitempty"`
-	CustomModelName     *string                `json:"custom_model_name,omitempty"`
-	Subcategory         *string                `json:"subcategory"`
-	Item                *string                `json:"item"`
-	Attributes          map[string]interface{} `json:"attributes,omitempty"`
-	Condition           *string                `json:"condition"`
-	LocationID          *int                   `json:"location_id"`
-	LocationHierarchyID *int                   `json:"location_hierarchy_id,omitempty"`
-	Kebele              *string                `json:"kebele,omitempty"`
-	SpecificArea        *string                `json:"specific_area,omitempty"`
-	Latitude            *float64               `json:"latitude,omitempty"`
-	Longitude           *float64               `json:"longitude,omitempty"`
-	ImageURLs           []string               `json:"image_urls"`
-	CustomURL           *string                `json:"custom_url,omitempty"`
-	SocialLinks         map[string]interface{} `json:"social_links,omitempty"`
+	Title                    *string                `json:"title"`
+	Price                    *float64               `json:"price"`
+	Description              *string                `json:"description"`
+	CategoryID               *int                   `json:"category_id"`
+	CategoryHierarchyID      *int                   `json:"category_hierarchy_id,omitempty"`
+	ClassificationSystemCode *string                `json:"classification_system_code,omitempty"`
+	ConceptID                *int                   `json:"concept_id,omitempty"`
+	PlacementID              *int                   `json:"placement_id,omitempty"`
+	CanonicalEntityID        *int                   `json:"canonical_entity_id,omitempty"`
+	CustomModelName          *string                `json:"custom_model_name,omitempty"`
+	Subcategory              *string                `json:"subcategory"`
+	Item                     *string                `json:"item"`
+	Attributes               map[string]interface{} `json:"attributes,omitempty"`
+	Condition                *string                `json:"condition"`
+	LocationID               *int                   `json:"location_id"`
+	LocationHierarchyID      *int                   `json:"location_hierarchy_id,omitempty"`
+	Kebele                   *string                `json:"kebele,omitempty"`
+	SpecificArea             *string                `json:"specific_area,omitempty"`
+	Latitude                 *float64               `json:"latitude,omitempty"`
+	Longitude                *float64               `json:"longitude,omitempty"`
+	ImageURLs                []string               `json:"image_urls"`
+	CustomURL                *string                `json:"custom_url,omitempty"`
+	SocialLinks              map[string]interface{} `json:"social_links,omitempty"`
 
 	// Brokerage & Publisher Transparency
 	PublisherRole             *string `json:"publisher_role,omitempty"`

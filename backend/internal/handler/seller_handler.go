@@ -221,6 +221,10 @@ func (h *SellerHandler) CreateOrder(c *fiber.Ctx) error {
 	}
 	order, err := h.svc.CreateOrderRequest(c.Context(), req)
 	if err != nil {
+		var appErr *apperrors.AppError
+		if errors.As(err, &appErr) {
+			return response.AppError(c, appErr)
+		}
 		return response.BadRequest(c, err.Error())
 	}
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{"success": true, "data": order})

@@ -299,13 +299,13 @@ export function SearchBar() {
     const p = new URLSearchParams();
     const ctx = getActiveContext();
     if (ctx) p.set('type', ctx);
-    if (r.region) p.set('region', r.region);
-    if (r.zone) p.set('zone', r.zone);
-    if (r.subcity) p.set('subcity', r.subcity);
-    if (r.woreda) p.set('woreda', r.woreda);
-    if (r.latitude && r.longitude) {
-      p.set('lat', String(r.latitude));
-      p.set('lng', String(r.longitude));
+    if (r.location_hierarchy_id) {
+      p.set('location_hierarchy_id', String(r.location_hierarchy_id));
+    } else {
+      if (r.region) p.set('region', r.region);
+      if (r.zone) p.set('zone', r.zone);
+      if (r.subcity) p.set('subcity', r.subcity);
+      if (r.woreda) p.set('woreda', r.woreda);
     }
     return `/products?${p.toString()}`;
   };

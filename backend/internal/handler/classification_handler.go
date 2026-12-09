@@ -172,6 +172,29 @@ func (h *ClassificationHandler) GetPlacement(c *fiber.Ctx) error {
 	})
 }
 
+// GET /api/classification/placements/:id/breadcrumbs
+func (h *ClassificationHandler) GetBreadcrumbs(c *fiber.Ctx) error {
+	id, err := strconv.Atoi(c.Params("id"))
+	if err != nil || id <= 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"success": false,
+			"error":   "invalid placement ID",
+		})
+	}
+
+	breadcrumbs, err := h.svc.GetBreadcrumbs(c.Context(), id, c.Query("lang", "en"))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   err.Error(),
+		})
+	}
+	return c.JSON(fiber.Map{
+		"success": true,
+		"data":    breadcrumbs,
+	})
+}
+
 // GET /api/classification/placements/:id/children
 func (h *ClassificationHandler) GetChildren(c *fiber.Ctx) error {
 	id, err := strconv.Atoi(c.Params("id"))

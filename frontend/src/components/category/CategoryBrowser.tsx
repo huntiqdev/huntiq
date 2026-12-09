@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { api } from '@/lib/api';
+import { CLASSIFICATION_SYSTEMS, getClassificationSystemName } from '@/lib/classificationSystems';
 
 export interface CategoryItem {
   id: number;
@@ -44,15 +45,13 @@ interface CategoryBrowserProps {
   standalone?: boolean;
 }
 
-const CLASSIFICATION_SYSTEMS = [
-  { code: 'ALL', labelEn: 'All Categories', labelAm: 'ሁሉም ምድቦች', icon: '🌐' },
-  { code: 'SYS_PROD', labelEn: 'Products & Goods', labelAm: 'ሸቀጦች እና ምርቶች', icon: '🛍️' },
-  { code: 'SYS_SRV', labelEn: 'Services', labelAm: 'አገልግሎቶች', icon: '🛠️' },
-  { code: 'SYS_PRM', labelEn: 'Properties & Real Estate', labelAm: 'ንብረት እና ቤቶች', icon: '🏠' },
-  { code: 'SYS_EMP', labelEn: 'Jobs & Careers', labelAm: 'ስራዎች', icon: '💼' },
-  { code: 'SYS_GIG', labelEn: 'Freelance & Gigs', labelAm: 'ፍሪላንስ', icon: '⚡' },
-  { code: 'SYS_MED', labelEn: 'Healthcare & Medical', labelAm: 'ጤና እና ህክምና', icon: '🏥' },
-  { code: 'SYS_OPP', labelEn: 'Tenders & Business', labelAm: 'ጨረታዎች', icon: '📑' },
+const CLASSIFICATION_FILTERS = [
+  { code: 'ALL', label: { en: 'All Categories', am: 'ሁሉም ምድቦች', om: 'Ramaddii Hunda', ti: 'ኩሉ ምድባት' }, icon: '🌐' },
+  ...CLASSIFICATION_SYSTEMS.map(system => ({
+    code: system.code,
+    label: system.names,
+    icon: system.icon,
+  })),
 ];
 
 export function CategoryBrowser({
@@ -92,13 +91,22 @@ export function CategoryBrowser({
   const loadRoots = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/categories/roots?lang=${encodeURIComponent(locale)}`);
+      const params = new URLSearchParams({ lang: locale });
+      if (selectedSystem !== 'ALL') params.set('system_code', selectedSystem);
+      const res = await fetch(`/api/categories/roots?${params.toString()}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         setCurrentChildren(data.data);
       } else {
         // Fallback to general categories API
-        const fallback = await api.getCategories();
+        const fallback = await api.getCategories({
+          lang: locale,
+          isActive: true,
+          needsReview: false,
+          systemCode: selectedSystem === 'ALL' ? undefined : selectedSystem,
+          page: 1,
+          limit: 500,
+        });
         setCurrentChildren(fallback || []);
       }
     } catch (err) {
@@ -107,13 +115,15 @@ export function CategoryBrowser({
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [locale, selectedSystem]);
 
   // Load children for current drill-down target
   const loadChildren = useCallback(async (parentId: number) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/categories/${parentId}/children?lang=${encodeURIComponent(locale)}`);
+      const params = new URLSearchParams({ lang: locale });
+      if (selectedSystem !== 'ALL') params.set('system_code', selectedSystem);
+      const res = await fetch(`/api/categories/${parentId}/children?${params.toString()}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         setCurrentChildren(data.data);
@@ -126,7 +136,7 @@ export function CategoryBrowser({
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, [locale, selectedSystem]);
 
   // Initial load
   useEffect(() => {
@@ -136,7 +146,7 @@ export function CategoryBrowser({
       const current = breadcrumbs[breadcrumbs.length - 1];
       loadChildren(current.id);
     }
-  }, [locale, breadcrumbs, loadRoots, loadChildren]);
+  }, [locale, selectedSystem, breadcrumbs, loadRoots, loadChildren]);
 
   // Debounced live hierarchical search
   useEffect(() => {
@@ -150,7 +160,9 @@ export function CategoryBrowser({
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/categories/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(locale)}&limit=30`);
+        const params = new URLSearchParams({ q, lang: locale, limit: '30' });
+        if (selectedSystem !== 'ALL') params.set('system_code', selectedSystem);
+        const res = await fetch(`/api/categories/search?${params.toString()}`);
         const data = await res.json();
         if (data.success && Array.isArray(data.data)) {
           setSearchResults(data.data);
@@ -166,7 +178,7 @@ export function CategoryBrowser({
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, locale]);
+  }, [searchQuery, locale, selectedSystem]);
 
   // User clicked on a category node
   const handleCategoryClick = (cat: CategoryItem) => {
@@ -252,12 +264,17 @@ export function CategoryBrowser({
         {/* Classification Systems Filter Pills (only at root level) */}
         {breadcrumbs.length === 0 && !searchQuery && (
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 mt-2 border-t border-zinc-200/50 dark:border-zinc-800/50">
-            {CLASSIFICATION_SYSTEMS.map((sys) => {
+            {CLASSIFICATION_FILTERS.map((sys) => {
               const active = selectedSystem === sys.code;
+              const language = locale === 'or' ? 'om' : locale;
+              const label = sys.label[language as keyof typeof sys.label] || sys.label.en;
               return (
                 <button
                   key={sys.code}
-                  onClick={() => setSelectedSystem(sys.code)}
+                  onClick={() => {
+                    setSelectedSystem(sys.code);
+                    setBreadcrumbs([]);
+                  }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl whitespace-nowrap text-xs font-bold transition-all shrink-0 ${
                     active
                       ? 'bg-[#1769E0] text-white shadow-md shadow-[#1769E0]/25'
@@ -265,7 +282,7 @@ export function CategoryBrowser({
                   }`}
                 >
                   <span>{sys.icon}</span>
-                  <span>{locale === 'am' ? sys.labelAm : sys.labelEn}</span>
+                  <span>{label}</span>
                 </button>
               );
             })}

@@ -45,6 +45,9 @@ interface Transaction {
   broker_fee: number;
   seller_gets: number;
   transaction_type: string;
+  tx_scope: string;
+  agreement_verification_status?: string;
+  reported_at?: string;
   payment_method?: string;
   payment_reference?: string;
   payer_phone?: string;
@@ -96,9 +99,9 @@ export default function AdminTransactionsPage() {
   // Search & Filter state
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'pending' | 'cancelled'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'pending' | 'cancelled' | 'closed'>('all');
   const [methodFilter, setMethodFilter] = useState<'all' | 'telebirr'>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'listing_fee' | 'product_sale'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'listing_fee' | 'product_sale' | 'reported_agreement'>('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [page, setPage] = useState(1);
@@ -173,11 +176,13 @@ export default function AdminTransactionsPage() {
     let cancelled = 0;
 
     for (const t of transactions) {
-      grossVolume += Number(t.amount || 0);
-      brokerFees += Number(t.broker_fee || 0);
-      if (t.status === 'completed') completed++;
-      else if (t.status === 'pending') pending++;
-      else if (t.status === 'cancelled') cancelled++;
+      if (t.tx_scope === 'platform') {
+        grossVolume += Number(t.amount || 0);
+        brokerFees += Number(t.broker_fee || 0);
+        if (t.status === 'completed') completed++;
+        else if (t.status === 'pending') pending++;
+        else if (t.status === 'cancelled') cancelled++;
+      }
     }
 
     return {
@@ -286,6 +291,12 @@ export default function AdminTransactionsPage() {
             Cancelled
           </span>
         );
+      case 'closed':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wide bg-zinc-800 text-zinc-300 border border-zinc-700">
+            <CheckCircle2 size={12} className="text-zinc-400" /> Closed
+          </span>
+        );
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-zinc-800 text-zinc-300">
@@ -297,6 +308,13 @@ export default function AdminTransactionsPage() {
 
   // Render transaction type badge
   const renderTypeBadge = (tType: string) => {
+    if (tType === 'reported_agreement') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-950/50 text-amber-300 border border-amber-800/40">
+          Reported Agreement · Unverified
+        </span>
+      );
+    }
     if (tType === 'listing_fee') {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-blue-950/50 text-blue-400 border border-blue-800/40">
@@ -369,13 +387,13 @@ export default function AdminTransactionsPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-white tracking-tight">Financial Transactions Ledger</h1>
+              <h1 className="text-2xl font-black text-white tracking-tight">Financial & Reported Activity Ledger</h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600/10 text-emerald-400 border border-emerald-500/20">
                 Immutable Audit Trail
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Authoritative ledger of marketplace transactions, listing fee settlements, platform commissions, and mobile payment gateway reconciliation across Ethiopia.
+              Platform payment records are shown separately from seller-reported offline agreement activity. Reported amounts are unverified and are excluded from platform revenue.
             </p>
           </div>
         </div>
@@ -512,7 +530,7 @@ export default function AdminTransactionsPage() {
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Filters */}
             <div className="flex items-center bg-zinc-950 border border-zinc-800 rounded-xl p-1 gap-1">
-              {(['all', 'completed', 'pending', 'cancelled'] as const).map((s) => (
+              {(['all', 'completed', 'pending', 'cancelled', 'closed'] as const).map((s) => (
                 <button
                   key={s}
                   onClick={() => {
@@ -554,7 +572,7 @@ export default function AdminTransactionsPage() {
 
             {/* Transaction Type Filters */}
             <div className="flex items-center bg-zinc-950 border border-zinc-800 rounded-xl p-1 gap-1">
-              {(['all', 'listing_fee', 'product_sale'] as const).map((t) => (
+              {(['all', 'listing_fee', 'product_sale', 'reported_agreement'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => {
@@ -567,7 +585,7 @@ export default function AdminTransactionsPage() {
                       : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
                   }`}
                 >
-                  {t === 'all' ? 'All Types' : t === 'listing_fee' ? 'Listing Fees' : 'Product Sales'}
+                  {t === 'all' ? 'All Types' : t === 'listing_fee' ? 'Listing Fees' : t === 'reported_agreement' ? 'Reported Agreements' : 'Product Sales'}
                 </button>
               ))}
             </div>
@@ -611,7 +629,7 @@ export default function AdminTransactionsPage() {
                 <th className="py-3 px-4">TXN ID & Date</th>
                 <th className="py-3 px-4">Type</th>
                 <th className="py-3 px-4">Parties & Contacts</th>
-                <th className="py-3 px-4">Gross Amount</th>
+                <th className="py-3 px-4">Amount / Reported Amount</th>
                 <th className="py-3 px-4">Platform Fee / Net</th>
                 <th className="py-3 px-4">Payment Method & Ref</th>
                 <th className="py-3 px-4">Status</th>
@@ -680,7 +698,7 @@ export default function AdminTransactionsPage() {
                     {/* Parties */}
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-zinc-200 truncate max-w-[160px]">
-                        {tx.buyer_name || `Buyer (User #${tx.user_id})`}
+                        {tx.buyer_name || (tx.tx_scope === 'reported_agreement' ? 'Seller-entered interested party' : `Buyer (User #${tx.user_id})`)}
                       </div>
                       <div className="text-[10px] text-zinc-500 font-mono flex items-center gap-1 mt-0.5">
                         {tx.buyer_phone || 'No phone recorded'}
@@ -694,21 +712,24 @@ export default function AdminTransactionsPage() {
 
                     {/* Gross Amount */}
                     <td className="py-3.5 px-4 font-mono font-black text-white text-xs">
-                      {fmtETB(tx.amount)}
+                      {tx.tx_scope === 'reported_agreement' ? `Reported: ${fmtETB(tx.amount)}` : fmtETB(tx.amount)}
                     </td>
 
                     {/* Fees & Net */}
                     <td className="py-3.5 px-4 text-xs font-mono">
-                      <div className="text-indigo-400 font-bold">
-                        Fee: {fmtETB(tx.broker_fee)}
-                      </div>
-                      <div className="text-[10px] text-zinc-500 mt-0.5">
-                        Net: {fmtETB(tx.seller_gets)}
-                      </div>
+                      {tx.tx_scope === 'reported_agreement' ? (
+                        <div className="text-[10px] font-semibold text-amber-300">Not platform revenue or payout</div>
+                      ) : <>
+                        <div className="text-indigo-400 font-bold">Fee: {fmtETB(tx.broker_fee)}</div>
+                        <div className="text-[10px] text-zinc-500 mt-0.5">Net: {fmtETB(tx.seller_gets)}</div>
+                      </>}
                     </td>
 
                     {/* Payment Provider & Reference */}
                     <td className="py-3.5 px-4">
+                      {tx.tx_scope === 'reported_agreement' ? (
+                        <span className="text-[10px] font-semibold text-amber-300">Seller report · no platform payment</span>
+                      ) : <>
                       <div>{renderProviderBadge(tx.payment_method)}</div>
                       {tx.payment_reference ? (
                         <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-zinc-400 group/ref">
@@ -732,6 +753,7 @@ export default function AdminTransactionsPage() {
                       ) : (
                         <div className="text-[10px] text-zinc-600 mt-0.5 italic">No reference</div>
                       )}
+                      </>}
                     </td>
 
                     {/* Status */}
@@ -853,15 +875,15 @@ export default function AdminTransactionsPage() {
               {/* Status & Gateway Summary Card */}
               <div className="p-4 bg-zinc-900/60 border border-zinc-800 rounded-2xl space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
-                    Settlement State
+                    <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
+                    {inspectTx.tx_scope === 'reported_agreement' ? 'Report Workflow' : 'Settlement State'}
                   </span>
                   {renderStatusBadge(inspectTx.status)}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-zinc-800/60">
-                  <span className="text-xs text-zinc-400">Payment Gateway:</span>
-                  <div>{renderProviderBadge(inspectTx.payment_method)}</div>
+                  <span className="text-xs text-zinc-400">{inspectTx.tx_scope === 'reported_agreement' ? 'Report source:' : 'Payment Gateway:'}</span>
+                  {inspectTx.tx_scope === 'reported_agreement' ? <span className="text-xs font-semibold text-amber-300">Seller reported</span> : renderProviderBadge(inspectTx.payment_method)}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-zinc-800/60">
@@ -870,8 +892,17 @@ export default function AdminTransactionsPage() {
                 </div>
               </div>
 
-              {/* Financial Settlement Breakdown */}
-              <div className="p-4 bg-zinc-900/60 border border-zinc-800 rounded-2xl space-y-3">
+              {/* Financial breakdown applies only to platform transactions. */}
+              {inspectTx.tx_scope === 'reported_agreement' ? (
+                <div className="p-4 bg-amber-950/20 border border-amber-900/50 rounded-2xl space-y-3">
+                  <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Seller Report · Unverified</div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-zinc-400">Seller-reported amount:</span>
+                    <span className="font-mono font-black text-white text-sm">{fmtETB(inspectTx.amount)}</span>
+                  </div>
+                  <p className="text-xs text-amber-200/80">This report does not verify a deal or payment, create a platform fee or payout, or change listing availability.</p>
+                </div>
+              ) : <div className="p-4 bg-zinc-900/60 border border-zinc-800 rounded-2xl space-y-3">
                 <div className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
                   Financial Settlement Breakdown
                 </div>
@@ -905,14 +936,17 @@ export default function AdminTransactionsPage() {
                     {fmtETB(inspectTx.seller_gets)}
                   </span>
                 </div>
-              </div>
+              </div>}
 
-              {/* Gateway References & Reconciliation */}
+              {/* Payment references apply only to platform payment records. */}
               <div className="p-4 bg-zinc-900/60 border border-zinc-800 rounded-2xl space-y-3">
                 <div className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
-                  Payment Reference & Audit Codes
+                  {inspectTx.tx_scope === 'reported_agreement' ? 'Report provenance' : 'Payment Reference & Audit Codes'}
                 </div>
 
+                {inspectTx.tx_scope === 'reported_agreement' ? (
+                  <p className="text-xs text-amber-200/80">Seller-submitted report. HUNTIQ has no payment reference or verified settlement for this agreement.</p>
+                ) : <>
                 <div className="space-y-1">
                   <div className="text-[10px] text-zinc-500 uppercase font-bold">Payment Gateway Reference:</div>
                   <div className="flex items-center justify-between p-2.5 bg-zinc-950 border border-zinc-800 rounded-xl">
@@ -966,6 +1000,7 @@ export default function AdminTransactionsPage() {
                     </div>
                   </div>
                 )}
+                </>}
               </div>
 
               {/* Transaction Parties */}
@@ -976,14 +1011,16 @@ export default function AdminTransactionsPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 bg-zinc-950 border border-zinc-800/80 rounded-xl space-y-1">
-                    <div className="text-[10px] text-zinc-500 uppercase font-bold">Buyer / Payer</div>
+                    <div className="text-[10px] text-zinc-500 uppercase font-bold">{inspectTx.tx_scope === 'reported_agreement' ? 'Reported interested party' : 'Buyer / Payer'}</div>
                     <div className="text-xs font-bold text-white truncate">
-                      {inspectTx.buyer_name || `User #${inspectTx.user_id}`}
+                      {inspectTx.buyer_name || (inspectTx.tx_scope === 'reported_agreement' ? 'Not recorded' : `User #${inspectTx.user_id}`)}
                     </div>
                     <div className="text-[10px] font-mono text-zinc-400">
                       {txPhone(inspectTx.buyer_phone)}
                     </div>
-                    <div className="text-[9px] text-zinc-600 font-mono">User ID: #{inspectTx.user_id}</div>
+                    <div className="text-[9px] text-zinc-600 font-mono">
+                      {inspectTx.tx_scope === 'reported_agreement' ? `Reported by seller #${inspectTx.seller_id}` : `User ID: #${inspectTx.user_id}`}
+                    </div>
                   </div>
 
                   <div className="p-3 bg-zinc-950 border border-zinc-800/80 rounded-xl space-y-1">

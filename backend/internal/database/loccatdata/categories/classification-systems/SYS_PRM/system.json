@@ -13,5 +13,8 @@
   "total_categories": 143,
   "families": [
     "property-real-estate"
-  ]
+  ],
+  "active_categories": 142,
+  "requires_review_categories": 24,
+  "selectable_categories": 118
 }

@@ -21,6 +21,7 @@ type Product struct {
 	Item                string                 `json:"item,omitempty"`        // deprecated free-text; do NOT write in new code
 	Condition           string     `json:"condition"`
 	Status              string     `json:"status"`
+	AvailabilityStatus  string     `json:"availability_status"`
 	AdminNotes          string     `json:"admin_notes,omitempty"`
 	ReviewedBy          *int       `json:"reviewed_by,omitempty"`
 	ReviewedAt          *time.Time `json:"reviewed_at,omitempty"`

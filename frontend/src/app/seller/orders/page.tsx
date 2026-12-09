@@ -9,64 +9,61 @@ import { ORDER_STATUS } from '@/lib/constants/statuses';
 
 const SELLER_LABELS: Record<string, any> = {
   en: {
-    all: 'All', pending: 'Pending', accepted: 'Accepted', completed: 'Completed', declined: 'Declined',
-    title: 'Order Requests',
+    all: 'All', pending: 'Pending', contacted: 'Contacted', accepted: 'Accepted', closed: 'Closed', declined: 'Declined', cancelled: 'Cancelled',
+    title: 'Received Enquiries', lifecycle_note: 'Accepting an enquiry records interest only; it does not confirm a sale or payment.',
     subtitle: (tot: number, p: number) => `${tot} total · ${p} pending response`,
-    empty_all: 'No order requests yet',
-    empty_filter: (f: string) => `No ${f} orders`,
-    empty_hint: 'Buyers will contact you when they want to purchase your products',
+    empty_all: 'No enquiries yet',
+    empty_filter: (f: string) => `No ${f} enquiries`,
+    empty_hint: 'People can contact you to discuss your listings.',
     call: 'Call',
     accept: 'Accept',
     decline: 'Decline',
-    mark_completed: 'Mark as Completed',
+    mark_contacted: 'Mark Contacted', mark_closed: 'Close Enquiry',
     note_placeholder: "Optional note to buyer (e.g. 'Call me after 5pm')",
     your_note: 'Your note:',
-    failed_update: 'Failed to update order',
+    failed_update: 'Failed to update enquiry',
   },
   am: {
-    all: 'ሁሉም', pending: 'በመጠባበቅ ላይ', accepted: 'ተቀባይነት አግኝቷል', completed: 'ተጠናቋል', declined: 'ተቀባይነት አላገኘም',
-    title: 'የትዕዛዝ ጥያቄዎች',
+    all: 'ሁሉም', pending: 'በመጠባበቅ ላይ', contacted: 'ተገናኝቷል', accepted: 'ተቀባይነት አግኝቷል', closed: 'ተዘግቷል', declined: 'ውድቅ ተደርጓል', cancelled: 'ተሰርዟል',
+    title: 'የተቀበሏቸው ጥያቄዎች', lifecycle_note: 'ጥያቄን መቀበል ፍላጎትን ብቻ ያሳያል፤ ሽያጭን ወይም ክፍያን አያረጋግጥም።',
     subtitle: (tot: number, p: number) => `ጠቅላላ ${tot} · ${p} ምላሽ በመጠባበቅ ላይ`,
-    empty_all: 'ምንም የትዕዛዝ ጥያቄዎች እስካሁን የሉም',
-    empty_filter: (f: string) => `ምንም የ${f} ትዕዛዞች የሉም`,
-    empty_hint: 'ገዢዎች ምርቶችዎን መግዛት ሲፈልጉ ያነጋግሩዎታል',
+    empty_all: 'እስካሁን ምንም ጥያቄ የለም', empty_filter: (f: string) => `ምንም ${f} ጥያቄ የለም`,
+    empty_hint: 'ሰዎች ስለ ዝርዝሮችዎ ለመወያየት ሊያገኙዎት ይችላሉ።',
     call: 'ደውል',
     accept: 'ተቀበል',
     decline: 'አትቀበል',
-    mark_completed: 'እንደተጠናቀቀ ምልክት አድርግ',
+    mark_contacted: 'ተገናኝቷል ብለው ምልክት ያድርጉ', mark_closed: 'ጥያቄውን ዝጋ',
     note_placeholder: "ለገዢው አማራጭ ማስታወሻ (ለምሳሌ፡ 'ከ11 ሰዓት በኋላ ይደውሉ')",
     your_note: 'የእርስዎ ማስታወሻ:',
-    failed_update: 'ትዕዛዙን ማዘመን አልተቻለም',
+    failed_update: 'ጥያቄውን ማዘመን አልተቻለም',
   },
   or: {
-    all: 'Hunda', pending: 'Eeggamaa', accepted: 'Fudhatameera', completed: 'Xumurameera', declined: 'Kufaa Ta\'e',
-    title: 'Gaaffilee Ajajaa',
+    all: 'Hunda', pending: 'Eeggamaa', contacted: 'Wal qunnamaniiru', accepted: 'Fudhatameera', closed: 'Cufameera', declined: 'Didameera', cancelled: 'Haqameera',
+    title: 'Gaaffilee Siif Dhufan', lifecycle_note: 'Gaaffii fudhachuun fedhii qofa galmeessa; gurgurtaa yookaan kaffaltii hin mirkaneessu.',
     subtitle: (tot: number, p: number) => `Waliigala ${tot} · ${p} deebii eegaa jiru`,
-    empty_all: 'Hamma yoonaatti gaaffiin ajajaa hin jiru',
-    empty_filter: (f: string) => `Ajajni ${f} hin jiru`,
-    empty_hint: 'Battoonni oomisha keessan bituu yeroo barbaadan isin qunnamu',
+    empty_all: 'Hanga ammaatti gaaffiin hin jiru', empty_filter: (f: string) => `Gaaffiin ${f} hin jiru`,
+    empty_hint: 'Namoonni tarreeffama keessan irratti mari’achuuf isin qunnamuu danda’u.',
     call: 'Bilbili',
     accept: 'Fudhadhu',
     decline: 'Didii',
-    mark_completed: 'Akka Xumurameetti Mallatteessi',
+    mark_contacted: 'Wal qunnamuu galmeessi', mark_closed: 'Gaaffii cufi',
     note_placeholder: "Yaada filannoo bitaaf (fakkeenyaaf: 'Sa'aatii 11 booda naaf bilbilaa')",
     your_note: 'Yaada keessan:',
-    failed_update: 'Ajaja haaromsuun hin danda\'amne',
+    failed_update: 'Gaaffii haaromsuun hin danda\'amne',
   },
   ti: {
-    all: 'ኩሉ', pending: 'ይጽበ ኣሎ', accepted: 'ተቐባልነት ረኺቡ', completed: 'ተወዲኡ', declined: 'ተነጺጉ',
-    title: 'ሕቶታት ትእዛዝ',
+    all: 'ኩሉ', pending: 'ይጽበ ኣሎ', contacted: 'ርክብ ተገይሩ', accepted: 'ተቐባልነት ረኺቡ', closed: 'ተዓጽዩ', declined: 'ተነጺጉ', cancelled: 'ተሰሪዙ',
+    title: 'ዝተቐበልካዮም ሕቶታት', lifecycle_note: 'ሕቶ ምቕባል ፍላጎት ጥራይ ይምዝግብ፤ ሽያጥ ወይ ክፍሊት ኣየረጋግጽን።',
     subtitle: (tot: number, p: number) => `ጠቕላላ ${tot} · ${p} ምላሽ ይጽበ ኣሎ`,
-    empty_all: 'ክሳብ ሕጂ ዝመጸ ናይ ትእዛዝ ሕቶ የለን',
-    empty_filter: (f: string) => `ናይ ${f} ትእዛዛት የለን`,
-    empty_hint: 'ዓደግቲ ንብረትኩም ክገዝኡ እንተደልዮም ክረኽቡኹም እዮም',
+    empty_all: 'ክሳብ ሕጂ ዝመጸ ሕቶ የለን', empty_filter: (f: string) => `ናይ ${f} ሕቶ የለን`,
+    empty_hint: 'ሰባት ብዛዕባ ዝርዝራትኩም ክዛረቡ ክረኽቡኹም ይኽእሉ።',
     call: 'ደውል',
     accept: 'ተቐበል',
     decline: 'ኣይትቀበል',
-    mark_completed: 'ከም ዝተዛዘመ ምልክት ግበር',
+    mark_contacted: 'ርክብ ከም ዝተገብረ ምልክት ግበር', mark_closed: 'ነቲ ሕቶ ዕጸዎ',
     note_placeholder: "ንዓዳጊ ተወሳኺ መተሓሳሰቢ (ንኣብነት፡ 'ድሕሪ ሰዓት 11 ደውሉለይ')",
     your_note: 'መተሓሳሰቢኹም:',
-    failed_update: 'ትእዛዝ ምምሕያሽ ኣይተኻእለን',
+    failed_update: 'ሕቶ ምምሕያሽ ኣይተኻእለን',
   },
 };
 
@@ -94,7 +91,7 @@ export default function SellerOrdersPage() {
 
   useEffect(() => { load(); }, [user?.token]); // eslint-disable-line
 
-  const act = async (id: number, status: 'accepted' | 'declined' | 'completed') => {
+  const act = async (id: number, status: 'contacted' | 'accepted' | 'declined' | 'closed') => {
     if (!user) return;
     setActing(id); setError('');
     try {
@@ -122,6 +119,7 @@ export default function SellerOrdersPage() {
           <p className="text-xs text-zinc-500 mt-0.5">
             {labels.subtitle(orders.length, counts['pending'] ?? 0)}
           </p>
+          <p className="text-[11px] text-zinc-400 mt-1">{labels.lifecycle_note}</p>
         </div>
         <button onClick={load} className="p-2 rounded-lg text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" title="Refresh">
           <RefreshCw size={15} />
@@ -138,7 +136,7 @@ export default function SellerOrdersPage() {
       {/* Filter tabs */}
       {orders.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {['all', 'pending', 'accepted', 'completed', 'declined'].map(s => (
+          {['all', 'pending', 'contacted', 'accepted', 'closed', 'declined', 'cancelled'].map(s => (
             <button key={s} onClick={() => setFilter(s)}
               className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 filter === s
@@ -164,6 +162,7 @@ export default function SellerOrdersPage() {
             const StatusIcon = sc.icon;
             const isPending = o.status === 'pending';
             const isAccepted = o.status === 'accepted';
+            const canRespond = isPending || o.status === 'contacted';
 
             return (
               <div key={o.id} className={`bg-white dark:bg-zinc-900 border rounded-2xl p-4 space-y-3 ${
@@ -194,7 +193,7 @@ export default function SellerOrdersPage() {
                     <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{o.buyer_name}</p>
                     <p className="text-xs text-zinc-500">{o.buyer_phone}</p>
                   </div>
-                  {isPending && (
+                  {canRespond && (
                     <a href={`tel:${o.buyer_phone}`}
                       className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-600/10 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400 font-bold text-xs tap-bounce active:scale-95 shrink-0">
                       <Phone size={12} /> {labels.call}
@@ -215,8 +214,8 @@ export default function SellerOrdersPage() {
                   <p className="text-xs text-zinc-400 italic pl-1">{labels.your_note} "{o.seller_note}"</p>
                 )}
 
-                {/* Actions for pending orders */}
-                {isPending && (
+                {/* Actions for open enquiries */}
+                {canRespond && (
                   <div className="space-y-2 pt-1">
                     <input
                       type="text"
@@ -226,6 +225,10 @@ export default function SellerOrdersPage() {
                       className="w-full border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-base sm:text-xs min-h-[40px] outline-none focus:ring-2 focus:ring-orange-600 bg-zinc-50 dark:bg-zinc-800 transition-all text-zinc-900 dark:text-zinc-100"
                     />
                     <div className="flex gap-2">
+                      {isPending && <button onClick={() => act(o.id, 'contacted')} disabled={acting === o.id}
+                        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 min-h-[44px] rounded-xl bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 text-xs font-bold disabled:opacity-50">
+                        {acting === o.id ? <Spinner /> : <Phone size={13} />} {labels.mark_contacted}
+                      </button>}
                       <button onClick={() => act(o.id, 'accepted')} disabled={acting === o.id}
                         className="flex-1 flex items-center justify-center gap-1.5 py-2.5 min-h-[44px] rounded-xl bg-green-500 hover:bg-green-400 text-white text-xs font-bold transition-all tap-bounce active:scale-95 disabled:opacity-50 shadow-sm">
                         {acting === o.id ? <Spinner /> : <Check size={13} />} {labels.accept}
@@ -238,11 +241,11 @@ export default function SellerOrdersPage() {
                   </div>
                 )}
 
-                {/* Mark completed for accepted orders */}
-                {isAccepted && (
-                  <button onClick={() => act(o.id, 'completed')} disabled={acting === o.id}
+                {/* Closing only ends the enquiry workflow; it does not imply a sale. */}
+                {(isAccepted || o.status === 'contacted') && (
+                  <button onClick={() => act(o.id, 'closed')} disabled={acting === o.id}
                     className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold transition-colors disabled:opacity-50">
-                    {acting === o.id ? <Spinner /> : <CheckCircle size={13} />} {labels.mark_completed}
+                    {acting === o.id ? <Spinner /> : <CheckCircle size={13} />} {labels.mark_closed}
                   </button>
                 )}
 

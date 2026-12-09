@@ -350,10 +350,10 @@ func (h *ProductHandler) Get(c *fiber.Ctx) error {
 
 	// Non-admin and non-owner callers can only view approved, active, unexpired listings
 	if !isAdmin && !isOwner {
-		if product.Status != "approved" || !product.SellerActive {
+		if product.Status != "approved" || product.AvailabilityStatus != "available" || !product.SellerActive {
 			return response.NotFound(c, "product not found")
 		}
-		if product.ExpiresAt != nil && product.ExpiresAt.Before(timeNow()) {
+		if product.ExpiresAt != nil && !product.ExpiresAt.After(timeNow()) {
 			return response.NotFound(c, "product not found")
 		}
 	}
@@ -367,6 +367,20 @@ func (h *ProductHandler) Get(c *fiber.Ctx) error {
 	}
 
 	return response.OK(c, product)
+}
+
+// PUT /api/seller/products/:id/availability
+func (h *ProductHandler) SetAvailability(c *fiber.Ctx) error {
+	sellerID, err := mustUserID(c)
+	if err != nil { return err }
+	productID, err := parseIDParam(c, "id")
+	if err != nil { return err }
+	var body struct { AvailabilityStatus string `json:"availability_status"` }
+	if err := c.BodyParser(&body); err != nil { return response.BadRequest(c, "invalid request body") }
+	if err := h.svc.SetAvailabilityStatus(c.Context(), productID, sellerID, strings.TrimSpace(body.AvailabilityStatus)); err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{"message": "listing availability updated", "availability_status": body.AvailabilityStatus})
 }
 
 // GET /api/categories

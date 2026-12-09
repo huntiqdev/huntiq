@@ -51,7 +51,11 @@
                 "ti": "ፓ ዕ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1516,
@@ -63,7 +67,11 @@
                 "ti": "አ ፓ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1517,
@@ -75,7 +83,11 @@
                 "ti": "ፓ ማ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1518,
@@ -87,7 +99,11 @@
                 "ti": "አ ዙ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013583,
@@ -128,6 +144,10 @@
                     "Premium Grade Certified Specialized & Custom Amusement Parks & Attractions Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Amusement Parks & Attractions",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -148,6 +168,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Amusement Parks & Attractions",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Amusement Parks & Attractions",
                     "ጠንካራ የንግድ ልዩና ብጁ Amusement Parks & Attractions መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -168,6 +192,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Amusement Parks & Attractions",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Amusement Parks & Attractions",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -188,6 +216,10 @@
                     "Standard Industrial Specialized & Custom Amusement Parks & Attractions Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Amusement Parks & Attractions ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -208,6 +240,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Amusement Parks & Attractions",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Amusement Parks & Attractions ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -228,6 +264,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Amusement Parks & Attractions",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Amusement Parks & Attractions ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -248,6 +288,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Amusement Parks & Attractions",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Amusement Parks & Attractions",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -268,6 +312,10 @@
                     "Reinforced Weatherproof Specialized & Custom Amusement Parks & Attractions Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Amusement Parks & Attractions",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -308,6 +356,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Amusement Parks & Attractions",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Amusement Parks & Attractions ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Amusement Parks & Attractions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -510,6 +562,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Amusement Parks & Attractions"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -543,7 +599,11 @@
                 "ti": "ኣስተዳደ ኮንሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1521,
@@ -555,7 +615,11 @@
                 "ti": "ድምጺ ኮንሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1522,
@@ -567,7 +631,11 @@
                 "ti": "ህንጻ ስቴ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1523,
@@ -579,7 +647,11 @@
                 "ti": "ብርሃ ስቴ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013577,
@@ -620,6 +692,10 @@
                     "Stage Production Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Concert & Stage Production",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -640,6 +716,10 @@
                     "Stage Production Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Concert & Stage Production",
                     "ጠንካራ የንግድ ልዩና ብጁ Concert & Stage Production መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -660,6 +740,10 @@
                     "Stage Production Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Concert & Stage Production",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -680,6 +764,10 @@
                     "Standard Industrial Specialized & Custom Concert & Stage Production Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Concert & Stage Production ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -700,6 +788,10 @@
                     "Stage Production System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Concert & Stage Production ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -720,6 +812,10 @@
                     "Stage Production Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Concert & Stage Production ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -740,6 +836,10 @@
                     "Stage Production Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Concert & Stage Production",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -760,6 +860,10 @@
                     "Stage Production Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Concert & Stage Production",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -800,6 +904,10 @@
                     "Stage Production Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Concert & Stage Production ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Concert & Stage Production"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1002,6 +1110,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Concert & Stage Production"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1039,6 +1151,10 @@
               "aliases": [
                 "Cinemas & Theaters",
                 "Theaters"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1068,6 +1184,10 @@
                 "Bars",
                 "Nightclub fi Bar",
                 "Nightclubs & Bars"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1080,7 +1200,11 @@
                 "ti": "ኣሬና ስፖ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013586,
@@ -1121,6 +1245,10 @@
                     "Premium Grade Certified Specialized & Custom Entertainment Venues & Events Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Entertainment Venues & Events",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1141,6 +1269,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Entertainment Venues & Events",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Entertainment Venues & Events",
                     "ጠንካራ የንግድ ልዩና ብጁ Entertainment Venues & Events መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1161,6 +1293,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Entertainment Venues & Events",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Entertainment Venues & Events",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1181,6 +1317,10 @@
                     "Standard Industrial Specialized & Custom Entertainment Venues & Events Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Entertainment Venues & Events ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1201,6 +1341,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Entertainment Venues & Events",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Entertainment Venues & Events ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1221,6 +1365,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Entertainment Venues & Events",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Entertainment Venues & Events ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1241,6 +1389,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Entertainment Venues & Events",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Entertainment Venues & Events",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1261,6 +1413,10 @@
                     "Reinforced Weatherproof Specialized & Custom Entertainment Venues & Events Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Entertainment Venues & Events",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1301,6 +1457,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Entertainment Venues & Events",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Entertainment Venues & Events ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Entertainment Venues & Events"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1503,6 +1663,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Entertainment Venues & Events"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1536,7 +1700,11 @@
                 "ti": "ጂ ኮ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1531,
@@ -1548,7 +1716,11 @@
                 "ti": "ፒ ጂ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1532,
@@ -1560,7 +1732,11 @@
                 "ti": "ጂ ሬ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1533,
@@ -1584,7 +1760,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023080,
@@ -1596,7 +1776,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023081,
@@ -1608,7 +1792,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023082,
@@ -1620,7 +1808,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023083,
@@ -1632,7 +1824,11 @@
                     "ti": "ተንቀሳቓሲ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023084,
@@ -1644,7 +1840,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023085,
@@ -1656,7 +1856,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023086,
@@ -1668,7 +1872,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023087,
@@ -1692,7 +1900,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ጂ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023089,
@@ -1814,6 +2026,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1855,6 +2071,10 @@
                     "Premium Grade Certified Specialized & Custom Gaming Cafes & Arcades Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1875,6 +2095,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Gaming Cafes & Arcades",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades",
                     "ጠንካራ የንግድ ልዩና ብጁ Gaming Cafes & Arcades መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1895,6 +2119,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Gaming Cafes & Arcades",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1915,6 +2143,10 @@
                     "Standard Industrial Specialized & Custom Gaming Cafes & Arcades Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Gaming Cafes & Arcades ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1935,6 +2167,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Gaming Cafes & Arcades",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Gaming Cafes & Arcades ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1955,6 +2191,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Gaming Cafes & Arcades",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Gaming Cafes & Arcades ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1975,6 +2215,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Gaming Cafes & Arcades",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Gaming Cafes & Arcades",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1995,6 +2239,10 @@
                     "Reinforced Weatherproof Specialized & Custom Gaming Cafes & Arcades Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Gaming Cafes & Arcades",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2035,6 +2283,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Gaming Cafes & Arcades",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Gaming Cafes & Arcades ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Gaming Cafes & Arcades"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2237,8 +2489,16 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Gaming Cafes & Arcades"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "suspect_truncated_translation"
           ]
         },
         {
@@ -2269,7 +2529,11 @@
                 "ti": "ስ ቢ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1546,
@@ -2281,7 +2545,11 @@
                 "ti": "ጥ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1547,
@@ -2293,7 +2561,11 @@
                 "ti": "ስ ቦ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1548,
@@ -2305,7 +2577,11 @@
                 "ti": "ስ ፓ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013047,
@@ -2346,6 +2622,10 @@
                     "Premium Grade Certified Specialized & Custom Recreational Activities & Hobbies Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2366,6 +2646,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Recreational Activities & Hobbies",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies",
                     "ጠንካራ የንግድ ልዩና ብጁ Recreational Activities & Hobbies መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2386,6 +2670,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Recreational Activities & Hobbies",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2406,6 +2694,10 @@
                     "Standard Industrial Specialized & Custom Recreational Activities & Hobbies Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Recreational Activities & Hobbies ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2426,6 +2718,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Recreational Activities & Hobbies",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Recreational Activities & Hobbies ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2446,6 +2742,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Recreational Activities & Hobbies",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Recreational Activities & Hobbies ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2466,6 +2766,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Recreational Activities & Hobbies",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Recreational Activities & Hobbies",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2486,6 +2790,10 @@
                     "Reinforced Weatherproof Specialized & Custom Recreational Activities & Hobbies Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Recreational Activities & Hobbies",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2526,6 +2834,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Recreational Activities & Hobbies",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Recreational Activities & Hobbies ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Recreational Activities & Hobbies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2728,6 +3040,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Recreational Activities & Hobbies"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2755,7 +3071,11 @@
                 "ti": "ዲ ሃ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1608,
@@ -2767,7 +3087,11 @@
                 "ti": "ዲ ሊ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1609,
@@ -2779,7 +3103,11 @@
                 "ti": "ዲ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1610,
@@ -2791,7 +3119,11 @@
                 "ti": "ዲ ቪ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013165,
@@ -2811,6 +3143,10 @@
                 "Specialized & Custom Audiovisual Production Services",
                 "ልዩና ብጁ Audiovisual Production Services",
                 "ፍሉይን ዝተዳለወን Audiovisual Production Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2844,7 +3180,11 @@
                 "ti": "ሰ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1613,
@@ -2856,7 +3196,11 @@
                 "ti": "ሰ ቴ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1614,
@@ -2880,7 +3224,11 @@
                 "ti": "ሰ ት"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013166,
@@ -2901,6 +3249,10 @@
                 "Specialized & Custom Conference & Meeting Services",
                 "ልዩና ብጁ Conference & Meeting Services",
                 "ፍሉይን ዝተዳለወን Conference & Meeting Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2928,7 +3280,11 @@
                 "ti": "ስ ሽ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1618,
@@ -2940,7 +3296,11 @@
                 "ti": "ስ ም"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1619,
@@ -2952,7 +3312,11 @@
                 "ti": "ፕ ም"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1620,
@@ -2964,7 +3328,11 @@
                 "ti": "ስ ቡ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013167,
@@ -2984,6 +3352,10 @@
                 "Specialized & Custom Corporate Event Services",
                 "ልዩና ብጁ Corporate Event Services",
                 "ፍሉይን ዝተዳለወን Corporate Event Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3011,7 +3383,11 @@
                 "ti": "ዝ ሥ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1623,
@@ -3035,7 +3411,11 @@
                 "ti": "ሰ ባ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1625,
@@ -3047,7 +3427,11 @@
                 "ti": "ም ፌ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013168,
@@ -3067,6 +3451,10 @@
                 "Specialized & Custom Cultural Event Management",
                 "ልዩና ብጁ Cultural Event Management",
                 "ፍሉይን ዝተዳለወን Cultural Event Management"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3100,7 +3488,11 @@
                 "ti": "ዝ እ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1628,
@@ -3112,7 +3504,11 @@
                 "ti": "ዝ ሎ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1629,
@@ -3124,7 +3520,11 @@
                 "ti": "ዝ ጥ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1630,
@@ -3136,7 +3536,11 @@
                 "ti": "ዝ ቲ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013169,
@@ -3157,6 +3561,10 @@
                 "Specialized & Custom Event Planning & Management",
                 "ልዩና ብጁ Event Planning & Management",
                 "ፍሉይን ዝተዳለወን Event Planning & Management"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3190,7 +3598,11 @@
                 "ti": "ዝ ም"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1633,
@@ -3202,7 +3614,11 @@
                 "ti": "ዝ ቴ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1634,
@@ -3219,6 +3635,10 @@
                 "Ibsaa fi Sagalee",
                 "Lighting",
                 "Sound & Lighting"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3231,7 +3651,11 @@
                 "ti": "ዝ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013170,
@@ -3252,6 +3676,10 @@
                 "Specialized & Custom Event Staging & Production Services",
                 "ልዩና ብጁ Event Staging & Production Services",
                 "ፍሉይን ዝተዳለወን Event Staging & Production Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3285,7 +3713,11 @@
                 "ti": "ት ሱ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1638,
@@ -3297,7 +3729,11 @@
                 "ti": "ት ፈ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1639,
@@ -3309,7 +3745,11 @@
                 "ti": "ት ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1640,
@@ -3321,7 +3761,11 @@
                 "ti": "ት ቴ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013171,
@@ -3342,6 +3786,10 @@
                 "Trade Show Services",
                 "ልዩና ብጁ Exhibition & Trade Show Services",
                 "ፍሉይን ዝተዳለወን Exhibition & Trade Show Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3369,7 +3817,11 @@
                 "ti": "ም ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1643,
@@ -3381,7 +3833,11 @@
                 "ti": "ፍ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1644,
@@ -3393,7 +3849,11 @@
                 "ti": "ሬ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1645,
@@ -3405,7 +3865,11 @@
                 "ti": "ስ ሜ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013172,
@@ -3425,6 +3889,10 @@
                 "Specialized & Custom Sports Event Management",
                 "ልዩና ብጁ Sports Event Management",
                 "ፍሉይን ዝተዳለወን Sports Event Management"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3452,7 +3920,11 @@
                 "ti": "ሰ ምግ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1648,
@@ -3464,7 +3936,11 @@
                 "ti": "ሰ ቦ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1649,
@@ -3476,7 +3952,11 @@
                 "ti": "ሰ ም"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1650,
@@ -3488,7 +3968,11 @@
                 "ti": "ሰ ፎ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013173,
@@ -3508,6 +3992,10 @@
                 "Specialized & Custom Wedding Planning Services",
                 "ልዩና ብጁ Wedding Planning Services",
                 "ፍሉይን ዝተዳለወን Wedding Planning Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3563,6 +4051,10 @@
                     "Specialized & Custom Cloud Kitchen",
                     "ልዩና ብጁ Cloud Kitchen",
                     "ፍሉይን ዝተዳለወን Cloud Kitchen"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3644,6 +4136,10 @@
                     "Premium Grade Certified Specialized & Custom Delivery, Catering & Distribution Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3665,6 +4161,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Delivery, Catering & Distribution",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution",
                     "ጠንካራ የንግድ ልዩና ብጁ Delivery, Catering & Distribution መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3686,6 +4186,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Delivery, Catering & Distribution",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3707,6 +4211,10 @@
                     "Standard Industrial Specialized & Custom Delivery, Catering & Distribution Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Delivery, Catering & Distribution ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3728,6 +4236,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Delivery, Catering & Distribution",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Delivery, Catering & Distribution ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3749,6 +4261,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Delivery, Catering & Distribution",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Delivery, Catering & Distribution ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3770,6 +4286,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Delivery, Catering & Distribution",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Delivery, Catering & Distribution",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3791,6 +4311,10 @@
                     "Reinforced Weatherproof Specialized & Custom Delivery, Catering & Distribution Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Delivery, Catering & Distribution",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3833,6 +4357,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Delivery, Catering & Distribution",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Delivery, Catering & Distribution ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Delivery, Catering & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4045,6 +4573,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Delivery, Catering & Distribution"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4156,6 +4688,10 @@
                     "Premium Grade Certified Specialized & Custom Laboratory Testing & Certification Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Laboratory Testing & Certification",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4176,6 +4712,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Laboratory Testing & Certification",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Laboratory Testing & Certification",
                     "ጠንካራ የንግድ ልዩና ብጁ Laboratory Testing & Certification መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4196,6 +4736,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Laboratory Testing & Certification",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Laboratory Testing & Certification",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4216,6 +4760,10 @@
                     "Standard Industrial Specialized & Custom Laboratory Testing & Certification Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Laboratory Testing & Certification ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4236,6 +4784,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Laboratory Testing & Certification",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Laboratory Testing & Certification ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4256,6 +4808,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Laboratory Testing & Certification",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Laboratory Testing & Certification ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4276,6 +4832,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Laboratory Testing & Certification",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Laboratory Testing & Certification",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4296,6 +4856,10 @@
                     "Reinforced Weatherproof Specialized & Custom Laboratory Testing & Certification Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Laboratory Testing & Certification",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4336,6 +4900,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Laboratory Testing & Certification",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Laboratory Testing & Certification ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Laboratory Testing & Certification"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4538,6 +5106,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Laboratory Testing & Certification"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4653,6 +5225,10 @@
                     "Premium Grade Certified Specialized & Custom Religious Events & Ceremonies Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Religious Events & Ceremonies",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4673,6 +5249,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Religious Events & Ceremonies",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Religious Events & Ceremonies",
                     "ጠንካራ የንግድ ልዩና ብጁ Religious Events & Ceremonies መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4693,6 +5273,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Religious Events & Ceremonies",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Religious Events & Ceremonies",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4713,6 +5297,10 @@
                     "Standard Industrial Specialized & Custom Religious Events & Ceremonies Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Religious Events & Ceremonies ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4733,6 +5321,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Religious Events & Ceremonies",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Religious Events & Ceremonies ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4753,6 +5345,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Religious Events & Ceremonies",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Religious Events & Ceremonies ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4773,6 +5369,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Religious Events & Ceremonies",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Religious Events & Ceremonies",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4793,6 +5393,10 @@
                     "Reinforced Weatherproof Specialized & Custom Religious Events & Ceremonies Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Religious Events & Ceremonies",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4833,6 +5437,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Religious Events & Ceremonies",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Religious Events & Ceremonies ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Religious Events & Ceremonies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5035,6 +5643,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Religious Events & Ceremonies"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5144,6 +5756,10 @@
                     "Training Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Sports Coaching & Training",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5164,6 +5780,10 @@
                     "Training Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Sports Coaching & Training",
                     "ጠንካራ የንግድ ልዩና ብጁ Sports Coaching & Training መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5184,6 +5804,10 @@
                     "Training Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Sports Coaching & Training",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5204,6 +5828,10 @@
                     "Training Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Sports Coaching & Training ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5224,6 +5852,10 @@
                     "Training System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Sports Coaching & Training ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5244,6 +5876,10 @@
                     "Training Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Sports Coaching & Training ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5264,6 +5900,10 @@
                     "Training Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Sports Coaching & Training",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5284,6 +5924,10 @@
                     "Training Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Sports Coaching & Training",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5324,6 +5968,10 @@
                     "Training Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Sports Coaching & Training ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Sports Coaching & Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5526,6 +6174,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Sports Coaching & Training"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5558,7 +6210,11 @@
                 "ti": "ሜ ፊ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3030,
@@ -5570,7 +6226,11 @@
                 "ti": "ሜ ጂ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3031,
@@ -5582,7 +6242,11 @@
                 "ti": "ሜ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3032,
@@ -5594,7 +6258,11 @@
                 "ti": "ሜ ሸ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013142,
@@ -5635,6 +6303,10 @@
                     "Venues Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Sports Facilities & Venues",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5655,6 +6327,10 @@
                     "Venues Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Sports Facilities & Venues",
                     "ጠንካራ የንግድ ልዩና ብጁ Sports Facilities & Venues መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5675,6 +6351,10 @@
                     "Venues Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Sports Facilities & Venues",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5695,6 +6375,10 @@
                     "Venues Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Sports Facilities & Venues ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5715,6 +6399,10 @@
                     "Venues System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Sports Facilities & Venues ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5735,6 +6423,10 @@
                     "Venues Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Sports Facilities & Venues ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5755,6 +6447,10 @@
                     "Venues Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Sports Facilities & Venues",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5775,6 +6471,10 @@
                     "Venues Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Sports Facilities & Venues",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5815,6 +6515,10 @@
                     "Venues Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Sports Facilities & Venues ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Sports Facilities & Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6017,6 +6721,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Sports Facilities & Venues"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6071,7 +6779,11 @@
                     "ti": "ቢ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2271,
@@ -6095,7 +6807,11 @@
                     "ti": "ሎ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2273,
@@ -6128,6 +6844,10 @@
                     "Specialized & Custom Conference & Meeting Venues",
                     "ልዩና ብጁ Conference & Meeting Venues",
                     "ፍሉይን ዝተዳለወን Conference & Meeting Venues"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6162,7 +6882,11 @@
                     "ti": "ሎ ኢ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2276,
@@ -6174,7 +6898,11 @@
                     "ti": "ሎ ሐ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2277,
@@ -6186,7 +6914,11 @@
                     "ti": "ሎ ተ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2278,
@@ -6198,7 +6930,11 @@
                     "ti": "ሎ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013261,
@@ -6219,6 +6955,10 @@
                     "Specialized & Custom Eco-Lodges & Resorts",
                     "ልዩና ብጁ Eco-Lodges & Resorts",
                     "ፍሉይን ዝተዳለወን Eco-Lodges & Resorts"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6302,6 +7042,10 @@
                     "Specialized & Custom Event Catering",
                     "ልዩና ብጁ Event Catering",
                     "ፍሉይን ዝተዳለወን Event Catering"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6392,6 +7136,10 @@
                     "Specialized & Custom Food & Beverage Services",
                     "ልዩና ብጁ Food & Beverage Services",
                     "ፍሉይን ዝተዳለወን Food & Beverage Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6475,6 +7223,10 @@
                     "Specialized & Custom Food Delivery Platforms",
                     "ልዩና ብጁ Food Delivery Platforms",
                     "ፍሉይን ዝተዳለወን Food Delivery Platforms"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6502,7 +7254,11 @@
                     "ti": "ምክ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2296,
@@ -6514,7 +7270,11 @@
                     "ti": "ት ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2297,
@@ -6526,7 +7286,11 @@
                     "ti": "ሆ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2298,
@@ -6538,7 +7302,11 @@
                     "ti": "ን ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013266,
@@ -6558,6 +7326,10 @@
                     "Specialized & Custom Hospitality Management Services",
                     "ልዩና ብጁ Hospitality Management Services",
                     "ፍሉይን ዝተዳለወን Hospitality Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6604,7 +7376,11 @@
                     "ti": "ሆ ቡ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2302,
@@ -6616,7 +7392,11 @@
                     "ti": "ሆ ቢ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2303,
@@ -6628,7 +7408,11 @@
                     "ti": "ሆ ሉ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013267,
@@ -6649,6 +7433,10 @@
                     "Specialized & Custom Hotels & Guest Houses",
                     "ልዩና ብጁ Hotels & Guest Houses",
                     "ፍሉይን ዝተዳለወን Hotels & Guest Houses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6706,7 +7494,11 @@
                     "ti": "ሬ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2308,
@@ -6739,6 +7531,10 @@
                     "Specialized & Custom Restaurant & Catering Services",
                     "ልዩና ብጁ Restaurant & Catering Services",
                     "ፍሉይን ዝተዳለወን Restaurant & Catering Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6827,6 +7623,10 @@
                     "Wellness",
                     "ልዩና ብጁ Hotel Spa & Wellness",
                     "ፍሉይን ዝተዳለወን Hotel Spa & Wellness"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6850,6 +7650,10 @@
                 "Specialized & Custom Hospitality & Accommodation",
                 "ልዩና ብጁ Hospitality & Accommodation",
                 "ፍሉይን ዝተዳለወን Hospitality & Accommodation"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6873,6 +7677,10 @@
             "Specialized & Custom Events & Exhibitions",
             "ልዩና ብጁ Events & Exhibitions",
             "ፍሉይን ዝተዳለወን Events & Exhibitions"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

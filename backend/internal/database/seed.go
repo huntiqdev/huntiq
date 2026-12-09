@@ -17,6 +17,11 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/service"
 )
 
+const (
+	expectedMasterCategoryCount = 20528
+	expectedMasterLocationCount = 400
+)
+
 // LocateLoccatDataDir finds the location & category master data directory.
 func LocateLoccatDataDir(custom string) string {
 	if custom != "" {
@@ -41,10 +46,14 @@ func LocateLoccatDataDir(custom string) string {
 
 // CheckSeedStatus checks how many categories and locations currently exist in PostgreSQL.
 func CheckSeedStatus(ctx context.Context, pool *pgxpool.Pool) (categoriesCount int, locationsCount int, isSeeded bool, err error) {
-	_ = pool.QueryRow(ctx, `SELECT count(*) FROM category_hierarchy`).Scan(&categoriesCount)
-	_ = pool.QueryRow(ctx, `SELECT count(*) FROM location_hierarchy`).Scan(&locationsCount)
-	// Fully seeded means 20,000+ categories and 400+ locations exist
-	isSeeded = categoriesCount >= 20000 && locationsCount >= 400
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM category_hierarchy`).Scan(&categoriesCount); err != nil {
+		return 0, 0, false, fmt.Errorf("count category_hierarchy rows: %w", err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM location_hierarchy`).Scan(&locationsCount); err != nil {
+		return 0, 0, false, fmt.Errorf("count location_hierarchy rows: %w", err)
+	}
+	// These counts match the authoritative category manifest and location minimum.
+	isSeeded = categoriesCount >= expectedMasterCategoryCount && locationsCount >= expectedMasterLocationCount
 	return categoriesCount, locationsCount, isSeeded, nil
 }
 
@@ -98,15 +107,15 @@ func loadAllLocations(baseDir string) ([]models.MasterLocationNode, error) {
 // nestedLocationNode is used for JSON unmarshalling of the new nested ET.json format.
 // It carries Children and compact field names (geo instead of coordinates, order instead of display_order).
 type nestedLocationNode struct {
-	ID       int                        `json:"id"`
-	Code     string                     `json:"code"`
-	Slug     string                     `json:"slug"`
-	Names    models.FourLanguageNames   `json:"names"`
-	Type     string                     `json:"type"`
-	Order    int                        `json:"order,omitempty"`
-	Geo      *nestedGeo                 `json:"geo,omitempty"`
-	Aliases  []string                   `json:"aliases,omitempty"`
-	Children []nestedLocationNode       `json:"children,omitempty"`
+	ID       int                      `json:"id"`
+	Code     string                   `json:"code"`
+	Slug     string                   `json:"slug"`
+	Names    models.FourLanguageNames `json:"names"`
+	Type     string                   `json:"type"`
+	Order    int                      `json:"order,omitempty"`
+	Geo      *nestedGeo               `json:"geo,omitempty"`
+	Aliases  []string                 `json:"aliases,omitempty"`
+	Children []nestedLocationNode     `json:"children,omitempty"`
 }
 
 type nestedGeo struct {
@@ -212,7 +221,10 @@ func getSystemFamilyFiles(baseDir, sys string) ([]string, error) {
 
 // VerifyOrSeed verifies if the database has master data seeded. If missing, it auto-seeds and recovers from errors.
 func VerifyOrSeed(ctx context.Context, pool *pgxpool.Pool, customDataDir string) error {
-	catCount, locCount, isSeeded, _ := CheckSeedStatus(ctx, pool)
+	catCount, locCount, isSeeded, err := CheckSeedStatus(ctx, pool)
+	if err != nil {
+		return fmt.Errorf("check master data seed status: %w", err)
+	}
 	if isSeeded {
 		log.Printf("[HUNTIQ DB] ✓ Master data verified: %d categories, %d locations properly seeded.", catCount, locCount)
 		return nil
@@ -225,7 +237,7 @@ func VerifyOrSeed(ctx context.Context, pool *pgxpool.Pool, customDataDir string)
 	svc := service.NewMasterDataService(repo)
 
 	// 1. Seed Locations if missing
-	if locCount < 400 {
+	if locCount < expectedMasterLocationCount {
 		locNodes, err := loadAllLocations(dataDir)
 		if err != nil {
 			return fmt.Errorf("load locations from %s: %w", dataDir, err)
@@ -248,20 +260,23 @@ func VerifyOrSeed(ctx context.Context, pool *pgxpool.Pool, customDataDir string)
 	}
 
 	// 2. Seed Categories if missing
-	if catCount < 20000 {
-		systems, _ := getClassificationSystemDirs(dataDir)
+	if catCount < expectedMasterCategoryCount {
+		systems, err := getClassificationSystemDirs(dataDir)
+		if err != nil {
+			return fmt.Errorf("list classification systems in %s: %w", dataDir, err)
+		}
 		var allCategories []models.MasterCategoryNode
-		seenIDs := make(map[int]bool)
+		seenIDs := make(map[int]string)
 
 		for _, sys := range systems {
 			files, err := getSystemFamilyFiles(dataDir, sys)
 			if err != nil {
-				continue
+				return fmt.Errorf("list category families for %s: %w", sys, err)
 			}
 			for _, fPath := range files {
 				content, err := os.ReadFile(fPath)
 				if err != nil {
-					continue
+					return fmt.Errorf("read category family %s: %w", fPath, err)
 				}
 				// Support both formats:
 				// 1. Legacy flat array:  {"categories": [flat MasterCategoryNode list]}
@@ -269,12 +284,19 @@ func VerifyOrSeed(ctx context.Context, pool *pgxpool.Pool, customDataDir string)
 				//
 				// The nested format omits parent_id, path, level, and classification_system_code
 				// from each node — the loader derives them from tree position and the file header.
-				nodes := flattenCategoryDoc(content, sys)
+				nodes, err := flattenCategoryDoc(content, sys)
+				if err != nil {
+					return fmt.Errorf("load category family %s: %w", fPath, err)
+				}
 				for _, c := range nodes {
-					if c.ID > 0 && !seenIDs[c.ID] {
-						seenIDs[c.ID] = true
-						allCategories = append(allCategories, c)
+					if c.ID <= 0 {
+						return fmt.Errorf("invalid category ID in %s (slug %q)", fPath, c.Slug)
 					}
+					if previousFile, exists := seenIDs[c.ID]; exists {
+						return fmt.Errorf("duplicate category ID %d in %s and %s", c.ID, previousFile, fPath)
+					}
+					seenIDs[c.ID] = fPath
+					allCategories = append(allCategories, c)
 				}
 			}
 		}
@@ -302,7 +324,13 @@ func VerifyOrSeed(ctx context.Context, pool *pgxpool.Pool, customDataDir string)
 	}
 
 	// Final verification
-	catFinal, locFinal, _, _ := CheckSeedStatus(ctx, pool)
+	catFinal, locFinal, isSeeded, err := CheckSeedStatus(ctx, pool)
+	if err != nil {
+		return fmt.Errorf("verify master data seed status: %w", err)
+	}
+	if !isSeeded {
+		return fmt.Errorf("master data seed incomplete: %d/%d categories and %d/%d locations", catFinal, expectedMasterCategoryCount, locFinal, expectedMasterLocationCount)
+	}
 	log.Printf("[HUNTIQ DB] ✓ Master data seed verification complete: %d categories, %d locations active.", catFinal, locFinal)
 	return nil
 }
@@ -349,16 +377,20 @@ func AutoMigrateAndSeed(ctx context.Context, pool *pgxpool.Pool) error {
 // It carries Children which the flat MasterCategoryNode does not have.
 type nestedNode struct {
 	models.MasterCategoryNode
+	IsActive *bool        `json:"is_active"`
 	Children []nestedNode `json:"children,omitempty"`
 }
 
-func flattenCategoryDoc(data []byte, fallbackSysCode string) []models.MasterCategoryNode {
+func flattenCategoryDoc(data []byte, fallbackSysCode string) ([]models.MasterCategoryNode, error) {
 	var doc struct {
 		ClassificationSystem string       `json:"classification_system"`
 		Categories           []nestedNode `json:"categories"`
 	}
-	if err := json.Unmarshal(data, &doc); err != nil || len(doc.Categories) == 0 {
-		return nil
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("parse JSON: %w", err)
+	}
+	if len(doc.Categories) == 0 {
+		return nil, fmt.Errorf("no categories found")
 	}
 
 	sysCode := doc.ClassificationSystem
@@ -379,11 +411,17 @@ func flattenCategoryDoc(data []byte, fallbackSysCode string) []models.MasterCate
 			c.Path = path
 			// is_leaf: not stored in JSON — derived from whether this node has active children
 			c.IsLeaf = len(n.Children) == 0
-			// is_archived implies is_active=false
+			// is_archived implies is_active=false. Otherwise default to active only
+			// when the source did not explicitly provide is_active.
 			if c.IsArchived {
 				c.IsActive = false
-			} else if c.Path != "" {
-				c.IsActive = true // default: active unless stated otherwise
+			} else if n.IsActive != nil {
+				c.IsActive = *n.IsActive
+			} else {
+				c.IsActive = true
+			}
+			if len(c.ReviewReasons) > 0 {
+				c.NeedsReview = true
 			}
 			result = append(result, c)
 			if len(n.Children) > 0 {
@@ -392,5 +430,5 @@ func flattenCategoryDoc(data []byte, fallbackSysCode string) []models.MasterCate
 		}
 	}
 	walk(doc.Categories, nil, "/", 0)
-	return result
+	return result, nil
 }

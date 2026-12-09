@@ -32,9 +32,12 @@ func CheckOTPLimit(ctx context.Context, db *pgxpool.Pool, phone string) (*OTPLim
 	var lastAttempt *time.Time
 
 	query := `
-		SELECT attempt_count, blocked_until, last_attempt_at
-		FROM otp_attempt_tracking
-		WHERE phone = $1
+		SELECT attempts, blocked_until, last_attempt_at
+		FROM (
+			SELECT attempts, locked_until AS blocked_until, updated_at AS last_attempt_at
+			FROM verification_sessions
+			WHERE session_kind = 'otp_attempt' AND identifier = $1
+		) s
 	`
 	
 	err := db.QueryRow(ctx, query, phone).Scan(&attemptCount, &blockedUntil, &lastAttempt)
@@ -63,9 +66,9 @@ func CheckOTPLimit(ctx context.Context, db *pgxpool.Pool, phone string) (*OTPLim
 	// If block expired, reset the counter
 	if blockedUntil != nil && time.Now().After(*blockedUntil) {
 		resetQuery := `
-			UPDATE otp_attempt_tracking
-			SET attempt_count = 0, blocked_until = NULL, updated_at = NOW()
-			WHERE phone = $1
+			UPDATE verification_sessions
+			SET attempts = 0, locked_until = NULL, status = 'active', updated_at = NOW()
+			WHERE session_kind = 'otp_attempt' AND identifier = $1
 		`
 		_, err := db.Exec(ctx, resetQuery, phone)
 		if err != nil {
@@ -93,13 +96,13 @@ func RecordOTPAttempt(ctx context.Context, db *pgxpool.Pool, phone string, succe
 	if success {
 		// Success - reset counter
 		query := `
-			INSERT INTO otp_attempt_tracking (phone, attempt_count, last_attempt_at, updated_at)
-			VALUES ($1, 0, NOW(), NOW())
-			ON CONFLICT (phone) 
-			DO UPDATE SET 
-				attempt_count = 0,
-				blocked_until = NULL,
-				last_attempt_at = NOW(),
+			INSERT INTO verification_sessions (session_kind, session_uid, identifier, status, attempts, locked_until, updated_at)
+			VALUES ('otp_attempt', 'OA-' || $1, $1, 'active', 0, NULL, NOW())
+			ON CONFLICT (session_kind, session_uid)
+			DO UPDATE SET
+				attempts = 0,
+				locked_until = NULL,
+				status = 'active',
 				updated_at = NOW()
 		`
 		_, err := db.Exec(ctx, query, phone)
@@ -108,16 +111,15 @@ func RecordOTPAttempt(ctx context.Context, db *pgxpool.Pool, phone string, succe
 
 	// Failure - increment counter
 	query := `
-		INSERT INTO otp_attempt_tracking (phone, attempt_count, last_attempt_at, first_attempt_at, updated_at)
-		VALUES ($1, 1, NOW(), NOW(), NOW())
-		ON CONFLICT (phone) 
-		DO UPDATE SET 
-			attempt_count = otp_attempt_tracking.attempt_count + 1,
-			last_attempt_at = NOW(),
+		INSERT INTO verification_sessions (session_kind, session_uid, identifier, status, attempts, created_at, updated_at)
+		VALUES ('otp_attempt', 'OA-' || $1, $1, 'active', 1, NOW(), NOW())
+		ON CONFLICT (session_kind, session_uid)
+		DO UPDATE SET
+			attempts = verification_sessions.attempts + 1,
 			updated_at = NOW()
-		RETURNING attempt_count
+		RETURNING attempts
 	`
-	
+
 	var newCount int
 	err := db.QueryRow(ctx, query, phone).Scan(&newCount)
 	if err != nil {
@@ -128,9 +130,9 @@ func RecordOTPAttempt(ctx context.Context, db *pgxpool.Pool, phone string, succe
 	if newCount >= MaxOTPAttempts {
 		blockUntil := time.Now().Add(OTPBlockDuration)
 		blockQuery := `
-			UPDATE otp_attempt_tracking
-			SET blocked_until = $1, updated_at = NOW()
-			WHERE phone = $2
+			UPDATE verification_sessions
+			SET locked_until = $1, expires_at = $1, status = 'locked', updated_at = NOW()
+			WHERE session_kind = 'otp_attempt' AND identifier = $2
 		`
 		_, err := db.Exec(ctx, blockQuery, blockUntil, phone)
 		if err != nil {
@@ -144,9 +146,9 @@ func RecordOTPAttempt(ctx context.Context, db *pgxpool.Pool, phone string, succe
 // UnblockPhone manually unblocks a phone number (admin override)
 func UnblockPhone(ctx context.Context, db *pgxpool.Pool, phone string) error {
 	query := `
-		UPDATE otp_attempt_tracking
-		SET attempt_count = 0, blocked_until = NULL, updated_at = NOW()
-		WHERE phone = $1
+		UPDATE verification_sessions
+		SET attempts = 0, locked_until = NULL, status = 'active', updated_at = NOW()
+		WHERE session_kind = 'otp_attempt' AND identifier = $1
 	`
 	_, err := db.Exec(ctx, query, phone)
 	return err
@@ -155,10 +157,10 @@ func UnblockPhone(ctx context.Context, db *pgxpool.Pool, phone string) error {
 // GetBlockedPhones returns a list of currently blocked phone numbers
 func GetBlockedPhones(ctx context.Context, db *pgxpool.Pool) ([]string, error) {
 	query := `
-		SELECT phone
-		FROM otp_attempt_tracking
-		WHERE blocked_until IS NOT NULL AND blocked_until > NOW()
-		ORDER BY blocked_until DESC
+		SELECT identifier
+		FROM verification_sessions
+		WHERE session_kind = 'otp_attempt' AND locked_until IS NOT NULL AND locked_until > NOW()
+		ORDER BY locked_until DESC
 	`
 	
 	rows, err := db.Query(ctx, query)

@@ -44,7 +44,7 @@ const sqlProductSelectCols = `
 	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	       COALESCE(p.description,''), p.category_id,
 	       COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
-	       p.status, p.created_at, p.updated_at,
+	       p.status, p.availability_status, p.created_at, p.updated_at,
 	       p.expires_at,
 	       c.id, c.name, c.slug,
 	       l.id, l.region, l.zone, l.subcity, l.woreda,
@@ -76,7 +76,7 @@ const sqlGetProductByID = `
 	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	        COALESCE(p.description,''), p.category_id,
 	        COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
-	        p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
+	        p.status, p.availability_status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
 	        COALESCE(p.kebele,''), COALESCE(p.specific_area,''), p.latitude, p.longitude,
 	        p.expires_at,
 	        c.id, c.name, c.slug,
@@ -107,7 +107,9 @@ const sqlGetProductByID = `
 	 LEFT JOIN categories c ON c.id = p.category_id
 	 LEFT JOIN locations  l ON l.id = p.location_id
 	 LEFT JOIN users      u ON u.id = p.seller_id
-	 WHERE p.id = $1`
+	 WHERE p.id = $1
+	   AND (COALESCE(p.listing_type::text, 'sale') <> 'rent'
+	        OR p.available_until IS NULL OR p.available_until >= CURRENT_DATE)`
 
 const sqlCheckDuplicate = `
 	SELECT EXISTS(
@@ -159,9 +161,9 @@ const sqlUpdateProduct = `
 	     fee_paid=$25,
 	     custom_url=COALESCE($26, custom_url),
 	     social_links=COALESCE($27, social_links),
-	     concept_id=COALESCE($30::int, concept_id),
-	     placement_id=COALESCE($31::int, placement_id),
-	     canonical_entity_id=COALESCE($32::int, canonical_entity_id),
+	     concept_id=$30::int,
+	     placement_id=$31::int,
+	     canonical_entity_id=$32::int,
 	     custom_model_name=COALESCE(NULLIF($33, ''), custom_model_name),
 	     attributes=COALESCE($34, attributes),
 	     status='pending', admin_notes='', updated_at=NOW()
@@ -173,7 +175,7 @@ const sqlListBySeller = `
 	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	        COALESCE(p.description,''), p.category_id,
 	        COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
-	        p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
+	        p.status, p.availability_status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
 	        COALESCE(p.listing_type::text,'sale') AS listing_type,
 	        p.rental_price, p.rental_duration_value, p.rental_duration_unit,
 	        p.deposit_amount, to_char(p.available_from, 'YYYY-MM-DD') AS available_from, to_char(p.available_until, 'YYYY-MM-DD') AS available_until,
@@ -196,7 +198,7 @@ const sqlGetProductByIDAndSeller = `
 	SELECT id, seller_id, location_id, title, COALESCE(price, 0),
 	        COALESCE(description,''), category_id,
 	        COALESCE(subcategory,''), COALESCE(item,''), condition,
-	        status, COALESCE(admin_notes,''), created_at, updated_at,
+	        status, availability_status, COALESCE(admin_notes,''), created_at, updated_at,
 	        COALESCE(listing_type::text,'sale') AS listing_type,
 	        rental_price, rental_duration_value, rental_duration_unit,
 	        deposit_amount, to_char(available_from, 'YYYY-MM-DD') AS available_from, to_char(available_until, 'YYYY-MM-DD') AS available_until,
@@ -245,7 +247,7 @@ const sqlPopularCategories = `
 func (r *ProductRepo) buildApprovedWhere(ctx context.Context, f dto.ProductFilter) (string, []interface{}) {
 	args := []interface{}{"approved"}
 	var wb strings.Builder
-	wb.WriteString("p.status = $1 AND (p.expires_at IS NULL OR p.expires_at > NOW()) AND u.is_active = true")
+	wb.WriteString("p.status = $1 AND p.availability_status = 'available' AND (p.expires_at IS NULL OR p.expires_at > NOW()) AND (COALESCE(p.listing_type::text, 'sale') <> 'rent' OR p.available_until IS NULL OR p.available_until >= CURRENT_DATE) AND u.is_active = true")
 
 	// Unified category filter with database-driven recursive descendant matching.
 	// When canonical_entity_id is set on a product, it also appears in any category
@@ -522,7 +524,7 @@ func (r *ProductRepo) ListApproved(ctx context.Context, f dto.ProductFilter) ([]
 		if err := rows.Scan(
 			&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 			&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
-			&p.Status, &p.CreatedAt, &p.UpdatedAt,
+			&p.Status, &p.AvailabilityStatus, &p.CreatedAt, &p.UpdatedAt,
 			&p.ExpiresAt,
 			&catID, &catName, &catSlug,
 			&locID, &locRegion, &loc.Zone, &loc.Subcity, &loc.Woreda,
@@ -614,7 +616,7 @@ func (r *ProductRepo) GetByID(ctx context.Context, id int) (*models.Product, err
 	err := r.db.QueryRow(ctx, sqlGetProductByID, id).Scan(
 		&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 		&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
-		&p.Status, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
+		&p.Status, &p.AvailabilityStatus, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
 		&p.Kebele, &p.SpecificArea, &p.Latitude, &p.Longitude,
 		&p.ExpiresAt,
 		&catID, &catName, &catSlug,
@@ -874,12 +876,21 @@ func deleteProductAndLockReupload(
 		actorRole = "seller"
 	}
 
-	_, err = tx.Exec(ctx, `
-		INSERT INTO listing_deletion_events
-			(seller_id, product_id, product_title, listing_type, seller_tier_at_delete, was_fee_paid, deleted_by_user_id, deleted_by_role, deleted_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-	`, sellerID, productID, title, listingType, sellerTier, feePaid, actorUserID, actorRole)
-	if err != nil {
+	if err = WriteAuditTx(ctx, tx, AuditEvent{
+		Domain:       "listing_deletion",
+		Action:       "LISTING_DELETED",
+		ActorUserID:  actorUserID,
+		TargetUserID: &sellerID,
+		EntityType:   "product",
+		EntityID:     func() *int64 { v := int64(productID); return &v }(),
+		Details: map[string]interface{}{
+			"product_title":         title,
+			"listing_type":          listingType,
+			"seller_tier_at_delete": sellerTier,
+			"was_fee_paid":          feePaid,
+			"deleted_by_role":       actorRole,
+		},
+	}); err != nil {
 		return fmt.Errorf("record deletion event: %w", err)
 	}
 
@@ -979,7 +990,7 @@ func (r *ProductRepo) ListBySeller(ctx context.Context, sellerID int) ([]models.
 		if err := rows.Scan(
 			&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 			&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
-			&p.Status, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
+			&p.Status, &p.AvailabilityStatus, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
 			&listingType, &p.RentalPrice, &p.RentalDurationValue, &rentalDurationUnit,
 			&p.DepositAmount, &availableFrom, &availableUntil, &p.IsCurrentlyRented,
 			&p.ListingDurationDays, &p.TotalFeePercent, &p.TotalFeeAmount,
@@ -1034,7 +1045,7 @@ func (r *ProductRepo) GetByIDAndSeller(ctx context.Context, id, sellerID int) (*
 	err := r.db.QueryRow(ctx, sqlGetProductByIDAndSeller, id, sellerID).Scan(
 		&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 		&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
-		&p.Status, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
+		&p.Status, &p.AvailabilityStatus, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
 		&listingType, &p.RentalPrice, &p.RentalDurationValue, &rentalDurationUnit,
 		&p.DepositAmount, &availableFrom, &availableUntil, &p.IsCurrentlyRented,
 		&p.ListingDurationDays, &p.TotalFeePercent, &p.TotalFeeAmount,
@@ -1067,6 +1078,14 @@ func (r *ProductRepo) GetByIDAndSeller(ctx context.Context, id, sellerID int) (*
 		}
 	}
 	return &p, nil
+}
+
+func (r *ProductRepo) SetAvailabilityStatus(ctx context.Context, id, sellerID int, status string) error {
+	tag, err := r.db.Exec(ctx, `UPDATE products SET availability_status=$1, updated_at=NOW()
+		WHERE id=$2 AND seller_id=$3 AND status='approved'`, status, id, sellerID)
+	if err != nil { return err }
+	if tag.RowsAffected() == 0 { return errors.New("approved listing not found") }
+	return nil
 }
 
 func (r *ProductRepo) PopularCategories(ctx context.Context, days, limit int) ([]models.PopularCategory, error) {

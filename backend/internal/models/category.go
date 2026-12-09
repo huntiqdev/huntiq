@@ -19,31 +19,46 @@ type Category struct {
 
 // CategoryHierarchy represents the new dynamic N-level category system
 type CategoryHierarchy struct {
-	ID              int       `json:"id"`
-	ParentID        *int      `json:"parent_id,omitempty"`
-	NameEn          string    `json:"name_en"`
-	NameAm          string    `json:"name_am,omitempty"`
-	NameOm          string    `json:"name_om,omitempty"` // Afaan Oromo
-	NameTi          string    `json:"name_ti,omitempty"` // Tigrinya
-	Slug            string    `json:"slug"`
-	Description     string    `json:"description,omitempty"`
-	Level           int       `json:"level"`
-	Path            string    `json:"path"` // Materialized path: /1/5/12/
-	DisplayOrder    int       `json:"display_order"`
-	Icon            string    `json:"icon,omitempty"`
-	ImageURL        string    `json:"image_url,omitempty"`
-	IsActive        bool      `json:"is_active"`
-	IsLeaf          bool      `json:"is_leaf"` // Can products be attached?
-	MetaTitle       string    `json:"meta_title,omitempty"`
-	MetaDescription string            `json:"meta_description,omitempty"`
-	I18N            map[string]string `json:"i18n,omitempty"` // Dynamic open i18n map (e.g. {"en": "...", "am": "...", "so": "..."})
-	CreatedAt       time.Time         `json:"created_at"`
-	UpdatedAt       time.Time         `json:"updated_at"`
+	ID                       int                       `json:"id"`
+	ParentID                 *int                      `json:"parent_id,omitempty"`
+	NameEn                   string                    `json:"name_en"`
+	NameAm                   string                    `json:"name_am,omitempty"`
+	NameOm                   string                    `json:"name_om,omitempty"` // Afaan Oromo
+	NameTi                   string                    `json:"name_ti,omitempty"` // Tigrinya
+	ClassificationSystemCode string                    `json:"classification_system_code"`
+	Slug                     string                    `json:"slug"`
+	Description              string                    `json:"description,omitempty"`
+	Level                    int                       `json:"level"`
+	Path                     string                    `json:"path"` // Materialized path: /1/5/12/
+	DisplayOrder             int                       `json:"display_order"`
+	Icon                     string                    `json:"icon,omitempty"`
+	ImageURL                 string                    `json:"image_url,omitempty"`
+	IsActive                 bool                      `json:"is_active"`
+	IsLeaf                   bool                      `json:"is_leaf"` // Can products be attached?
+	NeedsReview              bool                      `json:"needs_review"`
+	ReviewReasons            []string                  `json:"review_reasons,omitempty"`
+	MetaTitle                string                    `json:"meta_title,omitempty"`
+	MetaDescription          string                    `json:"meta_description,omitempty"`
+	I18N                     map[string]string         `json:"i18n,omitempty"` // Dynamic open i18n map (e.g. {"en": "...", "am": "...", "so": "..."})
+	ExternalClassifications  []CategoryStandardMapping `json:"external_classifications,omitempty"`
+	CreatedAt                time.Time                 `json:"created_at"`
+	UpdatedAt                time.Time                 `json:"updated_at"`
 
 	// Relationships (populated on demand)
 	Parent      *CategoryHierarchy   `json:"parent,omitempty"`
 	Children    []CategoryHierarchy  `json:"children,omitempty"`
 	Breadcrumbs []CategoryBreadcrumb `json:"breadcrumbs,omitempty"`
+}
+
+// CategoryStandardMapping is a reviewed crosswalk code safe to expose to clients.
+// Runtime category reads return verified mappings only.
+type CategoryStandardMapping struct {
+	StandardCode    string `json:"standard_code"`
+	StandardVersion string `json:"standard_version"`
+	ExternalCode    string `json:"external_code"`
+	ExternalLabel   string `json:"external_label,omitempty"`
+	MappingRelation string `json:"mapping_relation"`
+	SourceURI       string `json:"source_uri,omitempty"`
 }
 
 // GetName returns the localized name for the requested language with fallback to English and Slug.
@@ -92,22 +107,24 @@ type CategoryWithStats struct {
 
 // CategoryTree represents a full category tree structure
 type CategoryTree struct {
-	ID           int            `json:"id"`
-	ParentID     *int           `json:"parent_id,omitempty"`
-	Name         string         `json:"name"`
-	NameEn       string         `json:"name_en,omitempty"`
-	NameAm       string         `json:"name_am,omitempty"`
-	NameOm       string         `json:"name_om,omitempty"`
-	NameTi       string         `json:"name_ti,omitempty"`
-	Slug         string         `json:"slug"`
-	Level        int            `json:"level"`
-	IsLeaf       bool           `json:"is_leaf"`
-	IsActive     bool           `json:"is_active"`
-	DisplayOrder int            `json:"display_order"`
-	Icon         string         `json:"icon,omitempty"`
-	ImageURL     string         `json:"image_url,omitempty"`
-	Count        int            `json:"count"` // Product count
-	Children     []CategoryTree `json:"children,omitempty"`
+	ID                       int            `json:"id"`
+	ParentID                 *int           `json:"parent_id,omitempty"`
+	Name                     string         `json:"name"`
+	NameEn                   string         `json:"name_en,omitempty"`
+	NameAm                   string         `json:"name_am,omitempty"`
+	NameOm                   string         `json:"name_om,omitempty"`
+	NameTi                   string         `json:"name_ti,omitempty"`
+	ClassificationSystemCode string         `json:"classification_system_code"`
+	Slug                     string         `json:"slug"`
+	Level                    int            `json:"level"`
+	IsLeaf                   bool           `json:"is_leaf"`
+	IsActive                 bool           `json:"is_active"`
+	NeedsReview              bool           `json:"needs_review"`
+	DisplayOrder             int            `json:"display_order"`
+	Icon                     string         `json:"icon,omitempty"`
+	ImageURL                 string         `json:"image_url,omitempty"`
+	Count                    int            `json:"count"` // Product count
+	Children                 []CategoryTree `json:"children,omitempty"`
 }
 
 // GetName returns the localized name for the requested language with fallback to NameEn.
@@ -144,21 +161,23 @@ type PopularCategory struct {
 
 // CategorySearchResult represents a rich search result with full hierarchical breadcrumbs
 type CategorySearchResult struct {
-	ID          int                  `json:"id"`
-	ParentID    *int                 `json:"parent_id,omitempty"`
-	Name        string               `json:"name"`
-	NameEn      string               `json:"name_en"`
-	NameAm      string               `json:"name_am,omitempty"`
-	NameOm      string               `json:"name_om,omitempty"`
-	NameTi      string               `json:"name_ti,omitempty"`
-	Slug        string               `json:"slug"`
-	Level       int                  `json:"level"`
-	Path        string               `json:"path"`
-	Hierarchy   string               `json:"hierarchy"`
-	Breadcrumbs []CategoryBreadcrumb `json:"breadcrumbs"`
-	IsLeaf      bool                 `json:"is_leaf"`
-	Icon        string               `json:"icon,omitempty"`
-	Score       float64              `json:"score,omitempty"`
+	ID                       int                  `json:"id"`
+	ParentID                 *int                 `json:"parent_id,omitempty"`
+	Name                     string               `json:"name"`
+	NameEn                   string               `json:"name_en"`
+	NameAm                   string               `json:"name_am,omitempty"`
+	NameOm                   string               `json:"name_om,omitempty"`
+	NameTi                   string               `json:"name_ti,omitempty"`
+	ClassificationSystemCode string               `json:"classification_system_code"`
+	Slug                     string               `json:"slug"`
+	Level                    int                  `json:"level"`
+	Path                     string               `json:"path"`
+	Hierarchy                string               `json:"hierarchy"`
+	Breadcrumbs              []CategoryBreadcrumb `json:"breadcrumbs"`
+	IsLeaf                   bool                 `json:"is_leaf"`
+	NeedsReview              bool                 `json:"needs_review"`
+	Icon                     string               `json:"icon,omitempty"`
+	Score                    float64              `json:"score,omitempty"`
 }
 
 // CategoryFilter for querying categories
@@ -167,6 +186,8 @@ type CategoryFilter struct {
 	Level        *int
 	IsActive     *bool
 	IsLeaf       *bool
+	NeedsReview  *bool
+	SystemCode   string
 	SearchTerm   string
 	IncludeStats bool
 	Lang         string
@@ -176,17 +197,21 @@ type CategoryFilter struct {
 
 // CategoryIntentCandidate represents a candidate branch in multi-source category disambiguation (e.g., 'drill')
 type CategoryIntentCandidate struct {
-	ID          int                  `json:"id"`
-	Name        string               `json:"name"`
-	NameEn      string               `json:"name_en"`
-	NameAm      string               `json:"name_am,omitempty"`
-	Slug        string               `json:"slug"`
-	Level       int                  `json:"level"`
-	Path        string               `json:"path"`
-	Hierarchy   string               `json:"hierarchy"`
-	Breadcrumbs []CategoryBreadcrumb `json:"breadcrumbs"`
-	Score       float64              `json:"score"`
-	MatchSource string               `json:"match_source"`
+	ID                       int                  `json:"id"`
+	Name                     string               `json:"name"`
+	NameEn                   string               `json:"name_en"`
+	NameAm                   string               `json:"name_am,omitempty"`
+	NameOm                   string               `json:"name_om,omitempty"`
+	NameTi                   string               `json:"name_ti,omitempty"`
+	ClassificationSystemCode string               `json:"classification_system_code"`
+	NeedsReview              bool                 `json:"needs_review"`
+	Slug                     string               `json:"slug"`
+	Level                    int                  `json:"level"`
+	Path                     string               `json:"path"`
+	Hierarchy                string               `json:"hierarchy"`
+	Breadcrumbs              []CategoryBreadcrumb `json:"breadcrumbs"`
+	Score                    float64              `json:"score"`
+	MatchSource              string               `json:"match_source"`
 }
 
 // CategoryChildChip represents an immediate 1-tap subcategory chip for category browsing

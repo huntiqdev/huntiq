@@ -16,6 +16,7 @@ import { SELECT_CLS as cls, LABEL_CLS as lbl } from '@/lib/constants/styles';
 import CategoryTreeSelector, { type CategoryNode } from '@/components/category/CategoryTreeSelector';
 import { CategoryCatalogModal, type CatalogItem } from '@/components/category/CategoryCatalogModal';
 import { translateListingText } from '@/lib/api/ai';
+import { CLASSIFICATION_SYSTEMS, getClassificationSystemName, type ClassificationSystemCode } from '@/lib/classificationSystems';
 import {
   Check, Layers, Globe, Sparkles, Tag, ChevronRight, Search,
   AlertTriangle, BookOpen, CheckCircle2, Info, Cpu, Lock, CreditCard,
@@ -86,6 +87,9 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
   };
 
   const [selectedType, setSelectedType] = useState<'sale' | 'rent' | 'announce'>(normalizeInitialType);
+  const [classificationSystemCode, setClassificationSystemCode] = useState<ClassificationSystemCode>(
+    product?.classification_system_code || (product?.listing_type === 'announce' || listingType === 'announce' || listingType === 'announcement' ? 'SYS_SRV' : 'SYS_PROD')
+  );
   const isRental = selectedType === 'rent';
   const isAnnouncement = selectedType === 'announce';
   const [isFreeOrInquiry, setIsFreeOrInquiry] = useState(
@@ -142,8 +146,23 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
   const [manualCategoryName, setManualCategoryName] = useState<string>('');
   const [manualBreadcrumbs, setManualBreadcrumbs] = useState<Array<{ id: number; name: string; slug: string; level: number }>>([]);
   const [manualCategoryLocked, setManualCategoryLocked] = useState(Boolean(product?.category_hierarchy_id));
+  const [manualCategoryOverride, setManualCategoryOverride] = useState(Boolean(product?.category_hierarchy_id));
   const [showCatalogModal, setShowCatalogModal] = useState(false);
   const [showAdvancedTree, setShowAdvancedTree] = useState(false);
+
+  useEffect(() => {
+    const categoryID = product?.category_hierarchy_id;
+    if (!categoryID || product?.classification_system_code) return;
+    let cancelled = false;
+    api.getCategoryById(Number(categoryID), locale)
+      .then(category => {
+        if (!cancelled && category?.classification_system_code) {
+          setClassificationSystemCode(category.classification_system_code as ClassificationSystemCode);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [product?.category_hierarchy_id, product?.classification_system_code, locale]);
 
   // ── Drill-down wizard state ──────────────────────────────────────────────
   // After user taps a subtype chip, we check if it is a leaf. If not, we fetch
@@ -231,7 +250,7 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
       setClassifying(true);
       try {
         const subtypeOverride = selectedType === 'announce' && manualSubtypeLocked ? announcementSubtype : undefined;
-        const res = await api.classifyListing(rawTitle, selectedType, locale, subtypeOverride);
+        const res = await api.classifyListing(rawTitle, selectedType, locale, subtypeOverride, classificationSystemCode);
         if (cancelled || !res) return;
         setClassification(res);
 
@@ -255,39 +274,62 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
 
         const detectedModelLabel = [res.detected_brand, res.detected_model].filter(Boolean).join(' ').trim();
 
-        // Automatically bind category/concept unless seller manually overrode from catalog/tree
-        if (!manualCategoryLocked && res.primary_category) {
+        // Only bind a clear, high-confidence result. Everything else needs seller confirmation.
+        if (
+          !manualCategoryOverride &&
+          res.primary_category &&
+          res.primary_category.classification_system_code === classificationSystemCode &&
+          res.primary_category.is_leaf === true &&
+          !res.primary_category.needs_review &&
+          res.confidence_tier === 'HIGH' &&
+          !res.is_ambiguous
+        ) {
           const targetCatId = res.suggested_subtype?.id ?? res.primary_category.id;
+          const primaryCategoryName =
+            locale === 'am'
+              ? res.primary_category.name_am || res.primary_category.name_en
+              : locale === 'om' || locale === 'or'
+              ? res.primary_category.name_om || res.primary_category.name_en
+              : locale === 'ti'
+              ? res.primary_category.name_ti || res.primary_category.name_en
+              : res.primary_category.name_en;
           const targetSubcat =
             selectedType === 'announce'
-              ? (manualSubtypeLocked ? announcementSubtype : res.announcement_subtype) || res.primary_category.name_en
-              : res.suggested_subtype?.name_en ?? res.primary_category.name_en;
+              ? (manualSubtypeLocked ? announcementSubtype : res.announcement_subtype) || primaryCategoryName
+              : res.suggested_subtype?.name ?? primaryCategoryName;
           setManualBreadcrumbs(res.primary_category.breadcrumbs ?? []);
-          setManualCategoryName(res.suggested_subtype?.name || res.primary_category.name_en);
+          setManualCategoryName(res.suggested_subtype?.name || primaryCategoryName);
           setForm(f => ({
             ...f,
             category_hierarchy_id: targetCatId,
             category_id: String(targetCatId),
-            placement_id: targetCatId,
-            concept_id: res.primary_category?.id ?? targetCatId,
-            canonical_entity_id: res.canonical_entity?.id ?? f.canonical_entity_id,
+            placement_id: null,
+            concept_id: null,
+            canonical_entity_id: res.canonical_entity?.id ?? null,
             custom_model_name: f.custom_model_name || detectedModelLabel,
             subcategory: selectedType === 'announce' ? targetSubcat : (f.subcategory || targetSubcat),
             item: res.canonical_entity?.canonical_name_en ?? f.item,
           }));
-        } else {
+        } else if (!manualCategoryOverride) {
+          // Clear stale auto-classification when a changed title has no confirmed match.
+          setManualCategoryName('');
+          setManualBreadcrumbs([]);
           setForm(f => ({
             ...f,
-            canonical_entity_id: res.canonical_entity?.id ?? f.canonical_entity_id,
+            category_hierarchy_id: null,
+            category_id: '',
+            concept_id: null,
+            placement_id: null,
+            canonical_entity_id: res.canonical_entity?.id ?? null,
             custom_model_name: f.custom_model_name || detectedModelLabel,
             subcategory:
               selectedType === 'announce'
-                ? ((manualSubtypeLocked ? announcementSubtype : res.announcement_subtype) || f.subcategory)
-                : f.subcategory,
+                ? ((manualSubtypeLocked ? announcementSubtype : res.announcement_subtype) || '')
+                : '',
           }));
         }
 
-        if (res.applicable_attributes && res.applicable_attributes.length > 0 && (selectedType === 'announce' || !manualCategoryLocked)) {
+        if (res.applicable_attributes && res.applicable_attributes.length > 0 && (selectedType === 'announce' || !manualCategoryOverride)) {
           setApplicableAttributes(res.applicable_attributes);
         }
       } catch {
@@ -301,7 +343,7 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [form.title, selectedType, locale, manualCategoryLocked, announcementSubtype, manualSubtypeLocked]);
+  }, [form.title, selectedType, locale, manualCategoryOverride, announcementSubtype, manualSubtypeLocked, classificationSystemCode]);
 
   // Load dynamic DB attributes when category_hierarchy_id changes (for non-announce or fallback)
   useEffect(() => {
@@ -349,14 +391,16 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
   const applyCategorySelection = async (catId: number, displayName: string, breadcrumbs?: Array<{ id: number; name: string; slug: string; level: number }>) => {
     // Always update breadcrumbs and form immediately so the breadcrumb bar is responsive
     const resolvedCrumbs = breadcrumbs ?? manualBreadcrumbs;
+    setManualCategoryOverride(true);
     setManualCategoryName(displayName);
     if (breadcrumbs) setManualBreadcrumbs(breadcrumbs);
     setForm(f => ({
       ...f,
       category_hierarchy_id: catId,
       category_id: String(catId),
-      placement_id: catId,
-      concept_id: classification?.primary_category?.id ?? catId,
+      placement_id: null,
+      concept_id: null,
+      canonical_entity_id: null,
       subcategory: isAnnouncement ? f.subcategory : displayName,
     }));
 
@@ -412,7 +456,9 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
       ...f,
       category_hierarchy_id: prev.id,
       category_id: String(prev.id),
-      placement_id: prev.id,
+      placement_id: null,
+      concept_id: null,
+      canonical_entity_id: null,
       subcategory: isAnnouncement ? f.subcategory : prev.name,
     }));
     setManualCategoryName(prev.name);
@@ -501,7 +547,7 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
       setError(`Your tier allows max ${maxImages} images`);
       return;
     }
-    if (!form.category_hierarchy_id && !form.category_id && !isAnnouncement) {
+    if (!form.category_hierarchy_id && !form.category_id) {
       setError('Please confirm a category from classification or catalog search');
       return;
     }
@@ -549,8 +595,9 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
         description: form.description,
         category_id: validLegacyId,
         category_hierarchy_id: hierarchyId ?? validLegacyId,
-        concept_id: form.concept_id ?? hierarchyId,
-        placement_id: form.placement_id ?? hierarchyId,
+        classification_system_code: classificationSystemCode,
+        concept_id: form.concept_id ?? undefined,
+        placement_id: form.placement_id ?? undefined,
         canonical_entity_id: form.canonical_entity_id ?? classification?.canonical_entity?.id,
         custom_model_name: form.custom_model_name.trim() || undefined,
         attributes: Object.keys(attributeValues).length > 0 ? attributeValues : undefined,
@@ -733,6 +780,39 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
   const breadcrumbsToRender =
     manualBreadcrumbs.length > 0 ? manualBreadcrumbs : classification?.primary_category?.breadcrumbs ?? [];
 
+  const categorySuggestions = (() => {
+    const suggestions: Array<{ id: number; label: string; breadcrumbs?: Array<{ id: number; name: string; slug: string; level: number }> }> = [];
+    const seen = new Set<number>();
+    if (classification?.primary_category) {
+      const primary = classification.primary_category;
+      const localizedName =
+        locale === 'am'
+          ? primary.name_am || primary.name_en
+          : locale === 'om' || locale === 'or'
+          ? primary.name_om || primary.name_en
+          : locale === 'ti'
+          ? primary.name_ti || primary.name_en
+          : primary.name_en;
+      suggestions.push({ id: primary.id, label: localizedName, breadcrumbs: primary.breadcrumbs });
+      seen.add(primary.id);
+    }
+    for (const candidate of classification?.candidates ?? []) {
+      if (seen.has(candidate.id)) continue;
+      suggestions.push({
+        id: candidate.id,
+        label: candidate.hierarchy || candidate.name || candidate.name_en,
+        breadcrumbs: candidate.breadcrumbs,
+      });
+      seen.add(candidate.id);
+    }
+    return suggestions.slice(0, 6);
+  })();
+  const needsCategoryConfirmation = Boolean(
+    !manualCategoryOverride &&
+      categorySuggestions.length > 0 &&
+      (classification?.confidence_tier !== 'HIGH' || classification?.is_ambiguous || !classification?.primary_category)
+  );
+
   const titleExamples =
     selectedType === 'rent'
       ? 'e.g., 2 Bedroom Apartment Bole, Toyota Vitz, Hilti Power Drill, Generator'
@@ -826,6 +906,54 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
 
       {/* ── STEP 2: PRODUCT / SUBJECT NAME FIRST + LIVE CLASSIFIER ── */}
       <section className="space-y-3 p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-blue-50/70 via-white to-slate-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-950 border border-blue-200/80 dark:border-zinc-800 shadow-sm">
+        <div className="space-y-2">
+          <div>
+            <p className="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-200">
+              {locale === 'am' ? 'ምን እያስተዋወቁ ነው?' : locale === 'om' || locale === 'or' ? 'Maal beeksisaa jirtu?' : locale === 'ti' ? 'እንታይ ተዋዕውዑ ኣለኹም?' : 'What are you promoting?'}
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              {locale === 'am' ? 'የምድብ ስርዓቱን ከመሸጥ፣ ከማከራየት ወይም ከማስታወቅ ተግባር በተለይ ይምረጡ።' : locale === 'om' || locale === 'or' ? 'Ramaddii wantaa fi gosa beeksisa (gurguruu, kireessuu ykn beeksisuu) adda baasaa filadhu.' : locale === 'ti' ? 'ምድብ ካብ ተግባር ምሻጥ፣ ምክራይ ወይ ምውጋዕ ብተፈላለየ ምረጹ።' : 'Select the subject system separately from sell, rent, or announce activity.'}
+            </p>
+          </div>
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {CLASSIFICATION_SYSTEMS.map(system => {
+              const active = classificationSystemCode === system.code;
+              return (
+                <button
+                  key={system.code}
+                  type="button"
+                  onClick={() => {
+                    if (classificationSystemCode === system.code) return;
+                    setClassificationSystemCode(system.code);
+                    setManualCategoryOverride(false);
+                    setManualCategoryLocked(false);
+                    setManualCategoryName('');
+                    setManualBreadcrumbs([]);
+                    setClassification(null);
+                    setDrillStack([]);
+                    setApplicableAttributes([]);
+                    setForm(f => ({
+                      ...f,
+                      category_id: '',
+                      category_hierarchy_id: null,
+                      concept_id: null,
+                      placement_id: null,
+                      canonical_entity_id: null,
+                      subcategory: '',
+                    }));
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl whitespace-nowrap text-xs font-bold border transition-colors cursor-pointer ${active
+                    ? 'border-[#1769E0] bg-[#1769E0] text-white shadow-sm'
+                    : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-[#1769E0]'
+                    }`}
+                >
+                  <span>{system.icon}</span>
+                  <span>{getClassificationSystemName(system.code, locale)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-[#1769E0] text-white text-xs font-black flex items-center justify-center shrink-0">2</span>
@@ -857,9 +985,22 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
           value={form.title}
           onChange={e => {
             setManualCategoryLocked(false);
+            setManualCategoryOverride(false);
             setManualSubtypeLocked(false);
             setDrillStack([]);
-            setForm(f => ({ ...f, title: e.target.value }));
+            setClassification(null);
+            setManualCategoryName('');
+            setManualBreadcrumbs([]);
+            setForm(f => ({
+              ...f,
+              title: e.target.value,
+              category_id: '',
+              category_hierarchy_id: null,
+              concept_id: null,
+              placement_id: null,
+              canonical_entity_id: null,
+              subcategory: '',
+            }));
           }}
         />
 
@@ -1027,39 +1168,26 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
               </div>
             )}
 
-            {/* Ambiguity Disambiguator */}
-            {classification?.is_ambiguous && (classification.candidates?.length ?? 0) > 0 && (
+            {/* Low-confidence or ambiguous matches require an explicit seller choice. */}
+            {needsCategoryConfirmation && (
               <div className="p-3 rounded-xl bg-orange-50/80 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800/50 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-orange-800 dark:text-orange-200">
                   <AlertTriangle size={14} />
-                  <span>{classification.clarification_prompt || 'Multiple possible meanings found — pick the right category:'}</span>
+                  <span>{classification?.clarification_prompt || 'Choose the correct category suggestion to confirm it.'}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {classification.primary_category && (
+                  {categorySuggestions.map(suggestion => (
                     <button
+                      key={suggestion.id}
                       type="button"
-                      onClick={() => applyCategorySelection(classification.primary_category!.id, classification.primary_category!.name_en, classification.primary_category!.breadcrumbs)}
+                      onClick={() => applyCategorySelection(suggestion.id, suggestion.label, suggestion.breadcrumbs)}
                       className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                        form.category_hierarchy_id === classification.primary_category.id
-                          ? 'bg-[#1769E0] text-white border-[#1769E0]'
-                          : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
-                      }`}
-                    >
-                      {classification.primary_category.name_en}
-                    </button>
-                  )}
-                  {classification.candidates?.slice(0, 6).map(cand => (
-                    <button
-                      key={cand.id}
-                      type="button"
-                      onClick={() => applyCategorySelection(cand.id, cand.name_en || cand.name, cand.breadcrumbs)}
-                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                        form.category_hierarchy_id === cand.id
+                        form.category_hierarchy_id === suggestion.id
                           ? 'bg-[#1769E0] text-white border-[#1769E0]'
                           : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#1769E0]'
                       }`}
                     >
-                      {cand.hierarchy || cand.name_en || cand.name}
+                      {suggestion.label}
                     </button>
                   ))}
                 </div>
@@ -1160,6 +1288,31 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
                 >
                   <Layers size={11} /> {showAdvancedTree ? 'Hide Tree' : 'Hierarchy Tree'}
                 </button>
+                {manualCategoryOverride && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setManualCategoryOverride(false);
+                      setManualCategoryLocked(false);
+                      setDrillStack([]);
+                      setClassification(null);
+                      setManualCategoryName('');
+                      setManualBreadcrumbs([]);
+                      setForm(f => ({
+                        ...f,
+                        category_id: '',
+                        category_hierarchy_id: null,
+                        concept_id: null,
+                        placement_id: null,
+                        canonical_entity_id: null,
+                        subcategory: '',
+                      }));
+                    }}
+                    className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 hover:underline cursor-pointer"
+                  >
+                    Use title suggestion
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1171,6 +1324,7 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
                   onChange={(id, node: CategoryNode) => {
                     if (id) applyCategorySelection(id, node?.name_en || '');
                   }}
+                  schemeCode={classificationSystemCode}
                   placeholder="Navigate hierarchy..."
                 />
               </div>
@@ -1626,6 +1780,7 @@ export function ProductForm({ product, onSuccess, initialCondition, listingType 
         open={showCatalogModal}
         onClose={() => setShowCatalogModal(false)}
         selectedId={form.category_hierarchy_id}
+        classificationSystemCode={classificationSystemCode}
         onSelect={(cat: CatalogItem) => {
           applyCategorySelection(cat.id, cat.name_en);
         }}

@@ -528,15 +528,24 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 
 	var legacyCatID *int
 	if s.catHierarchyRepo != nil {
-		valid, active, err := s.catHierarchyRepo.ValidateCategory(ctx, *catHierarchyID)
+		eligibility, err := s.catHierarchyRepo.ValidateListingCategory(ctx, *catHierarchyID)
 		if err != nil {
 			return nil, fmt.Errorf("failed to validate category: %w", err)
 		}
-		if !valid {
+		if eligibility == nil {
 			return nil, errors.New("invalid category: category does not exist in taxonomy")
 		}
-		if !active {
+		if !eligibility.IsActive || eligibility.IsArchived {
 			return nil, errors.New("cannot create listing under an inactive or archived category")
+		}
+		if eligibility.NeedsReview {
+			return nil, errors.New("category is pending taxonomy review and cannot be used for a new listing")
+		}
+		if !eligibility.IsLeaf {
+			return nil, errors.New("category must be a selectable leaf category")
+		}
+		if req.ClassificationSystemCode != "" && !strings.EqualFold(strings.TrimSpace(req.ClassificationSystemCode), eligibility.ClassificationSystemCode) {
+			return nil, errors.New("selected category does not belong to the chosen classification system")
 		}
 
 		// Resolve authoritative legacy category ID by walking up to the root ancestor
@@ -569,42 +578,42 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 		legacyCatID = &cat.ID
 	}
 	p := &models.Product{
-		SellerID:               sellerID,
-		Title:                  req.Title,
-		Price:                  req.Price,
-		Description:            req.Description,
-		CategoryID:             legacyCatID,
-		CategoryHierarchyID:    catHierarchyID,
-		ConceptID:              req.ConceptID,
-		PlacementID:            req.PlacementID,
-		CanonicalEntityID:      req.CanonicalEntityID,
-		CustomModelName:        req.CustomModelName,
-		AttributesJSON:         req.Attributes,
-		Subcategory:            req.Subcategory,
-		Item:                   req.Item,
-		Condition:              cond,
-		LocationID:             req.LocationID,
-		LocationHierarchyID:    req.LocationHierarchyID,
-		Kebele:                 req.Kebele,
-		SpecificArea:           req.SpecificArea,
-		Latitude:               req.Latitude,
-		Longitude:              req.Longitude,
-		ListingDurationDays:    &duration,
-		StartupFeePercent:      &fee.StartupPct,
-		WeeklyIncrementPercent: &fee.WeeklyIncrementPct,
-		TotalFeePercent:        &fee.TotalFeePercent,
-		TotalFeeAmount:         &fee.TotalFeeAmount,
-		ListingType:            listingType,
-		RentalPrice:            req.RentalPrice,
-		RentalDurationValue:    req.RentalDurationValue,
-		RentalDurationUnit:     req.RentalDurationUnit,
-		DepositAmount:          req.DepositAmount,
-		AvailableFrom:          req.AvailableFrom,
-		AvailableUntil:         req.AvailableUntil,
-		CustomURL:              customURL,
-		SocialLinks:            socialLinks,
-		PublisherRole:          req.PublisherRole,
-		OrganizationID:         req.OrganizationID,
+		SellerID:                  sellerID,
+		Title:                     req.Title,
+		Price:                     req.Price,
+		Description:               req.Description,
+		CategoryID:                legacyCatID,
+		CategoryHierarchyID:       catHierarchyID,
+		ConceptID:                 req.ConceptID,
+		PlacementID:               req.PlacementID,
+		CanonicalEntityID:         req.CanonicalEntityID,
+		CustomModelName:           req.CustomModelName,
+		AttributesJSON:            req.Attributes,
+		Subcategory:               req.Subcategory,
+		Item:                      req.Item,
+		Condition:                 cond,
+		LocationID:                req.LocationID,
+		LocationHierarchyID:       req.LocationHierarchyID,
+		Kebele:                    req.Kebele,
+		SpecificArea:              req.SpecificArea,
+		Latitude:                  req.Latitude,
+		Longitude:                 req.Longitude,
+		ListingDurationDays:       &duration,
+		StartupFeePercent:         &fee.StartupPct,
+		WeeklyIncrementPercent:    &fee.WeeklyIncrementPct,
+		TotalFeePercent:           &fee.TotalFeePercent,
+		TotalFeeAmount:            &fee.TotalFeeAmount,
+		ListingType:               listingType,
+		RentalPrice:               req.RentalPrice,
+		RentalDurationValue:       req.RentalDurationValue,
+		RentalDurationUnit:        req.RentalDurationUnit,
+		DepositAmount:             req.DepositAmount,
+		AvailableFrom:             req.AvailableFrom,
+		AvailableUntil:            req.AvailableUntil,
+		CustomURL:                 customURL,
+		SocialLinks:               socialLinks,
+		PublisherRole:             req.PublisherRole,
+		OrganizationID:            req.OrganizationID,
 		BrokerageDisclosureAgreed: req.BrokerageDisclosureAgreed,
 	}
 	if p.PublisherRole == "" {
@@ -752,15 +761,24 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 		}
 
 		if catHierarchyID != nil && s.catHierarchyRepo != nil {
-			valid, active, err := s.catHierarchyRepo.ValidateCategory(ctx, *catHierarchyID)
+			eligibility, err := s.catHierarchyRepo.ValidateListingCategory(ctx, *catHierarchyID)
 			if err != nil {
 				return fmt.Errorf("failed to validate category: %w", err)
 			}
-			if !valid {
+			if eligibility == nil {
 				return errors.New("invalid category: category does not exist in taxonomy")
 			}
-			if !active {
+			if !eligibility.IsActive || eligibility.IsArchived {
 				return errors.New("cannot assign an inactive or archived category")
+			}
+			if eligibility.NeedsReview {
+				return errors.New("category is pending taxonomy review and cannot be assigned")
+			}
+			if !eligibility.IsLeaf {
+				return errors.New("category must be a selectable leaf category")
+			}
+			if req.ClassificationSystemCode != nil && strings.TrimSpace(*req.ClassificationSystemCode) != "" && !strings.EqualFold(strings.TrimSpace(*req.ClassificationSystemCode), eligibility.ClassificationSystemCode) {
+				return errors.New("selected category does not belong to the chosen classification system")
 			}
 
 			// Resolve authoritative legacy category ID by walking up to the root ancestor
@@ -797,6 +815,12 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 
 		existing.CategoryHierarchyID = catHierarchyID
 		existing.CategoryID = legacyCatID
+		// Classification concepts and placements use their own identifier space.
+		// A category change invalidates prior links unless the caller supplies an
+		// explicit mapping in that same update.
+		existing.ConceptID = nil
+		existing.PlacementID = nil
+		existing.CanonicalEntityID = nil
 	}
 	if req.ConceptID != nil {
 		existing.ConceptID = req.ConceptID
@@ -1007,6 +1031,17 @@ func (s *ProductService) GetByIDAndSeller(ctx context.Context, id, sellerID int)
 		return nil, errors.New("invalid product id or seller id")
 	}
 	return s.repo.GetByIDAndSeller(ctx, id, sellerID)
+}
+
+func (s *ProductService) SetAvailabilityStatus(ctx context.Context, id, sellerID int, status string) error {
+	allowed := map[string]bool{
+		"available": true,
+		"temporarily_unavailable": true,
+		"withdrawn": true,
+		"owner_confirmed_unavailable": true,
+	}
+	if !allowed[status] { return errors.New("invalid availability_status") }
+	return s.repo.SetAvailabilityStatus(ctx, id, sellerID, status)
 }
 
 // getSettingInt reads an integer setting from DB, returning defaultVal if missing/invalid.

@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/pkg/dto"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 )
 
 type SellerRepoExport struct{ db *pgxpool.Pool }
@@ -50,7 +51,7 @@ const sqlSellerFinancialStats = `
 	  (SELECT COALESCE(total_fees_paid, 0) FROM seller_profit_summary WHERE seller_id=$1) AS paid_fees,
 	  (SELECT COALESCE(SUM(t.seller_gets),0)
 	   FROM transactions t
-	   WHERE t.seller_id=$1 AND t.status='pending')                     AS pending_revenue,
+	   WHERE t.seller_id=$1 AND t.status='pending' AND t.tx_scope='platform') AS pending_revenue,
 	  (SELECT COUNT(*) FROM order_requests
 	   WHERE seller_id=$1 AND status='pending')                         AS pending_orders,
 	  COALESCE(tier::text,'normal')                                     AS tier,
@@ -59,18 +60,19 @@ const sqlSellerFinancialStats = `
 
 const sqlSellerTransactions = `
 	SELECT t.id, COALESCE(t.product_id, 0), COALESCE(t.seller_id,0), t.buyer_name, t.buyer_phone,
-	        t.amount, t.broker_fee, t.seller_gets, t.status,
-	        COALESCE(t.notes,''), t.created_at, t.updated_at
+	        t.amount, t.broker_fee, t.seller_gets,
+	        CASE WHEN t.status='completed' THEN 'closed' ELSE t.status END,
+	        COALESCE(t.notes,''), t.created_at, t.updated_at, t.tx_scope,
+	        COALESCE(t.agreement_verification_status,'unverified'), t.reported_at
 	 FROM transactions t
-	 LEFT JOIN products p ON p.id = t.product_id
-	 WHERE t.seller_id = $1 OR p.seller_id = $1
+	 WHERE t.seller_id = $1 AND t.tx_scope='reported_agreement'
 	 ORDER BY t.created_at DESC`
 
 const sqlSellerProfile = `
 	SELECT id, COALESCE(NULLIF(display_name,''), name), phone, additional_phones, COALESCE(business_name,''), COALESCE(email,''),
 	        rating, role, is_active,
 	        COALESCE(NULLIF(membership_tier,''), tier::text,'normal'), COALESCE(total_value_sold,0), created_at, updated_at,
-	        COALESCE(avatar_url, '')
+	        COALESCE(avatar_url, ''), COALESCE(buyer_tier::text,'normal')
 	 FROM users WHERE id=$1`
 
 const sqlSellerUpdateProfile = `
@@ -79,15 +81,29 @@ const sqlSellerUpdateProfile = `
 	 WHERE id=$6 AND role != 'admin'`
 
 const sqlCreateOrderRequest = `
-	INSERT INTO order_requests (product_id, seller_id, buyer_name, buyer_phone, buyer_email, message, offer_price, buyer_tier_at_order)
-	 SELECT $1, $2, $3, $4, $5, $6, $7, $8
-	 WHERE EXISTS (SELECT 1 FROM products WHERE id=$1 AND status='approved')
+	INSERT INTO order_requests (product_id, seller_id, buyer_id, buyer_name, buyer_phone, buyer_email, message, offer_price, buyer_tier_at_order)
+	 SELECT $1, $2, $9, $3, $4, $5, $6, $7, $8
+	 WHERE EXISTS (SELECT 1 FROM products p JOIN users u ON u.id=p.seller_id
+	               WHERE p.id=$1 AND p.seller_id=$2 AND p.status='approved'
+	               AND p.availability_status='available' AND (p.expires_at IS NULL OR p.expires_at > NOW())
+	               AND u.is_active=TRUE)
+	   AND NOT EXISTS (
+	       SELECT 1 FROM order_requests prior
+	       WHERE $9::integer IS NOT NULL AND prior.buyer_id=$9 AND prior.product_id=$1
+	         AND prior.status IN ('pending','contacted','accepted')
+	         AND COALESCE((SELECT CASE WHEN value ~ '^[0-9]{1,5}$' THEN value::integer ELSE 0 END
+	                       FROM platform_settings WHERE key='enquiry_duplicate_cooldown_minutes'), 0) > 0
+	         AND prior.created_at > NOW() - make_interval(mins => COALESCE((
+	             SELECT CASE WHEN value ~ '^[0-9]{1,5}$' THEN value::integer ELSE 0 END
+	             FROM platform_settings WHERE key='enquiry_duplicate_cooldown_minutes'), 0))
+	   )
 	 RETURNING id`
 
 const sqlListOrdersBySeller = `
 	SELECT o.id, o.product_id, o.seller_id, o.buyer_name, o.buyer_phone,
 	        COALESCE(o.buyer_email,''), COALESCE(o.message,''), o.offer_price,
-	        o.status, COALESCE(o.seller_note,''), COALESCE(o.buyer_tier_at_order,'normal'),
+	        CASE WHEN o.status='completed' THEN 'closed' ELSE o.status END,
+	        COALESCE(o.seller_note,''), COALESCE(o.buyer_tier_at_order,'normal'),
 	        o.created_at, o.updated_at,
 	        p.title, COALESCE(p.price, 0)
 	 FROM order_requests o
@@ -97,12 +113,17 @@ const sqlListOrdersBySeller = `
 
 const sqlUpdateOrderStatus = `
 	UPDATE order_requests
-	 SET status=$1, seller_note=$2, updated_at=NOW()
+	 SET status=$1, seller_note=CASE WHEN $5='seller' THEN $2 ELSE seller_note END,
+	     contacted_at=CASE WHEN $1='contacted' AND contacted_at IS NULL THEN NOW() ELSE contacted_at END,
+	     closed_at=CASE WHEN $1='closed' AND closed_at IS NULL THEN NOW() ELSE closed_at END,
+	     updated_at=NOW()
 	 WHERE id=$3 AND seller_id=$4`
 
 const sqlGetProductSellerIDAndTier = `
-	SELECT seller_id, COALESCE(access_tier,'normal')
-	 FROM products WHERE id=$1 AND status='approved'`
+	SELECT p.seller_id, COALESCE(p.access_tier,'normal')
+	 FROM products p JOIN users u ON u.id=p.seller_id
+	 WHERE p.id=$1 AND p.status='approved' AND p.availability_status='available'
+	   AND (p.expires_at IS NULL OR p.expires_at > NOW()) AND u.is_active=TRUE`
 
 const sqlGetProductSellerID = `
 	SELECT seller_id FROM products WHERE id=$1 AND status='approved'`
@@ -111,7 +132,7 @@ const sqlListProductsWithFee = `
 	SELECT p.id, p.seller_id, p.location_id, p.title, COALESCE(p.price, 0),
 	        COALESCE(p.description,''), p.category_id,
 	        COALESCE(p.subcategory,''), COALESCE(p.item,''), p.condition,
-	        p.status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
+	        p.status, p.availability_status, COALESCE(p.admin_notes,''), p.created_at, p.updated_at,
 	        p.expires_at,
 	        p.listing_duration_days, p.startup_fee_percent,
 	        p.weekly_increment_percent, p.total_fee_percent, p.total_fee_amount,
@@ -193,7 +214,7 @@ func (r *SellerRepoExport) ListTransactionsBySeller(ctx context.Context, sellerI
 		var t models.Transaction
 		if err := rows.Scan(&t.ID, &t.ProductID, &t.SellerID, &t.BuyerName, &t.BuyerPhone,
 			&t.Amount, &t.BrokerFee, &t.SellerGets, &t.Status, &t.Notes,
-			&t.CreatedAt, &t.UpdatedAt); err != nil {
+			&t.CreatedAt, &t.UpdatedAt, &t.TxScope, &t.AgreementVerificationStatus, &t.ReportedAt); err != nil {
 			return nil, err
 		}
 		txns = append(txns, t)
@@ -209,7 +230,7 @@ func (r *SellerRepoExport) GetProfile(ctx context.Context, sellerID int) (*model
 	err := r.db.QueryRow(ctx, sqlSellerProfile, sellerID).Scan(
 		&u.ID, &u.Name, &u.Phone, &extraPhones, &u.BusinessName, &u.Email,
 		&u.Rating, &u.Role, &u.IsActive, &u.Tier, &u.TotalValueSold, &u.CreatedAt, &u.UpdatedAt,
-		&avatar)
+		&avatar, &u.BuyerTier)
 	if err != nil {
 		return nil, err
 	}
@@ -249,14 +270,59 @@ func (r *SellerRepoExport) DeleteProduct(ctx context.Context, productID, sellerI
 
 // CreateOrderRequest inserts a new buyer order request.
 func (r *SellerRepoExport) CreateOrderRequest(ctx context.Context, o *models.OrderRequest) (int, error) {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback(ctx)
+	// Serialize authenticated submissions for one account so both the hourly
+	// account limit and per-listing cooldown hold under concurrent requests.
+	if o.BuyerID != nil {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(1196574788, $1::integer)`, *o.BuyerID); err != nil {
+			return 0, err
+		}
+		var limitPerHour int
+		var recentCount int64
+		if err := tx.QueryRow(ctx, `
+			SELECT COALESCE((
+				SELECT CASE WHEN value ~ '^[0-9]{1,5}$' THEN value::integer ELSE 30 END
+				FROM platform_settings WHERE key='enquiry_account_limit_per_hour'
+			), 30), (
+				SELECT COUNT(*) FROM order_requests
+				WHERE buyer_id=$1 AND created_at > NOW() - INTERVAL '1 hour'
+			)`, *o.BuyerID).Scan(&limitPerHour, &recentCount); err != nil {
+			return 0, err
+		}
+		if limitPerHour > 0 && recentCount >= int64(limitPerHour) {
+			return 0, apperrors.New(apperrors.ErrEnquiryRateLimit, "too many enquiries from this account; try again later", 429)
+		}
+	}
 	var id int
-	err := r.db.QueryRow(ctx, sqlCreateOrderRequest,
-		o.ProductID, o.SellerID, o.BuyerName, o.BuyerPhone, o.BuyerEmail, o.Message, o.OfferPrice, o.BuyerTierAtOrder,
+	err = tx.QueryRow(ctx, sqlCreateOrderRequest,
+		o.ProductID, o.SellerID, o.BuyerName, o.BuyerPhone, o.BuyerEmail, o.Message, o.OfferPrice, o.BuyerTierAtOrder, o.BuyerID,
 	).Scan(&id)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return 0, fmt.Errorf("product is no longer available")
+			return 0, fmt.Errorf("listing is unavailable or the duplicate-enquiry cooldown is active")
 		}
+		return 0, err
+	}
+	actorRole := "anonymous"
+	var actorID interface{}
+	if o.BuyerID != nil {
+		actorRole, actorID = "buyer", *o.BuyerID
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO order_request_status_history
+		(order_request_id, actor_id, actor_role, from_status, to_status)
+		VALUES ($1,$2,$3,'','pending')`, id, actorID, actorRole); err != nil {
+		return 0, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO notifications (user_id, title, message, type)
+		SELECT $2, 'New enquiry received', 'A person enquired about listing #' || p.id || '. Open Received Enquiries to view the request.', 'enquiry'
+		FROM products p WHERE p.id=$1`, o.ProductID, o.SellerID); err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(ctx); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -288,46 +354,78 @@ func (r *SellerRepoExport) ListOrdersBySeller(ctx context.Context, sellerID int)
 
 // UpdateOrderStatus updates the status and optional seller note on an order request.
 func (r *SellerRepoExport) UpdateOrderStatus(ctx context.Context, orderID, sellerID int, status, note string) error {
+	return r.transitionOrderStatus(ctx, orderID, sellerID, "seller", status, note)
+}
+
+func (r *SellerRepoExport) CancelBuyerOrder(ctx context.Context, orderID, buyerID int) error {
+	return r.transitionOrderStatus(ctx, orderID, buyerID, "buyer", "cancelled", "")
+}
+
+func (r *SellerRepoExport) transitionOrderStatus(ctx context.Context, orderID, actorID int, actorRole, status, note string) error {
+	if status == "completed" {
+		status = "closed"
+	} // legacy API alias
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
 	var currentStatus string
-	err := r.db.QueryRow(ctx, `SELECT status FROM order_requests WHERE id=$1 AND seller_id=$2`, orderID, sellerID).Scan(&currentStatus)
+	var buyerID *int
+	ownerColumn := "seller_id"
+	if actorRole == "buyer" {
+		ownerColumn = "buyer_id"
+	}
+	err = tx.QueryRow(ctx, `SELECT status, buyer_id FROM order_requests WHERE id=$1 AND `+ownerColumn+`=$2 FOR UPDATE`, orderID, actorID).Scan(&currentStatus, &buyerID)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return fmt.Errorf("order not found")
+			return fmt.Errorf("enquiry not found")
 		}
 		return err
 	}
-
-	// If status is identical, allow updating note
-	if currentStatus != status {
-		// Terminal states cannot be changed
-		if currentStatus == "completed" || currentStatus == "declined" || currentStatus == "cancelled" {
-			return fmt.Errorf("cannot update order: order is already %s", currentStatus)
-		}
-
-		// Enforce state transitions
+	if currentStatus == "completed" {
+		currentStatus = "closed"
+	}
+	if currentStatus == status {
+		return tx.Commit(ctx)
+	}
+	allowed := false
+	if actorRole == "buyer" {
+		allowed = status == "cancelled" && (currentStatus == "pending" || currentStatus == "contacted" || currentStatus == "accepted")
+	} else {
 		switch currentStatus {
 		case "pending":
-			if status != "accepted" && status != "declined" && status != "cancelled" {
-				return fmt.Errorf("cannot transition order from pending to %s", status)
-			}
+			allowed = status == "contacted" || status == "accepted" || status == "declined" || status == "cancelled" || status == "closed"
+		case "contacted":
+			allowed = status == "accepted" || status == "declined" || status == "cancelled" || status == "closed"
 		case "accepted":
-			if status != "completed" && status != "cancelled" {
-				return fmt.Errorf("cannot transition order from accepted to %s", status)
-			}
-		default:
-			return fmt.Errorf("invalid order state transition from %s to %s", currentStatus, status)
+			allowed = status == "cancelled" || status == "closed"
 		}
 	}
+	if !allowed {
+		return fmt.Errorf("cannot transition enquiry from %s to %s", currentStatus, status)
+	}
 
-	//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	tag, err := r.db.Exec(ctx, sqlUpdateOrderStatus, status, note, orderID, sellerID)
+	if actorRole == "buyer" {
+		_, err = tx.Exec(ctx, `UPDATE order_requests SET status=$1, closed_at=CASE WHEN $1='closed' AND closed_at IS NULL THEN NOW() ELSE closed_at END, updated_at=NOW() WHERE id=$2 AND buyer_id=$3`, status, orderID, actorID)
+	} else {
+		_, err = tx.Exec(ctx, sqlUpdateOrderStatus, status, note, orderID, actorID, actorRole)
+	}
 	if err != nil {
 		return err
 	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("order not found")
+	if _, err := tx.Exec(ctx, `INSERT INTO order_request_status_history
+		(order_request_id, actor_id, actor_role, from_status, to_status, note)
+		VALUES ($1,$2,$3,$4,$5,NULLIF($6,''))`, orderID, actorID, actorRole, currentStatus, status, note); err != nil {
+		return err
 	}
-	return nil
+	if actorRole == "seller" && buyerID != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO notifications (user_id, title, message, type)
+			VALUES ($1, 'Enquiry status updated', 'The listing owner updated your enquiry status to ' || $2 || '.', 'enquiry')`, *buyerID, status); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(ctx)
 }
 
 // GetProductSellerIDAndTier returns the seller_id and required_buyer_tier for a product.
@@ -361,7 +459,7 @@ func (r *SellerRepoExport) ListProductsWithFee(ctx context.Context, sellerID int
 		if err := rows.Scan(
 			&p.ID, &p.SellerID, &p.LocationID, &p.Title, &p.Price,
 			&p.Description, &p.CategoryID, &p.Subcategory, &p.Item, &p.Condition,
-			&p.Status, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
+			&p.Status, &p.AvailabilityStatus, &p.AdminNotes, &p.CreatedAt, &p.UpdatedAt,
 			&p.ExpiresAt,
 			&p.ListingDurationDays, &p.StartupFeePercent,
 			&p.WeeklyIncrementPercent, &p.TotalFeePercent, &p.TotalFeeAmount,

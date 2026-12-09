@@ -3,7 +3,9 @@ package repository
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -23,36 +25,40 @@ func NewAdminPasskeyRepo(db *pgxpool.Pool) *AdminPasskeyRepo {
 
 // SavePasskey persists a new WebAuthn passkey credential
 func (r *AdminPasskeyRepo) SavePasskey(ctx context.Context, cred *models.PasskeyCredential) error {
+	meta := MarshalJSONB(map[string]interface{}{
+		"aaguid":          hexOrEmpty(cred.AAGUID),
+		"attachment":      cred.Attachment,
+		"transports":      cred.Transports,
+		"backup_eligible": cred.BackupEligible,
+		"backup_state":    cred.BackupState,
+	})
 	query := `
-		INSERT INTO admin_passkeys (
-			user_id, credential_id, public_key, attestation_type, aaguid,
-			sign_count, attachment, name, transports, backup_eligible, backup_state, created_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
-		RETURNING id, created_at
+		INSERT INTO admin_credentials (
+			credential_kind, user_id, identifier, credential_blob, public_key,
+			scope_type, sign_count, metadata, created_at
+		) VALUES ('passkey', $1, $2, $3, $4, $5, $6, $7, NOW())
+		RETURNING id::int, created_at
 	`
 	return r.db.QueryRow(ctx, query,
-		cred.UserID,
-		cred.CredentialID,
-		cred.PublicKey,
-		cred.AttestationType,
-		cred.AAGUID,
-		cred.SignCount,
-		cred.Attachment,
-		cred.Name,
-		cred.Transports,
-		cred.BackupEligible,
-		cred.BackupState,
+		cred.UserID, cred.Name, cred.CredentialID, cred.PublicKey,
+		cred.AttestationType, cred.SignCount, meta,
 	).Scan(&cred.ID, &cred.CreatedAt)
+}
+
+func hexOrEmpty(b []byte) string {
+	if len(b) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%x", b)
 }
 
 // ListPasskeysByUserID retrieves all active passkeys for an administrator
 func (r *AdminPasskeyRepo) ListPasskeysByUserID(ctx context.Context, userID int) ([]models.PasskeyCredential, error) {
 	query := `
-		SELECT id, user_id, credential_id, public_key, attestation_type, aaguid,
-		       sign_count, clone_warning, attachment, name, transports, backup_eligible,
-		       backup_state, created_at, last_used_at, revoked_at
-		FROM admin_passkeys
-		WHERE user_id = $1 AND revoked_at IS NULL
+		SELECT id::int, user_id, credential_blob, public_key, scope_type, metadata,
+		       sign_count, clone_warning, identifier, created_at, last_used_at, revoked_at
+		FROM admin_credentials
+		WHERE credential_kind = 'passkey' AND user_id = $1 AND revoked_at IS NULL
 		ORDER BY created_at DESC
 	`
 	rows, err := r.db.Query(ctx, query, userID)
@@ -64,15 +70,24 @@ func (r *AdminPasskeyRepo) ListPasskeysByUserID(ctx context.Context, userID int)
 	var list []models.PasskeyCredential
 	for rows.Next() {
 		var c models.PasskeyCredential
-		var transports []string
+		var metaBytes []byte
 		if err := rows.Scan(
-			&c.ID, &c.UserID, &c.CredentialID, &c.PublicKey, &c.AttestationType, &c.AAGUID,
-			&c.SignCount, &c.CloneWarning, &c.Attachment, &c.Name, &transports,
-			&c.BackupEligible, &c.BackupState, &c.CreatedAt, &c.LastUsedAt, &c.RevokedAt,
+			&c.ID, &c.UserID, &c.CredentialID, &c.PublicKey, &c.AttestationType, &metaBytes,
+			&c.SignCount, &c.CloneWarning, &c.Name, &c.CreatedAt, &c.LastUsedAt, &c.RevokedAt,
 		); err != nil {
 			return nil, err
 		}
-		c.Transports = transports
+		var m struct {
+			Attachment     string   `json:"attachment"`
+			Transports     []string `json:"transports"`
+			BackupEligible bool     `json:"backup_eligible"`
+			BackupState    bool     `json:"backup_state"`
+		}
+		_ = json.Unmarshal(metaBytes, &m)
+		c.Attachment = m.Attachment
+		c.Transports = m.Transports
+		c.BackupEligible = m.BackupEligible
+		c.BackupState = m.BackupState
 		c.CredentialIDB64 = base64.RawURLEncoding.EncodeToString(c.CredentialID)
 		list = append(list, c)
 	}
@@ -82,23 +97,31 @@ func (r *AdminPasskeyRepo) ListPasskeysByUserID(ctx context.Context, userID int)
 // GetPasskeyByCredentialID looks up a credential by its raw binary ID
 func (r *AdminPasskeyRepo) GetPasskeyByCredentialID(ctx context.Context, credentialID []byte) (*models.PasskeyCredential, error) {
 	query := `
-		SELECT id, user_id, credential_id, public_key, attestation_type, aaguid,
-		       sign_count, clone_warning, attachment, name, transports, backup_eligible,
-		       backup_state, created_at, last_used_at, revoked_at
-		FROM admin_passkeys
-		WHERE credential_id = $1 AND revoked_at IS NULL
+		SELECT id::int, user_id, credential_blob, public_key, scope_type, metadata,
+		       sign_count, clone_warning, identifier, created_at, last_used_at, revoked_at
+		FROM admin_credentials
+		WHERE credential_kind = 'passkey' AND credential_blob = $1 AND revoked_at IS NULL
 	`
 	var c models.PasskeyCredential
-	var transports []string
+	var metaBytes []byte
 	err := r.db.QueryRow(ctx, query, credentialID).Scan(
-		&c.ID, &c.UserID, &c.CredentialID, &c.PublicKey, &c.AttestationType, &c.AAGUID,
-		&c.SignCount, &c.CloneWarning, &c.Attachment, &c.Name, &transports,
-		&c.BackupEligible, &c.BackupState, &c.CreatedAt, &c.LastUsedAt, &c.RevokedAt,
+		&c.ID, &c.UserID, &c.CredentialID, &c.PublicKey, &c.AttestationType, &metaBytes,
+		&c.SignCount, &c.CloneWarning, &c.Name, &c.CreatedAt, &c.LastUsedAt, &c.RevokedAt,
 	)
 	if err != nil {
 		return nil, err
 	}
-	c.Transports = transports
+	var m struct {
+		Attachment     string   `json:"attachment"`
+		Transports     []string `json:"transports"`
+		BackupEligible bool     `json:"backup_eligible"`
+		BackupState    bool     `json:"backup_state"`
+	}
+	_ = json.Unmarshal(metaBytes, &m)
+	c.Attachment = m.Attachment
+	c.Transports = m.Transports
+	c.BackupEligible = m.BackupEligible
+	c.BackupState = m.BackupState
 	c.CredentialIDB64 = base64.RawURLEncoding.EncodeToString(c.CredentialID)
 	return &c, nil
 }
@@ -106,9 +129,9 @@ func (r *AdminPasskeyRepo) GetPasskeyByCredentialID(ctx context.Context, credent
 // UpdatePasskeySignCount updates sign count and marks last_used_at
 func (r *AdminPasskeyRepo) UpdatePasskeySignCount(ctx context.Context, credentialID []byte, signCount uint32) error {
 	query := `
-		UPDATE admin_passkeys
+		UPDATE admin_credentials
 		SET sign_count = $1, last_used_at = NOW()
-		WHERE credential_id = $2
+		WHERE credential_kind = 'passkey' AND credential_blob = $2
 	`
 	_, err := r.db.Exec(ctx, query, signCount, credentialID)
 	return err
@@ -117,9 +140,9 @@ func (r *AdminPasskeyRepo) UpdatePasskeySignCount(ctx context.Context, credentia
 // FlagPasskeyCloneWarning sets the clone warning flag when counter rollback is detected
 func (r *AdminPasskeyRepo) FlagPasskeyCloneWarning(ctx context.Context, credentialID []byte) error {
 	query := `
-		UPDATE admin_passkeys
+		UPDATE admin_credentials
 		SET clone_warning = TRUE
-		WHERE credential_id = $1
+		WHERE credential_kind = 'passkey' AND credential_blob = $1
 	`
 	_, err := r.db.Exec(ctx, query, credentialID)
 	return err
@@ -128,9 +151,10 @@ func (r *AdminPasskeyRepo) FlagPasskeyCloneWarning(ctx context.Context, credenti
 // RevokePasskey marks a passkey credential as revoked
 func (r *AdminPasskeyRepo) RevokePasskey(ctx context.Context, passkeyID, userID int, reason string) error {
 	query := `
-		UPDATE admin_passkeys
-		SET revoked_at = NOW(), revocation_reason = $1
-		WHERE id = $2 AND user_id = $3 AND revoked_at IS NULL
+		UPDATE admin_credentials
+		SET revoked_at = NOW(), status = 'revoked',
+		    metadata = jsonb_set(metadata, '{revocation_reason}', to_jsonb($1::text))
+		WHERE id = $2 AND credential_kind = 'passkey' AND user_id = $3 AND revoked_at IS NULL
 	`
 	res, err := r.db.Exec(ctx, query, reason, passkeyID, userID)
 	if err != nil {
@@ -145,28 +169,23 @@ func (r *AdminPasskeyRepo) RevokePasskey(ctx context.Context, passkeyID, userID 
 // SaveChallenge stores a single-use authentication/registration challenge
 func (r *AdminPasskeyRepo) SaveChallenge(ctx context.Context, c *models.AuthChallenge) error {
 	query := `
-		INSERT INTO admin_auth_challenges (
-			challenge, user_id, portal, ceremony_type, session_data, expires_at, created_at
-		) VALUES ($1, $2, $3, $4, $5, $6, NOW())
-		RETURNING id, created_at
+		INSERT INTO admin_credentials (
+			credential_kind, identifier, user_id, portal, scope_type, metadata, expires_at, created_at
+		) VALUES ('challenge', $1, $2, $3, $4, $5, $6, NOW())
+		RETURNING id::int, created_at
 	`
 	return r.db.QueryRow(ctx, query,
-		c.Challenge,
-		c.UserID,
-		c.Portal,
-		c.CeremonyType,
-		c.SessionData,
-		c.ExpiresAt,
+		c.Challenge, c.UserID, c.Portal, c.CeremonyType, c.SessionData, c.ExpiresAt,
 	).Scan(&c.ID, &c.CreatedAt)
 }
 
 // GetAndConsumeChallenge retrieves and marks a challenge as consumed atomically
 func (r *AdminPasskeyRepo) GetAndConsumeChallenge(ctx context.Context, challengeStr string) (*models.AuthChallenge, error) {
 	query := `
-		UPDATE admin_auth_challenges
+		UPDATE admin_credentials
 		SET used_at = NOW()
-		WHERE challenge = $1 AND used_at IS NULL AND expires_at > NOW()
-		RETURNING id, challenge, user_id, portal, ceremony_type, session_data, expires_at, used_at, created_at
+		WHERE credential_kind = 'challenge' AND identifier = $1 AND used_at IS NULL AND expires_at > NOW()
+		RETURNING id::int, identifier, user_id, portal, scope_type, metadata, expires_at, used_at, created_at
 	`
 	var c models.AuthChallenge
 	err := r.db.QueryRow(ctx, query, challengeStr).Scan(
@@ -356,15 +375,12 @@ func (r *AdminPasskeyRepo) ListActiveUserSessions(ctx context.Context, userID in
 // RecordAuthAttempt logs an authentication attempt for progressive throttling
 func (r *AdminPasskeyRepo) RecordAuthAttempt(ctx context.Context, attempt *models.AuthAttempt) error {
 	query := `
-		INSERT INTO admin_auth_attempts (identifier, ip_address, portal, success, failure_reason, attempted_at)
-		VALUES ($1, $2, $3, $4, $5, NOW())
+		INSERT INTO admin_credentials (credential_kind, identifier, ip_address, portal, success, metadata, created_at)
+		VALUES ('auth_attempt', $1, $2, $3, $4, $5, NOW())
 	`
 	_, err := r.db.Exec(ctx, query,
-		attempt.Identifier,
-		attempt.IPAddress,
-		attempt.Portal,
-		attempt.Success,
-		attempt.FailureReason,
+		attempt.Identifier, attempt.IPAddress, attempt.Portal, attempt.Success,
+		MarshalJSONB(map[string]interface{}{"failure_reason": attempt.FailureReason}),
 	)
 	return err
 }
@@ -374,10 +390,11 @@ func (r *AdminPasskeyRepo) CountRecentFailedAttempts(ctx context.Context, identi
 	since := time.Now().Add(-window)
 	query := `
 		SELECT COUNT(*)
-		FROM admin_auth_attempts
-		WHERE (identifier = $1 OR ip_address = $2)
+		FROM admin_credentials
+		WHERE credential_kind = 'auth_attempt'
+		  AND (identifier = $1 OR ip_address = $2)
 		  AND success = FALSE
-		  AND attempted_at >= $3
+		  AND created_at >= $3
 	`
 	var count int
 	err := r.db.QueryRow(ctx, query, identifier, ip, since).Scan(&count)
@@ -387,25 +404,22 @@ func (r *AdminPasskeyRepo) CountRecentFailedAttempts(ctx context.Context, identi
 // SaveReauthToken stores a sensitive action reauth token
 func (r *AdminPasskeyRepo) SaveReauthToken(ctx context.Context, token *models.ReauthToken) error {
 	query := `
-		INSERT INTO admin_reauth_tokens (user_id, token_hash, action_scope, expires_at, created_at)
-		VALUES ($1, $2, $3, $4, NOW())
-		RETURNING id, created_at
+		INSERT INTO admin_credentials (credential_kind, user_id, identifier, scope_type, expires_at, created_at)
+		VALUES ('reauth_token', $1, $2, $3, $4, NOW())
+		RETURNING id::int, created_at
 	`
 	return r.db.QueryRow(ctx, query,
-		token.UserID,
-		token.TokenHash,
-		token.ActionScope,
-		token.ExpiresAt,
+		token.UserID, token.TokenHash, token.ActionScope, token.ExpiresAt,
 	).Scan(&token.ID, &token.CreatedAt)
 }
 
 // ValidateAndConsumeReauthToken checks that a reauth token is valid and marks it used
 func (r *AdminPasskeyRepo) ValidateAndConsumeReauthToken(ctx context.Context, tokenHash string, userID int, actionScope string) (bool, error) {
 	query := `
-		UPDATE admin_reauth_tokens
+		UPDATE admin_credentials
 		SET used_at = NOW()
-		WHERE token_hash = $1 AND user_id = $2 AND action_scope = $3 AND used_at IS NULL AND expires_at > NOW()
-		RETURNING id
+		WHERE credential_kind = 'reauth_token' AND identifier = $1 AND user_id = $2 AND scope_type = $3 AND used_at IS NULL AND expires_at > NOW()
+		RETURNING id::int
 	`
 	var id int
 	err := r.db.QueryRow(ctx, query, tokenHash, userID, actionScope).Scan(&id)
@@ -420,35 +434,38 @@ func (r *AdminPasskeyRepo) ValidateAndConsumeReauthToken(ctx context.Context, to
 
 // RegisterDevice stores an authorized computer/workstation registration
 func (r *AdminPasskeyRepo) RegisterDevice(ctx context.Context, d *models.AdminDeviceRegistration) error {
+	meta := MarshalJSONB(map[string]interface{}{
+		"device_name": d.DeviceName,
+		"browser":     d.Browser,
+		"os":          d.OS,
+	})
 	query := `
-		INSERT INTO admin_device_registrations (
-			device_id, user_id, device_name, browser, os, device_type, status, is_trusted, last_ip, last_active_at, registered_at
-		) VALUES ($1, $2, $3, $4, $5, $6, 'active', TRUE, $7, NOW(), NOW())
-		ON CONFLICT (device_id) DO UPDATE SET
-			device_name = EXCLUDED.device_name,
-			browser = EXCLUDED.browser,
-			os = EXCLUDED.os,
-			last_ip = EXCLUDED.last_ip,
-			last_active_at = NOW(),
+		INSERT INTO admin_credentials (
+			credential_kind, identifier, user_id, scope_type, status, is_trusted, ip_address, metadata, last_used_at, created_at
+		) VALUES ('device', $1, $2, $3, 'active', TRUE, $4, $5, NOW(), NOW())
+		ON CONFLICT (identifier) WHERE credential_kind = 'device' AND identifier != '' DO UPDATE SET
+			metadata = EXCLUDED.metadata,
+			ip_address = EXCLUDED.ip_address,
+			last_used_at = NOW(),
 			status = 'active',
-			revoked_at = NULL,
-			revocation_reason = NULL
-		RETURNING id, registered_at, last_active_at
+			revoked_at = NULL
+		RETURNING id::int, created_at, last_used_at
 	`
 	return r.db.QueryRow(ctx, query,
-		d.DeviceID, d.UserID, d.DeviceName, d.Browser, d.OS, d.DeviceType, d.LastIP,
+		d.DeviceID, d.UserID, d.DeviceType, d.LastIP, meta,
 	).Scan(&d.ID, &d.RegisteredAt, &d.LastActiveAt)
 }
 
 // ListDevicesByUserID returns all registered devices for an administrator
 func (r *AdminPasskeyRepo) ListDevicesByUserID(ctx context.Context, userID int) ([]models.AdminDeviceRegistration, error) {
 	query := `
-		SELECT id, device_id, user_id, device_name, COALESCE(browser, ''), COALESCE(os, ''),
-		       device_type, status, is_trusted, COALESCE(last_ip, ''), last_active_at, registered_at,
-		       revoked_at, COALESCE(revocation_reason, '')
-		FROM admin_device_registrations
-		WHERE user_id = $1
-		ORDER BY last_active_at DESC
+		SELECT id::int, identifier, user_id,
+		       COALESCE(metadata->>'device_name',''), COALESCE(metadata->>'browser',''), COALESCE(metadata->>'os',''),
+		       scope_type, status, is_trusted, COALESCE(ip_address,''), COALESCE(last_used_at, created_at), created_at,
+		       revoked_at, COALESCE(metadata->>'revocation_reason','')
+		FROM admin_credentials
+		WHERE credential_kind = 'device' AND user_id = $1
+		ORDER BY COALESCE(last_used_at, created_at) DESC
 	`
 	rows, err := r.db.Query(ctx, query, userID)
 	if err != nil {
@@ -479,11 +496,11 @@ func (r *AdminPasskeyRepo) RevokeDevice(ctx context.Context, deviceID string, us
 	}
 	defer tx.Rollback(ctx)
 
-	// 1. Mark device revoked
 	_, err = tx.Exec(ctx, `
-		UPDATE admin_device_registrations
-		SET status = 'revoked', revoked_at = NOW(), revocation_reason = $1
-		WHERE device_id = $2 AND (user_id = $3 OR $3 = 0)
+		UPDATE admin_credentials
+		SET status = 'revoked', revoked_at = NOW(),
+		    metadata = jsonb_set(metadata, '{revocation_reason}', to_jsonb($1::text))
+		WHERE credential_kind = 'device' AND identifier = $2 AND (user_id = $3 OR $3 = 0)
 	`, reason, deviceID, userID)
 	if err != nil {
 		return err

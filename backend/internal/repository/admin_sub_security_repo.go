@@ -120,17 +120,25 @@ func (r *AdminRepo) GetAdminSecurityTelemetry(ctx context.Context, adminID int, 
 
 	if clientDeviceID != "" {
 		_ = r.db.QueryRow(ctx, `
-			SELECT device_name, device_type, COALESCE(browser, 'Browser'), COALESCE(os, 'OS'), is_trusted
-			FROM admin_device_registrations
-			WHERE device_id = $1 AND user_id = $2 AND revoked_at IS NULL
+			SELECT COALESCE(metadata->>'device_name','Registered Workstation'),
+			       COALESCE(NULLIF(scope_type,''),'desktop'),
+			       COALESCE(metadata->>'browser','Browser'),
+			       COALESCE(metadata->>'os','OS'),
+			       is_trusted
+			FROM admin_credentials
+			WHERE credential_kind = 'device' AND identifier = $1 AND user_id = $2 AND revoked_at IS NULL
 		`, clientDeviceID, adminID).Scan(&deviceName, &deviceType, &browser, &os, &isTrusted)
 	} else {
-		// Fallback to most recent registered device
 		_ = r.db.QueryRow(ctx, `
-			SELECT device_id, device_name, device_type, COALESCE(browser, 'Browser'), COALESCE(os, 'OS'), is_trusted
-			FROM admin_device_registrations
-			WHERE user_id = $1 AND revoked_at IS NULL
-			ORDER BY last_active_at DESC LIMIT 1
+			SELECT identifier,
+			       COALESCE(metadata->>'device_name','Registered Workstation'),
+			       COALESCE(NULLIF(scope_type,''),'desktop'),
+			       COALESCE(metadata->>'browser','Browser'),
+			       COALESCE(metadata->>'os','OS'),
+			       is_trusted
+			FROM admin_credentials
+			WHERE credential_kind = 'device' AND user_id = $1 AND revoked_at IS NULL
+			ORDER BY last_used_at DESC NULLS LAST LIMIT 1
 		`, adminID).Scan(&clientDeviceID, &deviceName, &deviceType, &browser, &os, &isTrusted)
 	}
 
@@ -180,17 +188,17 @@ func (r *AdminRepo) ListActiveAdminSessions(ctx context.Context) ([]ActiveAdminS
 		       s.portal, COALESCE(s.ip_address, '127.0.0.1'),
 		       COALESCE(s.geo_location, 'Ethiopia / Addis Ababa Metro'),
 		       COALESCE(s.device_id, 'UNKNOWN'),
-		       COALESCE(d.device_name, 'Standard Terminal'),
+		       COALESCE(d.metadata->>'device_name', 'Standard Terminal'),
 		       COALESCE(s.shift_code, u.default_shift, 'DAY_SHIFT'),
 		       COALESCE(s.workstation_code, u.assigned_workstation, 'WS-CORE-01'),
 		       COALESCE(w.facility_location, 'Addis Ababa HQ Command Center'),
-		       COALESCE(d.browser, 'Web Browser'),
-		       COALESCE(d.os, 'Workstation'),
+		       COALESCE(d.metadata->>'browser', 'Web Browser'),
+		       COALESCE(d.metadata->>'os', 'Workstation'),
 		       COALESCE(d.is_trusted, true),
 		       s.last_active_at, s.idle_timeout_seconds, s.absolute_expires_at
 		FROM admin_sessions s
 		JOIN users u ON s.user_id = u.id
-		LEFT JOIN admin_device_registrations d ON s.device_id = d.device_id
+		LEFT JOIN admin_credentials d ON d.credential_kind = 'device' AND s.device_id = d.identifier
 		LEFT JOIN admin_workstations w ON COALESCE(s.workstation_code, u.assigned_workstation) = w.code
 		WHERE s.revoked_at IS NULL AND s.absolute_expires_at > NOW()
 		ORDER BY s.last_active_at DESC
@@ -238,11 +246,19 @@ func (r *AdminRepo) RevokeAdminSessionByID(ctx context.Context, sessionID, revok
 		return fmt.Errorf("session not found or already terminated: %w", err)
 	}
 
-	// Immutable audit logging
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO admin_logs (admin_id, target_user_id, action, target_type, target_id, notes, details, created_at)
-		VALUES ($1, $2, 'REVOKE_ADMIN_SESSION', 'admin_session', $3, $4, $5, NOW())
-	`, revokedByAdminID, targetUserID, sessionID, reason, fmt.Sprintf("Session #%d terminated by admin #%d", sessionID, revokedByAdminID))
+	sessEntID := int64(sessionID)
+	_ = (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:       "admin",
+		Action:       "REVOKE_ADMIN_SESSION",
+		ActorUserID:  &revokedByAdminID,
+		TargetUserID: &targetUserID,
+		EntityType:   "admin_session",
+		EntityID:     &sessEntID,
+		Details: map[string]interface{}{
+			"notes":   reason,
+			"details": fmt.Sprintf("Session #%d terminated by admin #%d", sessionID, revokedByAdminID),
+		},
+	})
 
 	return nil
 }
@@ -328,11 +344,19 @@ func (r *AdminRepo) AssignSecurityZone(ctx context.Context, zoneCode string, tar
 		return fmt.Errorf("failed to assign security zone: %w", err)
 	}
 
-	// Immutable audit logging
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO admin_logs (admin_id, target_user_id, action, target_type, target_id, notes, details, created_at)
-		VALUES ($1, $2, 'ASSIGN_SECURITY_ZONE', 'security_zone', $3, $4, $5, NOW())
-	`, grantedByAdminID, targetAdminID, zoneID, notes, fmt.Sprintf("Admin #%d assigned to zone %s", targetAdminID, zoneCode))
+	zoneEntID := int64(zoneID)
+	_ = (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:       "admin",
+		Action:       "ASSIGN_SECURITY_ZONE",
+		ActorUserID:  &grantedByAdminID,
+		TargetUserID: &targetAdminID,
+		EntityType:   "security_zone",
+		EntityID:     &zoneEntID,
+		Details: map[string]interface{}{
+			"notes":   notes,
+			"details": fmt.Sprintf("Admin #%d assigned to zone %s", targetAdminID, zoneCode),
+		},
+	})
 
 	return nil
 }
@@ -357,11 +381,19 @@ func (r *AdminRepo) RevokeSecurityZone(ctx context.Context, zoneCode string, tar
 		return fmt.Errorf("assignment not found for admin #%d in zone %s", targetAdminID, zoneCode)
 	}
 
-	// Immutable audit logging
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO admin_logs (admin_id, target_user_id, action, target_type, target_id, notes, details, created_at)
-		VALUES ($1, $2, 'REVOKE_SECURITY_ZONE', 'security_zone', $3, $4, $5, NOW())
-	`, revokedByAdminID, targetAdminID, zoneID, reason, fmt.Sprintf("Admin #%d revoked from zone %s by admin #%d", targetAdminID, zoneCode, revokedByAdminID))
+	zoneEntID := int64(zoneID)
+	_ = (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:       "admin",
+		Action:       "REVOKE_SECURITY_ZONE",
+		ActorUserID:  &revokedByAdminID,
+		TargetUserID: &targetAdminID,
+		EntityType:   "security_zone",
+		EntityID:     &zoneEntID,
+		Details: map[string]interface{}{
+			"notes":   reason,
+			"details": fmt.Sprintf("Admin #%d revoked from zone %s by admin #%d", targetAdminID, zoneCode, revokedByAdminID),
+		},
+	})
 
 	return nil
 }

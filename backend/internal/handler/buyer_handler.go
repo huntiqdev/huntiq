@@ -113,6 +113,18 @@ func (h *BuyerHandler) GetOrders(c *fiber.Ctx) error {
 	return response.OK(c, orders)
 }
 
+// PUT /api/buyer/orders/:id — buyers can cancel only their own active enquiries.
+func (h *BuyerHandler) CancelOrder(c *fiber.Ctx) error {
+	userID, err := mustUserID(c)
+	if err != nil { return err }
+	orderID, err := parseIDParam(c, "id")
+	if err != nil { return err }
+	if err := h.authSvc.CancelBuyerOrder(c.Context(), orderID, userID); err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{"message": "enquiry cancelled"})
+}
+
 // POST /api/buyer/upgrade-tier — submit tier upgrade request after payment
 func (h *BuyerHandler) UpgradeTier(c *fiber.Ctx) error {
 	userID, err := mustUserID(c)

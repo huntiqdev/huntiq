@@ -16,6 +16,15 @@ type ClassificationRepo struct {
 	db *pgxpool.Pool
 }
 
+// Classification concepts are exposed as a compatibility view over the
+// canonical category hierarchy. Keep the API projection aligned with that
+// view instead of assuming the removed standalone concept-table columns.
+const classificationConceptProjection = `
+	id, code, name_en AS canonical_name, name_en,
+	COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
+	COALESCE(description, ''), 'CATEGORY'::varchar, status, NULL::integer,
+	COALESCE(metadata, '{}'::jsonb), version, created_by, updated_by, created_at, updated_at`
+
 func NewClassificationRepo(db *pgxpool.Pool) *ClassificationRepo {
 	return &ClassificationRepo{db: db}
 }
@@ -179,12 +188,7 @@ func (r *ClassificationRepo) CreateConcept(ctx context.Context, c *models.Classi
 }
 
 func (r *ClassificationRepo) GetConceptByID(ctx context.Context, id int) (*models.ClassificationConcept, error) {
-	query := `
-		SELECT id, code, canonical_name, name_en, COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
-		       COALESCE(description, ''), concept_type, status, brand_id, metadata, version,
-		       created_by, updated_by, created_at, updated_at
-		FROM classification_concepts
-		WHERE id = $1`
+	query := `SELECT ` + classificationConceptProjection + ` FROM classification_concepts WHERE id = $1`
 
 	var c models.ClassificationConcept
 	err := r.db.QueryRow(ctx, query, id).Scan(
@@ -202,12 +206,7 @@ func (r *ClassificationRepo) GetConceptByID(ctx context.Context, id int) (*model
 }
 
 func (r *ClassificationRepo) GetConceptByCode(ctx context.Context, code string) (*models.ClassificationConcept, error) {
-	query := `
-		SELECT id, code, canonical_name, name_en, COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
-		       COALESCE(description, ''), concept_type, status, brand_id, metadata, version,
-		       created_by, updated_by, created_at, updated_at
-		FROM classification_concepts
-		WHERE code = $1`
+	query := `SELECT ` + classificationConceptProjection + ` FROM classification_concepts WHERE code = $1`
 
 	var c models.ClassificationConcept
 	err := r.db.QueryRow(ctx, query, code).Scan(
@@ -229,10 +228,8 @@ func (r *ClassificationRepo) SearchConcepts(ctx context.Context, f models.Concep
 	args := []interface{}{}
 	idx := 1
 
-	if f.ConceptType != "" {
-		where = append(where, fmt.Sprintf("concept_type = $%d", idx))
-		args = append(args, f.ConceptType)
-		idx++
+	if f.ConceptType != "" && !strings.EqualFold(f.ConceptType, "CATEGORY") {
+		where = append(where, "FALSE")
 	}
 	if f.Status != "" {
 		where = append(where, fmt.Sprintf("status = $%d", idx))
@@ -241,7 +238,7 @@ func (r *ClassificationRepo) SearchConcepts(ctx context.Context, f models.Concep
 	}
 	if f.SearchQuery != "" {
 		term := "%" + strings.ToLower(strings.TrimSpace(f.SearchQuery)) + "%"
-		where = append(where, fmt.Sprintf("(LOWER(canonical_name) LIKE $%d OR LOWER(name_en) LIKE $%d OR LOWER(code) LIKE $%d OR LOWER(COALESCE(name_am,'')) LIKE $%d)", idx, idx, idx, idx))
+		where = append(where, fmt.Sprintf("(LOWER(name_en) LIKE $%d OR LOWER(code) LIKE $%d OR LOWER(COALESCE(name_am,'')) LIKE $%d OR LOWER(COALESCE(name_om,'')) LIKE $%d OR LOWER(COALESCE(name_ti,'')) LIKE $%d)", idx, idx, idx, idx, idx))
 		args = append(args, term)
 		idx++
 	}
@@ -263,14 +260,8 @@ func (r *ClassificationRepo) SearchConcepts(ctx context.Context, f models.Concep
 		offset = 0
 	}
 
-	query := fmt.Sprintf(`
-		SELECT id, code, canonical_name, name_en, COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
-		       COALESCE(description, ''), concept_type, status, brand_id, metadata, version,
-		       created_by, updated_by, created_at, updated_at
-		FROM classification_concepts
-		WHERE %s
-		ORDER BY id ASC
-		LIMIT $%d OFFSET $%d`, whereClause, idx, idx+1)
+	query := fmt.Sprintf(`SELECT %s FROM classification_concepts WHERE %s ORDER BY id ASC LIMIT $%d OFFSET $%d`,
+		classificationConceptProjection, whereClause, idx, idx+1)
 	args = append(args, limit, offset)
 
 	rows, err := r.db.Query(ctx, query, args...)
@@ -316,12 +307,10 @@ func (r *ClassificationRepo) UpdateConcept(ctx context.Context, c *models.Classi
 
 func (r *ClassificationRepo) CheckDuplicateCandidates(ctx context.Context, name, code string) ([]models.ClassificationConcept, error) {
 	query := `
-		SELECT id, code, canonical_name, name_en, COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
-		       COALESCE(description, ''), concept_type, status, brand_id, metadata, version,
-		       created_by, updated_by, created_at, updated_at
+		SELECT ` + classificationConceptProjection + `
 		FROM classification_concepts
 		WHERE LOWER(code) = LOWER($1)
-		   OR LOWER(canonical_name) = LOWER($2)
+		   OR LOWER(name_en) = LOWER($2)
 		   OR similarity(name_en, $2) > 0.4
 		ORDER BY similarity(name_en, $2) DESC
 		LIMIT 5`
@@ -380,8 +369,8 @@ func (r *ClassificationRepo) GetPlacementByID(ctx context.Context, id int, lang 
 		       COALESCE(cp.display_name_override, ''), cp.slug, cp.path, cp.depth,
 		       cp.display_order, cp.is_leaf, cp.is_active, cp.status,
 		       cp.created_by, cp.updated_by, cp.created_at, cp.updated_at,
-		       cc.code, cc.canonical_name, cc.name_en, COALESCE(cc.name_am, ''),
-		       COALESCE(cc.name_om, ''), COALESCE(cc.name_ti, ''), cc.concept_type,
+		       cc.code, cc.name_en, cc.name_en, COALESCE(cc.name_am, ''),
+		       COALESCE(cc.name_om, ''), COALESCE(cc.name_ti, ''), 'CATEGORY',
 		       COALESCE(cc.metadata->>'icon', '')
 		FROM classification_placements cp
 		JOIN classification_concepts cc ON cc.id = cp.concept_id
@@ -419,7 +408,16 @@ func (r *ClassificationRepo) GetPlacementByID(ctx context.Context, id int, lang 
 func (r *ClassificationRepo) GetBreadcrumbs(ctx context.Context, placementID int, lang string) ([]models.CategoryBreadcrumb, error) {
 	query := `
 		SELECT ancestor.id, 
-		       COALESCE(NULLIF(ancestor.display_name_override, ''), cc.name_en) AS name,
+		       COALESCE(
+		           NULLIF(ancestor.display_name_override, ''),
+		           CASE LOWER($2)
+		               WHEN 'am' THEN NULLIF(cc.name_am, '')
+		               WHEN 'om' THEN NULLIF(cc.name_om, '')
+		               WHEN 'or' THEN NULLIF(cc.name_om, '')
+		               WHEN 'ti' THEN NULLIF(cc.name_ti, '')
+		           END,
+	           NULLIF(cc.name_en, '')
+		       ) AS name,
 		       ancestor.slug, ancestor.depth
 		FROM classification_placements target
 		JOIN classification_placements ancestor 
@@ -429,7 +427,7 @@ func (r *ClassificationRepo) GetBreadcrumbs(ctx context.Context, placementID int
 		WHERE target.id = $1
 		ORDER BY ancestor.depth ASC`
 
-	rows, err := r.db.Query(ctx, query, placementID)
+	rows, err := r.db.Query(ctx, query, placementID, strings.ToLower(strings.TrimSpace(lang)))
 	if err != nil {
 		return nil, err
 	}
@@ -443,7 +441,7 @@ func (r *ClassificationRepo) GetBreadcrumbs(ctx context.Context, placementID int
 		}
 		crumbs = append(crumbs, b)
 	}
-	return crumbs, nil
+	return crumbs, rows.Err()
 }
 
 func (r *ClassificationRepo) GetTree(ctx context.Context, schemeCode, lang string, maxDepth int) ([]models.PlacementTreeNode, error) {
@@ -727,8 +725,8 @@ func (r *ClassificationRepo) GetRelationships(ctx context.Context, conceptID int
 	query := `
 		SELECT cr.id, cr.source_concept_id, cr.target_concept_id, cr.relationship_type_code,
 		       cr.context_scheme_id, cr.status, cr.metadata, cr.created_by, cr.created_at, cr.updated_at,
-		       src.code, src.canonical_name, src.name_en,
-		       tgt.code, tgt.canonical_name, tgt.name_en
+		       src.code, src.name_en, src.name_en,
+		       tgt.code, tgt.name_en, tgt.name_en
 		FROM classification_relationships cr
 		JOIN classification_concepts src ON src.id = cr.source_concept_id
 		JOIN classification_concepts tgt ON tgt.id = cr.target_concept_id
@@ -962,31 +960,37 @@ func (r *ClassificationRepo) AnalyzeImpact(ctx context.Context, entityType strin
 }
 
 func (r *ClassificationRepo) LogAudit(ctx context.Context, log *models.ClassificationAuditLog) error {
-	query := `
-		INSERT INTO classification_audit_logs (
-			user_id, action, entity_type, entity_id, changes, reason, ip_address
-		) VALUES ($1, $2, $3, $4, $5, $6, $7)`
-
 	changes := log.Changes
 	if len(changes) == 0 {
 		changes = json.RawMessage("{}")
 	}
-
-	_, err := r.db.Exec(ctx, query,
-		log.UserID, log.Action, log.EntityType, log.EntityID,
-		changes, log.Reason, log.IPAddress,
-	)
-	return err
+	var actor *int
+	if log.UserID != nil {
+		actor = log.UserID
+	}
+	entID := int64(log.EntityID)
+	return (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:      "classification",
+		Action:      log.Action,
+		ActorUserID: actor,
+		EntityType:  log.EntityType,
+		EntityID:    &entID,
+		IPAddress:   log.IPAddress,
+		Details: map[string]interface{}{
+			"changes": json.RawMessage(changes),
+			"reason":  log.Reason,
+		},
+	})
 }
 
 func (r *ClassificationRepo) ListAuditLogs(ctx context.Context, entityType string, entityID int, limit, offset int) ([]models.ClassificationAuditLog, error) {
-	if limit <= 0 || limit > 100 {
-		limit = 20
-	}
+	limit, offset = NormalizeLimitOffset(limit, offset, 20, 100)
 	query := `
-		SELECT id, user_id, action, entity_type, entity_id, changes, COALESCE(reason, ''), COALESCE(ip_address, ''), created_at
-		FROM classification_audit_logs
-		WHERE ($1 = '' OR entity_type = $1)
+		SELECT id::int, actor_user_id, action, COALESCE(entity_type, ''), COALESCE(entity_id, 0)::int,
+		       COALESCE(details->'changes', details), COALESCE(details->>'reason', ''), COALESCE(ip_address, ''), created_at
+		FROM audit_logs
+		WHERE domain = 'classification'
+		  AND ($1 = '' OR entity_type = $1)
 		  AND ($2 = 0 OR entity_id = $2)
 		ORDER BY id DESC
 		LIMIT $3 OFFSET $4`
@@ -1013,28 +1017,32 @@ func (r *ClassificationRepo) ListAuditLogs(ctx context.Context, entityType strin
 
 func (r *ClassificationRepo) CreateChangeRequest(ctx context.Context, cr *models.ClassificationChangeRequest) error {
 	query := `
-		INSERT INTO classification_change_requests (
-			entity_type, entity_id, action, status, proposed_changes,
-			previous_state, impact_summary, requested_by
-		) VALUES ($1, $2, $3, 'DRAFT', $4, $5, $6, $7)
-		RETURNING id, created_at, updated_at`
+		INSERT INTO moderation_cases (
+			case_type, related_entity_type, related_entity_id, status, reporter_id, payload, created_at, updated_at
+		) VALUES ('classification_change', $1, NULLIF($2, 0), 'DRAFT', $3, $4, NOW(), NOW())
+		RETURNING id::int, created_at, updated_at`
 
 	impact := cr.ImpactSummary
 	if len(impact) == 0 {
 		impact = json.RawMessage("{}")
 	}
+	payload := MarshalJSONB(map[string]interface{}{
+		"action":           cr.Action,
+		"proposed_changes": json.RawMessage(cr.ProposedChanges),
+		"previous_state":   json.RawMessage(cr.PreviousState),
+		"impact_summary":   json.RawMessage(impact),
+	})
 
 	return r.db.QueryRow(ctx, query,
-		cr.EntityType, cr.EntityID, cr.Action, cr.ProposedChanges,
-		cr.PreviousState, impact, cr.RequestedBy,
+		cr.EntityType, cr.EntityID, cr.RequestedBy, payload,
 	).Scan(&cr.ID, &cr.CreatedAt, &cr.UpdatedAt)
 }
 
 func (r *ClassificationRepo) ReviewChangeRequest(ctx context.Context, id int, status string, reviewerID int, reason string) error {
 	query := `
-		UPDATE classification_change_requests
-		SET status = $1, reviewed_by = $2, rejection_reason = $3, updated_at = NOW()
-		WHERE id = $4`
+		UPDATE moderation_cases
+		SET status = $1, reviewed_by = $2, reviewed_at = NOW(), decision = $3, updated_at = NOW()
+		WHERE id = $4 AND case_type = 'classification_change'`
 
 	res, err := r.db.Exec(ctx, query, status, reviewerID, reason, id)
 	if err != nil {
@@ -1068,14 +1076,11 @@ func (r *ClassificationRepo) SearchUniversal(ctx context.Context, query, schemeC
 
 	// 1. Search Canonical Concepts across all 4 languages (EN, AM, OM, TI) using GIN Trigram index
 	conceptQuery := `
-		SELECT id, code, canonical_name, name_en, COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
-		       COALESCE(description, ''), concept_type, status, brand_id, metadata, version,
-		       created_by, updated_by, created_at, updated_at
+		SELECT ` + classificationConceptProjection + `
 		FROM classification_concepts
 		WHERE status = 'ACTIVE'
 		  AND (
-		      canonical_name ILIKE $1
-		   OR name_en ILIKE $1
+		      name_en ILIKE $1
 		   OR name_am ILIKE $1
 		   OR name_om ILIKE $1
 		   OR name_ti ILIKE $1
@@ -1087,18 +1092,23 @@ func (r *ClassificationRepo) SearchUniversal(ctx context.Context, query, schemeC
 		LIMIT $3`
 
 	cRows, err := r.db.Query(ctx, conceptQuery, likePattern, cleanTerm, limit)
-	if err == nil {
-		defer cRows.Close()
-		for cRows.Next() {
-			var c models.ClassificationConcept
-			if err := cRows.Scan(
-				&c.ID, &c.Code, &c.CanonicalName, &c.NameEn, &c.NameAm, &c.NameOm, &c.NameTi,
-				&c.Description, &c.ConceptType, &c.Status, &c.BrandID, &c.Metadata, &c.Version,
-				&c.CreatedBy, &c.UpdatedBy, &c.CreatedAt, &c.UpdatedAt,
-			); err == nil {
-				result.Concepts = append(result.Concepts, c)
-			}
+	if err != nil {
+		return nil, err
+	}
+	defer cRows.Close()
+	for cRows.Next() {
+		var c models.ClassificationConcept
+		if err := cRows.Scan(
+			&c.ID, &c.Code, &c.CanonicalName, &c.NameEn, &c.NameAm, &c.NameOm, &c.NameTi,
+			&c.Description, &c.ConceptType, &c.Status, &c.BrandID, &c.Metadata, &c.Version,
+			&c.CreatedBy, &c.UpdatedBy, &c.CreatedAt, &c.UpdatedAt,
+		); err != nil {
+			return nil, err
 		}
+		result.Concepts = append(result.Concepts, c)
+	}
+	if err := cRows.Err(); err != nil {
+		return nil, err
 	}
 
 	// 2. Search Placements using Index-Accelerated CTE (runs in <5ms on 500k nodes)
@@ -1112,8 +1122,7 @@ func (r *ClassificationRepo) SearchUniversal(ctx context.Context, query, schemeC
 				FROM classification_concepts
 				WHERE status = 'ACTIVE'
 				  AND (
-				      canonical_name ILIKE $1
-				   OR name_en ILIKE $1
+					name_en ILIKE $1
 				   OR name_am ILIKE $1
 				   OR name_om ILIKE $1
 				   OR name_ti ILIKE $1
@@ -1141,8 +1150,7 @@ func (r *ClassificationRepo) SearchUniversal(ctx context.Context, query, schemeC
 				FROM classification_concepts
 				WHERE status = 'ACTIVE'
 				  AND (
-				      canonical_name ILIKE $2
-				   OR name_en ILIKE $2
+					name_en ILIKE $2
 				   OR name_am ILIKE $2
 				   OR name_om ILIKE $2
 				   OR name_ti ILIKE $2
@@ -1164,21 +1172,26 @@ func (r *ClassificationRepo) SearchUniversal(ctx context.Context, query, schemeC
 			LIMIT $4`
 		pRows, err = r.db.Query(ctx, placementQuery, schemeCode, likePattern, cleanTerm, limit)
 	}
-	if err == nil {
-		defer pRows.Close()
-		for pRows.Next() {
-			var p models.PlacementTreeNode
-			var icon string
-			if err := pRows.Scan(
-				&p.ID, &p.SchemeID, &p.ConceptID, &p.ParentID,
-				&p.Name, &p.NameEn, &p.NameAm, &p.NameOm, &p.NameTi,
-				&p.Slug, &p.Role, &p.Depth, &p.IsLeaf, &p.IsActive, &p.DisplayOrder,
-				&icon, &p.Count,
-			); err == nil {
-				p.Icon = icon
-				result.Placements = append(result.Placements, p)
-			}
+	if err != nil {
+		return nil, err
+	}
+	defer pRows.Close()
+	for pRows.Next() {
+		var p models.PlacementTreeNode
+		var icon string
+		if err := pRows.Scan(
+			&p.ID, &p.SchemeID, &p.ConceptID, &p.ParentID,
+			&p.Name, &p.NameEn, &p.NameAm, &p.NameOm, &p.NameTi,
+			&p.Slug, &p.Role, &p.Depth, &p.IsLeaf, &p.IsActive, &p.DisplayOrder,
+			&icon, &p.Count,
+		); err != nil {
+			return nil, err
 		}
+		p.Icon = icon
+		result.Placements = append(result.Placements, p)
+	}
+	if err := pRows.Err(); err != nil {
+		return nil, err
 	}
 
 	result.TotalResults = len(result.Concepts) + len(result.Placements)

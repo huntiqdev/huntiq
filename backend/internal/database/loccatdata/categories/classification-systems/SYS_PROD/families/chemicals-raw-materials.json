@@ -64,6 +64,10 @@
                     "Specialized & Custom Construction Adhesives",
                     "ልዩና ብጁ Construction Adhesives",
                     "ፍሉይን ዝተዳለወን Construction Adhesives"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -90,7 +94,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032120,
@@ -114,7 +122,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032122,
@@ -126,7 +138,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032123,
@@ -150,7 +166,11 @@
                     "ti": "ፍሉይ ከቢድ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032125,
@@ -162,7 +182,11 @@
                     "ti": "ተገጣጣሚ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032126,
@@ -174,7 +198,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032127,
@@ -186,7 +214,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032128,
@@ -198,7 +230,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኤፖክሲ መላጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -224,7 +260,11 @@
                     "ti": "ናይ ንግዲ ደረጃ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032130,
@@ -248,7 +288,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032132,
@@ -260,7 +304,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032133,
@@ -284,7 +332,11 @@
                     "ti": "ፍሉይ ከቢድ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032135,
@@ -296,7 +348,11 @@
                     "ti": "ተገጣጣሚ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032136,
@@ -308,7 +364,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032137,
@@ -320,7 +380,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032138,
@@ -332,7 +396,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ መላጣ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -358,7 +426,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032140,
@@ -382,7 +454,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032142,
@@ -394,7 +470,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032143,
@@ -418,7 +498,11 @@
                     "ti": "ፍሉይ ከቢድ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032145,
@@ -430,7 +514,11 @@
                     "ti": "ተገጣጣሚ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032146,
@@ -442,7 +530,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032147,
@@ -454,7 +546,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032148,
@@ -466,7 +562,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሲሊኮን ሲሊንግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -507,6 +607,10 @@
                     "Premium Grade Certified Specialized & Custom Adhesives Sealants Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Adhesives Sealants",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -526,6 +630,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Adhesives Sealants",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Adhesives Sealants",
                     "ጠንካራ የንግድ ልዩና ብጁ Adhesives Sealants መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -545,6 +653,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Adhesives Sealants",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Adhesives Sealants",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -564,6 +676,10 @@
                     "Standard Industrial Specialized & Custom Adhesives Sealants Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Adhesives Sealants ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -583,6 +699,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Adhesives Sealants",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Adhesives Sealants ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -602,6 +722,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Adhesives Sealants",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Adhesives Sealants ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -621,6 +745,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Adhesives Sealants",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Adhesives Sealants",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -640,6 +768,10 @@
                     "Reinforced Weatherproof Specialized & Custom Adhesives Sealants Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Adhesives Sealants",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -678,6 +810,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Adhesives Sealants",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Adhesives Sealants ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Adhesives Sealants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -870,6 +1006,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Adhesives Sealants"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -908,7 +1048,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022080,
@@ -920,7 +1064,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022081,
@@ -932,7 +1080,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022082,
@@ -944,7 +1096,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022083,
@@ -956,7 +1112,11 @@
                     "ti": "ተንቀሳቓሲ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022084,
@@ -968,7 +1128,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022085,
@@ -980,7 +1144,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022086,
@@ -992,7 +1160,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022087,
@@ -1016,7 +1188,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኬሚካላት መዳበርያ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022089,
@@ -1162,7 +1338,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032150,
@@ -1186,7 +1366,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032152,
@@ -1198,7 +1382,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032153,
@@ -1222,7 +1410,11 @@
                     "ti": "ፍሉይ ከቢድ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032155,
@@ -1234,7 +1426,11 @@
                     "ti": "ተገጣጣሚ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032156,
@@ -1246,7 +1442,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032157,
@@ -1258,7 +1458,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032158,
@@ -1270,7 +1474,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኮንትሮለር እድገት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1296,7 +1504,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032160,
@@ -1320,7 +1532,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032162,
@@ -1332,7 +1548,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032163,
@@ -1356,7 +1576,11 @@
                     "ti": "ፍሉይ ከቢድ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032165,
@@ -1368,7 +1592,11 @@
                     "ti": "ተገጣጣሚ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032166,
@@ -1380,7 +1608,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032167,
@@ -1392,7 +1624,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032168,
@@ -1404,7 +1640,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኬሚካላት ፀረ-ሳር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1430,7 +1670,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032170,
@@ -1454,7 +1698,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032172,
@@ -1466,7 +1714,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032173,
@@ -1490,7 +1742,11 @@
                     "ti": "ፍሉይ ከቢድ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032175,
@@ -1502,7 +1758,11 @@
                     "ti": "ተገጣጣሚ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032176,
@@ -1514,7 +1774,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032177,
@@ -1526,7 +1790,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032178,
@@ -1538,7 +1806,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኬሚካላት ፀረ-ተባባይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1579,6 +1851,10 @@
                     "Premium Grade Certified Specialized & Custom Agrochemicals Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Agrochemicals",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1598,6 +1874,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Agrochemicals",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Agrochemicals",
                     "ጠንካራ የንግድ ልዩና ብጁ Agrochemicals መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1617,6 +1897,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Agrochemicals",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Agrochemicals",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1636,6 +1920,10 @@
                     "Standard Industrial Specialized & Custom Agrochemicals Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Agrochemicals ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1655,6 +1943,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Agrochemicals",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Agrochemicals ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1674,6 +1966,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Agrochemicals",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Agrochemicals ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1693,6 +1989,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Agrochemicals",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Agrochemicals",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1712,6 +2012,10 @@
                     "Reinforced Weatherproof Specialized & Custom Agrochemicals Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Agrochemicals",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1750,6 +2054,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Agrochemicals",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Agrochemicals ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Agrochemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1942,6 +2250,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Agrochemicals"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1980,7 +2292,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032180,
@@ -2004,7 +2320,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032182,
@@ -2016,7 +2336,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032183,
@@ -2040,7 +2364,11 @@
                     "ti": "ፍሉይ ከቢድ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032185,
@@ -2052,7 +2380,11 @@
                     "ti": "ተገጣጣሚ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032186,
@@ -2064,7 +2396,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032187,
@@ -2076,7 +2412,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032188,
@@ -2088,7 +2428,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኤሞሊየንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2114,7 +2458,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032190,
@@ -2138,7 +2486,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032192,
@@ -2150,7 +2502,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032193,
@@ -2174,7 +2530,11 @@
                     "ti": "ፍሉይ ከቢድ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032195,
@@ -2186,7 +2546,11 @@
                     "ti": "ተገጣጣሚ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032196,
@@ -2198,7 +2562,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032197,
@@ -2210,7 +2578,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032198,
@@ -2222,7 +2594,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ውህዶች መዓዛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2248,7 +2624,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032200,
@@ -2272,7 +2652,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032202,
@@ -2284,7 +2668,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032203,
@@ -2308,7 +2696,11 @@
                     "ti": "ፍሉይ ከቢድ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032205,
@@ -2320,7 +2712,11 @@
                     "ti": "ተገጣጣሚ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032206,
@@ -2332,7 +2728,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032207,
@@ -2344,7 +2744,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032208,
@@ -2356,7 +2760,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕሪዘርቫቲቭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2382,7 +2790,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032210,
@@ -2406,7 +2818,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032212,
@@ -2418,7 +2834,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032213,
@@ -2442,7 +2862,11 @@
                     "ti": "ፍሉይ ከቢድ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032215,
@@ -2454,7 +2878,11 @@
                     "ti": "ተገጣጣሚ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032216,
@@ -2466,7 +2894,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032217,
@@ -2478,7 +2910,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032218,
@@ -2490,7 +2926,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሰርፋክታንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2531,6 +2971,10 @@
                     "Premium Grade Certified Specialized & Custom Cosmetic Raw Materials Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Cosmetic Raw Materials",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2550,6 +2994,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Cosmetic Raw Materials",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Cosmetic Raw Materials",
                     "ጠንካራ የንግድ ልዩና ብጁ Cosmetic Raw Materials መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2569,6 +3017,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Cosmetic Raw Materials",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Cosmetic Raw Materials",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2588,6 +3040,10 @@
                     "Standard Industrial Specialized & Custom Cosmetic Raw Materials Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Cosmetic Raw Materials ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2607,6 +3063,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Cosmetic Raw Materials",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Cosmetic Raw Materials ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2626,6 +3086,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Cosmetic Raw Materials",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Cosmetic Raw Materials ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2645,6 +3109,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Cosmetic Raw Materials",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Cosmetic Raw Materials",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2664,6 +3132,10 @@
                     "Reinforced Weatherproof Specialized & Custom Cosmetic Raw Materials Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Cosmetic Raw Materials",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2702,6 +3174,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Cosmetic Raw Materials",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Cosmetic Raw Materials ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Cosmetic Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2894,6 +3370,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Cosmetic Raw Materials"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2946,6 +3426,10 @@
                     "Qooda Daldalaa Asiidii fi Beesii",
                     "ናይ ንግዲ ደረጃ ኣሲድን ቤዝን",
                     "የንግድ ደረጃ አሲዶችና ቤዞች ክፍል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2984,6 +3468,10 @@
                     "Meeshaa Qulqullinaa Ootomaatikii Asiidii fi Beesii",
                     "አውቶሜትድ ትክክለኛ አሲዶችና ቤዞች መሣሪያ",
                     "ኣውቶሜትድ ትክክለኛ ኣሲድን ቤዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3003,6 +3491,10 @@
                     "Standard Industrial Acids & Bases Kit",
                     "መደበኛ የኢንዱስትሪ አሲዶችና ቤዞች ኪት",
                     "ስሩዕ ናይ ኢንዱስትሪ ኣሲድን ቤዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3041,6 +3533,10 @@
                     "Specialized Heavy Acids & Bases Fixture",
                     "ልዩ ከባድ አሲዶችና ቤዞች መገጣጠሚያ",
                     "ፍሉይ ከቢድ ኣሲድን ቤዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3060,6 +3556,10 @@
                     "Sirna Socho'aa Asiidii fi Beesii",
                     "ቀላል ተገጣጣሚ አሲዶችና ቤዞች ስርዓት",
                     "ተገጣጣሚ ኣሲድን ቤዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3079,6 +3579,10 @@
                     "Reinforced Weather-Resistant Acids & Bases",
                     "ንኵነታት ኣየር ዝጻወር ኣሲድን ቤዝን",
                     "የአየር ንብረት ተከላካይ አሲዶችና ቤዞች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3098,6 +3602,10 @@
                     "Moojiyulii Sammu-qabeessa Asiidii fi Beesii",
                     "ዲጂታል ብልሒ ዘለዎ ኣሲድን ቤዝን",
                     "ዲጂታል ዘመናዊ አሲዶችና ቤዞች ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3117,6 +3625,10 @@
                     "Kutaa Addaa Asiidii fi Beesii",
                     "ብጁ የተሰራ አሲዶችና ቤዞች አካል",
                     "ብፍሉይ ዝተዳለወ ኣሲድን ቤዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 }
               ]
@@ -3143,7 +3655,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032230,
@@ -3167,7 +3683,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032232,
@@ -3179,7 +3699,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032233,
@@ -3203,7 +3727,11 @@
                     "ti": "ፍሉይ ከቢድ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032235,
@@ -3215,7 +3743,11 @@
                     "ti": "ተገጣጣሚ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032236,
@@ -3227,7 +3759,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032237,
@@ -3239,7 +3775,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032238,
@@ -3251,7 +3791,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅልቅል ኬሚካል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3277,7 +3821,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032240,
@@ -3301,7 +3849,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032242,
@@ -3313,7 +3865,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032243,
@@ -3337,7 +3893,11 @@
                     "ti": "ፍሉይ ከቢድ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032245,
@@ -3349,7 +3909,11 @@
                     "ti": "ተገጣጣሚ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032246,
@@ -3361,7 +3925,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032247,
@@ -3373,7 +3941,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032248,
@@ -3385,7 +3957,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምጽዳዕ ኢንዱስትሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3411,7 +3987,11 @@
                     "ti": "ናይ ንግዲ ደረጃ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032250,
@@ -3435,7 +4015,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032252,
@@ -3447,7 +4031,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032253,
@@ -3471,7 +4059,11 @@
                     "ti": "ፍሉይ ከቢድ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032255,
@@ -3483,7 +4075,11 @@
                     "ti": "ተገጣጣሚ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032256,
@@ -3495,7 +4091,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032257,
@@ -3507,7 +4107,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032258,
@@ -3519,7 +4123,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ መፈራረሺ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3560,6 +4168,10 @@
                     "Premium Grade Certified Specialized & Custom Industrial Chemicals Solvents Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3579,6 +4191,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Industrial Chemicals Solvents",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents",
                     "ጠንካራ የንግድ ልዩና ብጁ Industrial Chemicals Solvents መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3598,6 +4214,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Industrial Chemicals Solvents",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3617,6 +4237,10 @@
                     "Standard Industrial Specialized & Custom Industrial Chemicals Solvents Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Industrial Chemicals Solvents ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3636,6 +4260,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Industrial Chemicals Solvents",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Industrial Chemicals Solvents ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3655,6 +4283,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Industrial Chemicals Solvents",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Industrial Chemicals Solvents ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3674,6 +4306,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Industrial Chemicals Solvents",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Industrial Chemicals Solvents",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3693,6 +4329,10 @@
                     "Reinforced Weatherproof Specialized & Custom Industrial Chemicals Solvents Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Industrial Chemicals Solvents",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3731,6 +4371,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Industrial Chemicals Solvents",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Industrial Chemicals Solvents ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Industrial Chemicals Solvents"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3923,6 +4567,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Industrial Chemicals Solvents"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3961,7 +4609,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032260,
@@ -3985,7 +4637,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032262,
@@ -3997,7 +4653,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032263,
@@ -4021,7 +4681,11 @@
                     "ti": "ፍሉይ ከቢድ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032265,
@@ -4033,7 +4697,11 @@
                     "ti": "ተገጣጣሚ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032266,
@@ -4045,7 +4713,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032267,
@@ -4057,7 +4729,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032268,
@@ -4069,7 +4745,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኣሴቲሊን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4095,7 +4775,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032270,
@@ -4119,7 +4803,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032272,
@@ -4131,7 +4819,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032273,
@@ -4155,7 +4847,11 @@
                     "ti": "ፍሉይ ከቢድ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032275,
@@ -4167,7 +4863,11 @@
                     "ti": "ተገጣጣሚ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032276,
@@ -4179,7 +4879,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032277,
@@ -4191,7 +4895,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032278,
@@ -4203,7 +4911,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኣርጎን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4229,7 +4941,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032280,
@@ -4253,7 +4969,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032282,
@@ -4265,7 +4985,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032283,
@@ -4289,7 +5013,11 @@
                     "ti": "ፍሉይ ከቢድ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032285,
@@ -4301,7 +5029,11 @@
                     "ti": "ተገጣጣሚ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032286,
@@ -4313,7 +5045,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032287,
@@ -4325,7 +5061,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032288,
@@ -4337,7 +5077,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ናይትሮጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4363,7 +5107,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032290,
@@ -4387,7 +5135,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032292,
@@ -4399,7 +5151,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032293,
@@ -4423,7 +5179,11 @@
                     "ti": "ፍሉይ ከቢድ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032295,
@@ -4435,7 +5195,11 @@
                     "ti": "ተገጣጣሚ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032296,
@@ -4447,7 +5211,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032297,
@@ -4459,7 +5227,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032298,
@@ -4471,7 +5243,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኦክስጅን ጋዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4512,6 +5288,10 @@
                     "Premium Grade Certified Specialized & Custom Industrial Gases Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Industrial Gases",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4531,6 +5311,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Industrial Gases",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Industrial Gases",
                     "ጠንካራ የንግድ ልዩና ብጁ Industrial Gases መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4550,6 +5334,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Industrial Gases",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Industrial Gases",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4569,6 +5357,10 @@
                     "Standard Industrial Specialized & Custom Industrial Gases Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Industrial Gases ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4588,6 +5380,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Industrial Gases",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Industrial Gases ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4607,6 +5403,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Industrial Gases",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Industrial Gases ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4626,6 +5426,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Industrial Gases",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Industrial Gases",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4645,6 +5449,10 @@
                     "Reinforced Weatherproof Specialized & Custom Industrial Gases Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Industrial Gases",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4683,6 +5491,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Industrial Gases",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Industrial Gases ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Industrial Gases"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4875,6 +5687,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Industrial Gases"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4913,7 +5729,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032300,
@@ -4937,7 +5757,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032302,
@@ -4949,7 +5773,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032303,
@@ -4973,7 +5801,11 @@
                     "ti": "ፍሉይ ከቢድ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032305,
@@ -4985,7 +5817,11 @@
                     "ti": "ተገጣጣሚ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032306,
@@ -4997,7 +5833,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032307,
@@ -5009,7 +5849,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032308,
@@ -5021,7 +5865,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ማዕድን ሸክም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5061,6 +5909,10 @@
                     "Quartz Unit",
                     "ናይ ንግዲ ደረጃ ፌልድስፓርን ኩወርትን",
                     "የንግድ ደረጃ ፌልድስፓርና ኩወርት ክፍል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5099,6 +5951,10 @@
                     "Quartz Device",
                     "አውቶሜትድ ትክክለኛ ፌልድስፓርና ኩወርት መሣሪያ",
                     "ኣውቶሜትድ ትክክለኛ ፌልድስፓርን ኩወርትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5118,6 +5974,10 @@
                     "Standard Industrial Feldspar & Quartz Kit",
                     "መደበኛ የኢንዱስትሪ ፌልድስፓርና ኩወርት ኪት",
                     "ስሩዕ ናይ ኢንዱስትሪ ፌልድስፓርን ኩወርትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5156,6 +6016,10 @@
                     "Specialized Heavy Feldspar & Quartz Fixture",
                     "ልዩ ከባድ ፌልድስፓርና ኩወርት መገጣጠሚያ",
                     "ፍሉይ ከቢድ ፌልድስፓርን ኩወርትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5175,6 +6039,10 @@
                     "Sirna Socho'aa Feldspar fi Quartz",
                     "ቀላል ተገጣጣሚ ፌልድስፓርና ኩወርት ስርዓት",
                     "ተገጣጣሚ ፌልድስፓርን ኩወርትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5194,6 +6062,10 @@
                     "Reinforced Weather-Resistant Feldspar & Quartz",
                     "ንኵነታት ኣየር ዝጻወር ፌልድስፓርን ኩወርትን",
                     "የአየር ንብረት ተከላካይ ፌልድስፓርና ኩወርት"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5213,6 +6085,10 @@
                     "Quartz Module",
                     "ዲጂታል ብልሒ ዘለዎ ፌልድስፓርን ኩወርትን",
                     "ዲጂታል ዘመናዊ ፌልድስፓርና ኩወርት ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5232,6 +6108,10 @@
                     "Quartz Component",
                     "ብጁ የተሰራ ፌልድስፓርና ኩወርት አካል",
                     "ብፍሉይ ዝተዳለወ ፌልድስፓርን ኩወርትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 }
               ]
@@ -5258,7 +6138,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032320,
@@ -5282,7 +6166,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032322,
@@ -5294,7 +6182,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032323,
@@ -5318,7 +6210,11 @@
                     "ti": "ፍሉይ ከቢድ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032325,
@@ -5330,7 +6226,11 @@
                     "ti": "ተገጣጣሚ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032326,
@@ -5342,7 +6242,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032327,
@@ -5354,7 +6258,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032328,
@@ -5366,7 +6274,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ድንጋይ ኣብነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5392,7 +6304,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032330,
@@ -5416,7 +6332,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032332,
@@ -5428,7 +6348,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032333,
@@ -5452,7 +6376,11 @@
                     "ti": "ፍሉይ ከቢድ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032335,
@@ -5464,7 +6392,11 @@
                     "ti": "ተገጣጣሚ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032336,
@@ -5476,7 +6408,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032337,
@@ -5488,7 +6424,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032338,
@@ -5500,7 +6440,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኣሸዋ ሲሊካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5541,6 +6485,10 @@
                     "Premium Grade Certified Specialized & Custom Mineral Raw Materials Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Mineral Raw Materials",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5560,6 +6508,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Mineral Raw Materials",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Mineral Raw Materials",
                     "ጠንካራ የንግድ ልዩና ብጁ Mineral Raw Materials መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5579,6 +6531,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Mineral Raw Materials",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Mineral Raw Materials",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5598,6 +6554,10 @@
                     "Standard Industrial Specialized & Custom Mineral Raw Materials Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Mineral Raw Materials ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5617,6 +6577,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Mineral Raw Materials",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Mineral Raw Materials ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5636,6 +6600,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Mineral Raw Materials",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Mineral Raw Materials ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5655,6 +6623,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Mineral Raw Materials",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Mineral Raw Materials",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5674,6 +6646,10 @@
                     "Reinforced Weatherproof Specialized & Custom Mineral Raw Materials Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Mineral Raw Materials",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5712,6 +6688,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Mineral Raw Materials",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Mineral Raw Materials ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Mineral Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5904,6 +6884,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Mineral Raw Materials"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5942,7 +6926,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032340,
@@ -5966,7 +6954,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032342,
@@ -5978,7 +6970,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032343,
@@ -6002,7 +6998,11 @@
                     "ti": "ፍሉይ ከቢድ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032345,
@@ -6014,7 +7014,11 @@
                     "ti": "ተገጣጣሚ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032346,
@@ -6026,7 +7030,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032347,
@@ -6038,7 +7046,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032348,
@@ -6050,7 +7062,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኣድቲቲቭ ቀለም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -6090,6 +7106,10 @@
                     "Resins Unit",
                     "ናይ ንግዲ ደረጃ ቦንደርን ሬዝን",
                     "የንግድ ደረጃ ቦንደሮችና ሬዞች ክፍል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6128,6 +7148,10 @@
                     "Resins Device",
                     "አውቶሜትድ ትክክለኛ ቦንደሮችና ሬዞች መሣሪያ",
                     "ኣውቶሜትድ ትክክለኛ ቦንደርን ሬዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6147,6 +7171,10 @@
                     "Standard Industrial Binders & Resins Kit",
                     "መደበኛ የኢንዱስትሪ ቦንደሮችና ሬዞች ኪት",
                     "ስሩዕ ናይ ኢንዱስትሪ ቦንደርን ሬዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6185,6 +7213,10 @@
                     "Specialized Heavy Binders & Resins Fixture",
                     "ልዩ ከባድ ቦንደሮችና ሬዞች መገጣጠሚያ",
                     "ፍሉይ ከቢድ ቦንደርን ሬዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6204,6 +7236,10 @@
                     "Sirna Socho'aa Binder fi Reezii",
                     "ቀላል ተገጣጣሚ ቦንደሮችና ሬዞች ስርዓት",
                     "ተገጣጣሚ ቦንደርን ሬዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6223,6 +7259,10 @@
                     "Resins",
                     "ንኵነታት ኣየር ዝጻወር ቦንደርን ሬዝን",
                     "የአየር ንብረት ተከላካይ ቦንደሮችና ሬዞች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6242,6 +7282,10 @@
                     "Resins Module",
                     "ዲጂታል ብልሒ ዘለዎ ቦንደርን ሬዝን",
                     "ዲጂታል ዘመናዊ ቦንደሮችና ሬዞች ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6261,6 +7305,10 @@
                     "Resins Component",
                     "ብጁ የተሰራ ቦንደሮችና ሬዞች አካል",
                     "ብፍሉይ ዝተዳለወ ቦንደርን ሬዝን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 }
               ]
@@ -6287,7 +7335,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032360,
@@ -6311,7 +7363,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032362,
@@ -6323,7 +7379,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032363,
@@ -6347,7 +7407,11 @@
                     "ti": "ፍሉይ ከቢድ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032365,
@@ -6359,7 +7423,11 @@
                     "ti": "ተገጣጣሚ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032366,
@@ -6371,7 +7439,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032367,
@@ -6383,7 +7455,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032368,
@@ -6395,7 +7471,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፒግመንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -6421,7 +7501,11 @@
                     "ti": "ናይ ንግዲ ደረጃ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032370,
@@ -6445,7 +7529,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032372,
@@ -6457,7 +7545,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032373,
@@ -6481,7 +7573,11 @@
                     "ti": "ፍሉይ ከቢድ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032375,
@@ -6493,7 +7589,11 @@
                     "ti": "ተገጣጣሚ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032376,
@@ -6505,7 +7605,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032377,
@@ -6517,7 +7621,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032378,
@@ -6529,7 +7637,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ መፈራረሺ ማፍሳሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -6570,6 +7682,10 @@
                     "Premium Grade Certified Specialized & Custom Paints Coatings Raw Materials Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6589,6 +7705,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Paints Coatings Raw Materials",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials",
                     "ጠንካራ የንግድ ልዩና ብጁ Paints Coatings Raw Materials መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6608,6 +7728,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Paints Coatings Raw Materials",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6627,6 +7751,10 @@
                     "Standard Industrial Specialized & Custom Paints Coatings Raw Materials Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Paints Coatings Raw Materials ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6646,6 +7774,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Paints Coatings Raw Materials",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Paints Coatings Raw Materials ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6665,6 +7797,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Paints Coatings Raw Materials",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Paints Coatings Raw Materials ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6684,6 +7820,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Paints Coatings Raw Materials",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Paints Coatings Raw Materials",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6703,6 +7843,10 @@
                     "Reinforced Weatherproof Specialized & Custom Paints Coatings Raw Materials Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Paints Coatings Raw Materials",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6741,6 +7885,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Paints Coatings Raw Materials",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Paints Coatings Raw Materials ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Paints Coatings Raw Materials"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6933,6 +8081,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Paints Coatings Raw Materials"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6971,7 +8123,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032380,
@@ -6995,7 +8151,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032382,
@@ -7007,7 +8167,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032383,
@@ -7031,7 +8195,11 @@
                     "ti": "ፍሉይ ከቢድ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032385,
@@ -7043,7 +8211,11 @@
                     "ti": "ተገጣጣሚ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032386,
@@ -7055,7 +8227,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032387,
@@ -7067,7 +8243,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032388,
@@ -7079,7 +8259,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኤፖክሲ ሬዞች"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -7105,7 +8289,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032390,
@@ -7129,7 +8317,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032392,
@@ -7141,7 +8333,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032393,
@@ -7165,7 +8361,11 @@
                     "ti": "ፍሉይ ከቢድ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032395,
@@ -7177,7 +8377,11 @@
                     "ti": "ተገጣጣሚ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032396,
@@ -7189,7 +8393,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032397,
@@ -7201,7 +8409,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032398,
@@ -7213,7 +8425,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፖሊዩረቲን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -7239,7 +8455,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032400,
@@ -7263,7 +8483,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032402,
@@ -7275,7 +8499,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032403,
@@ -7299,7 +8527,11 @@
                     "ti": "ፍሉይ ከቢድ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032405,
@@ -7311,7 +8543,11 @@
                     "ti": "ተገጣጣሚ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032406,
@@ -7323,7 +8559,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032407,
@@ -7335,7 +8575,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032408,
@@ -7347,7 +8591,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቴርሞፕላስቲክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -7373,7 +8621,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032410,
@@ -7397,7 +8649,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032412,
@@ -7409,7 +8665,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032413,
@@ -7433,7 +8693,11 @@
                     "ti": "ፍሉይ ከቢድ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032415,
@@ -7445,7 +8709,11 @@
                     "ti": "ተገጣጣሚ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032416,
@@ -7457,7 +8725,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032417,
@@ -7469,7 +8741,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032418,
@@ -7481,7 +8757,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቴርሞሰቲንግ ፖሊመር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -7522,6 +8802,10 @@
                     "Premium Grade Certified Specialized & Custom Resins Polymers Plastics Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Resins Polymers Plastics",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7541,6 +8825,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Resins Polymers Plastics",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Resins Polymers Plastics",
                     "ጠንካራ የንግድ ልዩና ብጁ Resins Polymers Plastics መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7560,6 +8848,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Resins Polymers Plastics",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Resins Polymers Plastics",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7579,6 +8871,10 @@
                     "Standard Industrial Specialized & Custom Resins Polymers Plastics Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Resins Polymers Plastics ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7598,6 +8894,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Resins Polymers Plastics",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Resins Polymers Plastics ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7617,6 +8917,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Resins Polymers Plastics",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Resins Polymers Plastics ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7636,6 +8940,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Resins Polymers Plastics",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Resins Polymers Plastics",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7655,6 +8963,10 @@
                     "Reinforced Weatherproof Specialized & Custom Resins Polymers Plastics Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Resins Polymers Plastics",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7693,6 +9005,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Resins Polymers Plastics",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Resins Polymers Plastics ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Resins Polymers Plastics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7885,6 +9201,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Resins Polymers Plastics"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -7923,7 +9243,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032420,
@@ -7947,7 +9271,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032422,
@@ -7959,7 +9287,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032423,
@@ -7983,7 +9315,11 @@
                     "ti": "ፍሉይ ከቢድ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032425,
@@ -7995,7 +9331,11 @@
                     "ti": "ተገጣጣሚ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032426,
@@ -8007,7 +9347,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032427,
@@ -8019,7 +9363,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032428,
@@ -8031,7 +9379,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኮጋግላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -8057,7 +9409,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032430,
@@ -8081,7 +9437,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032432,
@@ -8093,7 +9453,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032433,
@@ -8117,7 +9481,11 @@
                     "ti": "ፍሉይ ከቢድ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032435,
@@ -8129,7 +9497,11 @@
                     "ti": "ተገጣጣሚ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032436,
@@ -8141,7 +9513,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032437,
@@ -8153,7 +9529,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032438,
@@ -8165,7 +9545,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኬሚካላት ምጽዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -8191,7 +9575,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032440,
@@ -8215,7 +9603,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032442,
@@ -8227,7 +9619,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032443,
@@ -8251,7 +9647,11 @@
                     "ti": "ፍሉይ ከቢድ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032445,
@@ -8263,7 +9663,11 @@
                     "ti": "ተገጣጣሚ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032446,
@@ -8275,7 +9679,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032447,
@@ -8287,7 +9695,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032448,
@@ -8299,7 +9711,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፍሎኩላንት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -8325,7 +9741,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032450,
@@ -8349,7 +9769,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032452,
@@ -8361,7 +9785,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032453,
@@ -8385,7 +9813,11 @@
                     "ti": "ፍሉይ ከቢድ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032455,
@@ -8397,7 +9829,11 @@
                     "ti": "ተገጣጣሚ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032456,
@@ -8409,7 +9845,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032457,
@@ -8421,7 +9861,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1032458,
@@ -8433,7 +9877,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ማስተካከያ pH"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -8474,6 +9922,10 @@
                     "Premium Grade Certified Specialized & Custom Water Treatment Chemicals Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Water Treatment Chemicals",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8493,6 +9945,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Water Treatment Chemicals",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Water Treatment Chemicals",
                     "ጠንካራ የንግድ ልዩና ብጁ Water Treatment Chemicals መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8512,6 +9968,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Water Treatment Chemicals",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Water Treatment Chemicals",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8531,6 +9991,10 @@
                     "Standard Industrial Specialized & Custom Water Treatment Chemicals Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Water Treatment Chemicals ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8550,6 +10014,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Water Treatment Chemicals",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Water Treatment Chemicals ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8569,6 +10037,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Water Treatment Chemicals",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Water Treatment Chemicals ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8588,6 +10060,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Water Treatment Chemicals",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Water Treatment Chemicals",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8607,6 +10083,10 @@
                     "Reinforced Weatherproof Specialized & Custom Water Treatment Chemicals Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Water Treatment Chemicals",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8645,6 +10125,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Water Treatment Chemicals",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Water Treatment Chemicals ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Water Treatment Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8837,6 +10321,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Water Treatment Chemicals"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8864,7 +10352,11 @@
                 "ti": "ሰ አ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1582,
@@ -8876,7 +10368,11 @@
                 "ti": "ሰ ድ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1583,
@@ -8939,6 +10435,10 @@
                     "Premium Grade Certified Specialized & Custom Environmental Monitoring Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8958,6 +10458,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Environmental Monitoring Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Environmental Monitoring Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8977,6 +10481,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Environmental Monitoring Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8996,6 +10504,10 @@
                     "Standard Industrial Specialized & Custom Environmental Monitoring Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Environmental Monitoring Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9015,6 +10527,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Environmental Monitoring Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Environmental Monitoring Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9034,6 +10550,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Environmental Monitoring Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Environmental Monitoring Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9053,6 +10573,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Environmental Monitoring Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Environmental Monitoring Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9072,6 +10596,10 @@
                     "Reinforced Weatherproof Specialized & Custom Environmental Monitoring Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Environmental Monitoring Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9110,6 +10638,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Environmental Monitoring Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Environmental Monitoring Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Environmental Monitoring Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9302,6 +10834,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Environmental Monitoring Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -9433,6 +10969,10 @@
                         "Premium Grade Certified Specialized & Custom Drilling & Exploration Equipment Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9453,6 +10993,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Drilling & Exploration Equipment",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment",
                         "ጠንካራ የንግድ ልዩና ብጁ Drilling & Exploration Equipment መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9473,6 +11017,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Drilling & Exploration Equipment",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9493,6 +11041,10 @@
                         "Standard Industrial Specialized & Custom Drilling & Exploration Equipment Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Drilling & Exploration Equipment ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9513,6 +11065,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Drilling & Exploration Equipment",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Drilling & Exploration Equipment ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9533,6 +11089,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Drilling & Exploration Equipment",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Drilling & Exploration Equipment ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9553,6 +11113,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Drilling & Exploration Equipment",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Drilling & Exploration Equipment",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9573,6 +11137,10 @@
                         "Reinforced Weatherproof Specialized & Custom Drilling & Exploration Equipment Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Drilling & Exploration Equipment",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9613,6 +11181,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Drilling & Exploration Equipment",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Drilling & Exploration Equipment ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Drilling & Exploration Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9815,6 +11387,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Drilling & Exploration Equipment"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -9924,6 +11500,10 @@
                         "Premium Grade Certified Specialized & Custom Gemstone & Precious Minerals Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9944,6 +11524,10 @@
                         "Precious Minerals Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals",
                         "ጠንካራ የንግድ ልዩና ብጁ Gemstone & Precious Minerals መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9964,6 +11548,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Gemstone & Precious Minerals",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9984,6 +11572,10 @@
                         "Standard Industrial Specialized & Custom Gemstone & Precious Minerals Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Gemstone & Precious Minerals ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10004,6 +11596,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Gemstone & Precious Minerals",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Gemstone & Precious Minerals ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10024,6 +11620,10 @@
                         "Precious Minerals Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Gemstone & Precious Minerals ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10044,6 +11644,10 @@
                         "Precious Minerals Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Gemstone & Precious Minerals",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10064,6 +11668,10 @@
                         "Reinforced Weatherproof Specialized & Custom Gemstone & Precious Minerals Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Gemstone & Precious Minerals",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10104,6 +11712,10 @@
                         "Precious Minerals Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Gemstone & Precious Minerals ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Gemstone & Precious Minerals"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10306,6 +11918,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Gemstone & Precious Minerals"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -10417,6 +12033,10 @@
                         "Processing Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Mineral Extraction & Processing",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10437,6 +12057,10 @@
                         "Processing Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Mineral Extraction & Processing",
                         "ጠንካራ የንግድ ልዩና ብጁ Mineral Extraction & Processing መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10457,6 +12081,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Mineral Extraction & Processing",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Mineral Extraction & Processing",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10477,6 +12105,10 @@
                         "Standard Industrial Specialized & Custom Mineral Extraction & Processing Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Mineral Extraction & Processing ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10497,6 +12129,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Mineral Extraction & Processing",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Mineral Extraction & Processing ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10517,6 +12153,10 @@
                         "Processing Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Mineral Extraction & Processing ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10537,6 +12177,10 @@
                         "Processing Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Mineral Extraction & Processing",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10557,6 +12201,10 @@
                         "Reinforced Weatherproof Specialized & Custom Mineral Extraction & Processing Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Mineral Extraction & Processing",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10597,6 +12245,10 @@
                         "Processing Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Mineral Extraction & Processing ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Mineral Extraction & Processing"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10799,6 +12451,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Mineral Extraction & Processing"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -10910,6 +12566,10 @@
                         "Premium Grade Certified Specialized & Custom Extraction Machinery & Drilling Rigs Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10930,6 +12590,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Extraction Machinery & Drilling Rigs",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs",
                         "ጠንካራ የንግድ ልዩና ብጁ Extraction Machinery & Drilling Rigs መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10950,6 +12614,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Extraction Machinery & Drilling Rigs",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10970,6 +12638,10 @@
                         "Standard Industrial Specialized & Custom Extraction Machinery & Drilling Rigs Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Extraction Machinery & Drilling Rigs ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10990,6 +12662,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Extraction Machinery & Drilling Rigs",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Extraction Machinery & Drilling Rigs ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11010,6 +12686,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Extraction Machinery & Drilling Rigs",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Extraction Machinery & Drilling Rigs ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11030,6 +12710,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Extraction Machinery & Drilling Rigs",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Extraction Machinery & Drilling Rigs",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11050,6 +12734,10 @@
                         "Reinforced Weatherproof Specialized & Custom Extraction Machinery & Drilling Rigs Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11090,6 +12778,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Extraction Machinery & Drilling Rigs",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Extraction Machinery & Drilling Rigs ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11292,6 +12984,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Extraction Machinery & Drilling Rigs"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -11403,6 +13099,10 @@
                         "Surface Mine Safety Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11423,6 +13123,10 @@
                         "Surface Mine Safety Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety",
                         "ጠንካራ የንግድ ልዩና ብጁ Underground & Surface Mine Safety መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11443,6 +13147,10 @@
                         "Surface Mine Safety Model",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11463,6 +13171,10 @@
                         "Surface Mine Safety Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Underground & Surface Mine Safety ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11483,6 +13195,10 @@
                         "Surface Mine Safety System",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Underground & Surface Mine Safety ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11503,6 +13219,10 @@
                         "Surface Mine Safety Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Underground & Surface Mine Safety ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11523,6 +13243,10 @@
                         "Surface Mine Safety Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Underground & Surface Mine Safety",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11543,6 +13267,10 @@
                         "Surface Mine Safety Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Underground & Surface Mine Safety",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11583,6 +13311,10 @@
                         "Surface Mine Safety Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Underground & Surface Mine Safety ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Underground & Surface Mine Safety"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11785,6 +13517,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Underground & Surface Mine Safety"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -11887,6 +13623,10 @@
                         "Premium Grade Certified Specialized & Custom Quarrying Equipment Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Quarrying Equipment",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11906,6 +13646,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Quarrying Equipment",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Quarrying Equipment",
                         "ጠንካራ የንግድ ልዩና ብጁ Quarrying Equipment መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11925,6 +13669,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Quarrying Equipment",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Quarrying Equipment",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11944,6 +13692,10 @@
                         "Standard Industrial Specialized & Custom Quarrying Equipment Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Quarrying Equipment ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11963,6 +13715,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Quarrying Equipment",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Quarrying Equipment ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11982,6 +13738,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Quarrying Equipment",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Quarrying Equipment ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12001,6 +13761,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Quarrying Equipment",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Quarrying Equipment",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12020,6 +13784,10 @@
                         "Reinforced Weatherproof Specialized & Custom Quarrying Equipment Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Quarrying Equipment",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12058,6 +13826,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Quarrying Equipment",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Quarrying Equipment ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Quarrying Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12250,6 +14022,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Quarrying Equipment"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -12273,6 +14049,10 @@
                 "Specialized & Custom Mining & Extractive Industries",
                 "ልዩና ብጁ Mining & Extractive Industries",
                 "ፍሉይን ዝተዳለወን Mining & Extractive Industries"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -12296,6 +14076,10 @@
             "Specialized & Custom Chemicals & Raw Materials",
             "ልዩና ብጁ Chemicals & Raw Materials",
             "ፍሉይን ዝተዳለወን Chemicals & Raw Materials"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

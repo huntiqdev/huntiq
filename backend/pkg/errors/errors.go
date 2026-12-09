@@ -90,6 +90,7 @@ const (
 	ErrProdCannotEdit     ErrorCode = "PROD_CANNOT_EDIT"
 	ErrProdCannotDelete   ErrorCode = "PROD_CANNOT_DELETE"
 	ErrProdMinImages      ErrorCode = "PROD_MIN_IMAGES"
+	ErrEnquiryRateLimit   ErrorCode = "ENQUIRY_RATE_LIMIT"
 
 	// Validation errors (VAL_xxx)
 	ErrValPhoneRequired      ErrorCode = "VAL_PHONE_REQUIRED"

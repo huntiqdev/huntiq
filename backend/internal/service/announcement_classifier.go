@@ -267,9 +267,29 @@ func (s *ClassificationService) resolveAnnouncementClassification(
 	}
 
 	if targetCatID > 0 && s.hierarchyRepo != nil {
-		if cat, err := s.hierarchyRepo.GetByID(ctx, targetCatID, detectedLang); err == nil && cat != nil {
+		if cat, err := s.hierarchyRepo.GetByID(ctx, targetCatID, detectedLang); err == nil && cat != nil &&
+			selectableListingCategory(ctx, s.hierarchyRepo, cat.ID, req.ClassificationSystemCode) {
 			resp.HasMatch = true
 			resp.PrimaryCategory = cat
+		}
+	}
+	if resp.PrimaryCategory == nil && req.ClassificationSystemCode != "" && s.hierarchyRepo != nil {
+		if matches, err := s.hierarchyRepo.SearchLeafCategories(ctx, normalized, detectedLang, 8, req.ClassificationSystemCode); err == nil {
+			for _, match := range matches {
+				resp.Candidates = append(resp.Candidates, models.CategoryIntentCandidate{
+					ID: match.ID, Name: match.Name, NameEn: match.NameEn, NameAm: match.NameAm,
+					NameOm: match.NameOm, NameTi: match.NameTi,
+					ClassificationSystemCode: match.ClassificationSystemCode, NeedsReview: match.NeedsReview,
+					Slug: match.Slug, Level: match.Level, Path: match.Path, Hierarchy: match.Hierarchy,
+					Breadcrumbs: match.Breadcrumbs, Score: match.Score, MatchSource: "SCOPED_ANNOUNCEMENT_SEARCH",
+				})
+			}
+		}
+		if len(resp.Candidates) > 0 {
+			resp.IsAmbiguous = true
+			resp.ClarificationPrompt = "Choose a category from the selected classification system before publishing."
+			resp.ConfidenceTier = "LOW"
+			resp.MatchLevel = "ANNOUNCEMENT_CATEGORY_CONFIRMATION"
 		}
 	}
 	if targetEntitySlug != "" && s.entityRepo != nil {

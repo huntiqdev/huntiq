@@ -288,8 +288,8 @@ func (r *DualOTPRepo) CreateNationalIDOTPSession(ctx context.Context, userID int
 	// Enforce National ID OTP hourly rate limit (max 5/hour per user)
 	var hourlyCount int
 	if err := tx.QueryRow(ctx, `
-		SELECT COUNT(*) FROM national_id_otp_sessions
-		WHERE user_id = $1 AND created_at > NOW() - INTERVAL '1 hour'`, userID).Scan(&hourlyCount); err != nil {
+		SELECT COUNT(*) FROM verification_sessions
+		WHERE session_kind = 'nid_otp' AND user_id = $1 AND created_at > NOW() - INTERVAL '1 hour'`, userID).Scan(&hourlyCount); err != nil {
 		return nil, "", err
 	}
 	if hourlyCount >= 5 {
@@ -298,9 +298,9 @@ func (r *DualOTPRepo) CreateNationalIDOTPSession(ctx context.Context, userID int
 
 	// Expire any active unused National ID OTP sessions for this user + purpose
 	_, _ = tx.Exec(ctx, `
-		UPDATE national_id_otp_sessions
-		SET used = TRUE, status = 'expired'
-		WHERE user_id = $1 AND purpose = $2 AND used = FALSE`, userID, purpose)
+		UPDATE verification_sessions
+		SET used = TRUE, status = 'expired', updated_at = NOW()
+		WHERE session_kind = 'nid_otp' AND user_id = $1 AND purpose = $2 AND used = FALSE`, userID, purpose)
 
 	plainCode, err := generateNumericOTP()
 	if err != nil {
@@ -315,13 +315,20 @@ func (r *DualOTPRepo) CreateNationalIDOTPSession(ctx context.Context, userID int
 	codeHash := r.crypto.HashOTP("national_id", fmt.Sprintf("%d:%s", userID, phoneHash), purpose, plainCode)
 	expiresAt := time.Now().Add(time.Duration(ttlMinutes) * time.Minute)
 
+	var parentSessID *int64
+	if identitySessionID != nil {
+		v := int64(*identitySessionID)
+		parentSessID = &v
+	}
+
 	var sess models.NationalIDOTPSession
 	err = tx.QueryRow(ctx, `
-		INSERT INTO national_id_otp_sessions
-			(session_uid, user_id, identity_session_id, purpose, provider_code, provider_phone_hash, provider_phone_masked, code_hash, expires_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-		RETURNING id, session_uid, user_id, identity_session_id, purpose, provider_code, provider_phone_masked, attempts, max_attempts, status, used, expires_at, created_at`,
-		sessionUID, userID, identitySessionID, purpose, providerCode, phoneHash, providerPhoneMasked, codeHash, expiresAt,
+		INSERT INTO verification_sessions
+			(session_kind, session_uid, user_id, parent_session_id, purpose, provider_code, identifier, secret_hash, payload, expires_at)
+		VALUES ('nid_otp', $1, $2, $3, $4, $5, $6, $7, $8, $9)
+		RETURNING id::int, session_uid, user_id, parent_session_id::int, purpose, provider_code, identifier, attempts, max_attempts, status, used, expires_at, created_at`,
+		sessionUID, userID, parentSessID, purpose, providerCode, providerPhoneMasked, codeHash,
+		MarshalJSONB(map[string]interface{}{"provider_phone_hash": phoneHash, "provider_phone_masked": providerPhoneMasked}), expiresAt,
 	).Scan(
 		&sess.ID, &sess.SessionUID, &sess.UserID, &sess.IdentitySessionID,
 		&sess.Purpose, &sess.ProviderCode, &sess.ProviderPhoneMasked,
@@ -356,11 +363,11 @@ func (r *DualOTPRepo) VerifyNationalIDOTPSession(ctx context.Context, userID int
 
 	var sess models.NationalIDOTPSession
 	q := `
-		SELECT id, session_uid, user_id, identity_session_id, purpose, provider_code,
-		       provider_phone_hash, provider_phone_masked, code_hash,
+		SELECT id::int, session_uid, user_id, parent_session_id::int, purpose, provider_code,
+		       COALESCE(payload->>'provider_phone_hash',''), identifier, secret_hash,
 		       attempts, max_attempts, status, used, locked_until, expires_at, verified_at, created_at
-		FROM national_id_otp_sessions
-		WHERE user_id = $1 AND purpose = $2 AND used = FALSE`
+		FROM verification_sessions
+		WHERE session_kind = 'nid_otp' AND user_id = $1 AND purpose = $2 AND used = FALSE`
 	args := []interface{}{userID, purpose}
 	if strings.TrimSpace(sessionUID) != "" {
 		q += ` AND session_uid = $3`
@@ -382,7 +389,7 @@ func (r *DualOTPRepo) VerifyNationalIDOTPSession(ctx context.Context, userID int
 		return nil, apperrors.OTPLocked(30)
 	}
 	if time.Now().After(sess.ExpiresAt) {
-		_, _ = tx.Exec(ctx, `UPDATE national_id_otp_sessions SET used = TRUE, status = 'expired' WHERE id = $1`, sess.ID)
+		_, _ = tx.Exec(ctx, `UPDATE verification_sessions SET used = TRUE, status = 'expired', updated_at = NOW() WHERE id = $1`, sess.ID)
 		_ = tx.Commit(ctx)
 		return nil, apperrors.OTPExpired()
 	}
@@ -394,19 +401,19 @@ func (r *DualOTPRepo) VerifyNationalIDOTPSession(ctx context.Context, userID int
 			maxAttempts = 5
 		}
 		if newAttempts >= maxAttempts {
-			_, _ = tx.Exec(ctx, `UPDATE national_id_otp_sessions SET attempts = $1, locked_until = NOW() + INTERVAL '30 minutes', status = 'locked' WHERE id = $2`, newAttempts, sess.ID)
+			_, _ = tx.Exec(ctx, `UPDATE verification_sessions SET attempts = $1, locked_until = NOW() + INTERVAL '30 minutes', status = 'locked', updated_at = NOW() WHERE id = $2`, newAttempts, sess.ID)
 			_ = tx.Commit(ctx)
 			return nil, apperrors.OTPLocked(30)
 		}
-		_, _ = tx.Exec(ctx, `UPDATE national_id_otp_sessions SET attempts = $1 WHERE id = $2`, newAttempts, sess.ID)
+		_, _ = tx.Exec(ctx, `UPDATE verification_sessions SET attempts = $1, updated_at = NOW() WHERE id = $2`, newAttempts, sess.ID)
 		_ = tx.Commit(ctx)
 		return nil, apperrors.OTPInvalid(maxAttempts - newAttempts)
 	}
 
 	now := time.Now()
 	_, err = tx.Exec(ctx, `
-		UPDATE national_id_otp_sessions
-		SET used = TRUE, status = 'verified', verified_at = $1
+		UPDATE verification_sessions
+		SET used = TRUE, status = 'verified', verified_at = $1, updated_at = $1
 		WHERE id = $2`, now, sess.ID)
 	if err != nil {
 		return nil, err

@@ -1229,13 +1229,13 @@ func (s *AuthService) GetProfile(ctx context.Context, userID int) (*models.User,
 	return s.repo.GetByID(ctx, userID)
 }
 
-// GetBuyerOrders returns order requests for a buyer by their phone number.
+// GetBuyerOrders returns only enquiries explicitly associated with this account.
 func (s *AuthService) GetBuyerOrders(ctx context.Context, userID int) ([]map[string]interface{}, error) {
-	u, err := s.repo.GetByID(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	return s.repo.ListOrdersByBuyerPhone(ctx, u.Phone)
+	return s.repo.ListOrdersByBuyerID(ctx, userID)
+}
+
+func (s *AuthService) CancelBuyerOrder(ctx context.Context, orderID, buyerID int) error {
+	return s.repo.CancelBuyerOrder(ctx, orderID, buyerID)
 }
 
 // DevPeekOTP returns the plaintext OTP for a phone — DEV ONLY.

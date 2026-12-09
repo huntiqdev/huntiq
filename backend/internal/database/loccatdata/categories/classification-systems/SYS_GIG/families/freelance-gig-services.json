@@ -1213,6 +1213,10 @@
                     "Resume & Professional CV Writing",
                     "ናይ ሲቪን (CV) ስራሕ መመልከትን ምድላው",
                     "የስራ ማመልከቻ (ሲቪ)ና የሙያ ታሪክ ዝግጅት"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 }
               ]

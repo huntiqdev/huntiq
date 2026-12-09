@@ -171,7 +171,8 @@ export function LocationSelector({
     setZone(r.zone ?? '');
     setSubcity(r.subcity ?? '');
     setWoreda(r.woreda ?? '');
-    if (r.id) setHierarchyId(r.id);
+    const resultID = Number(r.id);
+    setHierarchyId(Number.isInteger(resultID) && resultID > 0 ? resultID : undefined);
     setSearch(''); setSearchResults([]); setSearchOpen(false);
   };
 
@@ -277,6 +278,7 @@ export function LocationSelector({
     setWoreda('');
     setKebele('');
     setSearch('');
+    setHierarchyId(undefined);
   };
 
   return (
@@ -402,7 +404,11 @@ export function LocationSelector({
       )}
 
       {/* Region Selector */}
-      <select className={SEL} value={region} onChange={e => setRegion(e.target.value)}>
+      <select className={SEL} value={region} onChange={e => {
+        setRegion(e.target.value);
+        setZone(''); setSubcity(''); setWoreda('');
+        setHierarchyId(undefined);
+      }}>
         <option value="">{t.ui?.all_regions ?? 'All Regions'}</option>
         {regions.map(r => (
           <option key={r.en} value={r.en}>{locName(r, locale)}</option>
@@ -411,7 +417,11 @@ export function LocationSelector({
 
       {/* Zone Selector */}
       {zones.length > 0 && (
-        <select className={SEL} value={zone} onChange={e => setZone(e.target.value)}>
+        <select className={SEL} value={zone} onChange={e => {
+          setZone(e.target.value);
+          setSubcity(''); setWoreda('');
+          setHierarchyId(undefined);
+        }}>
           <option value="">{t.ui?.all_zones ?? 'All Zones'}</option>
           {zones.map(z => (
             <option key={z.en} value={z.en}>{locName(z, locale)}</option>
@@ -421,7 +431,11 @@ export function LocationSelector({
 
       {/* Subcity Selector */}
       {subcities.length > 0 && (
-        <select className={SEL} value={subcity} onChange={e => setSubcity(e.target.value)}>
+        <select className={SEL} value={subcity} onChange={e => {
+          setSubcity(e.target.value);
+          setWoreda('');
+          setHierarchyId(undefined);
+        }}>
           <option value="">{t.ui?.all_subcities ?? 'All Subcities'}</option>
           {subcities.map(s => (
             <option key={s.en} value={s.en}>{locName(s, locale)}</option>
@@ -431,7 +445,10 @@ export function LocationSelector({
 
       {/* Woreda Selector */}
       {woredas.length > 0 && (
-        <select className={SEL} value={woreda} onChange={e => setWoreda(e.target.value)}>
+        <select className={SEL} value={woreda} onChange={e => {
+          setWoreda(e.target.value);
+          setHierarchyId(undefined);
+        }}>
           <option value="">{t.ui?.all_woredas ?? 'All Woredas'}</option>
           {woredas.map(w => (
             <option key={w.en} value={w.en}>{locName(w, locale)}</option>

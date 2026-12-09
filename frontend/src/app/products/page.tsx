@@ -8,7 +8,7 @@ import { api, CategoryIntentData } from '@/lib/api';
 import { Category, Product, ProductFilters } from '@/types';
 import { ProductCard } from '@/components/public/ProductCard';
 import { RentalProductCard } from '@/components/public/RentalProductCard';
-import { LocationSelector } from '@/components/location/LocationSelector';
+import { LocationSelector, type LocationValue } from '@/components/location/LocationSelector';
 import { NearMeFindButton } from '@/components/location/NearMeFindButton';
 import { Spinner } from '@/components/ui/Spinner';
 import { useLocale } from '@/hooks/useLocale';
@@ -21,6 +21,7 @@ import {
   Sparkles, Layers,
 } from 'lucide-react';
 import { formatLocationParts } from '@/lib/location';
+import { getDiscoveryLocationFilters, getDiscoverySearchFilters, hasDiscoveryLocation } from '@/lib/discovery-search.mjs';
 
 // ── Tier banner shown to buyers ───────────────────────────────────────────────
 function TierBanner() {
@@ -52,8 +53,12 @@ function ProductsContent() {
   const { t, locale } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
+  const routeHasLocation = hasDiscoveryLocation(searchParams);
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [loadedCategoryLocale, setLoadedCategoryLocale] = useState('');
+  const categoriesLoaded = loadedCategoryLocale === locale;
 
   // chipCategories: filtered and ordered by PUBLIC_CATEGORY_SLUGS so the
   // chip bar only shows consumer-relevant root categories, in a logical order,
@@ -69,7 +74,10 @@ function ProductsContent() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
-  const [filters, setFilters] = useState<ProductFilters>({});
+  // Seed the first request from the URL so location-first entry never briefly
+  // requests the unfiltered listing feed.
+  const [filters, setFilters] = useState<ProductFilters>(() => getDiscoverySearchFilters(searchParams) as ProductFilters);
+  const [appliedSearchKey, setAppliedSearchKey] = useState(searchKey);
   const [visibleCount, setVisibleCount] = useState(24);
   const [activeCatId, setActiveCatId] = useState<number | undefined>();
   const [activeSub, setActiveSub] = useState<string | undefined>();
@@ -78,8 +86,14 @@ function ProductsContent() {
   const [activeZone, setActiveZone] = useState<string>('');
   const [activeSubcity, setActiveSubcity] = useState<string>('');
   const [activeWoreda, setActiveWoreda] = useState<string>('');
+  const [activeLocationHierarchyId, setActiveLocationHierarchyId] = useState<number | undefined>();
+  const [locationGateValue, setLocationGateValue] = useState<LocationValue>({});
+  const [locationGateError, setLocationGateError] = useState('');
   const [activeCondition, setActiveCondition] = useState<'all' | 'new' | 'used'>('all');
-  const [listingType, setListingType] = useState<'all' | 'sale' | 'rent' | 'announce'>('all');
+  const [listingType, setListingType] = useState<'all' | 'sale' | 'rent' | 'announce'>(() => {
+    const type = searchParams.get('type') || searchParams.get('listing_type');
+    return type === 'sale' || type === 'rent' || type === 'announce' ? type : 'all';
+  });
   const [sortBy, setSortBy] = useState<'trending' | 'newest' | 'nearest' | 'views' | 'price_asc' | 'price_desc'>('trending');
   const [maxDistance, setMaxDistance] = useState<number | undefined>(undefined);
 
@@ -93,6 +107,7 @@ function ProductsContent() {
   const [categoryIntent, setCategoryIntent] = useState<CategoryIntentData | null>(null);
   const [isAutoCategoryDismissed, setIsAutoCategoryDismissed] = useState(false);
   const prevSearchRef = useRef<string | null>(null);
+  const productsRequestId = useRef(0);
 
   // Slide-over Filter Drawer State & Drafts
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
@@ -104,8 +119,12 @@ function ProductsContent() {
   const [drawerZone, setDrawerZone] = useState<string>('');
   const [drawerSubcity, setDrawerSubcity] = useState<string>('');
   const [drawerWoreda, setDrawerWoreda] = useState<string>('');
+  const [drawerLocationHierarchyId, setDrawerLocationHierarchyId] = useState<number | undefined>();
+  const categoryResolutionPending = !categoriesLoaded && Boolean(searchParams.get('cat') || searchParams.get('subcategory') || searchParams.get('item'));
+  const routeFiltersPending = appliedSearchKey !== searchKey || categoryResolutionPending;
 
   useEffect(() => {
+    let cancelled = false;
     const sortCats = (list: Category[]) => [...list].sort((a, b) => {
       const orderA = a.display_order ?? a.sort_order ?? 999;
       const orderB = b.display_order ?? b.sort_order ?? 999;
@@ -113,22 +132,34 @@ function ProductsContent() {
       return (a.name || '').localeCompare(b.name || '');
     });
 
-    api.getCategoryTree(locale)
-      .then(tree => {
+    const loadCategories = async () => {
+      try {
+        const tree = await api.getCategoryTree(locale);
         if (Array.isArray(tree) && tree.length > 0) {
-          setCategories(sortCats(tree));
-        } else {
-          api.getCategories().then(cats => setCategories(sortCats(cats))).catch(() => { });
+          if (!cancelled) {
+            setCategories(sortCats(tree));
+            setLoadedCategoryLocale(locale);
+          }
+          return;
         }
-      })
-      .catch(() => {
-        api.getCategories().then(cats => setCategories(sortCats(cats))).catch(() => { });
-      });
+      } catch { /* Fall back to the flat category endpoint. */ }
+
+      try {
+        const cats = await api.getCategories();
+        if (!cancelled) setCategories(sortCats(cats));
+      } catch {
+        if (!cancelled) setCategories([]);
+      } finally {
+        if (!cancelled) setLoadedCategoryLocale(locale);
+      }
+    };
+
+    void loadCategories();
+    return () => { cancelled = true; };
   }, [locale]);
 
   useEffect(() => {
-    if (categories.length === 0) return;
-    const f: ProductFilters = {};
+    const f: ProductFilters = getDiscoverySearchFilters(searchParams) as ProductFilters;
     const search = searchParams.get('search') || searchParams.get('q');
     if (prevSearchRef.current !== (search || '')) {
       prevSearchRef.current = search || '';
@@ -194,11 +225,14 @@ function ProductsContent() {
     const subcity = searchParams.get('subcity');
     const zone = searchParams.get('zone');
     const region = searchParams.get('region');
+    const locationFilters = getDiscoveryLocationFilters(searchParams);
+    Object.assign(f, locationFilters);
+    setActiveLocationHierarchyId(locationFilters.location_hierarchy_id);
 
-    if (woreda) { f.woreda = woreda; setActiveWoreda(woreda); } else { setActiveWoreda(''); }
-    if (subcity) { f.subcity = subcity; setActiveSubcity(subcity); } else { setActiveSubcity(''); }
-    if (zone) { f.zone = zone; setActiveZone(zone); } else { setActiveZone(''); }
-    if (region) { f.region = region; setActiveRegion(region); } else { setActiveRegion(''); }
+    if (woreda) { setActiveWoreda(woreda); } else { setActiveWoreda(''); }
+    if (subcity) { setActiveSubcity(subcity); } else { setActiveSubcity(''); }
+    if (zone) { setActiveZone(zone); } else { setActiveZone(''); }
+    if (region) { setActiveRegion(region); } else { setActiveRegion(''); }
 
     // Master Filters: Price min/max
     const minP = searchParams.get('min_price');
@@ -271,9 +305,13 @@ function ProductsContent() {
     }
 
     setFilters(f);
-  }, [searchParams, categories]);
+    setAppliedSearchKey(searchKey);
+  }, [searchParams, searchKey, categories, locale]);
 
   useEffect(() => {
+    const requestId = ++productsRequestId.current;
+    if (!routeHasLocation || routeFiltersPending) return;
+
     setLoading(true);
     setFetchError(null);
     setVisibleCount(24);
@@ -296,15 +334,19 @@ function ProductsContent() {
 
     api.getProducts(apiFilters)
       .then(data => {
+        if (requestId !== productsRequestId.current) return;
         setProducts(data);
         setFetchError(null);
       })
       .catch((err: any) => {
+        if (requestId !== productsRequestId.current) return;
         setProducts([]);
         setFetchError(err?.message || 'Failed to load products. Please check your network connection.');
       })
-      .finally(() => setLoading(false));
-  }, [filters, activeCondition, listingType, activeMinPrice, activeMaxPrice, userCoords, sortBy, maxDistance, locale, retryKey]);
+      .finally(() => {
+        if (requestId === productsRequestId.current) setLoading(false);
+      });
+  }, [filters, activeCondition, listingType, activeMinPrice, activeMaxPrice, userCoords, sortBy, maxDistance, locale, retryKey, routeHasLocation, routeFiltersPending]);
 
   // Active category lineage: full path from root down to currently active node
   const explicitCategoryKey = activeItem || activeSub || activeCatId || searchParams.get('item') || searchParams.get('subcategory') || searchParams.get('category_hierarchy_id') || searchParams.get('category_id') || searchParams.get('cat');
@@ -319,7 +361,7 @@ function ProductsContent() {
   const childOptions = activeNode ? (activeNode.children ?? []) : categories;
 
   const activeLocParts = formatLocationParts({ region: activeRegion, zone: activeZone, subcity: activeSubcity, woreda: activeWoreda }, locale);
-  const activeLocLabel = activeLocParts.join(' › ');
+  const activeLocLabel = activeLocParts.join(' › ') || (activeLocationHierarchyId ? `${t.ui?.location_label ?? 'Location'} #${activeLocationHierarchyId}` : '');
 
   const buildUrl = (
     optsOrCatId?: number | {
@@ -328,7 +370,7 @@ function ProductsContent() {
       sub?: string;
       item?: string;
       search?: string;
-      loc?: { region?: string; zone?: string; subcity?: string; woreda?: string };
+      loc?: { region?: string; zone?: string; subcity?: string; woreda?: string; location_hierarchy_id?: number };
       overrideType?: 'all' | 'sale' | 'rent' | 'announce';
       overrideCond?: 'all' | 'new' | 'used';
       minP?: string;
@@ -340,7 +382,7 @@ function ProductsContent() {
     subArg?: string,
     itemArg?: string,
     searchArg?: string,
-    locArg?: { region?: string; zone?: string; subcity?: string; woreda?: string },
+    locArg?: { region?: string; zone?: string; subcity?: string; woreda?: string; location_hierarchy_id?: number },
     overrideTypeArg?: 'all' | 'sale' | 'rent' | 'announce'
   ) => {
     let opts: {
@@ -349,7 +391,7 @@ function ProductsContent() {
       sub?: string;
       item?: string;
       search?: string;
-      loc?: { region?: string; zone?: string; subcity?: string; woreda?: string };
+      loc?: { region?: string; zone?: string; subcity?: string; woreda?: string; location_hierarchy_id?: number };
       overrideType?: 'all' | 'sale' | 'rent' | 'announce';
       overrideCond?: 'all' | 'new' | 'used';
       minP?: string;
@@ -418,13 +460,36 @@ function ProductsContent() {
       p.set('max_distance', String(maxDistToUse));
     }
 
-    const l = opts?.loc ?? { region: activeRegion || undefined, zone: activeZone || undefined, subcity: activeSubcity || undefined, woreda: activeWoreda || undefined };
-    if (l.woreda) p.set('woreda', l.woreda);
+    const l = opts?.loc ?? {
+      region: activeRegion || undefined,
+      zone: activeZone || undefined,
+      subcity: activeSubcity || undefined,
+      woreda: activeWoreda || undefined,
+      location_hierarchy_id: activeLocationHierarchyId,
+    };
+    if (l.location_hierarchy_id) {
+      p.set('location_hierarchy_id', String(l.location_hierarchy_id));
+      if (l.region) p.set('region', l.region);
+      if (l.zone) p.set('zone', l.zone);
+      if (l.subcity) p.set('subcity', l.subcity);
+      if (l.woreda) p.set('woreda', l.woreda);
+    } else if (l.woreda) p.set('woreda', l.woreda);
     else if (l.subcity) p.set('subcity', l.subcity);
     else if (l.zone) p.set('zone', l.zone);
     else if (l.region) p.set('region', l.region);
 
     return `/products${p.toString() ? '?' + p.toString() : ''}`;
+  };
+
+  const buildLocationGateUrl = (location: LocationValue) => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const key of ['location_hierarchy_id', 'region', 'zone', 'subcity', 'woreda', 'kebele']) params.delete(key);
+    if (location.location_hierarchy_id) params.set('location_hierarchy_id', String(location.location_hierarchy_id));
+    for (const key of ['region', 'zone', 'subcity', 'woreda'] as const) {
+      const value = location[key];
+      if (value) params.set(key, value);
+    }
+    return `/products${params.toString() ? `?${params.toString()}` : ''}`;
   };
 
   const navigateToCategory = (target: Category) => {
@@ -489,6 +554,7 @@ function ProductsContent() {
     setDrawerZone(activeZone);
     setDrawerSubcity(activeSubcity);
     setDrawerWoreda(activeWoreda);
+    setDrawerLocationHierarchyId(activeLocationHierarchyId);
     setFilterDrawerOpen(true);
   };
 
@@ -507,6 +573,7 @@ function ProductsContent() {
     setActiveZone(drawerZone);
     setActiveSubcity(drawerSubcity);
     setActiveWoreda(drawerWoreda);
+    setActiveLocationHierarchyId(drawerLocationHierarchyId);
 
     setFilterDrawerOpen(false);
     router.push(buildUrl({
@@ -514,7 +581,7 @@ function ProductsContent() {
       overrideCond: drawerCondition,
       minP: drawerMinPrice.trim(),
       maxP: drawerMaxPrice.trim(),
-      loc: { region: drawerRegion, zone: drawerZone, subcity: drawerSubcity, woreda: drawerWoreda },
+      loc: { region: drawerRegion, zone: drawerZone, subcity: drawerSubcity, woreda: drawerWoreda, location_hierarchy_id: drawerLocationHierarchyId },
     }));
   };
 
@@ -527,6 +594,7 @@ function ProductsContent() {
     setDrawerZone('');
     setDrawerSubcity('');
     setDrawerWoreda('');
+    setDrawerLocationHierarchyId(undefined);
     setUserCoords(null);
 
     setListingType('all');
@@ -539,6 +607,7 @@ function ProductsContent() {
     setActiveZone('');
     setActiveSubcity('');
     setActiveWoreda('');
+    setActiveLocationHierarchyId(undefined);
 
     setFilterDrawerOpen(false);
     router.push(buildUrl({
@@ -556,10 +625,10 @@ function ProductsContent() {
     if (listingType !== 'all') count++;
     if (activeCondition !== 'all') count++;
     if (activeMinPrice !== undefined || activeMaxPrice !== undefined) count++;
-    if (activeRegion || activeZone || activeSubcity || activeWoreda) count++;
+    if (activeLocationHierarchyId || activeRegion || activeZone || activeSubcity || activeWoreda) count++;
     if (userCoords) count++;
     return count;
-  }, [listingType, activeCondition, activeMinPrice, activeMaxPrice, activeRegion, activeZone, activeSubcity, activeWoreda, userCoords]);
+  }, [listingType, activeCondition, activeMinPrice, activeMaxPrice, activeRegion, activeZone, activeSubcity, activeWoreda, activeLocationHierarchyId, userCoords]);
 
   const getCatDisplayName = (cat?: Category) => {
     if (!cat) return '';
@@ -578,6 +647,46 @@ function ProductsContent() {
     }
     return item.replace(/_/g, ' ');
   };
+
+  if (!routeHasLocation) {
+    return (
+      <main className="min-h-[60vh] max-w-3xl mx-auto px-4 py-10 sm:py-16">
+        <section className="rounded-3xl border border-blue-200/70 dark:border-blue-900/60 bg-white dark:bg-zinc-900 shadow-lg p-5 sm:p-8">
+          <div className="flex items-center gap-2 text-[#1769E0] dark:text-[#38A5FF]">
+            <MapPin size={17} />
+            <span className="text-[11px] font-black uppercase tracking-[0.16em]">{t.ui?.home_discovery_eyebrow ?? 'Local discovery'}</span>
+          </div>
+          <h1 className="mt-2 text-xl sm:text-2xl font-black text-zinc-900 dark:text-white">
+            {t.ui?.home_discovery_title ?? 'What do you need, and where?'}
+          </h1>
+          <p className="mt-1 mb-5 text-sm text-zinc-500 dark:text-zinc-400">
+            {t.ui?.home_discovery_description ?? 'Choose a place first. We will show available listings and opportunities there.'}
+          </p>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            setLocationGateError('');
+            if (!locationGateValue.location_hierarchy_id && !locationGateValue.region && !locationGateValue.zone && !locationGateValue.subcity && !locationGateValue.woreda) {
+              setLocationGateError(t.ui?.home_discovery_location_required ?? 'Choose a location first.');
+              return;
+            }
+            router.push(buildLocationGateUrl(locationGateValue));
+          }} className="space-y-4">
+            <label className="block text-xs font-black text-zinc-600 dark:text-zinc-300">
+              {t.ui?.home_discovery_location_label ?? 'Where should we look?'}
+            </label>
+            <LocationSelector onChange={setLocationGateValue} showPrecise={false} showCoords={false} enableGpsAutofill />
+            {locationGateError && <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400">{locationGateError}</p>}
+            <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1769E0] px-5 text-sm font-black text-white shadow-md transition hover:bg-[#1055BD] focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
+              {t.ui?.home_discovery_submit ?? 'Show available listings here'}
+            </button>
+            <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+              {t.ui?.home_discovery_privacy_note ?? 'Your location filters results only; HUNTIQ does not verify private agreements.'}
+            </p>
+          </form>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -870,7 +979,7 @@ function ProductsContent() {
             {/* Left: Results count & Active filter tags */}
             <div className="flex items-center flex-wrap gap-2 min-w-0">
               <p className="text-sm font-black text-zinc-800 dark:text-zinc-200 tracking-tight">
-                {loading ? '…' : `${products.length} ${t.ui?.results_count ?? 'results'}`}
+                {loading || routeFiltersPending ? '…' : `${products.length} ${t.ui?.results_count ?? 'results'}`}
               </p>
 
               {/* Active filter badges with 1-click remove */}
@@ -965,6 +1074,7 @@ function ProductsContent() {
                       setActiveZone('');
                       setActiveSubcity('');
                       setActiveWoreda('');
+                      setActiveLocationHierarchyId(undefined);
                       router.push(buildUrl({ loc: {} }));
                     }}
                     className="hover:text-red-500 font-black ml-0.5 cursor-pointer"
@@ -1055,7 +1165,7 @@ function ProductsContent() {
             </div>
           </div>
 
-          {loading ? (
+          {loading || routeFiltersPending ? (
             <div className="flex items-center justify-center py-20"><Spinner /></div>
           ) : fetchError ? (
             <div className="flex flex-col items-center justify-center py-16 px-4 text-center max-w-md mx-auto space-y-4">
@@ -1347,12 +1457,13 @@ function ProductsContent() {
                 <div className="p-2 sm:p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-lg sm:rounded-xl border border-zinc-200 dark:border-zinc-700">
                   <LocationSelector
                     showPrecise={false}
-                    defaultValue={{ region: drawerRegion, zone: drawerZone, subcity: drawerSubcity, woreda: drawerWoreda }}
+                    defaultValue={{ region: drawerRegion, zone: drawerZone, subcity: drawerSubcity, woreda: drawerWoreda, location_hierarchy_id: drawerLocationHierarchyId }}
                     onChange={(val) => {
                       setDrawerRegion(val.region || '');
                       setDrawerZone(val.zone || '');
                       setDrawerSubcity(val.subcity || '');
                       setDrawerWoreda(val.woreda || '');
+                      setDrawerLocationHierarchyId(val.location_hierarchy_id);
                     }}
                   />
                 </div>

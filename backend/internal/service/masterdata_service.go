@@ -87,6 +87,10 @@ func (s *MasterDataService) ValidateCategories(nodes []models.MasterCategoryNode
 	var issues []models.MasterDataDiffItem
 	nodeMap := make(map[int]models.MasterCategoryNode)
 	slugMap := make(map[string]int)
+	validLanguages := map[string]bool{"en": true, "am": true, "om": true, "or": true, "ti": true}
+	validRelations := map[string]bool{"exact": true, "close": true, "broader": true, "narrower": true, "related": true}
+	validStatuses := map[string]bool{"draft": true, "review": true, "verified": true, "rejected": true}
+	mappingKeys := make(map[string]int)
 
 	for _, c := range nodes {
 		nodeMap[c.ID] = c
@@ -132,6 +136,66 @@ func (s *MasterDataService) ValidateCategories(nodes []models.MasterCategoryNode
 			})
 		}
 
+		for language, aliases := range c.LocalizedAliases {
+			if !validLanguages[strings.ToLower(strings.TrimSpace(language))] {
+				issues = append(issues, models.MasterDataDiffItem{
+					EntityID: c.ID, Identifier: c.Slug, Action: "ERROR", Field: "localized_aliases." + language,
+					Message: "unsupported alias language; use en, am, om, or ti",
+				})
+				continue
+			}
+			for _, alias := range aliases {
+				if strings.TrimSpace(alias) == "" {
+					issues = append(issues, models.MasterDataDiffItem{
+						EntityID: c.ID, Identifier: c.Slug, Action: "ERROR", Field: "localized_aliases." + language,
+						Message: "localized aliases cannot be empty",
+					})
+				}
+			}
+		}
+		for _, mapping := range c.ExternalClassifications {
+			field := "external_classifications"
+			if strings.TrimSpace(mapping.StandardCode) == "" || strings.TrimSpace(mapping.StandardVersion) == "" || strings.TrimSpace(mapping.ExternalCode) == "" {
+				issues = append(issues, models.MasterDataDiffItem{
+					EntityID: c.ID, Identifier: c.Slug, Action: "ERROR", Field: field,
+					Message: "standard_code, standard_version, and external_code are required",
+				})
+				continue
+			}
+			mappingKey := strings.Join([]string{
+				fmt.Sprint(c.ID), strings.ToUpper(strings.TrimSpace(mapping.StandardCode)),
+				strings.TrimSpace(mapping.StandardVersion), strings.TrimSpace(mapping.ExternalCode),
+			}, "|")
+			if previousID, exists := mappingKeys[mappingKey]; exists {
+				issues = append(issues, models.MasterDataDiffItem{
+					EntityID: c.ID, Identifier: mapping.ExternalCode, Action: "ERROR", Field: field,
+					Message: fmt.Sprintf("duplicate external mapping in import batch for category %d", previousID),
+				})
+			} else {
+				mappingKeys[mappingKey] = c.ID
+			}
+			relation := strings.ToLower(strings.TrimSpace(mapping.MappingRelation))
+			if relation != "" && !validRelations[relation] {
+				issues = append(issues, models.MasterDataDiffItem{
+					EntityID: c.ID, Identifier: c.Slug, Action: "ERROR", Field: field + ".mapping_relation",
+					Message: "mapping_relation must be exact, close, broader, narrower, or related",
+				})
+			}
+			status := strings.ToLower(strings.TrimSpace(mapping.MappingStatus))
+			if status != "" && !validStatuses[status] {
+				issues = append(issues, models.MasterDataDiffItem{
+					EntityID: c.ID, Identifier: c.Slug, Action: "ERROR", Field: field + ".mapping_status",
+					Message: "mapping_status must be draft, review, verified, or rejected",
+				})
+			}
+			if status == "verified" && !strings.HasPrefix(strings.ToLower(strings.TrimSpace(mapping.SourceURI)), "https://") {
+				issues = append(issues, models.MasterDataDiffItem{
+					EntityID: c.ID, Identifier: c.Slug, Action: "ERROR", Field: field + ".source_uri",
+					Message: "verified external mappings require an HTTPS source URI",
+				})
+			}
+		}
+
 		// Cycle prevention
 		if c.ParentID != nil && *c.ParentID == c.ID {
 			issues = append(issues, models.MasterDataDiffItem{
@@ -141,6 +205,79 @@ func (s *MasterDataService) ValidateCategories(nodes []models.MasterCategoryNode
 	}
 
 	return issues
+}
+
+func categoryMetadataChanged(existing, incoming models.MasterCategoryNode) bool {
+	if existing.NeedsReview != incoming.NeedsReview {
+		return true
+	}
+
+	aliases := make(map[string]map[string]bool)
+	for language, values := range existing.LocalizedAliases {
+		language = strings.ToLower(strings.TrimSpace(language))
+		if language == "or" {
+			language = "om"
+		}
+		aliases[language] = make(map[string]bool)
+		for _, value := range values {
+			aliases[language][strings.ToLower(strings.TrimSpace(value))] = true
+		}
+	}
+	for _, value := range existing.Aliases {
+		if aliases["und"] == nil {
+			aliases["und"] = make(map[string]bool)
+		}
+		aliases["und"][strings.ToLower(strings.TrimSpace(value))] = true
+	}
+	for language, values := range incoming.LocalizedAliases {
+		language = strings.ToLower(strings.TrimSpace(language))
+		if language == "or" {
+			language = "om"
+		}
+		for _, value := range values {
+			if !aliases[language][strings.ToLower(strings.TrimSpace(value))] {
+				return true
+			}
+		}
+	}
+	for _, value := range incoming.Aliases {
+		if !aliases["und"][strings.ToLower(strings.TrimSpace(value))] {
+			return true
+		}
+	}
+
+	mappingKey := func(mapping models.ExternalClassificationMapping) string {
+		return strings.Join([]string{
+			strings.ToUpper(strings.TrimSpace(mapping.StandardCode)),
+			strings.TrimSpace(mapping.StandardVersion), strings.TrimSpace(mapping.ExternalCode),
+		}, "|")
+	}
+	existingMappings := make(map[string]models.ExternalClassificationMapping, len(existing.ExternalClassifications))
+	for _, mapping := range existing.ExternalClassifications {
+		existingMappings[mappingKey(mapping)] = mapping
+	}
+	for _, mapping := range incoming.ExternalClassifications {
+		old, found := existingMappings[mappingKey(mapping)]
+		incomingStatus := normalizedDefault(mapping.MappingStatus, "draft")
+		if found && old.MappingStatus == "verified" && (incomingStatus == "draft" || incomingStatus == "review") {
+			continue
+		}
+		if !found || old.ExternalLabel != mapping.ExternalLabel ||
+			old.MappingRelation != normalizedDefault(mapping.MappingRelation, "related") ||
+			old.MappingStatus != incomingStatus ||
+			old.SourceURI != mapping.SourceURI || old.Notes != mapping.Notes {
+			return true
+		}
+	}
+	return false
+}
+
+func normalizedDefault(value, fallback string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "" {
+		return fallback
+	}
+	return value
 }
 
 // ImportLocations processes an import request (dry-run or live publish)
@@ -269,6 +406,9 @@ func (s *MasterDataService) ImportCategories(ctx context.Context, req models.Mas
 				(old.ParentID != nil && c.ParentID != nil && *old.ParentID != *c.ParentID) {
 				modified = true
 			}
+			if categoryMetadataChanged(*old, c) {
+				modified = true
+			}
 
 			if modified {
 				result.Updated++
@@ -310,4 +450,3 @@ func (s *MasterDataService) ExportCategories(ctx context.Context, systemCode, ro
 func (s *MasterDataService) GetStatus(ctx context.Context) (*models.MasterDataStatus, error) {
 	return s.repo.GetMasterDataStatus(ctx)
 }
-

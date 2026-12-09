@@ -10,7 +10,7 @@
   "display_order": 0,
   "is_active": true,
   "total_families": 14,
-  "total_categories": 10733,
+  "total_categories": 10734,
   "families": [
     "electronics",
     "vehicles",
@@ -26,5 +26,8 @@
     "sports-fitness",
     "arts-culture-heritage",
     "other-miscellaneous"
-  ]
+  ],
+  "active_categories": 10089,
+  "requires_review_categories": 5167,
+  "selectable_categories": 4922
 }

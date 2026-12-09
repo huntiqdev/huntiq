@@ -94,6 +94,24 @@ func TestClassifyListingInputDefaultsAndAmbiguity(t *testing.T) {
 	if !ambResp.IsAmbiguous || ambResp.ClarificationPrompt == "" {
 		t.Fatalf("expected apple without tech qualifier to be flagged ambiguous")
 	}
+	mouseResp, err := svc.ClassifyListingInput(context.Background(), models.ClassifyProductRequest{
+		Query: "mouse", Activity: "sale", Lang: "en",
+	})
+	if err != nil || !mouseResp.IsAmbiguous || mouseResp.ClarificationPrompt == "" {
+		t.Fatalf("expected ambiguous mouse clarification prompt, got err=%v resp=%+v", err, mouseResp)
+	}
+	drillResp, err := svc.ClassifyListingInput(context.Background(), models.ClassifyProductRequest{
+		Query: "drill", Activity: "sale", Lang: "en",
+	})
+	if err != nil || !drillResp.IsAmbiguous || drillResp.ClarificationPrompt == "" {
+		t.Fatalf("expected ambiguous drill clarification prompt, got err=%v resp=%+v", err, drillResp)
+	}
+	iphoneResp, err := svc.ClassifyListingInput(context.Background(), models.ClassifyProductRequest{
+		Query: "Apple iPhone 15 Pro", Activity: "sale", Lang: "en",
+	})
+	if err != nil || iphoneResp.IsAmbiguous || iphoneResp.DetectedBrand != "Apple" {
+		t.Fatalf("expected Apple iPhone 15 Pro to disambiguate cleanly as Apple electronics, got err=%v resp=%+v", err, iphoneResp)
+	}
 }
 
 func TestPart9InputRoleDistinction(t *testing.T) {

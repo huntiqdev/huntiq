@@ -19,20 +19,37 @@
       "description": "Stable canonical integer category identifier (never changes, never reused)"
     },
     "parent_id": {
-      "type": ["integer", "null"],
+      "type": [
+        "integer",
+        "null"
+      ],
       "description": "Parent category identifier in tree"
     },
     "parent_code": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "Parent category slug or stable code"
     },
     "classification_system_code": {
       "type": "string",
-      "enum": ["SYS_PROD", "SYS_SRV", "SYS_EMP", "SYS_GIG", "SYS_MED", "SYS_OPP", "SYS_PRM"],
+      "enum": [
+        "SYS_PROD",
+        "SYS_SRV",
+        "SYS_EMP",
+        "SYS_GIG",
+        "SYS_MED",
+        "SYS_OPP",
+        "SYS_PRM"
+      ],
       "description": "Classification system assignment code"
     },
     "code": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[a-z]+(\\.[a-z0-9_]+){0,2}$",
       "description": "Human-readable stable single-word code, e.g. vehicle.car.sedan. Family segment is a full word (vehicle, electronics, agriculture). Purely informational — the DB PK remains the integer id."
     },
@@ -43,38 +60,84 @@
     },
     "names": {
       "type": "object",
-      "required": ["en", "am", "om", "ti"],
+      "required": [
+        "en",
+        "am",
+        "om",
+        "ti"
+      ],
       "properties": {
-        "en": { "type": "string", "minLength": 1 },
-        "am": { "type": "string", "minLength": 1 },
-        "om": { "type": "string", "minLength": 1 },
-        "ti": { "type": "string", "minLength": 1 }
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "am": {
+          "type": "string",
+          "minLength": 1
+        },
+        "om": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ti": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": false
     },
     "needs_review": {
       "type": "boolean",
       "default": false,
-      "description": "true when am/om/ti names are machine-drafted and need human linguist review"
+      "description": "true when taxonomy identity or any supported translation still needs editorial verification before seller selection."
+    },
+    "review_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "generated_attribute_variant",
+          "generic_specialized_placeholder",
+          "suspect_truncated_translation",
+          "editorial_review"
+        ]
+      },
+      "uniqueItems": true,
+      "default": [],
+      "description": "Machine-readable editorial flags that explain why needs_review is true; remove only after the issue has been reviewed."
     },
     "status": {
       "type": "string",
-      "enum": ["active", "deprecated", "merged_into"],
+      "enum": [
+        "active",
+        "deprecated",
+        "merged_into"
+      ],
       "default": "active",
       "description": "Lifecycle status. merged_into requires merged_into field to be set."
     },
     "merged_into": {
-      "type": ["integer", "null"],
+      "type": [
+        "integer",
+        "null"
+      ],
       "description": "When status=merged_into, the target category ID this node was merged into."
     },
     "policy": {
       "type": "string",
-      "enum": ["allowed", "restricted", "blocked"],
+      "enum": [
+        "allowed",
+        "restricted",
+        "blocked"
+      ],
       "default": "allowed",
       "description": "Listing policy. restricted = requires verification/permit. blocked = platform refuses listings."
     },
     "description": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "level": {
       "type": "integer",
@@ -92,11 +155,17 @@
       "default": 0
     },
     "icon": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "Lucide icon identifier or SVG token"
     },
     "image_url": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "is_active": {
       "type": "boolean",
@@ -111,21 +180,144 @@
       "default": false
     },
     "meta_title": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "meta_description": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "aliases": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
+      "description": "Legacy untagged aliases. New aliases should use localized_aliases; imports store these with language und rather than guessing.",
+      "default": []
+    },
+    "localized_aliases": {
+      "type": "object",
+      "description": "Language-tagged search aliases; use ISO 639-1 keys. Untagged aliases use language und.",
+      "properties": {
+        "en": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "am": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "om": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ti": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "external_classifications": {
+      "type": "array",
+      "description": "Versioned mappings to external standards. Do not infer codes; populate from an authoritative standard source and mark verified only after review.",
+      "items": {
+        "type": "object",
+        "required": [
+          "standard_code",
+          "standard_version",
+          "external_code"
+        ],
+        "properties": {
+          "standard_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "standard_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "external_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "external_label": {
+            "type": "string"
+          },
+          "mapping_relation": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "close",
+              "broader",
+              "narrower",
+              "related"
+            ],
+            "default": "related"
+          },
+          "mapping_status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "review",
+              "verified",
+              "rejected"
+            ],
+            "default": "draft"
+          },
+          "source_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "default": []
     },
     "redirects": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "default": []
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review_reasons": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "review_reasons"
+        ]
+      },
+      "then": {
+        "properties": {
+          "needs_review": {
+            "const": true
+          }
+        }
+      }
+    }
+  ],
   "additionalProperties": false
 }

@@ -27,5 +27,8 @@
     "security-protective",
     "tourism-travel",
     "community-social-development"
-  ]
+  ],
+  "active_categories": 9087,
+  "requires_review_categories": 5316,
+  "selectable_categories": 3771
 }

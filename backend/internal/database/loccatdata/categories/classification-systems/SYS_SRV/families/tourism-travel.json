@@ -18,7 +18,8 @@
         "Tourism & Travel",
         "Travel",
         "ቱሪዝምና ጉዞ",
-        "ቱሪዝምን ጉዕዞን"
+        "ቱሪዝምን ጉዕዞን",
+        "Tourism"
       ],
       "children": [
         {
@@ -60,7 +61,11 @@
                 "ti": "ሰ ጥ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2898,
@@ -125,6 +130,10 @@
                     "Religious Travel Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -145,6 +154,10 @@
                     "Religious Travel Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
                     "ጠንካራ የንግድ ልዩና ብጁ Pilgrimage & Religious Travel መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -165,6 +178,10 @@
                     "Religious Travel Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -185,6 +202,10 @@
                     "Standard Industrial Specialized & Custom Pilgrimage & Religious Travel Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Pilgrimage & Religious Travel ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -205,6 +226,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Pilgrimage & Religious Travel",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Pilgrimage & Religious Travel ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -225,6 +250,10 @@
                     "Religious Travel Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Pilgrimage & Religious Travel ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -245,6 +274,10 @@
                     "Religious Travel Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Pilgrimage & Religious Travel",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -265,6 +298,10 @@
                     "Religious Travel Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -305,6 +342,10 @@
                     "Religious Travel Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Pilgrimage & Religious Travel ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -507,6 +548,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Pilgrimage & Religious Travel"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -515,7 +560,7 @@
           "id": 3162,
           "slug": "eco-adventure-tourism",
           "names": {
-            "en": "Eco",
+            "en": "Eco & Adventure Tourism",
             "am": "የኢኮ",
             "om": "Faala Uumamaa",
             "ti": "ኢኮ"
@@ -540,7 +585,14 @@
                 "ti": "ቱሪዝም ጎቦታት ባሌ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Bale"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3164,
@@ -552,7 +604,14 @@
                 "ti": "ቱሪዝም ዳናኪል"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Danakil"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3165,
@@ -564,7 +623,14 @@
                 "ti": "ቱሪዝም ጎቦታት ሰሜን"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Simien"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3166,
@@ -576,7 +642,14 @@
                 "ti": "ስ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Trekking"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013342,
@@ -597,6 +670,12 @@
                 "Specialized & Custom Eco & Adventure Tourism",
                 "ልዩና ብጁ Eco & Adventure Tourism",
                 "ፍሉይን ዝተዳለወን Eco & Adventure Tourism"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
           ]
@@ -605,7 +684,7 @@
           "id": 3167,
           "slug": "heritage-cultural-tourism",
           "names": {
-            "en": "Heritage",
+            "en": "Heritage & Cultural Tourism",
             "am": "የቅርስ",
             "om": "Faala Aadaa",
             "ti": "ቱሪዝም ቅርስ"
@@ -630,7 +709,14 @@
                 "ti": "ቱሪዝም ኣኽሱም"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Axum"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3169,
@@ -642,7 +728,14 @@
                 "ti": "ቱሪዝም ጎንደር"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Gondar"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3170,
@@ -654,7 +747,14 @@
                 "ti": "ቅ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Lalibela"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3171,
@@ -666,7 +766,14 @@
                 "ti": "ቱሪዝም ስንጭሮ ኦሞ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Omo"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 1013343,
@@ -687,6 +794,12 @@
                 "Specialized & Custom Heritage & Cultural Tourism",
                 "ልዩና ብጁ Heritage & Cultural Tourism",
                 "ፍሉይን ዝተዳለወን Heritage & Cultural Tourism"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
           ]
@@ -714,7 +827,11 @@
                 "ti": "ቱሪዝም ሕክምና ጽባቐ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3174,
@@ -726,7 +843,11 @@
                 "ti": "ሕ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3175,
@@ -738,7 +859,11 @@
                 "ti": "ቱሪዝም ምሕዋይ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3176,
@@ -750,7 +875,14 @@
                 "ti": "ቱሪዝም ጥዕናን ስፓን"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Wellness"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 1013344,
@@ -770,6 +902,12 @@
                 "Specialized & Custom Medical Tourism",
                 "ልዩና ብጁ Medical Tourism",
                 "ፍሉይን ዝተዳለወን Medical Tourism"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
           ]
@@ -778,7 +916,7 @@
           "id": 3177,
           "slug": "pilgrimage-tourism",
           "names": {
-            "en": "Pilgrimage",
+            "en": "Pilgrimage & Religious Tourism",
             "am": "የአምልኮ ጉዞ ቱሪዝም",
             "om": "Faala Amantii",
             "ti": "ቱሪዝም ሃይማኖት"
@@ -801,7 +939,14 @@
                 "ti": "ሃ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Hajj"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3179,
@@ -813,7 +958,11 @@
                 "ti": "ፓኬጃት ጉዕዞ ቅድስቲ ሃገር"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3180,
@@ -825,7 +974,11 @@
                 "ti": "ኦርቶዶክሳዊ ጉዕዞታት"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3181,
@@ -837,7 +990,11 @@
                 "ti": "ሃይማኖታዊ ጉዕዞ መርከብ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 1013345,
@@ -858,6 +1015,12 @@
                 "Specialized & Custom Pilgrimage & Religious Tourism",
                 "ልዩና ብጁ Pilgrimage & Religious Tourism",
                 "ፍሉይን ዝተዳለወን Pilgrimage & Religious Tourism"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
           ]
@@ -891,7 +1054,11 @@
                 "ti": "ቲ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3184,
@@ -903,7 +1070,11 @@
                 "ti": "ቲኬታት ኣውቶቡስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3185,
@@ -915,7 +1086,11 @@
                 "ti": "ቲኬታት ኣጋጣሚታት"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3186,
@@ -927,7 +1102,11 @@
                 "ti": "ምሓዝ ክፍሊ ሆቴል"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 1013346,
@@ -947,9 +1126,20 @@
                 "Reservation Services",
                 "Specialized & Custom Ticketing & Reservation Services",
                 "ልዩና ብጁ Ticketing & Reservation Services",
-                "ፍሉይን ዝተዳለወን Ticketing & Reservation Services"
+                "ፍሉይን ዝተዳለወን Ticketing & Reservation Services",
+                "Specialized Services"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "editorial_review"
           ]
         },
         {
@@ -965,7 +1155,6 @@
           "display_order": 0,
           "icon": "Map",
           "aliases": [
-            "Services",
             "Tour Packages & Services",
             "የጉዞ ጥቅሎችና አገልግሎት",
             "ጥቅሎታትን ኣገልግሎትን ጉዕዞ"
@@ -981,7 +1170,11 @@
                 "ti": "ጉዕዞታት ተፈጥሮ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "editorial_review"
+              ]
             },
             {
               "id": 3189,
@@ -993,7 +1186,11 @@
                 "ti": "ጉ ወ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3190,
@@ -1005,7 +1202,11 @@
                 "ti": "ጉ ባ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3191,
@@ -1017,7 +1218,11 @@
                 "ti": "ጉ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013347,
@@ -1034,12 +1239,21 @@
               "aliases": [
                 "Custom Tour Packages",
                 "Kan Addaa fi Filatamaa Tour Packages & Services",
-                "Services",
                 "Specialized & Custom Tour Packages & Services",
                 "ልዩና ብጁ Tour Packages & Services",
                 "ፍሉይን ዝተዳለወን Tour Packages & Services"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "editorial_review"
           ]
         },
         {
@@ -1065,7 +1279,11 @@
                 "ti": "ሰ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3194,
@@ -1077,7 +1295,11 @@
                 "ti": "ሰ ሆ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3195,
@@ -1089,7 +1311,11 @@
                 "ti": "ኢ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3196,
@@ -1101,7 +1327,14 @@
                 "ti": "ሰ ቪ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "aliases": [
+                "Visa"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013348,
@@ -1120,7 +1353,14 @@
                 "Kan Addaa fi Filatamaa Travel Agency Services",
                 "Specialized & Custom Travel Agency Services",
                 "ልዩና ብጁ Travel Agency Services",
-                "ፍሉይን ዝተዳለወን Travel Agency Services"
+                "ፍሉይን ዝተዳለወን Travel Agency Services",
+                "Specialized Services"
+              ],
+              "needs_review": true,
+              "is_archived": true,
+              "is_active": false,
+              "review_reasons": [
+                "editorial_review"
               ]
             }
           ]
@@ -1141,9 +1381,14 @@
             "Custom Tourism",
             "Kan Addaa fi Filatamaa Tourism & Travel",
             "Specialized & Custom Tourism & Travel",
-            "Travel",
             "ልዩና ብጁ Tourism & Travel",
             "ፍሉይን ዝተዳለወን Tourism & Travel"
+          ],
+          "needs_review": true,
+          "is_archived": true,
+          "is_active": false,
+          "review_reasons": [
+            "editorial_review"
           ]
         }
       ]

@@ -10,7 +10,7 @@ func (r *AdminRepo) AnalyticsOverview(ctx context.Context) (map[string]interface
 
 	// Total revenue (broker fees from completed transactions)
 	var totalRevenue, totalVolume float64
-	_ = r.db.QueryRow(ctx, `SELECT COALESCE(SUM(broker_fee),0), COALESCE(SUM(amount),0) FROM transactions WHERE status='completed'`).Scan(&totalRevenue, &totalVolume) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+	_ = r.db.QueryRow(ctx, `SELECT COALESCE(SUM(broker_fee),0), COALESCE(SUM(amount),0) FROM transactions WHERE status='completed' AND tx_scope='platform'`).Scan(&totalRevenue, &totalVolume) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 	out["total_revenue"] = totalRevenue
 	out["total_volume"] = totalVolume
 
@@ -134,7 +134,7 @@ func (r *AdminRepo) AnalyticsMonthly(ctx context.Context, months int) ([]map[str
 		  DATE_TRUNC('month', NOW()),
 		  INTERVAL '1 month'
 		) AS gs
-		LEFT JOIN transactions t ON DATE_TRUNC('month', t.created_at) = gs AND t.status='completed'
+		LEFT JOIN transactions t ON DATE_TRUNC('month', t.created_at) = gs AND t.status='completed' AND t.tx_scope='platform'
 		LEFT JOIN products p ON DATE_TRUNC('month', p.created_at) = gs
 		GROUP BY gs
 		ORDER BY gs`, months)
@@ -270,10 +270,14 @@ func (r *AdminRepo) UpdateSetting(ctx context.Context, key, value string, adminI
 		return err
 	}
 	// Write audit log (non-fatal — don't fail the update if log insert fails)
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO settings_change_log (admin_id, setting_key, old_value, new_value, changed_at)
-		VALUES ($1, $2, $3, $4, NOW())`,
-		adminID, key, oldValue, value)
+	_ = (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:      "settings",
+		Action:      "setting_updated",
+		ActorUserID: &adminID,
+		EntityType:  "platform_setting",
+		EntityUID:   key,
+		Details:     map[string]interface{}{"setting_key": key, "old_value": oldValue, "new_value": value},
+	})
 	return nil
 }
 
@@ -289,22 +293,20 @@ func (r *AdminRepo) UpdateSettingWithReason(ctx context.Context, key, value, rea
 	if err != nil {
 		return err
 	}
-	var reasonVal interface{}
-	if reason != "" {
-		reasonVal = reason
-	}
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO settings_change_log (admin_id, setting_key, old_value, new_value, reason, changed_at)
-		VALUES ($1, $2, $3, $4, $5, NOW())`,
-		adminID, key, oldValue, value, reasonVal)
+	_ = (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:      "settings",
+		Action:      "setting_updated",
+		ActorUserID: &adminID,
+		EntityType:  "platform_setting",
+		EntityUID:   key,
+		Details:     map[string]interface{}{"setting_key": key, "old_value": oldValue, "new_value": value, "reason": reason},
+	})
 	return nil
 }
 
 // GetSettingsChangeLog returns the audit log for a specific setting key (or all keys if empty).
 func (r *AdminRepo) GetSettingsChangeLog(ctx context.Context, key string, limit int) ([]map[string]interface{}, error) {
-	if limit <= 0 || limit > 200 {
-		limit = 50
-	}
+	limit, _ = NormalizeLimitOffset(limit, 0, 50, 200)
 	var rows interface {
 		Next() bool
 		Scan(...interface{}) error
@@ -315,20 +317,23 @@ func (r *AdminRepo) GetSettingsChangeLog(ctx context.Context, key string, limit 
 	if key != "" {
 		rows, err = //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 			r.db.Query(ctx, `
-			SELECT l.id, l.setting_key, l.old_value, l.new_value, COALESCE(l.reason,''),
-			       COALESCE(u.name,''), l.admin_id, l.changed_at
-			FROM settings_change_log l
-			LEFT JOIN users u ON u.id = l.admin_id
-			WHERE l.setting_key = $1
-			ORDER BY l.changed_at DESC LIMIT $2`, key, limit)
+			SELECT l.id::int, COALESCE(l.entity_uid, l.details->>'setting_key',''),
+			       COALESCE(l.details->>'old_value',''), COALESCE(l.details->>'new_value',''),
+			       COALESCE(l.details->>'reason',''), COALESCE(u.name,''), COALESCE(l.actor_user_id,0), l.created_at
+			FROM audit_logs l
+			LEFT JOIN users u ON u.id = l.actor_user_id
+			WHERE l.domain = 'settings' AND COALESCE(l.entity_uid, l.details->>'setting_key') = $1
+			ORDER BY l.created_at DESC LIMIT $2`, key, limit)
 	} else {
 		rows, err = //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 			r.db.Query(ctx, `
-			SELECT l.id, l.setting_key, l.old_value, l.new_value, COALESCE(l.reason,''),
-			       COALESCE(u.name,''), l.admin_id, l.changed_at
-			FROM settings_change_log l
-			LEFT JOIN users u ON u.id = l.admin_id
-			ORDER BY l.changed_at DESC LIMIT $1`, limit)
+			SELECT l.id::int, COALESCE(l.entity_uid, l.details->>'setting_key',''),
+			       COALESCE(l.details->>'old_value',''), COALESCE(l.details->>'new_value',''),
+			       COALESCE(l.details->>'reason',''), COALESCE(u.name,''), COALESCE(l.actor_user_id,0), l.created_at
+			FROM audit_logs l
+			LEFT JOIN users u ON u.id = l.actor_user_id
+			WHERE l.domain = 'settings'
+			ORDER BY l.created_at DESC LIMIT $1`, limit)
 	}
 	if err != nil {
 		return nil, err
@@ -363,10 +368,9 @@ func (r *AdminRepo) ListAdminNotifications(ctx context.Context, adminID int, adm
 		       COALESCE(target_role::text,'') AS target_role,
 		       ($1 = ANY(read_by)) AS is_read_by_me,
 		       created_at
-		FROM admin_notifications
-		WHERE target_role IS NULL 
-		   OR target_role::text = $2 
-		   OR $2 IN ('platform_owner', 'super')
+		FROM notifications
+		WHERE audience = 'admin'
+		  AND (target_role IS NULL OR target_role::text = $2 OR $2 IN ('platform_owner', 'super'))
 		ORDER BY created_at DESC
 		LIMIT 50`, adminID, adminRole)
 	if err != nil {
@@ -392,7 +396,7 @@ func (r *AdminRepo) ListAdminNotifications(ctx context.Context, adminID int, adm
 
 func (r *AdminRepo) MarkNotificationRead(ctx context.Context, notifID, adminID int) error {
 	_, err := r.db.Exec(ctx, `
-		UPDATE admin_notifications
+		UPDATE notifications
 		SET read_by = array_append(read_by, $1),
 		    is_read  = TRUE
 		WHERE id = $2 AND NOT ($1 = ANY(read_by))`,
@@ -415,8 +419,8 @@ func (r *AdminRepo) CreateAdminNotification(ctx context.Context, title, message,
 		priority = "low"
 	}
 	_, err := r.db.Exec(ctx, `
-		INSERT INTO admin_notifications (title, message, type, priority, target_role)
-		VALUES ($1, $2, $3, $4, $5)`,
+		INSERT INTO notifications (audience, title, message, type, priority, target_role)
+		VALUES ('admin', $1, $2, $3, $4, $5)`,
 		title, message, ntype, priority, tr)
 	return err
 }

@@ -3,29 +3,79 @@ package repository
 import (
 	"context"
 	"encoding/json"
+	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 )
 
+// TelebirrRepo persists Telebirr payment orders inside unified `payment_orders`.
 type TelebirrRepo struct {
-	db *pgxpool.Pool
+	BaseRepo
 }
 
 func NewTelebirrRepo(db *pgxpool.Pool) *TelebirrRepo {
-	return &TelebirrRepo{db: db}
+	return &TelebirrRepo{BaseRepo: NewBaseRepo(db)}
 }
 
-// CreateOrder persists a new Telebirr order.
+func mapTelebirrToOrderStatus(s string) string {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "completed", "successful":
+		return "SUCCESSFUL"
+	case "failed":
+		return "FAILED"
+	case "cancelled":
+		return "CANCELLED"
+	case "expired":
+		return "EXPIRED"
+	case "processing":
+		return "PROCESSING"
+	case "pending":
+		return "PENDING"
+	default:
+		return "CREATED"
+	}
+}
+
+func mapOrderToTelebirrStatus(s string) string {
+	switch strings.ToUpper(strings.TrimSpace(s)) {
+	case "SUCCESSFUL":
+		return "completed"
+	case "FAILED":
+		return "failed"
+	case "CANCELLED":
+		return "cancelled"
+	case "EXPIRED":
+		return "expired"
+	case "PROCESSING":
+		return "processing"
+	case "CREATED", "PENDING":
+		return "pending"
+	default:
+		return strings.ToLower(s)
+	}
+}
+
+// CreateOrder persists a new Telebirr order in unified `payment_orders`.
 func (r *TelebirrRepo) CreateOrder(ctx context.Context, o *models.TelebirrOrder) error {
+	meta := map[string]interface{}{}
+	if o.PrepayID != nil && *o.PrepayID != "" {
+		meta["prepay_id"] = *o.PrepayID
+	}
+	orderType := o.OrderType
+	if orderType == "" {
+		orderType = "telebirr"
+	}
 	query := `
-		INSERT INTO telebirr_orders (
-			out_trade_no, user_id, amount, currency, title, order_type, status, created_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
+		INSERT INTO payment_orders (
+			order_id, user_id, provider, environment, order_type, user_role,
+			amount, currency, title, status, verification_metadata, is_demo, created_at, updated_at
+		) VALUES ($1, $2, 'telebirr', 'production', $3, 'seller', $4, $5, $6, $7, $8, false, NOW(), NOW())
 		RETURNING id, created_at, updated_at
 	`
 	return r.db.QueryRow(ctx, query,
-		o.OutTradeNo, o.UserID, o.Amount, o.Currency, o.Title, o.OrderType, o.Status,
+		o.OutTradeNo, o.UserID, orderType, o.Amount, o.Currency, o.Title,
+		mapTelebirrToOrderStatus(o.Status), MarshalJSONB(meta),
 	).Scan(&o.ID, &o.CreatedAt, &o.UpdatedAt)
 }
 
@@ -33,38 +83,27 @@ func (r *TelebirrRepo) CreateOrder(ctx context.Context, o *models.TelebirrOrder)
 func (r *TelebirrRepo) GetOrderByOutTradeNo(ctx context.Context, outTradeNo string) (*models.TelebirrOrder, error) {
 	var o models.TelebirrOrder
 	var rawBytes []byte
+	var rawStatus string
 
 	query := `
-		SELECT id, out_trade_no, user_id, amount, currency, title, order_type, status,
-		       prepay_id, transaction_no, payer_phone, raw_callback, verified_at, created_at, updated_at
-		FROM telebirr_orders
-		WHERE out_trade_no = $1
+		SELECT id, order_id, user_id, amount, currency, title, order_type, status,
+		       NULLIF(verification_metadata->>'prepay_id', ''), provider_tx_id, payer_phone,
+		       raw_callback, verified_at, created_at, updated_at
+		FROM payment_orders
+		WHERE order_id = $1 AND provider = 'telebirr'
 	`
 	err := r.db.QueryRow(ctx, query, outTradeNo).Scan(
-		&o.ID,
-		&o.OutTradeNo,
-		&o.UserID,
-		&o.Amount,
-		&o.Currency,
-		&o.Title,
-		&o.OrderType,
-		&o.Status,
-		&o.PrepayID,
-		&o.TransactionNo,
-		&o.PayerPhone,
-		&rawBytes,
-		&o.VerifiedAt,
-		&o.CreatedAt,
-		&o.UpdatedAt,
+		&o.ID, &o.OutTradeNo, &o.UserID, &o.Amount, &o.Currency, &o.Title,
+		&o.OrderType, &rawStatus, &o.PrepayID, &o.TransactionNo, &o.PayerPhone,
+		&rawBytes, &o.VerifiedAt, &o.CreatedAt, &o.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err
 	}
-
+	o.Status = mapOrderToTelebirrStatus(rawStatus)
 	if len(rawBytes) > 0 {
 		_ = json.Unmarshal(rawBytes, &o.RawCallback)
 	}
-
 	return &o, nil
 }
 
@@ -74,39 +113,34 @@ func (r *TelebirrRepo) UpdateOrderStatus(ctx context.Context, outTradeNo, status
 	if rawCallback != nil {
 		rawBytes, _ = json.Marshal(rawCallback)
 	}
-
+	mapped := mapTelebirrToOrderStatus(status)
 	query := `
-		UPDATE telebirr_orders
-		SET status = $1, transaction_no = COALESCE($2, transaction_no),
+		UPDATE payment_orders
+		SET status = $1, provider_tx_id = COALESCE($2, provider_tx_id),
 		    payer_phone = COALESCE($3, payer_phone), raw_callback = $4,
-		    verified_at = CASE WHEN $1 = 'completed' THEN NOW() ELSE verified_at END,
+		    verified_at = CASE WHEN $1 = 'SUCCESSFUL' THEN NOW() ELSE verified_at END,
 		    updated_at = NOW()
-		WHERE out_trade_no = $5
+		WHERE order_id = $5 AND provider = 'telebirr'
 	`
-	_, err := r.db.Exec(ctx, query, status, txNo, payerPhone, rawBytes, outTradeNo)
+	_, err := r.db.Exec(ctx, query, mapped, txNo, payerPhone, rawBytes, outTradeNo)
 	return err
 }
 
-// GetOrdersByUser retrieves paginated orders for a user.
+// GetOrdersByUser retrieves paginated Telebirr orders for a user.
 func (r *TelebirrRepo) GetOrdersByUser(ctx context.Context, userID int, limit, offset int) ([]models.TelebirrOrder, int, error) {
-	if limit <= 0 || limit > 100 {
-		limit = 50
-	}
-	if offset < 0 {
-		offset = 0
-	}
+	limit, offset = NormalizeLimitOffset(limit, offset, 50, 100)
 
 	var total int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM telebirr_orders WHERE user_id = $1`, userID).Scan(&total)
-	if err != nil {
+	if err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM payment_orders WHERE user_id = $1 AND provider = 'telebirr'`, userID).Scan(&total); err != nil {
 		return nil, 0, err
 	}
 
 	rows, err := r.db.Query(ctx, `
-		SELECT id, out_trade_no, user_id, amount, currency, title, order_type, status,
-		       prepay_id, transaction_no, payer_phone, verified_at, created_at, updated_at
-		FROM telebirr_orders
-		WHERE user_id = $1
+		SELECT id, order_id, user_id, amount, currency, title, order_type, status,
+		       NULLIF(verification_metadata->>'prepay_id', ''), provider_tx_id, payer_phone,
+		       verified_at, created_at, updated_at
+		FROM payment_orders
+		WHERE user_id = $1 AND provider = 'telebirr'
 		ORDER BY created_at DESC
 		LIMIT $2 OFFSET $3
 	`, userID, limit, offset)
@@ -118,26 +152,16 @@ func (r *TelebirrRepo) GetOrdersByUser(ctx context.Context, userID int, limit, o
 	var list []models.TelebirrOrder
 	for rows.Next() {
 		var o models.TelebirrOrder
+		var rawStatus string
 		if err := rows.Scan(
-			&o.ID,
-			&o.OutTradeNo,
-			&o.UserID,
-			&o.Amount,
-			&o.Currency,
-			&o.Title,
-			&o.OrderType,
-			&o.Status,
-			&o.PrepayID,
-			&o.TransactionNo,
-			&o.PayerPhone,
-			&o.VerifiedAt,
-			&o.CreatedAt,
-			&o.UpdatedAt,
+			&o.ID, &o.OutTradeNo, &o.UserID, &o.Amount, &o.Currency, &o.Title,
+			&o.OrderType, &rawStatus, &o.PrepayID, &o.TransactionNo, &o.PayerPhone,
+			&o.VerifiedAt, &o.CreatedAt, &o.UpdatedAt,
 		); err != nil {
 			return nil, 0, err
 		}
+		o.Status = mapOrderToTelebirrStatus(rawStatus)
 		list = append(list, o)
 	}
-
 	return list, total, nil
 }

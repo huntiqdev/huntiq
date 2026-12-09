@@ -86,20 +86,20 @@ func (r *AdminRepo) ListVerificationDocuments(ctx context.Context, status string
 	if status != "" && status != "all" {
 		args = appendCond(&wb, args, " AND d.status=", status)
 	}
-	whereStr := wb.String()
+	whereStr := "d.verification_kind = 'seller_document' AND " + wb.String()
 
 	var total int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM seller_verification_documents d WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
+	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM identity_verifications d WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
 
 	i := len(args) + 1
 	args = append(args, limit, offset)
 	rows, err := r.db.Query(ctx, //nolint:gosec
-		`SELECT d.id, d.seller_id, d.document_type, d.file_url, COALESCE(d.file_name,''),
-		        d.file_size_bytes, d.status, d.reviewed_by, d.reviewed_at,
+		`SELECT d.id::int, d.user_id, COALESCE(d.document_type, d.credential_type), COALESCE(d.file_url,''), COALESCE(d.file_name,''),
+		        COALESCE(d.file_size_bytes, 0), d.status::text, d.reviewed_by, d.verified_at,
 		        COALESCE(d.reject_reason,''), COALESCE(d.notes,''), d.created_at, d.updated_at,
 		        u.name AS seller_name, COALESCE(r.name,'') AS reviewer_name
-		 FROM seller_verification_documents d
-		 JOIN users u ON u.id = d.seller_id
+		 FROM identity_verifications d
+		 JOIN users u ON u.id = d.user_id
 		 LEFT JOIN users r ON r.id = d.reviewed_by
 		 WHERE `+whereStr+`
 		 ORDER BY d.created_at DESC
@@ -129,14 +129,18 @@ func (r *AdminRepo) ReviewVerificationDocument(ctx context.Context, docID, admin
 	if status != "approved" && status != "rejected" {
 		return fmt.Errorf("status must be approved or rejected")
 	}
+	mappedStatus := status
+	if status == "approved" {
+		mappedStatus = "verified"
+	}
 
 	var sellerID int
 	err := r.db.QueryRow(ctx, //nolint:gosec
-		`UPDATE seller_verification_documents
-		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), reject_reason=$3, notes=$4, updated_at=NOW()
-		 WHERE id=$5
-		 RETURNING seller_id`,
-		status, adminID, reason, notes, docID).Scan(&sellerID)
+		`UPDATE identity_verifications
+		 SET status=$1::identity_verification_status, reviewed_by=$2, verified_at=NOW(), reject_reason=$3, notes=$4, updated_at=NOW()
+		 WHERE id=$5 AND verification_kind='seller_document'
+		 RETURNING user_id`,
+		mappedStatus, adminID, reason, notes, docID).Scan(&sellerID)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return fmt.Errorf("document not found")
@@ -179,26 +183,27 @@ func (r *AdminRepo) ListAbuseReports(ctx context.Context, f models.AbuseReportFi
 	if f.ReportedUserID > 0 {
 		args = appendCond(&wb, args, " AND a.reported_user_id=", f.ReportedUserID)
 	}
-	whereStr := wb.String()
+	whereStr := strings.ReplaceAll(wb.String(), "a.reported_user_id=", "a.subject_user_id=")
+	whereStr = "a.case_type = 'abuse_report' AND " + whereStr
 
 	var total int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM abuse_reports a WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
+	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM moderation_cases a WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
 
 	i := len(args) + 1
 	args = append(args, f.Limit, offset)
 	rows, err := r.db.Query(ctx, //nolint:gosec
-		`SELECT a.id, a.reporter_id, a.reporter_role, a.reported_user_id, a.reported_product_id,
+		`SELECT a.id::int, a.reporter_id, COALESCE(a.payload->>'reporter_role',''), a.subject_user_id, a.product_id,
 		        a.reason, a.description, a.evidence_urls, a.status, a.priority,
-		        a.reviewed_by, a.reviewed_at, COALESCE(a.action_taken,''), COALESCE(a.resolution_notes,''),
+		        a.reviewed_by, a.reviewed_at, a.action_taken, a.decision,
 		        a.created_at, a.updated_at,
 		        COALESCE(rep.name,'Anonymous') AS reporter_name,
 		        COALESCE(ru.name,'') AS reported_user_name,
 		        COALESCE(p.title,'') AS reported_product_title,
 		        COALESCE(rev.name,'') AS reviewer_name
-		 FROM abuse_reports a
+		 FROM moderation_cases a
 		 LEFT JOIN users rep ON rep.id = a.reporter_id
-		 LEFT JOIN users ru ON ru.id = a.reported_user_id
-		 LEFT JOIN products p ON p.id = a.reported_product_id
+		 LEFT JOIN users ru ON ru.id = a.subject_user_id
+		 LEFT JOIN products p ON p.id = a.product_id
 		 LEFT JOIN users rev ON rev.id = a.reviewed_by
 		 WHERE `+whereStr+`
 		 ORDER BY a.priority DESC, a.created_at DESC
@@ -240,10 +245,10 @@ func (r *AdminRepo) ReviewAbuseReport(ctx context.Context, reportID, adminID int
 	var reportedUserID *int
 	var reportedProductID *int
 	err = tx.QueryRow(ctx, //nolint:gosec
-		`UPDATE abuse_reports
-		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), action_taken=$3, resolution_notes=$4, updated_at=NOW()
-		 WHERE id=$5
-		 RETURNING reported_user_id, reported_product_id`,
+		`UPDATE moderation_cases
+		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), action_taken=$3, decision=$4, updated_at=NOW()
+		 WHERE id=$5 AND case_type='abuse_report'
+		 RETURNING subject_user_id, product_id`,
 		status, adminID, actionTaken, notes, reportID).Scan(&reportedUserID, &reportedProductID)
 	if err != nil {
 		return nil, err
@@ -319,7 +324,7 @@ func (r *AdminRepo) UpdateAbuseReportPriority(ctx context.Context, reportID int,
 	}
 
 	_, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE abuse_reports SET priority=$1, updated_at=NOW() WHERE id=$2`,
+		`UPDATE moderation_cases SET priority=$1, updated_at=NOW() WHERE id=$2 AND case_type='abuse_report'`,
 		priority, reportID)
 	return err
 }
@@ -337,32 +342,32 @@ func (r *AdminRepo) ListRefundRequests(ctx context.Context, f models.RefundReque
 	offset := (f.Page - 1) * f.Limit
 
 	var wb strings.Builder
-	wb.WriteString("1=1")
+	wb.WriteString("r.case_type='refund_request'")
 	args := []interface{}{}
 
 	if f.Status != "" && f.Status != "all" {
 		args = appendCond(&wb, args, " AND r.status=", f.Status)
 	}
 	if f.RequesterRole != "" && f.RequesterRole != "all" {
-		args = appendCond(&wb, args, " AND r.requester_role=", f.RequesterRole)
+		args = appendCond(&wb, args, " AND r.payload->>'requester_role'=", f.RequesterRole)
 	}
 	whereStr := wb.String()
 
 	var total int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM refund_requests r WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
+	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM moderation_cases r WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
 
 	i := len(args) + 1
 	args = append(args, f.Limit, offset)
 	rows, err := r.db.Query(ctx, //nolint:gosec
-		`SELECT r.id, r.transaction_id, r.product_id, r.requester_id, r.requester_role,
-		        r.amount, r.reason, r.description, r.evidence_urls, r.status,
-		        r.reviewed_by, r.reviewed_at, COALESCE(r.reject_reason,''),
-		        COALESCE(r.refund_reference,''), r.processed_at, r.created_at, r.updated_at,
-		        u.name AS requester_name,
+		`SELECT r.id::int, r.transaction_id, r.product_id, COALESCE(r.reporter_id, 0), COALESCE(r.payload->>'requester_role',''),
+		        COALESCE(r.amount, 0), r.reason, r.description, r.evidence_urls, r.status,
+		        r.reviewed_by, r.reviewed_at, r.decision,
+		        COALESCE(r.payload->>'refund_reference',''), r.resolved_at, r.created_at, r.updated_at,
+		        COALESCE(u.name,'') AS requester_name,
 		        COALESCE(p.title,'') AS product_title,
 		        COALESCE(rev.name,'') AS reviewer_name
-		 FROM refund_requests r
-		 JOIN users u ON u.id = r.requester_id
+		 FROM moderation_cases r
+		 LEFT JOIN users u ON u.id = r.reporter_id
 		 LEFT JOIN products p ON p.id = r.product_id
 		 LEFT JOIN users rev ON rev.id = r.reviewed_by
 		 WHERE `+whereStr+`
@@ -397,7 +402,7 @@ func (r *AdminRepo) ReviewRefundRequest(ctx context.Context, refundID, adminID i
 	}
 
 	var requesterID int
-	err := r.db.QueryRow(ctx, `SELECT requester_id FROM refund_requests WHERE id=$1`, refundID).Scan(&requesterID)
+	err := r.db.QueryRow(ctx, `SELECT COALESCE(reporter_id, 0) FROM moderation_cases WHERE id=$1 AND case_type='refund_request'`, refundID).Scan(&requesterID)
 	if err != nil {
 		return fmt.Errorf("refund request not found")
 	}
@@ -406,9 +411,9 @@ func (r *AdminRepo) ReviewRefundRequest(ctx context.Context, refundID, adminID i
 	}
 
 	tag, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE refund_requests
-		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), reject_reason=$3, updated_at=NOW()
-		 WHERE id=$4 AND status='pending'`,
+		`UPDATE moderation_cases
+		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), decision=$3, updated_at=NOW()
+		 WHERE id=$4 AND case_type='refund_request' AND status='pending'`,
 		status, adminID, reason, refundID)
 	if err != nil {
 		return err
@@ -422,9 +427,9 @@ func (r *AdminRepo) ReviewRefundRequest(ctx context.Context, refundID, adminID i
 // MarkRefundProcessed marks a refund as processed with reference
 func (r *AdminRepo) MarkRefundProcessed(ctx context.Context, refundID int, reference string) error {
 	tag, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE refund_requests
-		 SET status='processed', refund_reference=$1, processed_at=NOW(), updated_at=NOW()
-		 WHERE id=$2 AND status='approved'`,
+		`UPDATE moderation_cases
+		 SET status='processed', payload=jsonb_set(payload, '{refund_reference}', to_jsonb($1::text)), resolved_at=NOW(), updated_at=NOW()
+		 WHERE id=$2 AND case_type='refund_request' AND status='approved'`,
 		reference, refundID)
 	if err != nil {
 		return err
@@ -455,29 +460,29 @@ func (r *AdminRepo) ListAccountAppeals(ctx context.Context, f models.AccountAppe
 		args = appendCond(&wb, args, " AND a.status=", f.Status)
 	}
 	if f.AppealType != "" && f.AppealType != "all" {
-		args = appendCond(&wb, args, " AND a.appeal_type=", f.AppealType)
+		args = appendCond(&wb, args, " AND a.payload->>'appeal_type'=", f.AppealType)
 	}
 	if f.UserID > 0 {
-		args = appendCond(&wb, args, " AND a.user_id=", f.UserID)
+		args = appendCond(&wb, args, " AND a.subject_user_id=", f.UserID)
 	}
-	whereStr := wb.String()
+	whereStr := "a.case_type='account_appeal' AND " + wb.String()
 
 	var total int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM account_appeals a WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
+	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM moderation_cases a WHERE `+whereStr, args...).Scan(&total) //nolint:gosec
 
 	i := len(args) + 1
 	args = append(args, f.Limit, offset)
 	rows, err := r.db.Query(ctx, //nolint:gosec
-		`SELECT a.id, a.user_id, a.appeal_type, a.related_product_id, a.related_document_id,
+		`SELECT a.id::int, COALESCE(a.subject_user_id, 0), COALESCE(a.payload->>'appeal_type',''), a.product_id, a.related_entity_id::int,
 		        a.reason, a.evidence_urls, a.status, a.reviewed_by, a.reviewed_at,
-		        COALESCE(a.decision,''), COALESCE(a.action_taken,''), a.created_at, a.updated_at,
+		        a.decision, a.action_taken, a.created_at, a.updated_at,
 		        u.name AS user_name,
 		        COALESCE(rev.name,'') AS reviewer_name,
 		        COALESCE(p.title,'') AS product_title
-		 FROM account_appeals a
-		 JOIN users u ON u.id = a.user_id
+		 FROM moderation_cases a
+		 JOIN users u ON u.id = a.subject_user_id
 		 LEFT JOIN users rev ON rev.id = a.reviewed_by
-		 LEFT JOIN products p ON p.id = a.related_product_id
+		 LEFT JOIN products p ON p.id = a.product_id
 		 WHERE `+whereStr+`
 		 ORDER BY a.created_at DESC
 		 LIMIT $`+strconv.Itoa(i)+` OFFSET $`+strconv.Itoa(i+1),
@@ -509,9 +514,9 @@ func (r *AdminRepo) ReviewAccountAppeal(ctx context.Context, appealID, adminID i
 	}
 
 	tag, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE account_appeals
+		`UPDATE moderation_cases
 		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), decision=$3, action_taken=$4, updated_at=NOW()
-		 WHERE id=$5 AND status IN ('pending', 'under_review')`,
+		 WHERE id=$5 AND case_type='account_appeal' AND status IN ('pending', 'under_review')`,
 		status, adminID, decision, actionTaken, appealID)
 	if err != nil {
 		return err
@@ -524,7 +529,7 @@ func (r *AdminRepo) ReviewAccountAppeal(ctx context.Context, appealID, adminID i
 		var userID int
 		var appealType string
 		var relatedProductID *int
-		err := r.db.QueryRow(ctx, `SELECT user_id, appeal_type, related_product_id FROM account_appeals WHERE id=$1`, appealID).Scan(&userID, &appealType, &relatedProductID)
+		err := r.db.QueryRow(ctx, `SELECT COALESCE(subject_user_id, 0), COALESCE(payload->>'appeal_type',''), product_id FROM moderation_cases WHERE id=$1 AND case_type='account_appeal'`, appealID).Scan(&userID, &appealType, &relatedProductID)
 		if err == nil {
 			if appealType == "ban" || appealType == "deactivation" || actionTaken == "unban" || actionTaken == "reinstated" {
 				_, _ = r.db.Exec(ctx, `UPDATE users SET is_banned=false, is_active=true, deactivation_reason=NULL, updated_at=NOW() WHERE id=$1`, userID)
@@ -547,7 +552,7 @@ func (r *AdminRepo) UpdateAppealStatus(ctx context.Context, appealID int, status
 	}
 
 	_, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE account_appeals SET status=$1, updated_at=NOW() WHERE id=$2`,
+		`UPDATE moderation_cases SET status=$1, updated_at=NOW() WHERE id=$2 AND case_type='account_appeal'`,
 		status, appealID)
 	return err
 }
@@ -556,9 +561,9 @@ func (r *AdminRepo) UpdateAppealStatus(ctx context.Context, appealID int, status
 func (r *AdminRepo) CreateVerificationDocument(ctx context.Context, doc *models.SellerVerificationDocument) (int, error) {
 	var id int
 	err := r.db.QueryRow(ctx,
-		`INSERT INTO seller_verification_documents (seller_id, document_type, file_url, file_name, file_size_bytes, status)
-		 VALUES ($1, $2, $3, $4, $5, 'pending')
-		 RETURNING id`,
+		`INSERT INTO identity_verifications (verification_kind, user_id, provider_code, credential_type, document_type, file_url, file_name, file_size_bytes, status)
+		 VALUES ('seller_document', $1, 'manual', $2, $2, $3, $4, $5, 'pending')
+		 RETURNING id::int`,
 		doc.SellerID, doc.DocumentType, doc.FileURL, doc.FileName, doc.FileSizeBytes,
 	).Scan(&id)
 	return id, err
@@ -567,11 +572,11 @@ func (r *AdminRepo) CreateVerificationDocument(ctx context.Context, doc *models.
 // ListSellerVerificationDocuments returns all documents uploaded by a specific seller
 func (r *AdminRepo) ListSellerVerificationDocuments(ctx context.Context, sellerID int) ([]models.SellerVerificationDocument, error) {
 	rows, err := r.db.Query(ctx,
-		`SELECT id, seller_id, document_type, file_url, COALESCE(file_name,''),
-		        file_size_bytes, status, reviewed_by, reviewed_at,
+		`SELECT id::int, user_id, COALESCE(document_type, credential_type), COALESCE(file_url,''), COALESCE(file_name,''),
+		        COALESCE(file_size_bytes, 0), status::text, reviewed_by, verified_at,
 		        COALESCE(reject_reason,''), COALESCE(notes,''), created_at, updated_at
-		 FROM seller_verification_documents
-		 WHERE seller_id = $1
+		 FROM identity_verifications
+		 WHERE verification_kind = 'seller_document' AND user_id = $1
 		 ORDER BY created_at DESC`,
 		sellerID,
 	)
@@ -603,11 +608,12 @@ func (r *AdminRepo) CreateAbuseReport(ctx context.Context, report *models.AbuseR
 	}
 	var id int
 	err := r.db.QueryRow(ctx,
-		`INSERT INTO abuse_reports (reporter_id, reporter_role, reported_user_id, reported_product_id, reason, description, evidence_urls, priority, status)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
-		 RETURNING id`,
-		report.ReporterID, report.ReporterRole, report.ReportedUserID, report.ReportedProductID,
+		`INSERT INTO moderation_cases (case_type, reporter_id, subject_user_id, product_id, reason, description, evidence_urls, priority, payload, status)
+		 VALUES ('abuse_report', $1, $2, $3, $4, $5, $6, $7, $8, 'pending')
+		 RETURNING id::int`,
+		report.ReporterID, report.ReportedUserID, report.ReportedProductID,
 		report.Reason, report.Description, report.EvidenceURLs, priority,
+		MarshalJSONB(map[string]interface{}{"reporter_role": report.ReporterRole}),
 	).Scan(&id)
 	return id, err
 }
@@ -630,7 +636,7 @@ func (r *AdminRepo) CreateRefundRequest(ctx context.Context, req *models.RefundR
 		err := r.db.QueryRow(ctx, `
 			SELECT seller_id, buyer_phone, amount, product_id 
 			FROM transactions 
-			WHERE id = $1`, *req.TransactionID).Scan(&txSellerID, &txBuyerPhone, &txAmount, &txProductID)
+			WHERE id = $1 AND tx_scope = 'platform'`, *req.TransactionID).Scan(&txSellerID, &txBuyerPhone, &txAmount, &txProductID)
 		if err != nil {
 			return 0, fmt.Errorf("transaction not found")
 		}
@@ -657,8 +663,8 @@ func (r *AdminRepo) CreateRefundRequest(ctx context.Context, req *models.RefundR
 		var hasExisting bool
 		_ = r.db.QueryRow(ctx, `
 			SELECT EXISTS (
-				SELECT 1 FROM refund_requests 
-				WHERE transaction_id = $1 AND status IN ('pending', 'approved', 'processed')
+				SELECT 1 FROM moderation_cases
+				WHERE case_type = 'refund_request' AND transaction_id = $1 AND status IN ('pending', 'approved', 'processed')
 			)`, *req.TransactionID).Scan(&hasExisting)
 		if hasExisting {
 			return 0, fmt.Errorf("a refund request has already been submitted for this transaction")
@@ -671,11 +677,12 @@ func (r *AdminRepo) CreateRefundRequest(ctx context.Context, req *models.RefundR
 
 	var id int
 	err := r.db.QueryRow(ctx,
-		`INSERT INTO refund_requests (transaction_id, product_id, requester_id, requester_role, amount, reason, description, evidence_urls, status)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
-		 RETURNING id`,
-		req.TransactionID, req.ProductID, req.RequesterID, req.RequesterRole,
+		`INSERT INTO moderation_cases (case_type, transaction_id, product_id, reporter_id, amount, reason, description, evidence_urls, payload, status)
+		 VALUES ('refund_request', $1, $2, $3, $4, $5, $6, $7, $8, 'pending')
+		 RETURNING id::int`,
+		req.TransactionID, req.ProductID, req.RequesterID,
 		req.Amount, req.Reason, req.Description, req.EvidenceURLs,
+		MarshalJSONB(map[string]interface{}{"requester_role": req.RequesterRole}),
 	).Scan(&id)
 	return id, err
 }
@@ -692,19 +699,24 @@ func (r *AdminRepo) CreateAccountAppeal(ctx context.Context, appeal *models.Acco
 	// Prevent duplicate pending appeal spam
 	var duplicatePending bool
 	_ = r.db.QueryRow(ctx,
-		`SELECT EXISTS(SELECT 1 FROM account_appeals WHERE user_id=$1 AND appeal_type=$2 AND status='pending')`,
+		`SELECT EXISTS(SELECT 1 FROM moderation_cases WHERE case_type='account_appeal' AND subject_user_id=$1 AND payload->>'appeal_type'=$2 AND status='pending')`,
 		appeal.UserID, appeal.AppealType).Scan(&duplicatePending)
 	if duplicatePending {
 		return 0, fmt.Errorf("an appeal of this type is already pending review")
 	}
 
+	var relDocID *int64
+	if appeal.RelatedDocumentID != nil {
+		v := int64(*appeal.RelatedDocumentID)
+		relDocID = &v
+	}
 	var id int
 	err := r.db.QueryRow(ctx,
-		`INSERT INTO account_appeals (user_id, appeal_type, related_product_id, related_document_id, reason, evidence_urls, status)
-		 VALUES ($1, $2, $3, $4, $5, $6, 'pending')
-		 RETURNING id`,
-		appeal.UserID, appeal.AppealType, appeal.RelatedProductID, appeal.RelatedDocumentID,
-		appeal.Reason, appeal.EvidenceURLs,
+		`INSERT INTO moderation_cases (case_type, subject_user_id, product_id, related_entity_type, related_entity_id, reason, evidence_urls, payload, status)
+		 VALUES ('account_appeal', $1, $2, CASE WHEN $3::bigint IS NOT NULL THEN 'identity_verification' END, $3, $4, $5, $6, 'pending')
+		 RETURNING id::int`,
+		appeal.UserID, appeal.RelatedProductID, relDocID,
+		appeal.Reason, appeal.EvidenceURLs, MarshalJSONB(map[string]interface{}{"appeal_type": appeal.AppealType}),
 	).Scan(&id)
 	return id, err
 }

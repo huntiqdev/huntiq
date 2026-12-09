@@ -1,0 +1,50 @@
+{
+  "registry_version": "1.0.0",
+  "reviewed_at": "2026-12-07",
+  "purpose": "Reference catalog for versioned mappings from marketplace categories to authoritative external classifications.",
+  "standards": [
+    {
+      "code": "UN_CPC",
+      "name": "United Nations Central Product Classification",
+      "version": "3.0",
+      "domain": "products_goods_and_services",
+      "authority": "United Nations Statistics Division",
+      "source_uri": "https://unstats.un.org/unsd/classifications/Family/Detail/2100",
+      "use_for": "Product and service outputs; this is the main broad product and service crosswalk."
+    },
+    {
+      "code": "GS1_GPC",
+      "name": "GS1 Global Product Classification",
+      "version": "2026-11",
+      "domain": "trade_item_product_grouping",
+      "authority": "GS1",
+      "source_uri": "https://ref.gs1.org/standards/gpc/archive",
+      "use_for": "Product grouping and buyer-seller product data exchange."
+    },
+    {
+      "code": "UN_ISIC",
+      "name": "United Nations International Standard Industrial Classification",
+      "version": "Rev. 5",
+      "domain": "economic_activities",
+      "authority": "United Nations Statistics Division",
+      "source_uri": "https://unstats.un.org/unsd/classifications/Family/Detail/2095",
+      "use_for": "The business or provider activity; it does not replace a product or service classification."
+    },
+    {
+      "code": "ILO_ISCO",
+      "name": "International Standard Classification of Occupations",
+      "version": "ISCO-08",
+      "domain": "occupations",
+      "authority": "International Labour Organization",
+      "source_uri": "https://ilostat.ilo.org/methods/concepts-and-definitions/classification-occupation/",
+      "use_for": "Job and occupation classifications. Check for a new release when updating this registry."
+    }
+  ],
+  "mapping_rules": [
+    "Keep internal category IDs stable and map them to external codes rather than replacing the marketplace taxonomy.",
+    "Store the exact standard version and authoritative source for every mapping.",
+    "Use exact, close, broader, narrower, or related to record the mapping relationship.",
+    "Only verified mappings are exposed by category detail APIs; draft and review mappings stay internal.",
+    "Do not infer or fabricate external codes."
+  ]
+}

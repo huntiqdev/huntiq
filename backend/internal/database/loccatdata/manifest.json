@@ -1,12 +1,34 @@
 {
-  "version": "2.1.0",
+  "version": "2.3.0",
   "title": "HUNTIQ Master Data Exchange",
   "total_locations": 417,
-  "total_categories": 20528,
+  "total_categories": 20529,
   "classification_systems_count": 7,
-  "supported_languages": ["en", "am", "om", "ti"],
+  "market_scope": {
+    "mode": "single_market",
+    "active_country_codes": [
+      "ET"
+    ]
+  },
+  "external_classification_registry": "categories/external-standards.json",
+  "supported_languages": [
+    "en",
+    "am",
+    "om",
+    "ti"
+  ],
   "authoritative_source": "PostgreSQL",
-  "sync_status": "synchronized",
-  "last_audit": "2026-11-30",
-  "audit_result": "CLEAN"
+  "sync_status": "migration_pending",
+  "last_audit": "2026-12-09",
+  "audit_result": "REVIEW_REQUIRED",
+  "category_review_queue": {
+    "active_needs_review": 10580,
+    "selectable_active": 9294,
+    "reasons": {
+      "generic_specialized_placeholder": 758,
+      "suspect_truncated_translation": 985,
+      "generated_attribute_variant": 8819,
+      "editorial_review": 18
+    }
+  }
 }

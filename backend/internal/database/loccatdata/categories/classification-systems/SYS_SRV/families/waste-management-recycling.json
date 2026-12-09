@@ -50,7 +50,11 @@
                 "ti": "ክ ኤ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1505,
@@ -62,7 +66,11 @@
                 "ti": "ክ ጋ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1506,
@@ -74,7 +82,11 @@
                 "ti": "ክ ቅ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1507,
@@ -86,7 +98,11 @@
                 "ti": "ክ ማ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013570,
@@ -127,6 +143,10 @@
                     "Premium Grade Certified Specialized & Custom Utility Billing & Payment Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -147,6 +167,10 @@
                     "Payment Services Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Utility Billing & Payment Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -167,6 +191,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -187,6 +215,10 @@
                     "Standard Industrial Specialized & Custom Utility Billing & Payment Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Utility Billing & Payment Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -207,6 +239,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Utility Billing & Payment Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Utility Billing & Payment Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -227,6 +263,10 @@
                     "Payment Services Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Utility Billing & Payment Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -247,6 +287,10 @@
                     "Payment Services Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Utility Billing & Payment Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -267,6 +311,10 @@
                     "Reinforced Weatherproof Specialized & Custom Utility Billing & Payment Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Utility Billing & Payment Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -307,6 +355,10 @@
                     "Payment Services Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Utility Billing & Payment Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -509,6 +561,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Utility Billing & Payment Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -543,7 +599,11 @@
                 "ti": "ኮ ሕ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3312,
@@ -555,7 +615,11 @@
                 "ti": "ኮ ምግ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3313,
@@ -567,7 +631,11 @@
                 "ti": "ኮ ከ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3314,
@@ -579,7 +647,11 @@
                 "ti": "ኮ ቨ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013357,
@@ -600,6 +672,10 @@
                 "Specialized & Custom Compost & Organic Waste Processing",
                 "ልዩና ብጁ Compost & Organic Waste Processing",
                 "ፍሉይን ዝተዳለወን Compost & Organic Waste Processing"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -627,7 +703,11 @@
                 "ti": "ዲ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3317,
@@ -639,7 +719,11 @@
                 "ti": "ዲ ባ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3318,
@@ -651,7 +735,11 @@
                 "ti": "ዲ ፒ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3319,
@@ -663,7 +751,11 @@
                 "ti": "ዲ ሞ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013358,
@@ -683,6 +775,10 @@
                 "Specialized & Custom Electronic Waste Recycling",
                 "ልዩና ብጁ Electronic Waste Recycling",
                 "ፍሉይን ዝተዳለወን Electronic Waste Recycling"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -710,7 +806,11 @@
                 "ti": "ምፋ ኬ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3322,
@@ -722,7 +822,11 @@
                 "ti": "ምፋ ኤ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3323,
@@ -734,7 +838,11 @@
                 "ti": "ምፋ ኢ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3324,
@@ -746,7 +854,11 @@
                 "ti": "ምፋ ሕ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013359,
@@ -766,6 +878,10 @@
                 "Specialized & Custom Hazardous Waste Disposal",
                 "ልዩና ብጁ Hazardous Waste Disposal",
                 "ፍሉይን ዝተዳለወን Hazardous Waste Disposal"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -793,7 +909,11 @@
                 "ti": "ሳ ሕ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3327,
@@ -805,7 +925,11 @@
                 "ti": "ምፋ ፓ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3328,
@@ -817,7 +941,11 @@
                 "ti": "ምፋ ፋ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3329,
@@ -849,6 +977,10 @@
                 "Specialized & Custom Medical Waste Management",
                 "ልዩና ብጁ Medical Waste Management",
                 "ፍሉይን ዝተዳለወን Medical Waste Management"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -940,6 +1072,10 @@
                 "Specialized & Custom Recycling Equipment & Services",
                 "ልዩና ብጁ Recycling Equipment & Services",
                 "ፍሉይን ዝተዳለወን Recycling Equipment & Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -967,7 +1103,11 @@
                 "ti": "ሰ ጸ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3337,
@@ -979,7 +1119,11 @@
                 "ti": "ሰ ቁ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3338,
@@ -991,7 +1135,11 @@
                 "ti": "ሸ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3339,
@@ -1023,6 +1171,10 @@
                 "Specialized & Custom Resource Recovery Services",
                 "ልዩና ብጁ Resource Recovery Services",
                 "ፍሉይን ዝተዳለወን Resource Recovery Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1050,7 +1202,11 @@
                 "ti": "ሰ ን"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3342,
@@ -1062,7 +1218,11 @@
                 "ti": "ሰ ቤ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3343,
@@ -1074,7 +1234,11 @@
                 "ti": "ሰ ኢ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3344,
@@ -1086,7 +1250,11 @@
                 "ti": "ሰ ሕ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013362,
@@ -1106,6 +1274,10 @@
                 "Specialized & Custom Waste Collection Services",
                 "ልዩና ብጁ Waste Collection Services",
                 "ፍሉይን ዝተዳለወን Waste Collection Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1139,7 +1311,11 @@
                 "ti": "ምር ኮ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3347,
@@ -1151,7 +1327,11 @@
                 "ti": "ምር ት"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3348,
@@ -1168,6 +1348,10 @@
                 "Saruu fi Yaalii",
                 "Sorting & Treatment",
                 "Treatment"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1180,7 +1364,11 @@
                 "ti": "ጸ ቆ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013148,
@@ -1201,6 +1389,10 @@
                 "Treatment",
                 "ልዩና ብጁ Waste Processing & Treatment",
                 "ፍሉይን ዝተዳለወን Waste Processing & Treatment"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1254,7 +1446,11 @@
                     "ti": "ሳ ቦ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3353,
@@ -1266,7 +1462,11 @@
                     "ti": "ምር ቦ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3354,
@@ -1290,7 +1490,11 @@
                     "ti": "ስ ቦ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013363,
@@ -1311,6 +1515,10 @@
                     "Well Drilling Services",
                     "ልዩና ብጁ Borehole & Well Drilling Services",
                     "ፍሉይን ዝተዳለወን Borehole & Well Drilling Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1338,7 +1546,11 @@
                     "ti": "ሰ ዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3358,
@@ -1350,7 +1562,11 @@
                     "ti": "ስ ዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3359,
@@ -1362,7 +1578,11 @@
                     "ti": "ሰ ጣ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3360,
@@ -1374,7 +1594,11 @@
                     "ti": "ሰ ታ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013149,
@@ -1394,6 +1618,10 @@
                     "Specialized & Custom Rainwater Harvesting Services",
                     "ልዩና ብጁ Rainwater Harvesting Services",
                     "ፍሉይን ዝተዳለወን Rainwater Harvesting Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1427,7 +1655,11 @@
                     "ti": "ስ ሸ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3363,
@@ -1439,7 +1671,11 @@
                     "ti": "ስ ጽ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3364,
@@ -1463,7 +1699,11 @@
                     "ti": "ስ ሽ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013364,
@@ -1484,6 +1724,10 @@
                     "Specialized & Custom Sanitation Supplies & Equipment",
                     "ልዩና ብጁ Sanitation Supplies & Equipment",
                     "ፍሉይን ዝተዳለወን Sanitation Supplies & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1511,7 +1755,11 @@
                     "ti": "ሜ ዮ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3368,
@@ -1523,7 +1771,11 @@
                     "ti": "ሜ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3369,
@@ -1535,7 +1787,11 @@
                     "ti": "ሜ ምላ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3370,
@@ -1547,7 +1803,11 @@
                     "ti": "ሜ ቅ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013365,
@@ -1567,6 +1827,10 @@
                     "Specialized & Custom Smart Water Meters",
                     "ልዩና ብጁ Smart Water Meters",
                     "ፍሉይን ዝተዳለወን Smart Water Meters"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1594,7 +1858,11 @@
                     "ti": "ስ ባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3373,
@@ -1618,7 +1886,11 @@
                     "ti": "ስ ኢ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3375,
@@ -1630,7 +1902,11 @@
                     "ti": "ስ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013366,
@@ -1650,6 +1926,10 @@
                     "Specialized & Custom Wastewater Treatment",
                     "ልዩና ብጁ Wastewater Treatment",
                     "ፍሉይን ዝተዳለወን Wastewater Treatment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1697,7 +1977,11 @@
                     "ti": "ስ ም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3379,
@@ -1709,7 +1993,11 @@
                     "ti": "ስ ኪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3380,
@@ -1721,7 +2009,11 @@
                     "ti": "ስ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013367,
@@ -1743,6 +2035,10 @@
                     "Specialized & Custom Piping, Bowsers & Distribution",
                     "ልዩና ብጁ Piping, Bowsers & Distribution",
                     "ፍሉይን ዝተዳለወን Piping, Bowsers & Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1776,7 +2072,11 @@
                     "ti": "ምር ባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3383,
@@ -1788,7 +2088,11 @@
                     "ti": "ምር ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3384,
@@ -1800,7 +2104,11 @@
                     "ti": "ምር ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3385,
@@ -1812,7 +2120,11 @@
                     "ti": "ምር ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013368,
@@ -1833,6 +2145,10 @@
                     "Specialized & Custom Microbiological & Purity Testing",
                     "ልዩና ብጁ Microbiological & Purity Testing",
                     "ፍሉይን ዝተዳለወን Microbiological & Purity Testing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1868,7 +2184,11 @@
                     "ti": "ስ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3388,
@@ -1880,7 +2200,11 @@
                     "ti": "ስ ቧ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3389,
@@ -1892,7 +2216,11 @@
                     "ti": "ስ ፓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3390,
@@ -1904,7 +2232,11 @@
                     "ti": "ስ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013369,
@@ -1926,6 +2258,10 @@
                     "Treatment Plants",
                     "ልዩና ብጁ Boreholes, Tanks & Treatment Plants",
                     "ፍሉይን ዝተዳለወን Boreholes, Tanks & Treatment Plants"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1961,7 +2297,11 @@
                     "ti": "ስ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3393,
@@ -1973,7 +2313,11 @@
                     "ti": "ስ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3394,
@@ -1985,7 +2329,11 @@
                     "ti": "ስ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 3395,
@@ -1997,7 +2345,11 @@
                     "ti": "ስ ዩ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013459,
@@ -2019,6 +2371,10 @@
                     "Specialized & Custom Filters, Reverse Osmosis & Chemicals",
                     "ልዩና ብጁ Filters, Reverse Osmosis & Chemicals",
                     "ፍሉይን ዝተዳለወን Filters, Reverse Osmosis & Chemicals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2042,6 +2398,10 @@
                 "Specialized & Custom Water & Sanitation",
                 "ልዩና ብጁ Water & Sanitation",
                 "ፍሉይን ዝተዳለወን Water & Sanitation"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2065,6 +2425,10 @@
             "Specialized & Custom Waste Management & Recycling",
             "ልዩና ብጁ Waste Management & Recycling",
             "ፍሉይን ዝተዳለወን Waste Management & Recycling"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

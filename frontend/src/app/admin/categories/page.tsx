@@ -6,6 +6,7 @@ import {
   FolderTree, Plus, Pencil, Trash2, ChevronRight, ChevronDown,
   RefreshCw, Folder, FolderOpen, X, Save, CheckCircle2, AlertCircle, Eye, EyeOff
 } from 'lucide-react';
+import { CLASSIFICATION_SYSTEMS, type ClassificationSystemCode } from '@/lib/classificationSystems';
 
 interface CategoryNode {
   id: number;
@@ -14,6 +15,7 @@ interface CategoryNode {
   name_om?: string;
   name_ti?: string;
   slug: string;
+  classification_system_code: ClassificationSystemCode;
   level: number;
   icon?: string;
   image_url?: string;
@@ -21,6 +23,8 @@ interface CategoryNode {
   is_active: boolean;
   display_order: number;
   parent_id?: number;
+  needs_review: boolean;
+  review_reasons?: string[];
   children?: CategoryNode[];
 }
 
@@ -30,6 +34,7 @@ const EMPTY_FORM = {
   name_om: '',
   name_ti: '',
   slug: '',
+  classification_system_code: 'SYS_PROD' as ClassificationSystemCode,
   icon: '',
   image_url: '',
   description: '',
@@ -37,13 +42,23 @@ const EMPTY_FORM = {
   is_active: true,
   display_order: 0,
   parent_id: null as number | null,
+  needs_review: false,
+  review_reasons: [] as string[],
 };
 
 export default function CategoriesAdminPage() {
   const { user, isSuperAdmin, isPlatformOwner, isPlatformAdmin, hasAdminPermission } = useAuth();
   const canManage = isSuperAdmin || isPlatformOwner || isPlatformAdmin || hasAdminPermission('categories');
   const [tree, setTree] = useState<CategoryNode[]>([]);
+  const [reviewQueue, setReviewQueue] = useState<CategoryNode[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewHasMore, setReviewHasMore] = useState(false);
+  const [reviewSearchDraft, setReviewSearchDraft] = useState('');
+  const [reviewSearch, setReviewSearch] = useState('');
+  const [reviewSystem, setReviewSystem] = useState('ALL');
+  const [activeView, setActiveView] = useState<'tree' | 'review'>('tree');
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState<CategoryNode | null>(null);
@@ -68,9 +83,41 @@ export default function CategoriesAdminPage() {
 
   useEffect(() => { fetchTree(); }, []);
 
+  const findNode = (nodes: CategoryNode[], id: number): CategoryNode | undefined => {
+    for (const node of nodes) {
+      if (node.id === id) return node;
+      const found = node.children ? findNode(node.children, id) : undefined;
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  const fetchReviewQueue = async (page = 1, search = reviewSearch, system = reviewSystem) => {
+    if (!user?.token) return;
+    setReviewLoading(true);
+    try {
+      const limit = 100;
+      const data = await api.adminGetCategoryHierarchy({
+        needs_review: 'true', is_active: 'true', page, limit,
+        ...(search.trim() ? { search: search.trim() } : {}),
+        ...(system !== 'ALL' ? { system_code: system } : {}),
+      }, user.token);
+      const rows = Array.isArray(data) ? data as CategoryNode[] : [];
+      setReviewQueue(rows);
+      setReviewHasMore(rows.length === limit);
+      setReviewPage(page);
+    } catch {
+      setReviewQueue([]);
+      setReviewHasMore(false);
+    } finally {
+      setReviewLoading(false);
+    }
+  };
+
   const openCreate = (parentId?: number) => {
     setEditItem(null);
-    setForm({ ...EMPTY_FORM, parent_id: parentId ?? null });
+    const parent = parentId == null ? undefined : findNode(tree, parentId);
+    setForm({ ...EMPTY_FORM, parent_id: parentId ?? null, classification_system_code: parent?.classification_system_code ?? 'SYS_PROD' });
     setSlugAvailable(null);
     setError('');
     setShowModal(true);
@@ -84,6 +131,7 @@ export default function CategoriesAdminPage() {
       name_om: cat.name_om || '',
       name_ti: cat.name_ti || '',
       slug: cat.slug,
+      classification_system_code: cat.classification_system_code,
       icon: cat.icon || '',
       image_url: cat.image_url || '',
       description: '',
@@ -91,6 +139,8 @@ export default function CategoriesAdminPage() {
       is_active: cat.is_active,
       display_order: cat.display_order,
       parent_id: cat.parent_id ?? null,
+      needs_review: cat.needs_review,
+      review_reasons: cat.review_reasons ?? [],
     });
     setSlugAvailable(true);
     setError('');
@@ -128,12 +178,15 @@ export default function CategoriesAdminPage() {
         name_om: form.name_om || undefined,
         name_ti: form.name_ti || undefined,
         slug: form.slug,
+        classification_system_code: form.classification_system_code,
         icon: form.icon || undefined,
         image_url: form.image_url || undefined,
         is_leaf: form.is_leaf,
         is_active: form.is_active,
         display_order: form.display_order,
         parent_id: form.parent_id || undefined,
+        needs_review: form.needs_review,
+        review_reasons: form.needs_review ? form.review_reasons : [],
       };
       if (editItem) {
         await api.adminUpdateCategoryHierarchy(editItem.id, payload, user.token);
@@ -142,6 +195,7 @@ export default function CategoriesAdminPage() {
       }
       setShowModal(false);
       fetchTree();
+      if (activeView === 'review') fetchReviewQueue(reviewPage);
     } catch (e: any) {
       setError(e?.message || 'Save failed.');
     } finally {
@@ -258,10 +312,10 @@ export default function CategoriesAdminPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={fetchTree} className="p-2 bg-zinc-800 rounded-lg hover:bg-zinc-700 transition-colors">
+          <button onClick={() => activeView === 'review' ? fetchReviewQueue(reviewPage) : fetchTree()} className="p-2 bg-zinc-800 rounded-lg hover:bg-zinc-700 transition-colors">
             <RefreshCw className="w-4 h-4 text-zinc-400" />
           </button>
-          {canManage && (
+          {canManage && activeView === 'tree' && (
             <button
               onClick={() => openCreate()}
               className="flex items-center gap-2 px-4 py-2 bg-[#1769E0] hover:bg-[#1055BD] text-white rounded-xl text-sm font-bold transition-all tap-bounce active:scale-95 shadow-md shadow-[#1769E0]/20 min-h-[44px]"
@@ -272,8 +326,103 @@ export default function CategoriesAdminPage() {
         </div>
       </div>
 
+      <div className="flex gap-2 border-b border-zinc-800">
+        <button
+          onClick={() => setActiveView('tree')}
+          className={`px-4 py-2 text-sm font-bold border-b-2 ${activeView === 'tree' ? 'border-blue-500 text-white' : 'border-transparent text-zinc-400'}`}
+        >
+          Selectable Taxonomy
+        </button>
+        {canManage && (
+          <button
+            onClick={() => { setActiveView('review'); fetchReviewQueue(1); }}
+            className={`px-4 py-2 text-sm font-bold border-b-2 ${activeView === 'review' ? 'border-amber-500 text-amber-300' : 'border-transparent text-zinc-400'}`}
+          >
+            Editorial Review Queue
+          </button>
+        )}
+      </div>
+
+      {activeView === 'review' && canManage && (
+        <div className="mb-2 flex flex-wrap gap-2">
+          <input
+            value={reviewSearchDraft}
+            onChange={e => setReviewSearchDraft(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                setReviewSearch(reviewSearchDraft);
+                fetchReviewQueue(1, reviewSearchDraft, reviewSystem);
+              }
+            }}
+            placeholder="Search four-language names or slug"
+            className="min-w-[240px] flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white"
+          />
+          <select
+            value={reviewSystem}
+            onChange={e => {
+              const system = e.target.value;
+              setReviewSystem(system);
+              fetchReviewQueue(1, reviewSearch, system);
+            }}
+            className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white"
+          >
+            <option value="ALL">All systems</option>
+            {CLASSIFICATION_SYSTEMS.map(system => <option key={system.code} value={system.code}>{system.names.en}</option>)}
+          </select>
+          <button
+            onClick={() => { setReviewSearch(reviewSearchDraft); fetchReviewQueue(1, reviewSearchDraft, reviewSystem); }}
+            className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-bold text-white"
+          >
+            Search
+          </button>
+        </div>
+      )}
+
       <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-4">
-        {loading ? (
+        {activeView === 'review' ? reviewLoading ? (
+          <div className="p-8 text-center text-zinc-500">
+            <div className="animate-spin w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full mx-auto mb-3" />
+            Loading flagged categories for editorial review...
+          </div>
+        ) : reviewQueue.length === 0 ? (
+          <div className="p-8 text-center text-zinc-500">
+            <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-emerald-500/50" />
+            <p>No active categories are waiting for review on this page.</p>
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              {reviewQueue.map(category => (
+                <div key={category.id} className="flex items-center gap-4 p-3 rounded-xl bg-zinc-800/70 border border-zinc-700">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-white">{category.name_en}</span>
+                      <span className="text-[10px] font-mono text-zinc-400">#{category.id}</span>
+                      <span className="text-[10px] rounded bg-blue-950 px-2 py-1 text-blue-300">{category.classification_system_code}</span>
+                      <span className="text-[10px] rounded bg-amber-950 px-2 py-1 text-amber-300">REVIEW REQUIRED</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-zinc-400">
+                      AM: {category.name_am || '—'} · OM: {category.name_om || '—'} · TI: {category.name_ti || '—'}
+                    </div>
+                    <div className="mt-1 text-[10px] font-mono text-zinc-500">
+                      {(category.review_reasons ?? []).join(' · ') || 'editorial_review'}
+                    </div>
+                  </div>
+                  {canManage && (
+                    <button onClick={() => openEdit(category)} className="p-2 rounded-lg bg-zinc-700 hover:bg-blue-700 text-white" title="Review names and classification">
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between pt-4">
+              <button disabled={reviewPage <= 1 || reviewLoading} onClick={() => fetchReviewQueue(reviewPage - 1)} className="px-3 py-2 rounded-lg bg-zinc-800 text-zinc-200 disabled:opacity-40">Previous</button>
+              <span className="text-xs text-zinc-400">Page {reviewPage} · {reviewQueue.length} shown</span>
+              <button disabled={!reviewHasMore || reviewLoading} onClick={() => fetchReviewQueue(reviewPage + 1)} className="px-3 py-2 rounded-lg bg-zinc-800 text-zinc-200 disabled:opacity-40">Next</button>
+            </div>
+          </>
+        ) : loading ? (
           <div className="p-8 text-center text-zinc-500">
             <div className="animate-spin w-8 h-8 border-2 border-[#1769E0] border-t-transparent rounded-full mx-auto mb-3" />
             Loading categories from canonical database...
@@ -303,6 +452,18 @@ export default function CategoriesAdminPage() {
             </div>
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-zinc-400 uppercase mb-1.5">Classification System *</label>
+                  <select
+                    value={form.classification_system_code}
+                    onChange={e => setForm(f => ({ ...f, classification_system_code: e.target.value as ClassificationSystemCode }))}
+                    disabled={Boolean(editItem || form.parent_id)}
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white disabled:opacity-60"
+                  >
+                    {CLASSIFICATION_SYSTEMS.map(system => <option key={system.code} value={system.code}>{system.names.en} ({system.code})</option>)}
+                  </select>
+                  <p className="mt-1 text-[10px] text-zinc-500">System membership is stable. Use a reviewed taxonomy migration to move existing categories.</p>
+                </div>
                 <div>
                   <label className="block text-xs font-bold text-zinc-400 uppercase mb-1.5">Name (English) *</label>
                   <input
@@ -389,6 +550,23 @@ export default function CategoriesAdminPage() {
                       <span className="text-xs text-zinc-300">Active Status</span>
                     </label>
                   </div>
+                </div>
+                <div className="rounded-xl border border-amber-700/40 bg-amber-950/20 p-3">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.needs_review}
+                      onChange={e => setForm(f => ({ ...f, needs_review: e.target.checked, review_reasons: e.target.checked ? f.review_reasons : [] }))}
+                      className="rounded border-zinc-600 bg-zinc-800 text-amber-500"
+                    />
+                    <span className="text-xs font-bold text-amber-200">Requires editorial review before seller selection</span>
+                  </label>
+                  {form.review_reasons.length > 0 && (
+                    <p className="mt-2 text-[10px] text-amber-300">Review flags: {form.review_reasons.join(' · ')}</p>
+                  )}
+                  {editItem?.needs_review && (
+                    <p className="mt-1 text-[10px] text-zinc-400">Verify all four names before clearing this flag. Saving with the box unchecked removes the review reasons.</p>
+                  )}
                 </div>
               </div>
 

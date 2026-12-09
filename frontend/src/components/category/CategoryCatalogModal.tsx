@@ -23,16 +23,16 @@ interface Props {
   onClose: () => void;
   onSelect: (cat: CatalogItem) => void;
   selectedId?: number | null;
+  classificationSystemCode: string;
 }
 
 const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
 
-export function CategoryCatalogModal({ open, onClose, onSelect, selectedId }: Props) {
+export function CategoryCatalogModal({ open, onClose, onSelect, selectedId, classificationSystemCode }: Props) {
   const { locale } = useLocale();
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [letter, setLetter] = useState('');
-  const [leafOnly, setLeafOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<CatalogItem[]>([]);
@@ -59,7 +59,8 @@ export function CategoryCatalogModal({ open, onClose, onSelect, selectedId }: Pr
         lang: locale,
         page,
         limit: 24,
-        leafOnly,
+        leafOnly: true,
+        systemCode: classificationSystemCode,
       });
       setItems(res?.items ?? []);
       setTotal(res?.total ?? 0);
@@ -69,7 +70,7 @@ export function CategoryCatalogModal({ open, onClose, onSelect, selectedId }: Pr
     } finally {
       setLoading(false);
     }
-  }, [open, debouncedQuery, letter, locale, page, leafOnly]);
+  }, [open, debouncedQuery, letter, locale, page, classificationSystemCode]);
 
   useEffect(() => {
     loadCatalog();
@@ -126,19 +127,9 @@ export function CategoryCatalogModal({ open, onClose, onSelect, selectedId }: Pr
                 className="hq-input pl-9 pr-3 py-2 text-base sm:text-sm"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setLeafOnly(v => !v);
-                setPage(1);
-              }}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${leafOnly
-                ? 'border-[#1769E0] bg-[#1769E0]/10 text-[#1769E0]'
-                : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
-                }`}
-            >
-              {leafOnly ? 'Specific Leaf Only ✓' : 'All Levels'}
-            </button>
+            <span className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#1769E0] bg-[#1769E0]/10 text-[#1769E0] whitespace-nowrap">
+              Selectable categories only
+            </span>
           </div>
 
           {/* A-Z Ribbon */}

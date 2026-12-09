@@ -66,7 +66,8 @@ func (r *PaymentRepo) GetOrderByOrderID(ctx context.Context, orderID string) (*m
 		       p.duration_days, p.product_id, COALESCE(pr.title, ''), p.amount, p.currency,
 		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
 		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
-		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at
+		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
+		       p.fulfillment_status
 		FROM payment_orders p
 		LEFT JOIN users u ON p.user_id = u.id
 		LEFT JOIN products pr ON p.product_id = pr.id
@@ -82,7 +83,8 @@ func (r *PaymentRepo) GetOrderByID(ctx context.Context, id int) (*models.Payment
 		       p.duration_days, p.product_id, COALESCE(pr.title, ''), p.amount, p.currency,
 		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
 		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
-		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at
+		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
+		       p.fulfillment_status
 		FROM payment_orders p
 		LEFT JOIN users u ON p.user_id = u.id
 		LEFT JOIN products pr ON p.product_id = pr.id
@@ -102,6 +104,7 @@ func (r *PaymentRepo) scanOrderRow(row pgx.Row) (*models.PaymentOrder, error) {
 		&o.Title, &o.Status, &o.PayerPhone, &o.ProviderTxID, &o.CheckoutURL,
 		&rawCbBytes, &metaBytes, &o.IsDemo, &o.OTPVerified,
 		&o.OTPVerifiedAt, &o.VerifiedAt, &o.FailureReason, &o.CreatedAt, &o.UpdatedAt,
+		&o.FulfillmentStatus,
 	)
 	if err != nil {
 		return nil, err
@@ -140,10 +143,126 @@ func (r *PaymentRepo) UpdateOrderStatus(ctx context.Context, orderID, status str
 		    verification_metadata = CASE WHEN $6::text IS NOT NULL AND $6::text != '' THEN ($6::text)::jsonb ELSE verification_metadata END,
 		    verified_at = CASE WHEN $1::varchar = 'SUCCESSFUL' THEN NOW() ELSE verified_at END,
 		    updated_at = NOW()
-		WHERE order_id = $7
+		WHERE order_id = $7 AND status <> 'SUCCESSFUL'
 	`
 	_, err := r.db.Exec(ctx, query, status, providerTxID, payerPhone, failureReason, rawStr, metaStr, orderID)
 	return err
+}
+
+// TryMarkOrderSuccessful is a compare-and-set so only one concurrent callback
+// can trigger fulfillment for an order.
+func (r *PaymentRepo) TryMarkOrderSuccessful(ctx context.Context, orderID, providerCode string, providerTxID, payerPhone *string, rawCallback, metadata map[string]interface{}) (bool, error) {
+	var rawStr, metaStr *string
+	if rawCallback != nil {
+		b, _ := json.Marshal(rawCallback)
+		v := string(b)
+		rawStr = &v
+	}
+	if metadata != nil {
+		b, _ := json.Marshal(metadata)
+		v := string(b)
+		metaStr = &v
+	}
+	if providerTxID == nil || strings.TrimSpace(*providerTxID) == "" {
+		return false, errors.New("provider payment reference is missing")
+	}
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback(ctx)
+	var storedProvider, currentStatus string
+	err = tx.QueryRow(ctx, `SELECT provider, status FROM payment_orders WHERE order_id=$1 FOR UPDATE`, orderID).Scan(&storedProvider, &currentStatus)
+	if err != nil {
+		return false, err
+	}
+	if !strings.EqualFold(storedProvider, providerCode) {
+		return false, errors.New("payment provider does not match the payment order")
+	}
+	if currentStatus == models.PaymentStatusSuccessful {
+		return false, tx.Commit(ctx)
+	}
+	if currentStatus == models.PaymentStatusCancelled || currentStatus == models.PaymentStatusExpired {
+		return false, errors.New("payment order is no longer eligible for verification")
+	}
+
+	var oldOrderID string
+	err = tx.QueryRow(ctx, `SELECT order_id FROM payment_orders
+		WHERE lower(provider)=lower($1) AND provider_tx_id=$2 AND status='SUCCESSFUL' AND order_id<>$3 LIMIT 1`,
+		providerCode, *providerTxID, orderID).Scan(&oldOrderID)
+	if err == nil {
+		return false, errors.New("provider payment reference was already used")
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return false, err
+	}
+
+	claim, err := tx.Exec(ctx, `INSERT INTO payment_provider_reference_claims (provider_code, provider_tx_id, order_id)
+		VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, strings.ToLower(strings.TrimSpace(providerCode)), strings.TrimSpace(*providerTxID), orderID)
+	if err != nil {
+		return false, err
+	}
+	if claim.RowsAffected() == 0 {
+		var claimedOrderID string
+		if err := tx.QueryRow(ctx, `SELECT order_id FROM payment_provider_reference_claims
+			WHERE provider_code=$1 AND provider_tx_id=$2`, strings.ToLower(strings.TrimSpace(providerCode)), strings.TrimSpace(*providerTxID)).Scan(&claimedOrderID); err != nil {
+			return false, err
+		}
+		if claimedOrderID != orderID {
+			return false, errors.New("provider payment reference was already used")
+		}
+	}
+	tag, err := tx.Exec(ctx, `UPDATE payment_orders
+		SET status='SUCCESSFUL', provider_tx_id=COALESCE($1,provider_tx_id),
+		    payer_phone=COALESCE($2,payer_phone),
+		    raw_callback=CASE WHEN $3::text IS NOT NULL AND $3::text!='' THEN ($3::text)::jsonb ELSE raw_callback END,
+		    verification_metadata=CASE WHEN $4::text IS NOT NULL AND $4::text!='' THEN ($4::text)::jsonb ELSE verification_metadata END,
+		    verified_at=NOW(), updated_at=NOW()
+		WHERE order_id=$5 AND status NOT IN ('SUCCESSFUL','CANCELLED','EXPIRED')`,
+		providerTxID, payerPhone, rawStr, metaStr, orderID)
+	if err != nil {
+		return false, err
+	}
+	if tag.RowsAffected() != 1 {
+		return false, errors.New("payment order is no longer eligible for verification")
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// MarkOrderFulfilled handles successful orders whose type has no paid side effect.
+func (r *PaymentRepo) MarkOrderFulfilled(ctx context.Context, orderID string) error {
+	_, err := r.db.Exec(ctx, `UPDATE payment_orders SET fulfillment_status='completed', updated_at=NOW()
+		WHERE order_id=$1 AND status='SUCCESSFUL' AND fulfillment_status='pending'`, orderID)
+	return err
+}
+
+func beginPaymentFulfillment(ctx context.Context, tx pgx.Tx, orderID string) (bool, error) {
+	var status, fulfillment string
+	if err := tx.QueryRow(ctx, `SELECT status, fulfillment_status FROM payment_orders WHERE order_id=$1 FOR UPDATE`, orderID).Scan(&status, &fulfillment); err != nil {
+		return false, err
+	}
+	if status != models.PaymentStatusSuccessful {
+		return false, errors.New("payment must be verified before fulfillment")
+	}
+	if fulfillment == "completed" {
+		return false, nil
+	}
+	return true, nil
+}
+
+func completePaymentFulfillment(ctx context.Context, tx pgx.Tx, orderID string) error {
+	tag, err := tx.Exec(ctx, `UPDATE payment_orders SET fulfillment_status='completed', updated_at=NOW()
+		WHERE order_id=$1 AND fulfillment_status='pending'`, orderID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return errors.New("payment fulfillment state changed unexpectedly")
+	}
+	return nil
 }
 
 func (r *PaymentRepo) SetOTPVerified(ctx context.Context, orderID string) error {
@@ -211,7 +330,8 @@ func (r *PaymentRepo) ListOrders(ctx context.Context, f PaymentOrderFilter) ([]m
 		       p.duration_days, p.product_id, COALESCE(pr.title, ''), p.amount, p.currency,
 		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
 		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
-		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at
+		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
+		       p.fulfillment_status
 		FROM payment_orders p
 		LEFT JOIN users u ON p.user_id = u.id
 		LEFT JOIN products pr ON p.product_id = pr.id
@@ -240,6 +360,7 @@ func (r *PaymentRepo) ListOrders(ctx context.Context, f PaymentOrderFilter) ([]m
 			&o.Title, &o.Status, &o.PayerPhone, &o.ProviderTxID, &o.CheckoutURL,
 			&rawCbBytes, &metaBytes, &o.IsDemo, &o.OTPVerified,
 			&o.OTPVerifiedAt, &o.VerifiedAt, &o.FailureReason, &o.CreatedAt, &o.UpdatedAt,
+			&o.FulfillmentStatus,
 		); err != nil {
 			return nil, 0, err
 		}
@@ -263,9 +384,10 @@ func (r *PaymentRepo) GetProviderConfigs(ctx context.Context) ([]models.PaymentP
 	rows, err := r.db.Query(ctx, `
 		SELECT id, provider_code, provider_name, environment_mode, is_enabled,
 		       api_endpoint, app_id, 
-		       CASE WHEN app_key_encrypted != '' THEN '••••••••••••' ELSE '' END as app_key_masked,
+		       CASE WHEN secret_encrypted != '' THEN '••••••••••••' ELSE '' END as app_key_masked,
 		       short_code, notify_url, return_url, extra_config, updated_by, created_at, updated_at
-		FROM payment_provider_configs
+		FROM provider_configs
+		WHERE provider_kind = 'payment'
 		ORDER BY id ASC
 	`)
 	if err != nil {
@@ -298,10 +420,10 @@ func (r *PaymentRepo) GetProviderConfigByCode(ctx context.Context, code string) 
 	err := r.db.QueryRow(ctx, `
 		SELECT id, provider_code, provider_name, environment_mode, is_enabled,
 		       api_endpoint, app_id, 
-		       CASE WHEN app_key_encrypted != '' THEN '••••••••••••' ELSE '' END as app_key_masked,
+		       CASE WHEN secret_encrypted != '' THEN '••••••••••••' ELSE '' END as app_key_masked,
 		       short_code, notify_url, return_url, extra_config, updated_by, created_at, updated_at
-		FROM payment_provider_configs
-		WHERE provider_code = $1
+		FROM provider_configs
+		WHERE provider_kind = 'payment' AND provider_code = $1
 	`, code).Scan(
 		&c.ID, &c.ProviderCode, &c.ProviderName, &c.EnvironmentMode, &c.IsEnabled,
 		&c.APIEndpoint, &c.AppID, &c.AppKeyMasked, &c.ShortCode, &c.NotifyURL, &c.ReturnURL,
@@ -321,18 +443,18 @@ func (r *PaymentRepo) GetProviderConfigByCode(ctx context.Context, code string) 
 
 func (r *PaymentRepo) UpdateProviderConfig(ctx context.Context, code, envMode string, isEnabled bool, endpoint, appID, appKey, shortCode, notifyURL, returnURL string, updatedBy int) error {
 	query := `
-		UPDATE payment_provider_configs
+		UPDATE provider_configs
 		SET environment_mode = $1,
 		    is_enabled = $2,
 		    api_endpoint = $3,
 		    app_id = $4,
-		    app_key_encrypted = CASE WHEN $5 != '' THEN $5 ELSE app_key_encrypted END,
+		    secret_encrypted = CASE WHEN $5 != '' THEN $5 ELSE secret_encrypted END,
 		    short_code = $6,
 		    notify_url = $7,
 		    return_url = $8,
 		    updated_by = $9,
 		    updated_at = NOW()
-		WHERE provider_code = $10
+		WHERE provider_kind = 'payment' AND provider_code = $10
 	`
 	_, err := r.db.Exec(ctx, query, envMode, isEnabled, endpoint, appID, appKey, shortCode, notifyURL, returnURL, updatedBy, code)
 	return err
@@ -340,9 +462,9 @@ func (r *PaymentRepo) UpdateProviderConfig(ctx context.Context, code, envMode st
 
 func (r *PaymentRepo) SetGlobalOperatingMode(ctx context.Context, mode string) error {
 	query := `
-		UPDATE payment_provider_configs
+		UPDATE provider_configs
 		SET environment_mode = $1, updated_at = NOW()
-		WHERE provider_code != 'demo_mock'
+		WHERE provider_kind = 'payment' AND provider_code != 'demo_mock'
 	`
 	_, err := r.db.Exec(ctx, query, mode)
 	if err != nil {
@@ -431,7 +553,7 @@ func (r *PaymentRepo) GetTierPricing(ctx context.Context) (map[string]float64, e
 func (r *PaymentRepo) GetDecryptedAppKey(ctx context.Context, providerCode string) (string, error) {
 	var appKey string
 	err := r.db.QueryRow(ctx, `
-		SELECT app_key_encrypted FROM payment_provider_configs WHERE provider_code = $1
+		SELECT secret_encrypted FROM provider_configs WHERE provider_kind = 'payment' AND provider_code = $1
 	`, providerCode).Scan(&appKey)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -450,6 +572,13 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 		return err
 	}
 	defer tx.Rollback(ctx)
+	shouldFulfill, err := beginPaymentFulfillment(ctx, tx, orderID)
+	if err != nil {
+		return err
+	}
+	if !shouldFulfill {
+		return tx.Commit(ctx)
+	}
 
 	targetTierLower := strings.ToLower(strings.TrimSpace(targetTier))
 	if targetTierLower != "gold" && targetTierLower != "premium" && targetTierLower != "ultra" {
@@ -501,16 +630,28 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 		return fmt.Errorf("failed to update membership tier: %w", err)
 	}
 
-	_, _ = tx.Exec(ctx, `
-		INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, reason, duration_days, expires_at, created_at)
-		VALUES ($1, 'membership', $2, $3, $4, $5, $6, NOW())
-	`, userID, effCurrent, targetTierLower, fmt.Sprintf("Payment verified order: %s", orderID), durationDays, expiresAt)
+	_ = WriteAuditTx(ctx, tx, AuditEvent{
+		Domain:       "user_tier",
+		Action:       "tier_changed",
+		TargetUserID: &userID,
+		Details: map[string]interface{}{
+			"tier_type":     "membership",
+			"old_tier":      effCurrent,
+			"new_tier":      targetTierLower,
+			"reason":        fmt.Sprintf("Payment verified order: %s", orderID),
+			"duration_days": durationDays,
+			"expires_at":    expiresAt,
+		},
+	})
 
 	_, _ = tx.Exec(ctx, `
 		INSERT INTO notifications (user_id, title, message, type)
 		VALUES ($1, 'Membership Upgraded!', $2, 'tier_upgrade')
 	`, userID, fmt.Sprintf("Congratulations! Your HUNTIQ membership has been upgraded to %s for %d days.", strings.ToUpper(targetTierLower), durationDays))
 
+	if err := completePaymentFulfillment(ctx, tx, orderID); err != nil {
+		return err
+	}
 	return tx.Commit(ctx)
 }
 
@@ -521,6 +662,13 @@ func (r *PaymentRepo) ActivateListingFee(ctx context.Context, productID int, amo
 		return err
 	}
 	defer tx.Rollback(ctx)
+	shouldFulfill, err := beginPaymentFulfillment(ctx, tx, orderID)
+	if err != nil {
+		return err
+	}
+	if !shouldFulfill {
+		return tx.Commit(ctx)
+	}
 
 	var sellerID int
 	var title string
@@ -545,6 +693,9 @@ func (r *PaymentRepo) ActivateListingFee(ctx context.Context, productID int, amo
 		VALUES ($1, 'Listing Fee Paid & Active!', $2, 'listing_fee')
 	`, sellerID, fmt.Sprintf("Listing fee of %.2f ETB for '%s' has been verified (Order: %s). Your listing is active and published.", amount, title, orderID))
 
+	if err := completePaymentFulfillment(ctx, tx, orderID); err != nil {
+		return err
+	}
 	return tx.Commit(ctx)
 }
 
@@ -555,6 +706,13 @@ func (r *PaymentRepo) ActivateReuploadCredit(ctx context.Context, userID int, am
 		return err
 	}
 	defer tx.Rollback(ctx)
+	shouldFulfill, err := beginPaymentFulfillment(ctx, tx, orderID)
+	if err != nil {
+		return err
+	}
+	if !shouldFulfill {
+		return tx.Commit(ctx)
+	}
 
 	tag, err := tx.Exec(ctx, `
 		UPDATE users
@@ -574,6 +732,9 @@ func (r *PaymentRepo) ActivateReuploadCredit(ctx context.Context, userID int, am
 		VALUES ($1, 'Upload Pass Unlocked!', $2, 'listing_fee')
 	`, userID, fmt.Sprintf("Payment of %.2f ETB verified (Order: %s). You now have 1 paid listing upload pass ready to publish.", amount, orderID))
 
+	if err := completePaymentFulfillment(ctx, tx, orderID); err != nil {
+		return err
+	}
 	return tx.Commit(ctx)
 }
 

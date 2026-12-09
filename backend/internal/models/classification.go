@@ -98,23 +98,23 @@ func (c ClassificationConcept) GetName(lang string) string {
 
 // ClassificationPlacement decouples the concept from its position in a scheme hierarchy
 type ClassificationPlacement struct {
-	ID                  int                    `json:"id"`
-	SchemeID            int                    `json:"scheme_id"`
-	ConceptID           int                    `json:"concept_id"`
-	ParentPlacementID   *int                   `json:"parent_placement_id,omitempty"`
-	Role                string                 `json:"role"` // ROOT, SUPERFAMILY, CATEGORY, SUBCATEGORY, LEAF, OTHER
-	DisplayNameOverride string                 `json:"display_name_override,omitempty"`
-	Slug                string                 `json:"slug"`
-	Path                string                 `json:"path"`
-	Depth               int                    `json:"depth"`
-	DisplayOrder        int                    `json:"display_order"`
-	IsLeaf              bool                   `json:"is_leaf"`
-	IsActive            bool                   `json:"is_active"`
-	Status              string                 `json:"status"` // DRAFT, REVIEW, APPROVED, PUBLISHED, ARCHIVED
-	CreatedBy           *int                   `json:"created_by,omitempty"`
-	UpdatedBy           *int                   `json:"updated_by,omitempty"`
-	CreatedAt           time.Time              `json:"created_at"`
-	UpdatedAt           time.Time              `json:"updated_at"`
+	ID                  int       `json:"id"`
+	SchemeID            int       `json:"scheme_id"`
+	ConceptID           int       `json:"concept_id"`
+	ParentPlacementID   *int      `json:"parent_placement_id,omitempty"`
+	Role                string    `json:"role"` // ROOT, SUPERFAMILY, CATEGORY, SUBCATEGORY, LEAF, OTHER
+	DisplayNameOverride string    `json:"display_name_override,omitempty"`
+	Slug                string    `json:"slug"`
+	Path                string    `json:"path"`
+	Depth               int       `json:"depth"`
+	DisplayOrder        int       `json:"display_order"`
+	IsLeaf              bool      `json:"is_leaf"`
+	IsActive            bool      `json:"is_active"`
+	Status              string    `json:"status"` // DRAFT, REVIEW, APPROVED, PUBLISHED, ARCHIVED
+	CreatedBy           *int      `json:"created_by,omitempty"`
+	UpdatedBy           *int      `json:"updated_by,omitempty"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 
 	// Populated on demand
 	Concept     *ClassificationConcept `json:"concept,omitempty"`
@@ -179,16 +179,16 @@ type ClassificationRelationshipType struct {
 
 // ClassificationRelationship connects concepts across industries and applications
 type ClassificationRelationship struct {
-	ID                   int                    `json:"id"`
-	SourceConceptID      int                    `json:"source_concept_id"`
-	TargetConceptID      int                    `json:"target_concept_id"`
-	RelationshipTypeCode string                 `json:"relationship_type_code"`
-	ContextSchemeID      *int                   `json:"context_scheme_id,omitempty"`
-	Status               string                 `json:"status"`
-	Metadata             json.RawMessage        `json:"metadata,omitempty"`
-	CreatedBy            *int                   `json:"created_by,omitempty"`
-	CreatedAt            time.Time              `json:"created_at"`
-	UpdatedAt            time.Time              `json:"updated_at"`
+	ID                   int             `json:"id"`
+	SourceConceptID      int             `json:"source_concept_id"`
+	TargetConceptID      int             `json:"target_concept_id"`
+	RelationshipTypeCode string          `json:"relationship_type_code"`
+	ContextSchemeID      *int            `json:"context_scheme_id,omitempty"`
+	Status               string          `json:"status"`
+	Metadata             json.RawMessage `json:"metadata,omitempty"`
+	CreatedBy            *int            `json:"created_by,omitempty"`
+	CreatedAt            time.Time       `json:"created_at"`
+	UpdatedAt            time.Time       `json:"updated_at"`
 
 	// Populated on demand
 	SourceConcept *ClassificationConcept `json:"source_concept,omitempty"`
@@ -197,16 +197,16 @@ type ClassificationRelationship struct {
 
 // ClassificationAttributeRule assigns dynamic attributes with inheritance
 type ClassificationAttributeRule struct {
-	ID                       int             `json:"id"`
-	PlacementID              *int            `json:"placement_id,omitempty"`
-	ConceptID                *int            `json:"concept_id,omitempty"`
-	AttributeID              int             `json:"attribute_id"`
-	IsRequired               bool            `json:"is_required"`
-	IsInherited              bool            `json:"is_inherited"`
-	DisplayOrder             int             `json:"display_order"`
-	OverrideValidationRules  json.RawMessage `json:"override_validation_rules,omitempty"`
-	OverrideUnit             string          `json:"override_unit,omitempty"`
-	CreatedAt                time.Time       `json:"created_at"`
+	ID                      int             `json:"id"`
+	PlacementID             *int            `json:"placement_id,omitempty"`
+	ConceptID               *int            `json:"concept_id,omitempty"`
+	AttributeID             int             `json:"attribute_id"`
+	IsRequired              bool            `json:"is_required"`
+	IsInherited             bool            `json:"is_inherited"`
+	DisplayOrder            int             `json:"display_order"`
+	OverrideValidationRules json.RawMessage `json:"override_validation_rules,omitempty"`
+	OverrideUnit            string          `json:"override_unit,omitempty"`
+	CreatedAt               time.Time       `json:"created_at"`
 
 	// Populated on demand
 	Attribute *AttributeDefinition `json:"attribute,omitempty"`
@@ -267,7 +267,7 @@ type ImpactAnalysisResult struct {
 	AffectedPlacementsCount  int                    `json:"affected_placements_count"`
 	AffectedListingsCount    int                    `json:"affected_listings_count"`
 	AffectedDescendantsCount int                    `json:"affected_descendants_count"`
-	AffectedRelationships   int                    `json:"affected_relationships"`
+	AffectedRelationships    int                    `json:"affected_relationships"`
 	CanSafelyExecute         bool                   `json:"can_safely_execute"`
 	Warnings                 []string               `json:"warnings"`
 	Details                  map[string]interface{} `json:"details,omitempty"`
@@ -275,11 +275,11 @@ type ImpactAnalysisResult struct {
 
 // UniversalSearchResult bundles unified search results across concepts, placements and listings
 type UniversalSearchResult struct {
-	Query         string                  `json:"query"`
-	Concepts      []ClassificationConcept `json:"concepts"`
-	Placements    []PlacementTreeNode     `json:"placements"`
+	Query         string                       `json:"query"`
+	Concepts      []ClassificationConcept      `json:"concepts"`
+	Placements    []PlacementTreeNode          `json:"placements"`
 	Relationships []ClassificationRelationship `json:"relationships,omitempty"`
-	TotalResults  int                     `json:"total_results"`
+	TotalResults  int                          `json:"total_results"`
 }
 
 // ConceptSearchFilter holds query parameters for concept queries
@@ -302,36 +302,37 @@ type AnnouncementSubtypeOption struct {
 
 // ClassifyProductRequest represents a product-name-first classification query
 type ClassifyProductRequest struct {
-	Query    string `json:"query"`
-	Activity string `json:"activity"` // sale | rent | announce
-	Lang     string `json:"lang"`     // en | am | om | ti
-	Subtype  string `json:"subtype,omitempty"`
+	Query                    string `json:"query"`
+	Activity                 string `json:"activity"` // sale | rent | announce; action is separate from subject classification
+	Lang                     string `json:"lang"`     // en | am | om | ti
+	Subtype                  string `json:"subtype,omitempty"`
+	ClassificationSystemCode string `json:"classification_system_code,omitempty"`
 }
 
 // ClassifyProductResponse holds the full multi-stage classification result without mutating title
 type ClassifyProductResponse struct {
-	PreservedTitle       string                    `json:"preserved_title"`
-	NormalizedQuery      string                    `json:"normalized_query"`
-	DetectedLanguage     string                    `json:"detected_language"`
-	Activity             string                    `json:"activity"`
-	HasMatch             bool                      `json:"has_match"`
-	InputRole            string                    `json:"input_role,omitempty"` // root_family | category | subtype | leaf | brand | model | condition | attribute | synonym | general
-	IsBrandOnly          bool                      `json:"is_brand_only,omitempty"`
-	DetectedCondition    string                    `json:"detected_condition,omitempty"` // new | used
-	ClassificationHint   string                    `json:"classification_hint,omitempty"`
-	IsAmbiguous          bool                      `json:"is_ambiguous"`
-	ClarificationPrompt  string                    `json:"clarification_prompt,omitempty"`
-	SuggestedCorrection  string                    `json:"suggested_correction,omitempty"`
-	MatchLevel           string                    `json:"match_level"`
-	ConfidenceTier       string                    `json:"confidence_tier"`
-	CanonicalEntity      *CanonicalEntity          `json:"canonical_entity,omitempty"`
-	PrimaryCategory      *CategoryHierarchy        `json:"primary_category,omitempty"`
-	SuggestedSubtype     *CategoryChildChip        `json:"suggested_subtype,omitempty"`
-	Subtypes             []CategoryChildChip       `json:"subtypes,omitempty"`
-	Candidates           []CategoryIntentCandidate `json:"candidates,omitempty"`
-	DiscoveryPaths       []EntityDiscoveryPath     `json:"discovery_paths,omitempty"`
-	DetectedBrand        string                    `json:"detected_brand,omitempty"`
-	DetectedModel        string                    `json:"detected_model,omitempty"`
+	PreservedTitle           string                      `json:"preserved_title"`
+	NormalizedQuery          string                      `json:"normalized_query"`
+	DetectedLanguage         string                      `json:"detected_language"`
+	Activity                 string                      `json:"activity"`
+	HasMatch                 bool                        `json:"has_match"`
+	InputRole                string                      `json:"input_role,omitempty"` // root_family | category | subtype | leaf | brand | model | condition | attribute | synonym | general
+	IsBrandOnly              bool                        `json:"is_brand_only,omitempty"`
+	DetectedCondition        string                      `json:"detected_condition,omitempty"` // new | used
+	ClassificationHint       string                      `json:"classification_hint,omitempty"`
+	IsAmbiguous              bool                        `json:"is_ambiguous"`
+	ClarificationPrompt      string                      `json:"clarification_prompt,omitempty"`
+	SuggestedCorrection      string                      `json:"suggested_correction,omitempty"`
+	MatchLevel               string                      `json:"match_level"`
+	ConfidenceTier           string                      `json:"confidence_tier"`
+	CanonicalEntity          *CanonicalEntity            `json:"canonical_entity,omitempty"`
+	PrimaryCategory          *CategoryHierarchy          `json:"primary_category,omitempty"`
+	SuggestedSubtype         *CategoryChildChip          `json:"suggested_subtype,omitempty"`
+	Subtypes                 []CategoryChildChip         `json:"subtypes,omitempty"`
+	Candidates               []CategoryIntentCandidate   `json:"candidates,omitempty"`
+	DiscoveryPaths           []EntityDiscoveryPath       `json:"discovery_paths,omitempty"`
+	DetectedBrand            string                      `json:"detected_brand,omitempty"`
+	DetectedModel            string                      `json:"detected_model,omitempty"`
 	PrefilledAttributes      map[string]interface{}      `json:"prefilled_attributes,omitempty"`
 	ApplicableAttributes     []ApplicableAttribute       `json:"applicable_attributes,omitempty"`
 	AnnouncementSubtype      string                      `json:"announcement_subtype,omitempty"`
@@ -341,13 +342,15 @@ type ClassifyProductResponse struct {
 
 // CatalogFilter filters paginated database-driven catalog browsing
 type CatalogFilter struct {
-	Query    string
-	Letter   string
-	Activity string
-	Lang     string
-	RootID   int
-	Page     int
-	Limit    int
+	Query      string
+	Letter     string
+	Activity   string
+	Lang       string
+	SystemCode string
+	LeafOnly   bool
+	RootID     int
+	Page       int
+	Limit      int
 }
 
 // CatalogPageResponse represents a server-paginated page from the 20,500+ category catalog
@@ -359,5 +362,3 @@ type CatalogPageResponse struct {
 	TotalPages int                    `json:"total_pages"`
 	Letter     string                 `json:"letter,omitempty"`
 }
-
-

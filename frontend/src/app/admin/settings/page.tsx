@@ -31,6 +31,8 @@ const SETTING_METADATA: Record<string, SettingMeta> = {
   session_check_interval_ms: { label: 'Session Heartbeat Interval (ms)', category: 'general', type: 'number', description: 'Background poll interval to verify active auth session' },
   retry_max_attempts: { label: 'Max Login Retry Attempts', category: 'general', type: 'number', description: 'Failed attempt threshold before client security throttle' },
   search_debounce_ms: { label: 'Search Debounce (ms)', category: 'general', type: 'number', description: 'Client input debounce delay for responsive catalog filtering' },
+  enquiry_duplicate_cooldown_minutes: { label: 'Enquiry Duplicate Cooldown (Minutes)', category: 'general', type: 'number', description: 'Prevent the same account from reopening an enquiry for the same listing during this period. Set 0 to disable.' },
+  enquiry_account_limit_per_hour: { label: 'Account Enquiry Limit Per Hour', category: 'general', type: 'number', description: 'Maximum enquiries an authenticated account can submit per hour across all listings. Default 30; set 0 to disable.' },
   ai_recommendations_enabled: { label: 'AI Recommendations', category: 'general', type: 'boolean', description: 'Enable personalized product recommendations' },
 
   // Fees & Commissions

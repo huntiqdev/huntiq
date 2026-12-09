@@ -14,6 +14,9 @@ type Transaction struct {
 	BrokerFee        float64   `json:"broker_fee"`
 	SellerGets       float64   `json:"seller_gets"`
 	TransactionType  string    `json:"transaction_type"`
+	TxScope          string    `json:"tx_scope"`
+	AgreementVerificationStatus string `json:"agreement_verification_status,omitempty"`
+	ReportedAt       *time.Time `json:"reported_at,omitempty"`
 	PaymentMethod    string    `json:"payment_method,omitempty"`
 	PaymentReference string    `json:"payment_reference,omitempty"`
 	PayerPhone       string    `json:"payer_phone,omitempty"`

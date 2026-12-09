@@ -11,21 +11,23 @@ import (
 	"github.com/your-org/used-tools-marketplace/internal/models"
 )
 
+// UltraRepo inherits BaseRepo and manages ULTRA enterprise workspaces (unified in `organizations` &
+// `organization_members`), optional modular resources (`ultra_resources`), and ULTRA audit trail (`audit_logs`).
 type UltraRepo struct {
-	db *pgxpool.Pool
+	BaseRepo
 }
 
 func NewUltraRepo(db *pgxpool.Pool) *UltraRepo {
-	return &UltraRepo{db: db}
+	return &UltraRepo{BaseRepo: NewBaseRepo(db)}
 }
 
 func (r *MembershipRepo) TransitionUpgradeStateByOrder(ctx context.Context, orderID, newStatus, reason string) (int, error) {
 	var uid string
 	var userID int
 	err := r.db.QueryRow(ctx, `
-		SELECT COALESCE(upgrade_uid, ''), user_id
-		FROM membership_upgrade_transactions
-		WHERE payment_order_id = $1
+		SELECT COALESCE(tx_uid, ''), user_id
+		FROM transactions
+		WHERE tx_scope = 'upgrade' AND payment_order_id = $1
 		LIMIT 1`, orderID).Scan(&uid, &userID)
 	if err != nil {
 		return 0, err
@@ -36,25 +38,25 @@ func (r *MembershipRepo) TransitionUpgradeStateByOrder(ctx context.Context, orde
 	return userID, err
 }
 
-// CanUserAccessWorkspace verifies whether userID is the workspace owner or an active staff member (optionally checking permission).
+// CanUserAccessWorkspace verifies whether userID is the organization/workspace owner or active member.
 func (r *UltraRepo) CanUserAccessWorkspace(ctx context.Context, workspaceID, userID int, requiredPerm string) (bool, string, error) {
-	var ownerID int
+	var ownerID *int
 	var status string
-	if err := r.db.QueryRow(ctx, `SELECT owner_user_id, status FROM ultra_workspaces WHERE id = $1`, workspaceID).Scan(&ownerID, &status); err != nil {
+	if err := r.db.QueryRow(ctx, `SELECT owner_user_id, workspace_status FROM organizations WHERE id = $1`, workspaceID).Scan(&ownerID, &status); err != nil {
 		return false, "", err
 	}
 	if status != "active" {
 		return false, "suspended", nil
 	}
-	if ownerID == userID {
+	if ownerID != nil && *ownerID == userID {
 		return true, "owner", nil
 	}
 	var permsBytes []byte
 	var roleName, staffStatus string
 	err := r.db.QueryRow(ctx, `
-		SELECT role_name, permissions, status
-		FROM ultra_staff_members
-		WHERE workspace_id = $1 AND user_id = $2`, workspaceID, userID).Scan(&roleName, &permsBytes, &staffStatus)
+		SELECT org_role, permissions, status
+		FROM organization_members
+		WHERE organization_id = $1 AND user_id = $2`, workspaceID, userID).Scan(&roleName, &permsBytes, &staffStatus)
 	if err != nil || staffStatus != "active" {
 		return false, "", nil
 	}
@@ -72,29 +74,38 @@ func (r *UltraRepo) CanUserAccessWorkspace(ctx context.Context, workspaceID, use
 }
 
 func (r *UltraRepo) CreateWorkspace(ctx context.Context, w *models.UltraWorkspace) error {
-	brandRaw, _ := json.Marshal(w.BrandingJSON)
-	setRaw, _ := json.Marshal(w.SettingsJSON)
-	if len(brandRaw) == 0 {
-		brandRaw = []byte("{}")
-	}
-	if len(setRaw) == 0 {
-		setRaw = []byte("{}")
+	brandRaw := MarshalJSONB(w.BrandingJSON)
+	setRaw := MarshalJSONB(w.SettingsJSON)
+	if w.OrganizationID != nil && *w.OrganizationID > 0 {
+		err := r.db.QueryRow(ctx, `
+			UPDATE organizations
+			SET workspace_uid = $1, owner_user_id = $2, slug = $3, workspace_status = 'active',
+			    branding_json = $4, settings_json = $5, updated_at = NOW()
+			WHERE id = $6
+			RETURNING id, workspace_status, created_at, updated_at`,
+			w.WorkspaceUID, w.OwnerUserID, w.Slug, brandRaw, setRaw, *w.OrganizationID,
+		).Scan(&w.ID, &w.Status, &w.CreatedAt, &w.UpdatedAt)
+		if err == nil {
+			return nil
+		}
 	}
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_workspaces (workspace_uid, owner_user_id, organization_id, name, slug, status, branding_json, settings_json)
-		VALUES ($1, $2, $3, $4, $5, 'active', $6, $7)
-		RETURNING id, status, created_at, updated_at`,
-		w.WorkspaceUID, w.OwnerUserID, w.OrganizationID, w.Name, w.Slug, brandRaw, setRaw,
+		INSERT INTO organizations (name, entity_type, verification_status, workspace_uid, owner_user_id, slug, workspace_status, branding_json, settings_json)
+		VALUES ($1, 'COMPANY', 'VERIFIED', $2, $3, $4, 'active', $5, $6)
+		RETURNING id, workspace_status, created_at, updated_at`,
+		w.Name, w.WorkspaceUID, w.OwnerUserID, w.Slug, brandRaw, setRaw,
 	).Scan(&w.ID, &w.Status, &w.CreatedAt, &w.UpdatedAt)
 }
 
 func (r *UltraRepo) ListUserWorkspaces(ctx context.Context, userID int) ([]models.UltraWorkspace, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT DISTINCT w.id, w.workspace_uid, w.owner_user_id, w.organization_id, w.name, w.slug, w.status, w.branding_json, w.settings_json, w.created_at, w.updated_at
-		FROM ultra_workspaces w
-		LEFT JOIN ultra_staff_members s ON s.workspace_id = w.id AND s.user_id = $1 AND s.status = 'active'
-		WHERE w.owner_user_id = $1 OR s.user_id = $1
-		ORDER BY w.created_at DESC`, userID)
+		SELECT DISTINCT o.id, COALESCE(o.workspace_uid, 'ORG-' || o.id::text), COALESCE(o.owner_user_id, $1),
+		       o.id, o.name, COALESCE(o.slug, 'org-' || o.id::text), o.workspace_status,
+		       o.branding_json, o.settings_json, o.created_at, o.updated_at
+		FROM organizations o
+		LEFT JOIN organization_members s ON s.organization_id = o.id AND s.user_id = $1 AND s.status = 'active'
+		WHERE o.workspace_uid IS NOT NULL AND (o.owner_user_id = $1 OR s.user_id = $1)
+		ORDER BY o.created_at DESC`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -115,20 +126,34 @@ func (r *UltraRepo) ListUserWorkspaces(ctx context.Context, userID int) ([]model
 }
 
 func (r *UltraRepo) AddCustomDomain(ctx context.Context, d *models.UltraCustomDomain) error {
+	cfg := map[string]interface{}{
+		"verification_token": d.VerificationToken,
+		"txt_record_host":    d.TXTRecordHost,
+		"cname_target":       d.CNAMETarget,
+		"ownership_verified": false,
+		"dns_status":         "PENDING",
+		"tls_status":         "PENDING",
+	}
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_custom_domains (workspace_id, domain, verification_token, txt_record_host, cname_target, status)
-		VALUES ($1, LOWER($2), $3, $4, $5, 'UNVERIFIED')
-		RETURNING id, ownership_verified, dns_status, tls_status, status, created_at, updated_at`,
-		d.WorkspaceID, d.Domain, d.VerificationToken, d.TXTRecordHost, d.CNAMETarget,
+		INSERT INTO ultra_resources (organization_id, resource_type, name, status, config)
+		VALUES ($1, 'custom_domain', LOWER($2), 'UNVERIFIED', $3)
+		RETURNING id::int, COALESCE((config->>'ownership_verified')::bool, false),
+		          COALESCE(config->>'dns_status','PENDING'), COALESCE(config->>'tls_status','PENDING'),
+		          status, created_at, updated_at`,
+		d.WorkspaceID, d.Domain, MarshalJSONB(cfg),
 	).Scan(&d.ID, &d.OwnershipVerified, &d.DNSStatus, &d.TLSStatus, &d.Status, &d.CreatedAt, &d.UpdatedAt)
 }
 
 func (r *UltraRepo) ListCustomDomains(ctx context.Context, workspaceID int) ([]models.UltraCustomDomain, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, domain, verification_token, txt_record_host, cname_target,
-		       ownership_verified, dns_status, tls_status, status, last_checked_at, COALESCE(failure_reason,''), created_at, updated_at
-		FROM ultra_custom_domains
-		WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, organization_id, name,
+		       COALESCE(config->>'verification_token',''), COALESCE(config->>'txt_record_host',''), COALESCE(config->>'cname_target',''),
+		       COALESCE((config->>'ownership_verified')::bool, false),
+		       COALESCE(config->>'dns_status','PENDING'), COALESCE(config->>'tls_status','PENDING'),
+		       status, last_event_at, COALESCE(config->>'failure_reason',''), created_at, updated_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'custom_domain'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -148,10 +173,13 @@ func (r *UltraRepo) ListCustomDomains(ctx context.Context, workspaceID int) ([]m
 func (r *UltraRepo) GetCustomDomain(ctx context.Context, workspaceID, domainID int) (*models.UltraCustomDomain, error) {
 	var d models.UltraCustomDomain
 	err := r.db.QueryRow(ctx, `
-		SELECT id, workspace_id, domain, verification_token, txt_record_host, cname_target,
-		       ownership_verified, dns_status, tls_status, status, last_checked_at, COALESCE(failure_reason,''), created_at, updated_at
-		FROM ultra_custom_domains
-		WHERE id = $1 AND workspace_id = $2`, domainID, workspaceID).Scan(
+		SELECT id::int, organization_id, name,
+		       COALESCE(config->>'verification_token',''), COALESCE(config->>'txt_record_host',''), COALESCE(config->>'cname_target',''),
+		       COALESCE((config->>'ownership_verified')::bool, false),
+		       COALESCE(config->>'dns_status','PENDING'), COALESCE(config->>'tls_status','PENDING'),
+		       status, last_event_at, COALESCE(config->>'failure_reason',''), created_at, updated_at
+		FROM ultra_resources
+		WHERE id = $1 AND organization_id = $2 AND resource_type = 'custom_domain'`, domainID, workspaceID).Scan(
 		&d.ID, &d.WorkspaceID, &d.Domain, &d.VerificationToken, &d.TXTRecordHost, &d.CNAMETarget,
 		&d.OwnershipVerified, &d.DNSStatus, &d.TLSStatus, &d.Status, &d.LastCheckedAt, &d.FailureReason, &d.CreatedAt, &d.UpdatedAt,
 	)
@@ -162,41 +190,47 @@ func (r *UltraRepo) GetCustomDomain(ctx context.Context, workspaceID, domainID i
 }
 
 func (r *UltraRepo) UpdateCustomDomainVerification(ctx context.Context, domainID int, ownershipVerified bool, dnsStatus, tlsStatus, overallStatus, reason string) error {
+	patch := MarshalJSONB(map[string]interface{}{
+		"ownership_verified": ownershipVerified,
+		"dns_status":         dnsStatus,
+		"tls_status":         tlsStatus,
+		"failure_reason":     reason,
+	})
 	_, err := r.db.Exec(ctx, `
-		UPDATE ultra_custom_domains
-		SET ownership_verified = $1, dns_status = $2, tls_status = $3, status = $4,
-		    failure_reason = NULLIF($5,''), last_checked_at = NOW(), updated_at = NOW()
-		WHERE id = $6`,
-		ownershipVerified, dnsStatus, tlsStatus, overallStatus, reason, domainID)
+		UPDATE ultra_resources
+		SET config = config || $1, status = $2, last_event_at = NOW(), updated_at = NOW()
+		WHERE id = $3 AND resource_type = 'custom_domain'`,
+		patch, overallStatus, domainID)
 	return err
 }
 
 func (r *UltraRepo) UpsertStaffMember(ctx context.Context, m *models.UltraStaffMember) error {
-	permsRaw, _ := json.Marshal(m.Permissions)
-	if len(permsRaw) == 0 {
+	permsRaw := MarshalJSONB(m.Permissions)
+	if len(m.Permissions) == 0 {
 		permsRaw = []byte("[]")
 	}
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_staff_members (workspace_id, user_id, role_name, permissions, status, invited_by)
-		VALUES ($1, $2, $3, $4, 'active', $5)
-		ON CONFLICT (workspace_id, user_id) DO UPDATE SET
-			role_name = EXCLUDED.role_name,
+		INSERT INTO organization_members (organization_id, user_id, org_role, permissions, status, invited_by, is_active, joined_at, updated_at)
+		VALUES ($1, $2, $3, $4, 'active', $5, TRUE, NOW(), NOW())
+		ON CONFLICT (organization_id, user_id) DO UPDATE SET
+			org_role = EXCLUDED.org_role,
 			permissions = EXCLUDED.permissions,
 			status = 'active',
+			is_active = TRUE,
 			updated_at = NOW()
-		RETURNING id, status, created_at, updated_at`,
+		RETURNING id, status, joined_at, updated_at`,
 		m.WorkspaceID, m.UserID, m.RoleName, permsRaw, m.InvitedBy,
 	).Scan(&m.ID, &m.Status, &m.CreatedAt, &m.UpdatedAt)
 }
 
 func (r *UltraRepo) ListStaffMembers(ctx context.Context, workspaceID int) ([]models.UltraStaffMember, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT s.id, s.workspace_id, s.user_id, COALESCE(NULLIF(u.display_name,''), u.name,''), COALESCE(u.phone,''),
-		       s.role_name, s.permissions, s.status, s.invited_by, s.created_at, s.updated_at
-		FROM ultra_staff_members s
+		SELECT s.id, s.organization_id, s.user_id, COALESCE(NULLIF(u.display_name,''), u.name,''), COALESCE(u.phone,''),
+		       s.org_role, s.permissions, s.status, s.invited_by, s.joined_at, s.updated_at
+		FROM organization_members s
 		LEFT JOIN users u ON u.id = s.user_id
-		WHERE s.workspace_id = $1 AND s.status != 'revoked'
-		ORDER BY s.created_at DESC`, workspaceID)
+		WHERE s.organization_id = $1 AND s.status != 'revoked'
+		ORDER BY s.joined_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -215,7 +249,7 @@ func (r *UltraRepo) ListStaffMembers(ctx context.Context, workspaceID int) ([]mo
 }
 
 func (r *UltraRepo) RevokeStaffMember(ctx context.Context, workspaceID, targetUserID int) error {
-	tag, err := r.db.Exec(ctx, `UPDATE ultra_staff_members SET status = 'revoked', updated_at = NOW() WHERE workspace_id = $1 AND user_id = $2`, workspaceID, targetUserID)
+	tag, err := r.db.Exec(ctx, `UPDATE organization_members SET status = 'revoked', is_active = FALSE, updated_at = NOW() WHERE organization_id = $1 AND user_id = $2`, workspaceID, targetUserID)
 	if err != nil {
 		return err
 	}
@@ -226,22 +260,22 @@ func (r *UltraRepo) RevokeStaffMember(ctx context.Context, workspaceID, targetUs
 }
 
 func (r *UltraRepo) CreateAPIKey(ctx context.Context, k *models.UltraAPIKey, keyHash string) error {
-	scopesRaw, _ := json.Marshal(k.Scopes)
-	if len(scopesRaw) == 0 {
-		scopesRaw = []byte("[]")
-	}
+	cfg := MarshalJSONB(map[string]interface{}{"key_prefix": k.KeyPrefix, "scopes": k.Scopes})
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_api_keys (workspace_id, name, key_prefix, key_hash, scopes, is_active, created_by)
-		VALUES ($1, $2, $3, $4, $5, TRUE, $6)
-		RETURNING id, is_active, created_at`,
-		k.WorkspaceID, k.Name, k.KeyPrefix, keyHash, scopesRaw, k.CreatedBy,
+		INSERT INTO ultra_resources (organization_id, resource_type, name, secret_hash, is_active, status, config, created_by)
+		VALUES ($1, 'api_key', $2, $3, TRUE, 'active', $4, $5)
+		RETURNING id::int, is_active, created_at`,
+		k.WorkspaceID, k.Name, keyHash, cfg, k.CreatedBy,
 	).Scan(&k.ID, &k.IsActive, &k.CreatedAt)
 }
 
 func (r *UltraRepo) ListAPIKeys(ctx context.Context, workspaceID int) ([]models.UltraAPIKey, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, name, key_prefix, scopes, is_active, last_used_at, revoked_at, created_by, created_at
-		FROM ultra_api_keys WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, organization_id, name, COALESCE(config->>'key_prefix',''), COALESCE(config->'scopes','[]'::jsonb),
+		       is_active, last_event_at, revoked_at, created_by, created_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'api_key'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -260,27 +294,27 @@ func (r *UltraRepo) ListAPIKeys(ctx context.Context, workspaceID int) ([]models.
 }
 
 func (r *UltraRepo) RevokeAPIKey(ctx context.Context, workspaceID, keyID int) error {
-	_, err := r.db.Exec(ctx, `UPDATE ultra_api_keys SET is_active = FALSE, revoked_at = NOW() WHERE id = $1 AND workspace_id = $2`, keyID, workspaceID)
+	_, err := r.db.Exec(ctx, `UPDATE ultra_resources SET is_active = FALSE, status = 'revoked', revoked_at = NOW(), updated_at = NOW() WHERE id = $1 AND organization_id = $2 AND resource_type = 'api_key'`, keyID, workspaceID)
 	return err
 }
 
 func (r *UltraRepo) CreateWebhook(ctx context.Context, w *models.UltraWebhook, secretHash string) error {
-	evRaw, _ := json.Marshal(w.Events)
-	if len(evRaw) == 0 {
-		evRaw = []byte("[]")
-	}
+	cfg := MarshalJSONB(map[string]interface{}{"events": w.Events, "last_delivery_status": "idle"})
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_webhooks (workspace_id, target_url, events, secret_hash)
-		VALUES ($1, $2, $3, $4)
-		RETURNING id, is_active, last_delivery_status, created_at, updated_at`,
-		w.WorkspaceID, w.TargetURL, evRaw, secretHash,
+		INSERT INTO ultra_resources (organization_id, resource_type, name, secret_hash, is_active, config)
+		VALUES ($1, 'webhook', $2, $3, TRUE, $4)
+		RETURNING id::int, is_active, COALESCE(config->>'last_delivery_status','idle'), created_at, updated_at`,
+		w.WorkspaceID, w.TargetURL, secretHash, cfg,
 	).Scan(&w.ID, &w.IsActive, &w.LastDeliveryStatus, &w.CreatedAt, &w.UpdatedAt)
 }
 
 func (r *UltraRepo) ListWebhooks(ctx context.Context, workspaceID int) ([]models.UltraWebhook, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, target_url, events, is_active, last_delivery_status, last_delivery_at, created_at, updated_at
-		FROM ultra_webhooks WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, organization_id, name, COALESCE(config->'events','[]'::jsonb), is_active,
+		       COALESCE(config->>'last_delivery_status','idle'), last_event_at, created_at, updated_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'webhook'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -299,24 +333,39 @@ func (r *UltraRepo) ListWebhooks(ctx context.Context, workspaceID int) ([]models
 }
 
 func (r *UltraRepo) DeleteWebhook(ctx context.Context, workspaceID, hookID int) error {
-	_, err := r.db.Exec(ctx, `DELETE FROM ultra_webhooks WHERE id = $1 AND workspace_id = $2`, hookID, workspaceID)
+	_, err := r.db.Exec(ctx, `DELETE FROM ultra_resources WHERE id = $1 AND organization_id = $2 AND resource_type = 'webhook'`, hookID, workspaceID)
 	return err
 }
 
 func (r *UltraRepo) CreatePaymentRequest(ctx context.Context, p *models.UltraPaymentRequest) error {
+	cfg := MarshalJSONB(map[string]interface{}{
+		"customer_phone":   p.CustomerPhone,
+		"amount":           p.Amount,
+		"currency":         p.Currency,
+		"description":      p.Description,
+		"provider_code":    p.ProviderCode,
+		"payment_order_id": p.PaymentOrderID,
+		"failure_reason":   p.FailureReason,
+	})
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_payment_requests
-			(request_uid, workspace_id, customer_name, customer_phone, amount, currency, description, provider_code, status, failure_reason, created_by)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10,''), $11)
-		RETURNING id, created_at, updated_at`,
-		p.RequestUID, p.WorkspaceID, p.CustomerName, p.CustomerPhone, p.Amount, p.Currency, p.Description, p.ProviderCode, p.Status, p.FailureReason, p.CreatedBy,
+		INSERT INTO ultra_resources (organization_id, resource_type, resource_uid, name, status, config, created_by)
+		VALUES ($1, 'payment_request', $2, $3, $4, $5, $6)
+		RETURNING id::int, created_at, updated_at`,
+		p.WorkspaceID, p.RequestUID, p.CustomerName, p.Status, cfg, p.CreatedBy,
 	).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
 }
 
 func (r *UltraRepo) ListPaymentRequests(ctx context.Context, workspaceID int) ([]models.UltraPaymentRequest, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, request_uid, workspace_id, customer_name, customer_phone, amount, currency, description, provider_code, status, COALESCE(payment_order_id,''), COALESCE(failure_reason,''), created_by, created_at, updated_at
-		FROM ultra_payment_requests WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, COALESCE(resource_uid,''), organization_id, name,
+		       COALESCE(config->>'customer_phone',''), COALESCE((config->>'amount')::float8, 0),
+		       COALESCE(config->>'currency','ETB'), COALESCE(config->>'description',''),
+		       COALESCE(config->>'provider_code',''), status,
+		       COALESCE(config->>'payment_order_id',''), COALESCE(config->>'failure_reason',''),
+		       created_by, created_at, updated_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'payment_request'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -333,22 +382,26 @@ func (r *UltraRepo) ListPaymentRequests(ctx context.Context, workspaceID int) ([
 }
 
 func (r *UltraRepo) CreateDeliveryIntegration(ctx context.Context, d *models.UltraDeliveryIntegration) error {
-	cfgRaw, _ := json.Marshal(d.ConfigJSON)
-	if len(cfgRaw) == 0 {
-		cfgRaw = []byte("{}")
-	}
+	cfg := MarshalJSONB(map[string]interface{}{
+		"provider_type": d.ProviderType,
+		"webhook_url":   d.WebhookURL,
+		"config_json":   d.ConfigJSON,
+	})
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_delivery_integrations (workspace_id, provider_name, provider_type, webhook_url, status, config_json)
-		VALUES ($1, $2, $3, $4, $5, $6)
-		RETURNING id, created_at, updated_at`,
-		d.WorkspaceID, d.ProviderName, d.ProviderType, d.WebhookURL, d.Status, cfgRaw,
+		INSERT INTO ultra_resources (organization_id, resource_type, name, status, config)
+		VALUES ($1, 'delivery_integration', $2, $3, $4)
+		RETURNING id::int, created_at, updated_at`,
+		d.WorkspaceID, d.ProviderName, d.Status, cfg,
 	).Scan(&d.ID, &d.CreatedAt, &d.UpdatedAt)
 }
 
 func (r *UltraRepo) ListDeliveryIntegrations(ctx context.Context, workspaceID int) ([]models.UltraDeliveryIntegration, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, provider_name, provider_type, webhook_url, status, config_json, created_at, updated_at
-		FROM ultra_delivery_integrations WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, organization_id, name, COALESCE(config->>'provider_type',''),
+		       COALESCE(config->>'webhook_url',''), status, COALESCE(config->'config_json','{}'::jsonb), created_at, updated_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'delivery_integration'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -367,22 +420,29 @@ func (r *UltraRepo) ListDeliveryIntegrations(ctx context.Context, workspaceID in
 }
 
 func (r *UltraRepo) CreateCRMCustomer(ctx context.Context, c *models.UltraCRMCustomer) error {
-	tagsRaw, _ := json.Marshal(c.Tags)
-	if len(tagsRaw) == 0 {
-		tagsRaw = []byte("[]")
-	}
+	cfg := MarshalJSONB(map[string]interface{}{
+		"phone":   c.Phone,
+		"email":   c.Email,
+		"segment": c.Segment,
+		"notes":   c.Notes,
+		"tags":    c.Tags,
+	})
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_crm_customers (workspace_id, full_name, phone, email, segment, notes, tags, created_by)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		RETURNING id, created_at, updated_at`,
-		c.WorkspaceID, c.FullName, c.Phone, c.Email, c.Segment, c.Notes, tagsRaw, c.CreatedBy,
+		INSERT INTO ultra_resources (organization_id, resource_type, name, config, created_by)
+		VALUES ($1, 'crm_customer', $2, $3, $4)
+		RETURNING id::int, created_at, updated_at`,
+		c.WorkspaceID, c.FullName, cfg, c.CreatedBy,
 	).Scan(&c.ID, &c.CreatedAt, &c.UpdatedAt)
 }
 
 func (r *UltraRepo) ListCRMCustomers(ctx context.Context, workspaceID int) ([]models.UltraCRMCustomer, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, full_name, phone, email, segment, notes, tags, created_by, created_at, updated_at
-		FROM ultra_crm_customers WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, organization_id, name, COALESCE(config->>'phone',''), COALESCE(config->>'email',''),
+		       COALESCE(config->>'segment',''), COALESCE(config->>'notes',''), COALESCE(config->'tags','[]'::jsonb),
+		       created_by, created_at, updated_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'crm_customer'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -401,22 +461,27 @@ func (r *UltraRepo) ListCRMCustomers(ctx context.Context, workspaceID int) ([]mo
 }
 
 func (r *UltraRepo) CreateAutomationRule(ctx context.Context, a *models.UltraAutomationRule) error {
-	cfgRaw, _ := json.Marshal(a.ActionConfig)
-	if len(cfgRaw) == 0 {
-		cfgRaw = []byte("{}")
-	}
+	cfg := MarshalJSONB(map[string]interface{}{
+		"trigger_event": a.TriggerEvent,
+		"action_type":   a.ActionType,
+		"action_config": a.ActionConfig,
+	})
 	return r.db.QueryRow(ctx, `
-		INSERT INTO ultra_automation_rules (workspace_id, name, trigger_event, action_type, action_config, is_enabled)
-		VALUES ($1, $2, $3, $4, $5, TRUE)
-		RETURNING id, is_enabled, created_at, updated_at`,
-		a.WorkspaceID, a.Name, a.TriggerEvent, a.ActionType, cfgRaw,
+		INSERT INTO ultra_resources (organization_id, resource_type, name, is_active, status, config)
+		VALUES ($1, 'automation_rule', $2, TRUE, 'active', $3)
+		RETURNING id::int, is_active, created_at, updated_at`,
+		a.WorkspaceID, a.Name, cfg,
 	).Scan(&a.ID, &a.IsEnabled, &a.CreatedAt, &a.UpdatedAt)
 }
 
 func (r *UltraRepo) ListAutomationRules(ctx context.Context, workspaceID int) ([]models.UltraAutomationRule, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, name, trigger_event, action_type, action_config, is_enabled, created_at, updated_at
-		FROM ultra_automation_rules WHERE workspace_id = $1 ORDER BY created_at DESC`, workspaceID)
+		SELECT id::int, organization_id, name, COALESCE(config->>'trigger_event',''),
+		       COALESCE(config->>'action_type',''), COALESCE(config->'action_config','{}'::jsonb),
+		       is_active, created_at, updated_at
+		FROM ultra_resources
+		WHERE organization_id = $1 AND resource_type = 'automation_rule'
+		ORDER BY created_at DESC`, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -435,23 +500,27 @@ func (r *UltraRepo) ListAutomationRules(ctx context.Context, workspaceID int) ([
 }
 
 func (r *UltraRepo) LogAudit(ctx context.Context, workspaceID int, actorUserID *int, action, resourceType, resourceID string, details map[string]interface{}, ip string) {
-	if details == nil {
-		details = map[string]interface{}{}
-	}
-	raw, _ := json.Marshal(details)
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO ultra_audit_logs (workspace_id, actor_user_id, action, resource_type, resource_id, details, ip_address)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		workspaceID, actorUserID, action, resourceType, resourceID, raw, ip)
+	wsID := int64(workspaceID)
+	_ = r.WriteAudit(ctx, AuditEvent{
+		Domain:      "ultra",
+		Action:      action,
+		ActorUserID: actorUserID,
+		EntityType:  resourceType,
+		EntityID:    &wsID,
+		EntityUID:   resourceID,
+		IPAddress:   ip,
+		Details:     details,
+	})
 }
 
 func (r *UltraRepo) ListAuditLogs(ctx context.Context, workspaceID int, limit int) ([]models.UltraAuditLog, error) {
-	if limit <= 0 || limit > 200 {
-		limit = 50
-	}
+	limit, _ = NormalizeLimitOffset(limit, 0, 50, 200)
 	rows, err := r.db.Query(ctx, `
-		SELECT id, workspace_id, actor_user_id, action, resource_type, resource_id, details, ip_address, created_at
-		FROM ultra_audit_logs WHERE workspace_id = $1 ORDER BY created_at DESC LIMIT $2`, workspaceID, limit)
+		SELECT id::int, COALESCE(entity_id, 0)::int, actor_user_id, action, COALESCE(entity_type,''),
+		       COALESCE(entity_uid,''), details, COALESCE(ip_address,''), created_at
+		FROM audit_logs
+		WHERE domain = 'ultra' AND entity_id = $1
+		ORDER BY created_at DESC LIMIT $2`, workspaceID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -471,13 +540,13 @@ func (r *UltraRepo) ListAuditLogs(ctx context.Context, workspaceID int, limit in
 
 func (r *UltraRepo) CountAPIKeys(ctx context.Context, workspaceID int) (int, error) {
 	var c int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM ultra_api_keys WHERE workspace_id = $1 AND is_active = TRUE`, workspaceID).Scan(&c)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM ultra_resources WHERE organization_id = $1 AND resource_type = 'api_key' AND is_active = TRUE`, workspaceID).Scan(&c)
 	return c, err
 }
 
 func (r *UltraRepo) CountStaff(ctx context.Context, workspaceID int) (int, error) {
 	var c int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM ultra_staff_members WHERE workspace_id = $1 AND status = 'active'`, workspaceID).Scan(&c)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM organization_members WHERE organization_id = $1 AND status = 'active'`, workspaceID).Scan(&c)
 	return c, err
 }
 

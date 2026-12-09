@@ -1,5 +1,9 @@
-import { redirect } from 'next/navigation';
+import { HomeDiscovery } from '@/components/public/HomeDiscovery';
 
 export default function FindPage() {
-  redirect('/products');
+  return (
+    <main className="mx-auto w-full max-w-7xl px-3 py-8 sm:px-6 lg:px-8">
+      <HomeDiscovery />
+    </main>
+  );
 }

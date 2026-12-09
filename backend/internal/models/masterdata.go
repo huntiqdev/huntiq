@@ -52,25 +52,42 @@ type MasterLocationNode struct {
 
 // MasterCategoryNode represents an individual category in the master JSON architecture
 type MasterCategoryNode struct {
-	ID                       int               `json:"id"`
-	ParentID                 *int              `json:"parent_id"`
-	ParentCode               *string           `json:"parent_code"`
-	ClassificationSystemCode string            `json:"classification_system_code"`
-	Names                    FourLanguageNames `json:"names"`
-	Slug                     string            `json:"slug"`
-	Description              *string           `json:"description,omitempty"`
-	Level                    int               `json:"level"`
-	Path                     string            `json:"path"`
-	DisplayOrder             int               `json:"display_order"`
-	Icon                     *string           `json:"icon,omitempty"`
-	ImageURL                 *string           `json:"image_url,omitempty"`
-	IsActive                 bool              `json:"is_active"`
-	IsLeaf                   bool              `json:"is_leaf"`
-	IsArchived               bool              `json:"is_archived"`
-	MetaTitle                *string           `json:"meta_title,omitempty"`
-	MetaDescription          *string           `json:"meta_description,omitempty"`
-	Aliases                  []string          `json:"aliases"`
-	Redirects                []string          `json:"redirects"`
+	ID                       int                             `json:"id"`
+	ParentID                 *int                            `json:"parent_id"`
+	ParentCode               *string                         `json:"parent_code"`
+	ClassificationSystemCode string                          `json:"classification_system_code"`
+	Names                    FourLanguageNames               `json:"names"`
+	Slug                     string                          `json:"slug"`
+	Description              *string                         `json:"description,omitempty"`
+	Level                    int                             `json:"level"`
+	Path                     string                          `json:"path"`
+	DisplayOrder             int                             `json:"display_order"`
+	Icon                     *string                         `json:"icon,omitempty"`
+	ImageURL                 *string                         `json:"image_url,omitempty"`
+	IsActive                 bool                            `json:"is_active"`
+	IsLeaf                   bool                            `json:"is_leaf"`
+	IsArchived               bool                            `json:"is_archived"`
+	NeedsReview              bool                            `json:"needs_review"`
+	ReviewReasons            []string                        `json:"review_reasons,omitempty"`
+	MetaTitle                *string                         `json:"meta_title,omitempty"`
+	MetaDescription          *string                         `json:"meta_description,omitempty"`
+	Aliases                  []string                        `json:"aliases"`
+	LocalizedAliases         map[string][]string             `json:"localized_aliases,omitempty"`
+	ExternalClassifications  []ExternalClassificationMapping `json:"external_classifications,omitempty"`
+	Redirects                []string                        `json:"redirects"`
+}
+
+// ExternalClassificationMapping connects an internal category to a versioned external vocabulary.
+// Codes stay untrusted until their source and mapping relation have been reviewed.
+type ExternalClassificationMapping struct {
+	StandardCode    string `json:"standard_code"`
+	StandardVersion string `json:"standard_version"`
+	ExternalCode    string `json:"external_code"`
+	ExternalLabel   string `json:"external_label,omitempty"`
+	MappingRelation string `json:"mapping_relation,omitempty"`
+	MappingStatus   string `json:"mapping_status,omitempty"`
+	SourceURI       string `json:"source_uri,omitempty"`
+	Notes           string `json:"notes,omitempty"`
 }
 
 // MasterDataDiffItem describes an individual field or entity change during import dry-run
@@ -118,4 +135,3 @@ type MasterDataStatus struct {
 	LastImportAt    time.Time `json:"last_import_at"`
 	SupportedLangs  []string  `json:"supported_languages"`
 }
-

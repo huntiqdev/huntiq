@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -30,11 +31,11 @@ func (r *MembershipRepo) GetUpgradeByIdempotencyKey(ctx context.Context, userID 
 	var m models.MembershipUpgradeTransaction
 	var orderID, provCode, failReason *string
 	err := r.db.QueryRow(ctx, `
-		SELECT id, upgrade_uid, idempotency_key, user_id, from_tier, to_tier, status,
-		       amount, currency, duration_days, payment_order_id, identity_session_id,
-		       provider_code, failure_reason, initiated_ip, completed_at, expires_at, created_at, updated_at
-		FROM membership_upgrade_transactions
-		WHERE user_id = $1 AND idempotency_key = $2`,
+		SELECT id, COALESCE(tx_uid,''), COALESCE(idempotency_key,''), user_id, COALESCE(from_tier,''), COALESCE(to_tier,''), status,
+		       amount, currency, COALESCE(duration_days, 30), payment_order_id, identity_session_id::int,
+		       provider_code, failure_reason, COALESCE(initiated_ip,''), completed_at, expires_at, created_at, updated_at
+		FROM transactions
+		WHERE tx_scope = 'upgrade' AND user_id = $1 AND idempotency_key = $2`,
 		userID, strings.TrimSpace(key),
 	).Scan(
 		&m.ID, &m.UpgradeUID, &m.IdempotencyKey, &m.UserID, &m.FromTier, &m.ToTier, &m.Status,
@@ -60,11 +61,11 @@ func (r *MembershipRepo) GetUpgradeByUID(ctx context.Context, uid string) (*mode
 	var m models.MembershipUpgradeTransaction
 	var orderID, provCode, failReason *string
 	err := r.db.QueryRow(ctx, `
-		SELECT id, upgrade_uid, idempotency_key, user_id, from_tier, to_tier, status,
-		       amount, currency, duration_days, payment_order_id, identity_session_id,
-		       provider_code, failure_reason, initiated_ip, completed_at, expires_at, created_at, updated_at
-		FROM membership_upgrade_transactions
-		WHERE upgrade_uid = $1`, strings.TrimSpace(uid),
+		SELECT id, COALESCE(tx_uid,''), COALESCE(idempotency_key,''), user_id, COALESCE(from_tier,''), COALESCE(to_tier,''), status,
+		       amount, currency, COALESCE(duration_days, 30), payment_order_id, identity_session_id::int,
+		       provider_code, failure_reason, COALESCE(initiated_ip,''), completed_at, expires_at, created_at, updated_at
+		FROM transactions
+		WHERE tx_scope = 'upgrade' AND tx_uid = $1`, strings.TrimSpace(uid),
 	).Scan(
 		&m.ID, &m.UpgradeUID, &m.IdempotencyKey, &m.UserID, &m.FromTier, &m.ToTier, &m.Status,
 		&m.Amount, &m.Currency, &m.DurationDays, &orderID, &m.IdentitySessionID,
@@ -109,17 +110,17 @@ func (r *MembershipRepo) CreateUpgradeWithOrder(ctx context.Context, u *models.M
 
 	var inFlight int
 	if err := tx.QueryRow(ctx, `
-		SELECT COUNT(*) FROM membership_upgrade_transactions
-		WHERE user_id = $1 AND status IN ('pending', 'awaiting_kyc', 'awaiting_payment', 'processing')`,
+		SELECT COUNT(*) FROM transactions
+		WHERE tx_scope = 'upgrade' AND user_id = $1 AND status IN ('pending', 'awaiting_kyc', 'awaiting_payment', 'processing')`,
 		u.UserID).Scan(&inFlight); err == nil && inFlight > 0 {
 		return apperrors.UpgradeInFlight("an active membership upgrade transaction is already pending — complete or cancel it first")
 	}
 
 	err = tx.QueryRow(ctx, `
-		INSERT INTO membership_upgrade_transactions
-			(upgrade_uid, idempotency_key, user_id, from_tier, to_tier, status, amount, currency,
+		INSERT INTO transactions
+			(tx_scope, tx_uid, idempotency_key, user_id, from_tier, to_tier, transaction_type, status, amount, currency,
 			 duration_days, payment_order_id, identity_session_id, provider_code, failure_reason, initiated_ip, expires_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10,''), $11, NULLIF($12,''), NULLIF($13,''), $14, $15)
+		VALUES ('upgrade', $1, $2, $3, $4, $5, 'membership_upgrade', $6, $7, $8, $9, NULLIF($10,''), $11, NULLIF($12,''), NULLIF($13,''), $14, $15)
 		RETURNING id, created_at, updated_at`,
 		u.UpgradeUID, u.IdempotencyKey, u.UserID, u.FromTier, u.ToTier, u.Status, u.Amount, u.Currency,
 		u.DurationDays, u.PaymentOrderID, u.IdentitySessionID, u.ProviderCode, u.FailureReason, u.InitiatedIP, u.ExpiresAt,
@@ -164,8 +165,8 @@ func (r *MembershipRepo) TransitionUpgradeState(ctx context.Context, upgradeUID 
 	var id int
 	err = tx.QueryRow(ctx, `
 		SELECT id, status, COALESCE(payment_order_id, '')
-		FROM membership_upgrade_transactions
-		WHERE upgrade_uid = $1 AND user_id = $2
+		FROM transactions
+		WHERE tx_scope = 'upgrade' AND tx_uid = $1 AND user_id = $2
 		FOR UPDATE`, upgradeUID, userID).Scan(&id, &curStatus, &orderID)
 	if err != nil {
 		return nil, fmt.Errorf("upgrade transaction not found")
@@ -175,7 +176,7 @@ func (r *MembershipRepo) TransitionUpgradeState(ctx context.Context, upgradeUID 
 	}
 
 	_, err = tx.Exec(ctx, `
-		UPDATE membership_upgrade_transactions
+		UPDATE transactions
 		SET status = $1, failure_reason = NULLIF($2,''), updated_at = NOW()
 		WHERE id = $3`, newStatus, reason, id)
 	if err != nil {
@@ -216,13 +217,13 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 	var ordID, userID, durationDays int
 	var targetTier *string
 	var expectedAmount float64
-	var curOrderStatus, curCurrency string
+	var curOrderStatus, curCurrency, curProvider string
 	var upgradeTxID *int
 	err = tx.QueryRow(ctx, `
-		SELECT id, user_id, target_tier, duration_days, amount, currency, status, upgrade_transaction_id
+		SELECT id, user_id, target_tier, duration_days, amount, currency, status, upgrade_transaction_id, provider
 		FROM payment_orders
 		WHERE order_id = $1
-		FOR UPDATE`, orderID).Scan(&ordID, &userID, &targetTier, &durationDays, &expectedAmount, &curCurrency, &curOrderStatus, &upgradeTxID)
+		FOR UPDATE`, orderID).Scan(&ordID, &userID, &targetTier, &durationDays, &expectedAmount, &curCurrency, &curOrderStatus, &upgradeTxID, &curProvider)
 	if err != nil {
 		return nil, fmt.Errorf("payment order %s not found", orderID)
 	}
@@ -232,7 +233,7 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 		_ = tx.Commit(ctx)
 		if upgradeTxID != nil {
 			var uid string
-			_ = r.db.QueryRow(ctx, `SELECT upgrade_uid FROM membership_upgrade_transactions WHERE id = $1`, *upgradeTxID).Scan(&uid)
+			_ = r.db.QueryRow(ctx, `SELECT COALESCE(tx_uid,'') FROM transactions WHERE id = $1 AND tx_scope = 'upgrade'`, *upgradeTxID).Scan(&uid)
 			if uid != "" {
 				return r.GetUpgradeByUID(ctx, uid)
 			}
@@ -242,12 +243,45 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 	if curOrderStatus == models.PaymentStatusCancelled || curOrderStatus == models.PaymentStatusExpired {
 		return nil, fmt.Errorf("payment order %s is already %s and cannot be activated", orderID, curOrderStatus)
 	}
+	if !strings.EqualFold(strings.TrimSpace(curProvider), strings.TrimSpace(providerCode)) {
+		return nil, errors.New("payment provider does not match the payment order")
+	}
 	if targetTier == nil || *targetTier == "" {
 		return nil, errors.New("payment order has no target_tier")
 	}
-
-	if verifiedAmount+0.01 < expectedAmount {
-		return nil, fmt.Errorf("verified payment amount (%.2f) is less than required %.2f %s", verifiedAmount, expectedAmount, curCurrency)
+	if strings.TrimSpace(providerTxID) == "" {
+		return nil, errors.New("provider payment reference is missing")
+	}
+	if verifiedAmount <= 0 || expectedAmount <= 0 || math.IsNaN(verifiedAmount) || math.IsNaN(expectedAmount) || math.IsInf(verifiedAmount, 0) || math.IsInf(expectedAmount, 0) || math.Abs(math.Round(verifiedAmount*100)-math.Round(expectedAmount*100)) > 0 {
+		return nil, fmt.Errorf("verified payment amount (%.2f) does not match required %.2f %s", verifiedAmount, expectedAmount, curCurrency)
+	}
+	if !strings.EqualFold(strings.TrimSpace(verifiedCurrency), strings.TrimSpace(curCurrency)) {
+		return nil, fmt.Errorf("verified payment currency %s does not match required %s", verifiedCurrency, curCurrency)
+	}
+	var reusedOrderID string
+	err = tx.QueryRow(ctx, `SELECT order_id FROM payment_orders
+		WHERE lower(provider)=lower($1) AND provider_tx_id=$2 AND status='SUCCESSFUL' AND order_id<>$3 LIMIT 1`,
+		providerCode, providerTxID, orderID).Scan(&reusedOrderID)
+	if err == nil {
+		return nil, errors.New("provider payment reference was already used")
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, err
+	}
+	claim, err := tx.Exec(ctx, `INSERT INTO payment_provider_reference_claims (provider_code, provider_tx_id, order_id)
+		VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, strings.ToLower(strings.TrimSpace(providerCode)), strings.TrimSpace(providerTxID), orderID)
+	if err != nil {
+		return nil, err
+	}
+	if claim.RowsAffected() == 0 {
+		var claimedOrderID string
+		if err := tx.QueryRow(ctx, `SELECT order_id FROM payment_provider_reference_claims
+			WHERE provider_code=$1 AND provider_tx_id=$2`, strings.ToLower(strings.TrimSpace(providerCode)), strings.TrimSpace(providerTxID)).Scan(&claimedOrderID); err != nil {
+			return nil, err
+		}
+		if claimedOrderID != orderID {
+			return nil, errors.New("provider payment reference was already used")
+		}
 	}
 
 	// Lock user row to prevent concurrent upgrade races or tier skips
@@ -287,6 +321,7 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 	_, err = tx.Exec(ctx, `
 		UPDATE payment_orders
 		SET status = 'SUCCESSFUL',
+		    fulfillment_status = 'completed',
 		    provider_tx_id = COALESCE(NULLIF($1,''), provider_tx_id),
 		    payer_phone = COALESCE(NULLIF($2,''), payer_phone),
 		    raw_callback = $3,
@@ -317,10 +352,10 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 	var upgradeUID string
 	if upgradeTxID != nil {
 		err = tx.QueryRow(ctx, `
-			UPDATE membership_upgrade_transactions
+			UPDATE transactions
 			SET status = 'successful', completed_at = $1, updated_at = $1
-			WHERE id = $2
-			RETURNING upgrade_uid`, now, *upgradeTxID).Scan(&upgradeUID)
+			WHERE id = $2 AND tx_scope = 'upgrade'
+			RETURNING COALESCE(tx_uid,'')`, now, *upgradeTxID).Scan(&upgradeUID)
 		if err != nil {
 			return nil, err
 		}
@@ -345,12 +380,12 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 
 func (r *MembershipRepo) ListUserUpgrades(ctx context.Context, userID int) ([]models.MembershipUpgradeTransaction, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, upgrade_uid, idempotency_key, user_id, from_tier, to_tier, status,
-		       amount, currency, duration_days, COALESCE(payment_order_id,''), identity_session_id,
+		SELECT id, COALESCE(tx_uid,''), COALESCE(idempotency_key,''), user_id, COALESCE(from_tier,''), COALESCE(to_tier,''), status,
+		       amount, currency, COALESCE(duration_days, 30), COALESCE(payment_order_id,''), identity_session_id::int,
 		       COALESCE(provider_code,''), COALESCE(failure_reason,''), COALESCE(initiated_ip,''),
 		       completed_at, expires_at, created_at, updated_at
-		FROM membership_upgrade_transactions
-		WHERE user_id = $1
+		FROM transactions
+		WHERE tx_scope = 'upgrade' AND user_id = $1
 		ORDER BY created_at DESC LIMIT 50`, userID)
 	if err != nil {
 		return nil, err
@@ -374,31 +409,25 @@ func (r *MembershipRepo) ListUserUpgrades(ctx context.Context, userID int) ([]mo
 }
 
 func (r *MembershipRepo) ListAdminUpgrades(ctx context.Context, status string, page, limit int) ([]models.MembershipUpgradeTransaction, int, error) {
-	if limit <= 0 || limit > 100 {
-		limit = 30
-	}
-	if page < 1 {
-		page = 1
-	}
-	offset := (page - 1) * limit
-	where := ""
+	limit, page, offset := NormalizeLimitPage(limit, page, 30, 100)
+	where := "WHERE m.tx_scope = 'upgrade'"
 	var args []interface{}
 	if strings.TrimSpace(status) != "" && status != "all" {
-		where = "WHERE m.status = $1"
+		where += " AND m.status = $1"
 		args = append(args, status)
 	}
 	var total int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM membership_upgrade_transactions m `+where, args...).Scan(&total)
+	_ = r.db.QueryRow(ctx, `SELECT COUNT(*) FROM transactions m `+where, args...).Scan(&total)
 
 	args = append(args, limit, offset)
 	rows, err := r.db.Query(ctx, fmt.Sprintf(`
-		SELECT m.id, m.upgrade_uid, m.idempotency_key, m.user_id,
+		SELECT m.id, COALESCE(m.tx_uid,''), COALESCE(m.idempotency_key,''), m.user_id,
 		       COALESCE(NULLIF(u.display_name,''), u.name, ''), COALESCE(u.phone, ''),
-		       m.from_tier, m.to_tier, m.status, m.amount, m.currency, m.duration_days,
-		       COALESCE(m.payment_order_id,''), m.identity_session_id,
+		       COALESCE(m.from_tier,''), COALESCE(m.to_tier,''), m.status, m.amount, m.currency, COALESCE(m.duration_days, 30),
+		       COALESCE(m.payment_order_id,''), m.identity_session_id::int,
 		       COALESCE(m.provider_code,''), COALESCE(m.failure_reason,''), COALESCE(m.initiated_ip,''),
 		       m.completed_at, m.expires_at, m.created_at, m.updated_at
-		FROM membership_upgrade_transactions m
+		FROM transactions m
 		LEFT JOIN users u ON u.id = m.user_id
 		%s
 		ORDER BY m.created_at DESC

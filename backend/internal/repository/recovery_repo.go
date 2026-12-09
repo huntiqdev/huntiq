@@ -9,28 +9,29 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 )
 
+// RecoveryRepo persists password recovery flows inside polymorphic `verification_sessions` (`session_kind = 'password_recovery'`).
 type RecoveryRepo struct {
-	db *pgxpool.Pool
+	BaseRepo
 }
 
 func NewRecoveryRepo(db *pgxpool.Pool) *RecoveryRepo {
-	return &RecoveryRepo{db: db}
+	return &RecoveryRepo{BaseRepo: NewBaseRepo(db)}
 }
 
 // CreateRecoveryRequest checks the mandatory 3-hour rolling cooldown and creates an OTP recovery session.
 func (r *RecoveryRepo) CreateRecoveryRequest(ctx context.Context, userID int, phone, otpHash string) (*models.PasswordRecoveryRequest, error) {
-	// 1. Enforce rolling 3-hour cooldown
 	var cooldownUntil time.Time
 	err := r.db.QueryRow(ctx, `
-		SELECT cooldown_until
-		FROM password_recovery_requests
-		WHERE phone = $1 AND cooldown_until > NOW()
-		ORDER BY cooldown_until DESC
+		SELECT locked_until
+		FROM verification_sessions
+		WHERE session_kind = 'password_recovery' AND identifier = $1 AND locked_until > NOW()
+		ORDER BY locked_until DESC
 		LIMIT 1
 	`, phone).Scan(&cooldownUntil)
 	if err == nil {
@@ -40,7 +41,6 @@ func (r *RecoveryRepo) CreateRecoveryRequest(ctx context.Context, userID int, ph
 		return nil, err
 	}
 
-	// 2. Insert new recovery record with 3-hour cooldown
 	req := &models.PasswordRecoveryRequest{
 		UserID:        userID,
 		Phone:         phone,
@@ -52,20 +52,21 @@ func (r *RecoveryRepo) CreateRecoveryRequest(ctx context.Context, userID int, ph
 	}
 
 	query := `
-		INSERT INTO password_recovery_requests (
-			user_id, phone, otp_hash, attempts, max_attempts, status, cooldown_until, created_at, updated_at
+		INSERT INTO verification_sessions (
+			session_kind, session_uid, user_id, purpose, identifier, secret_hash,
+			attempts, max_attempts, status, locked_until, expires_at, created_at, updated_at
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, NOW(), NOW()
-		) RETURNING id, created_at, updated_at
+			'password_recovery', $1, $2, 'reset_password', $3, $4,
+			$5, $6, $7, $8, $8, NOW(), NOW()
+		) RETURNING id::int, created_at, updated_at
 	`
 	err = r.db.QueryRow(ctx, query,
-		req.UserID, req.Phone, req.OTPHash, req.Attempts, req.MaxAttempts,
-		req.Status, req.CooldownUntil,
+		"PR-"+uuid.NewString(), req.UserID, req.Phone, req.OTPHash,
+		req.Attempts, req.MaxAttempts, req.Status, req.CooldownUntil,
 	).Scan(&req.ID, &req.CreatedAt, &req.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
-
 	return req, nil
 }
 
@@ -79,9 +80,9 @@ func (r *RecoveryRepo) ValidateRecoveryOTP(ctx context.Context, phone, otpHash s
 
 	var req models.PasswordRecoveryRequest
 	query := `
-		SELECT id, user_id, phone, otp_hash, attempts, max_attempts, status, created_at
-		FROM password_recovery_requests
-		WHERE phone = $1 AND status = 'pending' AND created_at > NOW() - INTERVAL '5 minutes'
+		SELECT id::int, user_id, identifier, secret_hash, attempts, max_attempts, status, created_at
+		FROM verification_sessions
+		WHERE session_kind = 'password_recovery' AND identifier = $1 AND status = 'pending' AND created_at > NOW() - INTERVAL '5 minutes'
 		ORDER BY id DESC
 		LIMIT 1
 		FOR UPDATE
@@ -98,18 +99,17 @@ func (r *RecoveryRepo) ValidateRecoveryOTP(ctx context.Context, phone, otpHash s
 	}
 
 	if req.Attempts >= req.MaxAttempts {
-		_, _ = tx.Exec(ctx, `UPDATE password_recovery_requests SET status = 'expired', updated_at = NOW() WHERE id = $1`, req.ID)
+		_, _ = tx.Exec(ctx, `UPDATE verification_sessions SET status = 'expired', updated_at = NOW() WHERE id = $1`, req.ID)
 		_ = tx.Commit(ctx)
 		return "", errors.New("maximum verification attempts exceeded — please wait for the 3-hour cooldown window")
 	}
 
 	if req.OTPHash != otpHash {
-		_, _ = tx.Exec(ctx, `UPDATE password_recovery_requests SET attempts = attempts + 1, updated_at = NOW() WHERE id = $1`, req.ID)
+		_, _ = tx.Exec(ctx, `UPDATE verification_sessions SET attempts = attempts + 1, updated_at = NOW() WHERE id = $1`, req.ID)
 		_ = tx.Commit(ctx)
 		return "", errors.New("invalid verification code")
 	}
 
-	// Generate single-use reset token
 	tokenBytes := make([]byte, 32)
 	if _, err := rand.Read(tokenBytes); err != nil {
 		return "", err
@@ -120,8 +120,11 @@ func (r *RecoveryRepo) ValidateRecoveryOTP(ctx context.Context, phone, otpHash s
 	tokenExpiresAt := time.Now().Add(15 * time.Minute)
 
 	_, err = tx.Exec(ctx, `
-		UPDATE password_recovery_requests
-		SET status = 'verified', reset_token_hash = $1, reset_token_expires_at = $2, updated_at = NOW()
+		UPDATE verification_sessions
+		SET status = 'verified',
+		    payload = jsonb_build_object('reset_token_hash', $1::text, 'reset_token_expires_at', $2::timestamptz),
+		    expires_at = $2,
+		    updated_at = NOW()
 		WHERE id = $3
 	`, tokenHashHex, tokenExpiresAt, req.ID)
 	if err != nil {
@@ -131,7 +134,6 @@ func (r *RecoveryRepo) ValidateRecoveryOTP(ctx context.Context, phone, otpHash s
 	if err := tx.Commit(ctx); err != nil {
 		return "", err
 	}
-
 	return rawToken, nil
 }
 
@@ -142,12 +144,14 @@ func (r *RecoveryRepo) ConsumeResetToken(ctx context.Context, rawToken string) (
 
 	var userID int
 	var phone string
-
 	query := `
-		UPDATE password_recovery_requests
-		SET status = 'consumed', updated_at = NOW()
-		WHERE reset_token_hash = $1 AND status = 'verified' AND reset_token_expires_at > NOW()
-		RETURNING user_id, phone
+		UPDATE verification_sessions
+		SET status = 'consumed', used = TRUE, verified_at = NOW(), updated_at = NOW()
+		WHERE session_kind = 'password_recovery'
+		  AND payload->>'reset_token_hash' = $1
+		  AND status = 'verified'
+		  AND (payload->>'reset_token_expires_at')::timestamptz > NOW()
+		RETURNING user_id, identifier
 	`
 	err := r.db.QueryRow(ctx, query, tokenHashHex).Scan(&userID, &phone)
 	if err != nil {
@@ -156,7 +160,5 @@ func (r *RecoveryRepo) ConsumeResetToken(ctx context.Context, rawToken string) (
 		}
 		return 0, "", err
 	}
-
 	return userID, phone, nil
 }
-

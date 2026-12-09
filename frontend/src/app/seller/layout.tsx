@@ -89,7 +89,7 @@ function SidebarContent({
       return isRentMode ? (sn?.lease_requests ?? 'Lease Requests') : (sn?.orders ?? 'Order Requests');
     }
     if (key === 'nav_sales') {
-      return isRentMode ? (sn?.rental_income ?? 'Rental Income') : (sn?.sales ?? 'Sales');
+      return sn?.reported_agreements ?? sn?.sales ?? 'Reported agreements';
     }
     if (key === 'nav_dashboard') return sn?.dashboard ?? 'Dashboard';
     if (key === 'nav_analytics') return sn?.analytics ?? 'Analytics';

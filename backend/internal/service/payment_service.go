@@ -441,6 +441,50 @@ func (s *PaymentService) InitiateReuploadFeePayment(
 	return order, nil
 }
 
+func validateProviderPayment(expectedAmount float64, expectedCurrency string, receivedAmount float64, receivedCurrency, providerTxID string) error {
+	if strings.TrimSpace(providerTxID) == "" {
+		return errors.New("provider payment reference is missing")
+	}
+	if expectedAmount <= 0 || receivedAmount <= 0 || math.IsNaN(expectedAmount) || math.IsNaN(receivedAmount) || math.IsInf(expectedAmount, 0) || math.IsInf(receivedAmount, 0) || math.Abs(math.Round(receivedAmount*100)-math.Round(expectedAmount*100)) > 0 {
+		return fmt.Errorf("payment amount mismatch: expected %.2f %s but received %.2f %s", expectedAmount, expectedCurrency, receivedAmount, receivedCurrency)
+	}
+	if !strings.EqualFold(strings.TrimSpace(expectedCurrency), strings.TrimSpace(receivedCurrency)) {
+		return fmt.Errorf("payment currency mismatch: expected %s but received %s", expectedCurrency, receivedCurrency)
+	}
+	return nil
+}
+
+func (s *PaymentService) fulfillVerifiedOrder(ctx context.Context, order *models.PaymentOrder) error {
+	if order.FulfillmentStatus == "completed" {
+		return nil
+	}
+	var err error
+	switch order.OrderType {
+	case models.OrderTypeTierUpgrade:
+		if order.TargetTier != nil {
+			err = s.paymentRepo.ActivateTier(ctx, order.UserID, order.UserRole, *order.TargetTier, order.DurationDays, order.OrderID)
+		} else {
+			err = s.paymentRepo.MarkOrderFulfilled(ctx, order.OrderID)
+		}
+	case models.OrderTypeListingFee:
+		if order.ProductID != nil {
+			err = s.paymentRepo.ActivateListingFee(ctx, *order.ProductID, order.Amount, order.OrderID)
+		} else {
+			err = s.paymentRepo.MarkOrderFulfilled(ctx, order.OrderID)
+		}
+	case models.OrderTypeReuploadFee:
+		err = s.paymentRepo.ActivateReuploadCredit(ctx, order.UserID, order.Amount, order.OrderID)
+	default:
+		err = s.paymentRepo.MarkOrderFulfilled(ctx, order.OrderID)
+	}
+	if err != nil {
+		return err
+	}
+	order.FulfillmentStatus = "completed"
+	_ = s.paymentRepo.RecordTransaction(ctx, order)
+	return nil
+}
+
 // VerifyAndActivatePayment verifies the transaction status and automatically activates membership/fee if successful
 func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID string) (*models.PaymentOrder, error) {
 	order, err := s.paymentRepo.GetOrderByOrderID(ctx, orderID)
@@ -450,6 +494,9 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 
 	// Idempotency: If already completed, return immediately
 	if order.Status == models.PaymentStatusSuccessful {
+		if err := s.fulfillVerifiedOrder(ctx, order); err != nil {
+			return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+		}
 		return order, nil
 	}
 
@@ -474,6 +521,9 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 	}
 
 	if verResult.Status == models.PaymentStatusSuccessful {
+		if err := validateProviderPayment(order.Amount, order.Currency, verResult.AmountPaid, verResult.Currency, verResult.ProviderTxID); err != nil {
+			return nil, err
+		}
 		now := time.Now()
 		order.Status = models.PaymentStatusSuccessful
 		order.VerifiedAt = &now
@@ -484,48 +534,32 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 			order.PayerPhone = &verResult.PayerPhone
 		}
 
-		// Update order in database
-		if err := s.paymentRepo.UpdateOrderStatus(
+		// Compare-and-set success so only one callback/verifier can fulfill an order.
+		marked, err := s.paymentRepo.TryMarkOrderSuccessful(
 			ctx,
 			order.OrderID,
-			models.PaymentStatusSuccessful,
+			order.Provider,
 			order.ProviderTxID,
 			order.PayerPhone,
-			nil,
 			verResult.RawResponse,
 			order.VerificationMetadata,
-		); err != nil {
+		)
+		if err != nil {
 			return nil, fmt.Errorf("failed to update order status: %w", err)
 		}
-
-		// Execute business fulfillment
-		if order.OrderType == models.OrderTypeTierUpgrade && order.TargetTier != nil {
-			if err := s.paymentRepo.ActivateTier(
-				ctx,
-				order.UserID,
-				order.UserRole,
-				*order.TargetTier,
-				order.DurationDays,
-				order.OrderID,
-			); err != nil {
-				return nil, fmt.Errorf("tier activation failed: %w", err)
+		if !marked {
+			current, getErr := s.paymentRepo.GetOrderByOrderID(ctx, order.OrderID)
+			if getErr == nil && current.Status == models.PaymentStatusSuccessful {
+				if err := s.fulfillVerifiedOrder(ctx, current); err != nil {
+					return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+				}
+				return current, nil
 			}
-		} else if order.OrderType == models.OrderTypeListingFee && order.ProductID != nil {
-			if err := s.paymentRepo.ActivateListingFee(
-				ctx,
-				*order.ProductID,
-				order.Amount,
-				order.OrderID,
-			); err != nil {
-				return nil, fmt.Errorf("listing fee activation failed: %w", err)
-			}
-		} else if order.OrderType == models.OrderTypeReuploadFee {
-			if err := s.paymentRepo.ActivateReuploadCredit(ctx, order.UserID, order.Amount, order.OrderID); err != nil {
-				return nil, fmt.Errorf("upload credit activation failed: %w", err)
-			}
+			return nil, errors.New("payment order is no longer eligible for verification")
 		}
-
-		_ = s.paymentRepo.RecordTransaction(ctx, order)
+		if err := s.fulfillVerifiedOrder(ctx, order); err != nil {
+			return nil, fmt.Errorf("payment verified but fulfillment failed: %w", err)
+		}
 		return order, nil
 	}
 
@@ -534,7 +568,7 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 		verResult.Status == models.PaymentStatusExpired {
 		order.Status = verResult.Status
 		order.FailureReason = &verResult.FailureReason
-		_ = s.paymentRepo.UpdateOrderStatus(
+		if err := s.paymentRepo.UpdateOrderStatus(
 			ctx,
 			order.OrderID,
 			verResult.Status,
@@ -543,8 +577,19 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 			&verResult.FailureReason,
 			verResult.RawResponse,
 			order.VerificationMetadata,
-		)
-		return order, nil
+		); err != nil {
+			return nil, fmt.Errorf("failed to update payment status: %w", err)
+		}
+	current, getErr := s.paymentRepo.GetOrderByOrderID(ctx, order.OrderID)
+	if getErr == nil {
+		if current.Status == models.PaymentStatusSuccessful {
+			if err := s.fulfillVerifiedOrder(ctx, current); err != nil {
+				return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+			}
+		}
+		return current, nil
+	}
+	return order, nil
 	}
 
 	return order, nil
@@ -577,28 +622,20 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string,
 	if err != nil {
 		return nil, fmt.Errorf("webhook order not found: %s", res.OrderID)
 	}
+	if !strings.EqualFold(strings.TrimSpace(order.Provider), strings.TrimSpace(providerCode)) {
+		return nil, errors.New("payment provider does not match the payment order")
+	}
 
 	if order.Status == models.PaymentStatusSuccessful {
+		if err := s.fulfillVerifiedOrder(ctx, order); err != nil {
+			return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+		}
 		return order, nil // Idempotent duplicate delivery
 	}
 
 	if res.Status == models.PaymentStatusSuccessful {
-		// Security: Guard against price tampering / underpayment attacks
-		if res.AmountPaid > 0 && res.AmountPaid < order.Amount {
-			failReason := fmt.Sprintf("Underpayment detected: expected %.2f %s, received %.2f %s", order.Amount, order.Currency, res.AmountPaid, res.Currency)
-			order.Status = models.PaymentStatusFailed
-			order.FailureReason = &failReason
-			_ = s.paymentRepo.UpdateOrderStatus(
-				ctx,
-				order.OrderID,
-				models.PaymentStatusFailed,
-				&res.ProviderTxID,
-				&res.PayerPhone,
-				&failReason,
-				res.RawPayload,
-				order.VerificationMetadata,
-			)
-			return nil, fmt.Errorf("payment amount mismatch: expected %.2f %s but received %.2f %s", order.Amount, order.Currency, res.AmountPaid, res.Currency)
+		if err := validateProviderPayment(order.Amount, order.Currency, res.AmountPaid, res.Currency, res.ProviderTxID); err != nil {
+			return nil, err
 		}
 
 		now := time.Now()
@@ -611,38 +648,37 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string,
 			order.PayerPhone = &res.PayerPhone
 		}
 
-		_ = s.paymentRepo.UpdateOrderStatus(
+		marked, markErr := s.paymentRepo.TryMarkOrderSuccessful(
 			ctx,
 			order.OrderID,
-			models.PaymentStatusSuccessful,
+			providerCode,
 			order.ProviderTxID,
 			order.PayerPhone,
-			nil,
 			res.RawPayload,
 			order.VerificationMetadata,
 		)
-
-		if order.OrderType == models.OrderTypeTierUpgrade && order.TargetTier != nil {
-			if errAct := s.paymentRepo.ActivateTier(ctx, order.UserID, order.UserRole, *order.TargetTier, order.DurationDays, order.OrderID); errAct != nil {
-				return nil, fmt.Errorf("ActivateTier failed: %w", errAct)
-			}
-		} else if order.OrderType == models.OrderTypeListingFee && order.ProductID != nil {
-			if errAct := s.paymentRepo.ActivateListingFee(ctx, *order.ProductID, order.Amount, order.OrderID); errAct != nil {
-				return nil, fmt.Errorf("ActivateListingFee failed: %w", errAct)
-			}
-		} else if order.OrderType == models.OrderTypeReuploadFee {
-			if errAct := s.paymentRepo.ActivateReuploadCredit(ctx, order.UserID, order.Amount, order.OrderID); errAct != nil {
-				return nil, fmt.Errorf("ActivateReuploadCredit failed: %w", errAct)
-			}
+		if markErr != nil {
+			return nil, markErr
 		}
-
-		_ = s.paymentRepo.RecordTransaction(ctx, order)
+		if !marked {
+			current, getErr := s.paymentRepo.GetOrderByOrderID(ctx, order.OrderID)
+			if getErr == nil && current.Status == models.PaymentStatusSuccessful {
+				if err := s.fulfillVerifiedOrder(ctx, current); err != nil {
+					return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+				}
+				return current, nil
+			}
+			return nil, errors.New("payment order is no longer eligible for verification")
+		}
+		if err := s.fulfillVerifiedOrder(ctx, order); err != nil {
+			return nil, fmt.Errorf("payment verified but fulfillment failed: %w", err)
+		}
 		return order, nil
 	}
 
 	order.Status = res.Status
 	order.FailureReason = &res.FailureReason
-	_ = s.paymentRepo.UpdateOrderStatus(
+	if err := s.paymentRepo.UpdateOrderStatus(
 		ctx,
 		order.OrderID,
 		res.Status,
@@ -651,8 +687,18 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string,
 		&res.FailureReason,
 		res.RawPayload,
 		order.VerificationMetadata,
-	)
-
+	); err != nil {
+		return nil, fmt.Errorf("failed to update payment status: %w", err)
+	}
+	current, getErr := s.paymentRepo.GetOrderByOrderID(ctx, order.OrderID)
+	if getErr == nil {
+		if current.Status == models.PaymentStatusSuccessful {
+			if err := s.fulfillVerifiedOrder(ctx, current); err != nil {
+				return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+			}
+		}
+		return current, nil
+	}
 	return order, nil
 }
 

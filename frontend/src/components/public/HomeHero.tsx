@@ -9,6 +9,7 @@ import {
 import { useLocale } from '@/hooks/useLocale';
 import { usePaymentSettings } from '@/hooks/usePaymentSettings';
 import { fmtTpl } from '@/lib/i18n';
+import { HomeDiscovery } from '@/components/public/HomeDiscovery';
 
 interface SlideMode {
   key: 'sell' | 'buy';
@@ -44,7 +45,7 @@ const SLIDE_MODES: SlideMode[] = [
     gradientTo: '#1e3a5f',
     accentBg: '#2563eb',
     accentText: '#ffffff',
-    href: '/products',
+    href: '#home-discovery',
   },
 ];
 
@@ -100,8 +101,8 @@ function HeroSlider() {
     },
     {
       title: nav.venn_buy_title ?? 'BUY / RENT',
-      sub: ui.hero_buy_sub ?? 'Browse thousands of verified listings — buy products or rent properties.',
-      btn: nav.venn_buy_btn ?? 'Browse Now →',
+      sub: ui.hero_buy_sub ?? 'Find available listings near you. Tell us what you need and where to look.',
+      btn: ui.home_discovery_hero_cta ?? 'Find nearby →',
     },
   ];
 
@@ -283,13 +284,18 @@ export function HomeHero() {
 
   return (
     <div className="relative w-full overflow-hidden">
-      {/* ── FORMER FIRST SLIDE HERO SLIDER AT TOP OF HOME PAGE ── */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        <div id="home-discovery" className="scroll-mt-24">
+          <HomeDiscovery />
+        </div>
+      </div>
+
+      {/* Supporting publisher introduction follows the location-first discovery step. */}
       <section className="w-full">
         <HeroSlider />
       </section>
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12 flex flex-col gap-10 lg:gap-12">
-
         {/* ── Trust strip ── */}
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm text-[var(--color-text-secondary)]">
           <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hq-surface-subtle font-semibold shadow-xs">
@@ -429,8 +435,8 @@ export function HomeHero() {
                   ))}
                 </div>
               </div>
-              <Link href="/products?type=sale" className="mt-4 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-700 text-white transition-all">
-                <span>{ui.browse_marketplace ?? 'Browse Marketplace'}</span>
+              <Link href="#home-discovery" className="mt-4 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-700 text-white transition-all">
+                <span>{ui.home_discovery_hero_cta ?? 'Find nearby'}</span>
                 <ArrowRight size={13} />
               </Link>
             </div>

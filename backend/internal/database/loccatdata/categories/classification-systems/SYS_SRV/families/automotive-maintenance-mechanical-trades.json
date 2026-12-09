@@ -54,7 +54,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020280,
@@ -66,7 +70,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020281,
@@ -78,7 +86,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020282,
@@ -90,7 +102,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020283,
@@ -102,7 +118,11 @@
                     "ti": "ተንቀሳቓሲ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020284,
@@ -114,7 +134,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020285,
@@ -126,7 +150,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020286,
@@ -138,7 +166,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020287,
@@ -162,7 +194,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምምርመሪ Aerospace"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020289,
@@ -308,7 +344,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025980,
@@ -320,7 +360,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025981,
@@ -332,7 +376,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025982,
@@ -344,7 +392,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025983,
@@ -356,7 +408,11 @@
                     "ti": "ተንቀሳቓሲ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025984,
@@ -368,7 +424,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025985,
@@ -380,7 +440,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025986,
@@ -392,7 +456,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025987,
@@ -416,7 +484,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዲዛይን ኤሮፕላን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025989,
@@ -562,7 +634,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025600,
@@ -574,7 +650,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025601,
@@ -586,7 +666,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025602,
@@ -598,7 +682,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025603,
@@ -610,7 +698,11 @@
                     "ti": "ተንቀሳቓሲ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025604,
@@ -622,7 +714,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025605,
@@ -634,7 +730,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025606,
@@ -646,7 +746,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025607,
@@ -670,7 +774,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምህንደስ ኣወቃቀር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025609,
@@ -816,7 +924,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025620,
@@ -828,7 +940,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025621,
@@ -840,7 +956,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025622,
@@ -852,7 +972,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025623,
@@ -864,7 +988,11 @@
                     "ti": "ተንቀሳቓሲ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025624,
@@ -876,7 +1004,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025625,
@@ -888,7 +1020,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025626,
@@ -900,7 +1036,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025627,
@@ -924,7 +1064,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅንጅት ስርዓት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1025629,
@@ -1066,6 +1210,10 @@
                 "Specialized & Custom Aerospace Engineering Services",
                 "ልዩና ብጁ Aerospace Engineering Services",
                 "ፍሉይን ዝተዳለወን Aerospace Engineering Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1104,7 +1252,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030300,
@@ -1128,7 +1280,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030302,
@@ -1140,7 +1296,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030303,
@@ -1164,7 +1324,11 @@
                     "ti": "ፍሉይ ከቢድ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030305,
@@ -1176,7 +1340,11 @@
                     "ti": "ተገጣጣሚ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030306,
@@ -1188,7 +1356,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030307,
@@ -1200,7 +1372,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030308,
@@ -1212,7 +1388,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኣተሓሕዛ ጽዕነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1238,7 +1418,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030310,
@@ -1262,7 +1446,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030312,
@@ -1274,7 +1462,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030313,
@@ -1298,7 +1490,11 @@
                     "ti": "ፍሉይ ከቢድ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030315,
@@ -1310,7 +1506,11 @@
                     "ti": "ተገጣጣሚ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030316,
@@ -1322,7 +1522,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030317,
@@ -1334,7 +1538,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030318,
@@ -1346,7 +1554,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቀረብ ነዳዲ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1372,7 +1584,11 @@
                     "ti": "ናይ ንግዲ ደረጃ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030320,
@@ -1396,7 +1612,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030322,
@@ -1408,7 +1628,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030323,
@@ -1432,7 +1656,11 @@
                     "ti": "ፍሉይ ከቢድ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030325,
@@ -1444,7 +1672,11 @@
                     "ti": "ተገጣጣሚ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030326,
@@ -1456,7 +1688,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030327,
@@ -1468,7 +1704,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030328,
@@ -1480,7 +1720,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ መሬታዊ ኣገልግሎት በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1506,7 +1750,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030330,
@@ -1530,7 +1778,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030332,
@@ -1542,7 +1794,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030333,
@@ -1566,7 +1822,11 @@
                     "ti": "ፍሉይ ከቢድ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030335,
@@ -1578,7 +1838,11 @@
                     "ti": "ተገጣጣሚ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030336,
@@ -1590,7 +1854,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030337,
@@ -1602,7 +1870,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030338,
@@ -1614,7 +1886,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ጽገና መዕረፊ ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1636,6 +1912,10 @@
                 "Specialized & Custom Airport Ground Services",
                 "ልዩና ብጁ Airport Ground Services",
                 "ፍሉይን ዝተዳለወን Airport Ground Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1674,7 +1954,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030340,
@@ -1698,7 +1982,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030342,
@@ -1710,7 +1998,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030343,
@@ -1734,7 +2026,11 @@
                     "ti": "ፍሉይ ከቢድ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030345,
@@ -1746,7 +2042,11 @@
                     "ti": "ተገጣጣሚ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030346,
@@ -1758,7 +2058,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030347,
@@ -1770,7 +2074,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030348,
@@ -1782,7 +2090,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ስልጠና ጽገና ነፋሪት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1808,7 +2120,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030350,
@@ -1832,7 +2148,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030352,
@@ -1844,7 +2164,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030353,
@@ -1868,7 +2192,11 @@
                     "ti": "ፍሉይ ከቢድ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030355,
@@ -1880,7 +2208,11 @@
                     "ti": "ተገጣጣሚ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030356,
@@ -1892,7 +2224,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030357,
@@ -1904,7 +2240,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030358,
@@ -1916,7 +2256,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ስልጠና ምቁጽጻር ትራፊክ ኣየር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1942,7 +2286,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030360,
@@ -1966,7 +2314,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030362,
@@ -1978,7 +2330,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030363,
@@ -2002,7 +2358,11 @@
                     "ti": "ፍሉይ ከቢድ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030365,
@@ -2014,7 +2374,11 @@
                     "ti": "ተገጣጣሚ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030366,
@@ -2026,7 +2390,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030367,
@@ -2038,7 +2406,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030368,
@@ -2050,7 +2422,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ስልጠና ኣተኣናጋዲ በረራ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2076,7 +2452,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030370,
@@ -2100,7 +2480,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030372,
@@ -2112,7 +2496,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030373,
@@ -2136,7 +2524,11 @@
                     "ti": "ፍሉይ ከቢድ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030375,
@@ -2148,7 +2540,11 @@
                     "ti": "ተገጣጣሚ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030376,
@@ -2160,7 +2556,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030377,
@@ -2172,7 +2572,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030378,
@@ -2184,7 +2588,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ስልጠና ፓይለት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2225,6 +2633,10 @@
                     "Premium Grade Certified Specialized & Custom Aviation Training Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Aviation Training",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2244,6 +2656,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Aviation Training",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Aviation Training",
                     "ጠንካራ የንግድ ልዩና ብጁ Aviation Training መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2263,6 +2679,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Aviation Training",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Aviation Training",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2282,6 +2702,10 @@
                     "Standard Industrial Specialized & Custom Aviation Training Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Aviation Training ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2301,6 +2725,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Aviation Training",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Aviation Training ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2320,6 +2748,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Aviation Training",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Aviation Training ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2339,6 +2771,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Aviation Training",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Aviation Training",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2358,6 +2794,10 @@
                     "Reinforced Weatherproof Specialized & Custom Aviation Training Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Aviation Training",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2396,6 +2836,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Aviation Training",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Aviation Training ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Aviation Training"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2588,6 +3032,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Aviation Training"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2634,7 +3082,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033860,
@@ -2658,7 +3110,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033862,
@@ -2670,7 +3126,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033863,
@@ -2694,7 +3154,11 @@
                     "ti": "ፍሉይ ከቢድ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033865,
@@ -2706,7 +3170,11 @@
                     "ti": "ተገጣጣሚ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033866,
@@ -2718,7 +3186,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033867,
@@ -2730,7 +3202,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033868,
@@ -2742,8 +3218,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፎ አ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -2768,7 +3252,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022540,
@@ -2780,7 +3268,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022541,
@@ -2792,7 +3284,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022542,
@@ -2804,7 +3300,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022543,
@@ -2816,7 +3316,11 @@
                     "ti": "ተንቀሳቓሲ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022544,
@@ -2828,7 +3332,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022545,
@@ -2840,7 +3348,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022546,
@@ -2852,7 +3364,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022547,
@@ -2876,7 +3392,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምእ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022549,
@@ -2998,6 +3518,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3022,7 +3546,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022560,
@@ -3034,7 +3562,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022561,
@@ -3046,7 +3578,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022562,
@@ -3058,7 +3594,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022563,
@@ -3070,7 +3610,11 @@
                     "ti": "ተንቀሳቓሲ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022564,
@@ -3082,7 +3626,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022565,
@@ -3094,7 +3642,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022566,
@@ -3106,7 +3658,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022567,
@@ -3130,7 +3686,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምር ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1022569,
@@ -3252,6 +3812,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3276,7 +3840,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033870,
@@ -3300,7 +3868,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033872,
@@ -3312,7 +3884,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033873,
@@ -3336,7 +3912,11 @@
                     "ti": "ፍሉይ ከቢድ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033875,
@@ -3348,7 +3928,11 @@
                     "ti": "ተገጣጣሚ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033876,
@@ -3360,7 +3944,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033877,
@@ -3372,7 +3960,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1033878,
@@ -3384,8 +3976,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ካ ድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3427,6 +4027,10 @@
                     "Premium Grade Certified Specialized & Custom Drone & Aerial Photography Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Drone & Aerial Photography",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3447,6 +4051,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Drone & Aerial Photography",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Drone & Aerial Photography",
                     "ጠንካራ የንግድ ልዩና ብጁ Drone & Aerial Photography መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3467,6 +4075,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Drone & Aerial Photography",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Drone & Aerial Photography",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3487,6 +4099,10 @@
                     "Standard Industrial Specialized & Custom Drone & Aerial Photography Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Drone & Aerial Photography ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3507,6 +4123,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Drone & Aerial Photography",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Drone & Aerial Photography ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3527,6 +4147,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Drone & Aerial Photography",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Drone & Aerial Photography ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3547,6 +4171,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Drone & Aerial Photography",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Drone & Aerial Photography",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3567,6 +4195,10 @@
                     "Reinforced Weatherproof Specialized & Custom Drone & Aerial Photography Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Drone & Aerial Photography",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3607,6 +4239,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Drone & Aerial Photography",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Drone & Aerial Photography ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Drone & Aerial Photography"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3809,6 +4445,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Drone & Aerial Photography"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3911,6 +4551,10 @@
                     "Premium Grade Certified Specialized & Custom Parking Management Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Parking Management Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3930,6 +4574,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Parking Management Services",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Parking Management Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Parking Management Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3949,6 +4597,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Parking Management Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Parking Management Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3968,6 +4620,10 @@
                     "Standard Industrial Specialized & Custom Parking Management Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Parking Management Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3987,6 +4643,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Parking Management Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Parking Management Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4006,6 +4666,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Parking Management Services",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Parking Management Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4025,6 +4689,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Parking Management Services",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Parking Management Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4044,6 +4712,10 @@
                     "Reinforced Weatherproof Specialized & Custom Parking Management Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Parking Management Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4082,6 +4754,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Parking Management Services",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Parking Management Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Parking Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4274,6 +4950,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Parking Management Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4385,6 +5065,10 @@
                     "Transit Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Infrastructure & Transit Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4405,6 +5089,10 @@
                     "Transit Services Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Infrastructure & Transit Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Infrastructure & Transit Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4425,6 +5113,10 @@
                     "Transit Services Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Infrastructure & Transit Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4445,6 +5137,10 @@
                     "Transit Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Infrastructure & Transit Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4465,6 +5161,10 @@
                     "Transit Services System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Infrastructure & Transit Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4485,6 +5185,10 @@
                     "Transit Services Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Infrastructure & Transit Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4505,6 +5209,10 @@
                     "Transit Services Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Infrastructure & Transit Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4525,6 +5233,10 @@
                     "Transit Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Infrastructure & Transit Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4565,6 +5277,10 @@
                     "Transit Services Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Infrastructure & Transit Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Infrastructure & Transit Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4767,6 +5483,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Infrastructure & Transit Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4877,6 +5597,10 @@
                     "Taxi Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Public Transport & Taxi Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4897,6 +5621,10 @@
                     "Taxi Services Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Public Transport & Taxi Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Public Transport & Taxi Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4917,6 +5645,10 @@
                     "Taxi Services Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Public Transport & Taxi Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4937,6 +5669,10 @@
                     "Taxi Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Public Transport & Taxi Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4957,6 +5693,10 @@
                     "Taxi Services System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Public Transport & Taxi Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4977,6 +5717,10 @@
                     "Taxi Services Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Public Transport & Taxi Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4997,6 +5741,10 @@
                     "Taxi Services Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Public Transport & Taxi Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5017,6 +5765,10 @@
                     "Taxi Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Public Transport & Taxi Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5057,6 +5809,10 @@
                     "Taxi Services Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Public Transport & Taxi Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Public Transport & Taxi Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5259,6 +6015,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Public Transport & Taxi Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5370,6 +6130,10 @@
                     "Premium Grade Certified Specialized & Custom Auto Financing & Insurance Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Auto Financing & Insurance",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5390,6 +6154,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Auto Financing & Insurance",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Auto Financing & Insurance",
                     "ጠንካራ የንግድ ልዩና ብጁ Auto Financing & Insurance መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5410,6 +6178,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Auto Financing & Insurance",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Auto Financing & Insurance",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5430,6 +6202,10 @@
                     "Standard Industrial Specialized & Custom Auto Financing & Insurance Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Auto Financing & Insurance ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5450,6 +6226,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Auto Financing & Insurance",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Auto Financing & Insurance ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5470,6 +6250,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Auto Financing & Insurance",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Auto Financing & Insurance ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5490,6 +6274,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Auto Financing & Insurance",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Auto Financing & Insurance",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5510,6 +6298,10 @@
                     "Reinforced Weatherproof Specialized & Custom Auto Financing & Insurance Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Auto Financing & Insurance",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5550,6 +6342,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Auto Financing & Insurance",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Auto Financing & Insurance ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Auto Financing & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5752,6 +6548,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Auto Financing & Insurance"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5787,7 +6587,11 @@
                 "ti": "ሰ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3290,
@@ -5866,6 +6670,10 @@
                     "Premium Grade Certified Specialized & Custom Rental, Hire & Leasing Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Rental, Hire & Leasing",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5887,6 +6695,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Rental, Hire & Leasing",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Rental, Hire & Leasing",
                     "ጠንካራ የንግድ ልዩና ብጁ Rental, Hire & Leasing መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5908,6 +6720,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Rental, Hire & Leasing",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Rental, Hire & Leasing",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5929,6 +6745,10 @@
                     "Standard Industrial Specialized & Custom Rental, Hire & Leasing Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Rental, Hire & Leasing ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5950,6 +6770,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Rental, Hire & Leasing",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Rental, Hire & Leasing ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5971,6 +6795,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Rental, Hire & Leasing",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Rental, Hire & Leasing ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5992,6 +6820,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Rental, Hire & Leasing",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Rental, Hire & Leasing",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6013,6 +6845,10 @@
                     "Reinforced Weatherproof Specialized & Custom Rental, Hire & Leasing Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Rental, Hire & Leasing",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6055,6 +6891,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Rental, Hire & Leasing",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Rental, Hire & Leasing ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Rental, Hire & Leasing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6267,6 +7107,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Rental, Hire & Leasing"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6393,6 +7237,10 @@
                     "Servicing Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Garages, Repair & Servicing",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6414,6 +7262,10 @@
                     "Servicing Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Garages, Repair & Servicing",
                     "ጠንካራ የንግድ ልዩና ብጁ Garages, Repair & Servicing መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6435,6 +7287,10 @@
                     "Servicing Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Garages, Repair & Servicing",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6456,6 +7312,10 @@
                     "Standard Industrial Specialized & Custom Garages, Repair & Servicing Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Garages, Repair & Servicing ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6477,6 +7337,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Garages, Repair & Servicing",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Garages, Repair & Servicing ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6498,6 +7362,10 @@
                     "Servicing Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Garages, Repair & Servicing ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6519,6 +7387,10 @@
                     "Servicing Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Garages, Repair & Servicing",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6540,6 +7412,10 @@
                     "Servicing Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Garages, Repair & Servicing",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6582,6 +7458,10 @@
                     "Servicing Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Garages, Repair & Servicing ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Garages, Repair & Servicing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6794,6 +7674,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Garages, Repair & Servicing"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6905,6 +7789,10 @@
                     "Premium Grade Certified Specialized & Custom Towing & Breakdown Recovery Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6925,6 +7813,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Towing & Breakdown Recovery",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery",
                     "ጠንካራ የንግድ ልዩና ብጁ Towing & Breakdown Recovery መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6945,6 +7837,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Towing & Breakdown Recovery",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6965,6 +7861,10 @@
                     "Standard Industrial Specialized & Custom Towing & Breakdown Recovery Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Towing & Breakdown Recovery ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6985,6 +7885,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Towing & Breakdown Recovery",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Towing & Breakdown Recovery ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7005,6 +7909,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Towing & Breakdown Recovery",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Towing & Breakdown Recovery ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7025,6 +7933,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Towing & Breakdown Recovery",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Towing & Breakdown Recovery",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7045,6 +7957,10 @@
                     "Reinforced Weatherproof Specialized & Custom Towing & Breakdown Recovery Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Towing & Breakdown Recovery",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7085,6 +8001,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Towing & Breakdown Recovery",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Towing & Breakdown Recovery ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Towing & Breakdown Recovery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7287,6 +8207,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Towing & Breakdown Recovery"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -7397,6 +8321,10 @@
                     "Premium Grade Certified Specialized & Custom Car Wash & Auto Detailing Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7417,6 +8345,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Car Wash & Auto Detailing",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing",
                     "ጠንካራ የንግድ ልዩና ብጁ Car Wash & Auto Detailing መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7437,6 +8369,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Car Wash & Auto Detailing",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7457,6 +8393,10 @@
                     "Standard Industrial Specialized & Custom Car Wash & Auto Detailing Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Car Wash & Auto Detailing ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7477,6 +8417,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Car Wash & Auto Detailing",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Car Wash & Auto Detailing ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7497,6 +8441,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Car Wash & Auto Detailing",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Car Wash & Auto Detailing ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7517,6 +8465,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Car Wash & Auto Detailing",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Car Wash & Auto Detailing",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7537,6 +8489,10 @@
                     "Reinforced Weatherproof Specialized & Custom Car Wash & Auto Detailing Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Car Wash & Auto Detailing",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7577,6 +8533,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Car Wash & Auto Detailing",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Car Wash & Auto Detailing ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Car Wash & Auto Detailing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7779,6 +8739,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Car Wash & Auto Detailing"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]

@@ -3,8 +3,8 @@ package handlers
 import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/your-org/used-tools-marketplace/internal/models"
-	"github.com/your-org/used-tools-marketplace/pkg/response"
 	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
+	"github.com/your-org/used-tools-marketplace/pkg/response"
 )
 
 func (h *AdminHandler) AnalyticsOverview(c *fiber.Ctx) error {
@@ -169,6 +169,9 @@ var validSettingKeys = map[string]bool{
 	"max_image_size_mb": true,
 	// Currency & payment
 	"currency_tolerance": true,
+	// Enquiry abuse controls
+	"enquiry_duplicate_cooldown_minutes": true,
+	"enquiry_account_limit_per_hour":     true,
 	// Referral withdrawal limits (already declared above on line 389)
 	"max_referral_withdrawal": true,
 }

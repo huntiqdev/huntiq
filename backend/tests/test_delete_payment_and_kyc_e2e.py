@@ -329,11 +329,11 @@ def main():
             if cleanup_product_ids:
                 cur.execute("DELETE FROM products WHERE id = ANY(%s)", (cleanup_product_ids,))
             if cleanup_user_ids:
-                cur.execute("DELETE FROM listing_deletion_events WHERE seller_id = ANY(%s)", (cleanup_user_ids,))
-                cur.execute("DELETE FROM user_phone_verifications WHERE user_id = ANY(%s)", (cleanup_user_ids,))
+                cur.execute("DELETE FROM audit_logs WHERE actor_user_id = ANY(%s) OR target_user_id = ANY(%s)", (cleanup_user_ids, cleanup_user_ids))
+                cur.execute("DELETE FROM verification_sessions WHERE user_id = ANY(%s)", (cleanup_user_ids,))
                 cur.execute("DELETE FROM identity_verifications WHERE user_id = ANY(%s)", (cleanup_user_ids,))
                 cur.execute("DELETE FROM payment_orders WHERE user_id = ANY(%s)", (cleanup_user_ids,))
-                cur.execute("DELETE FROM user_tier_history WHERE user_id = ANY(%s)", (cleanup_user_ids,))
+                cur.execute("DELETE FROM transactions WHERE user_id = ANY(%s)", (cleanup_user_ids,))
                 cur.execute("DELETE FROM notifications WHERE user_id = ANY(%s)", (cleanup_user_ids,))
                 cur.execute("DELETE FROM user_capabilities WHERE user_id = ANY(%s)", (cleanup_user_ids,))
                 cur.execute("DELETE FROM users WHERE id = ANY(%s)", (cleanup_user_ids,))

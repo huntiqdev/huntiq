@@ -249,7 +249,7 @@ func extractBrandAndModel(preserved, normalized string) (brand, model, impliedCo
 			// Laptops made by Apple
 			if strings.Contains(normalized, "macbook") || strings.Contains(normalized, "imac") {
 				impliedConcept = "laptop"
-				impliedCategoryID = 3529
+				impliedCategoryID = models.CatLaptops
 				subtypeHint = ""
 				osHint = "macOS"
 			} else if strings.Contains(normalized, "ipad") {
@@ -328,13 +328,13 @@ func extractBrandAndModel(preserved, normalized string) (brand, model, impliedCo
 	// Explicit model/OS/category phrasing overrides
 	if strings.Contains(normalized, "macbook") {
 		brand = "Apple"
-		impliedCategoryID = 3529
+		impliedCategoryID = models.CatLaptops
 		impliedConcept = "laptop"
 		subtypeHint = ""
 		osHint = "macOS"
 		isBrandOnly = false
 	} else if strings.Contains(normalized, "gaming pc") || strings.Contains(normalized, "gaming computer") || strings.Contains(normalized, "desktop pc") || strings.Contains(preserved, "ጌሚንግ ፒሲ") || strings.Contains(preserved, "ዴስክቶፕ") {
-		impliedCategoryID = 1392
+		impliedCategoryID = models.CatDesktopPC
 		impliedConcept = "desktop pc"
 		isBrandOnly = false
 	} else if strings.Contains(normalized, "android") && brand == "" {
@@ -355,31 +355,31 @@ func isAnnouncementOrServiceCategory(c models.CategoryHierarchy) bool {
 	// rather than brittle substring matching on names (which would misfire on
 	// "Job Tools", "Event Lighting", "Service Road", etc.).
 	announcementIDs := map[int]bool{
-		models.CatJobVacancy:            true,
-		models.CatRecruitment:           true,
+		models.CatJobVacancy:               true,
+		models.CatRecruitment:              true,
 		models.CatProfessionalAvailability: true,
-		models.CatServiceAnnouncement:   true,
-		models.CatBusinessOpportunity:   true,
-		models.CatEvent:                 true,
-		models.CatCommunityNotice:       true,
-		models.CatJobSoftwareEngineer:   true,
-		models.CatJobAccountant:         true,
-		models.CatJobElectrician:        true,
-		models.CatJobGraphicDesigner:    true,
-		models.CatJobDriver:             true,
-		models.CatJobTeacher:            true,
-		models.CatJobHealthcare:         true,
-		models.CatJobCivilEngineer:      true,
-		models.CatJobSalesMarketing:     true,
-		models.CatJobSecurity:           true,
-		models.CatJobHospitality:        true,
-		models.CatJobCleaning:           true,
-		models.CatSrvSoftwareDev:        true,
-		models.CatSrvElectrician:        true,
-		models.CatSrvPlumber:            true,
-		models.CatSrvGraphicDesigner:    true,
-		models.CatSrvSalesMarketing:     true,
-		models.CatSrvCleaning:           true,
+		models.CatServiceAnnouncement:      true,
+		models.CatBusinessOpportunity:      true,
+		models.CatEvent:                    true,
+		models.CatCommunityNotice:          true,
+		models.CatJobSoftwareEngineer:      true,
+		models.CatJobAccountant:            true,
+		models.CatJobElectrician:           true,
+		models.CatJobGraphicDesigner:       true,
+		models.CatJobDriver:                true,
+		models.CatJobTeacher:               true,
+		models.CatJobHealthcare:            true,
+		models.CatJobCivilEngineer:         true,
+		models.CatJobSalesMarketing:        true,
+		models.CatJobSecurity:              true,
+		models.CatJobHospitality:           true,
+		models.CatJobCleaning:              true,
+		models.CatSrvSoftwareDev:           true,
+		models.CatSrvElectrician:           true,
+		models.CatSrvPlumber:               true,
+		models.CatSrvGraphicDesigner:       true,
+		models.CatSrvSalesMarketing:        true,
+		models.CatSrvCleaning:              true,
 	}
 	return announcementIDs[c.ID]
 }
@@ -487,8 +487,8 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 
 	for _, term := range lookupTerms {
 		if s.hierarchyRepo != nil {
-			ir, iErr := s.hierarchyRepo.ResolveCategoryIntent(ctx, term, detectedLang)
-			if iErr == nil && ir != nil && ir.HasIntent {
+			ir, iErr := s.hierarchyRepo.ResolveCategoryIntent(ctx, term, detectedLang, req.ClassificationSystemCode)
+			if iErr == nil && ir != nil && (ir.HasIntent || len(ir.Alternatives) > 0) {
 				if intentResp == nil || (brand != "" && intentResp.Category == nil) {
 					intentResp = ir
 				}
@@ -514,21 +514,27 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 	// Handle explicit Desktop/Gaming PC or Sofa product preference if DB search landed on service/cafe
 	if impliedCategoryID > 0 && s.hierarchyRepo != nil {
 		if preferredCat, pErr := s.hierarchyRepo.GetByID(ctx, impliedCategoryID, detectedLang); pErr == nil && preferredCat != nil {
-			if intentResp == nil {
-				intentResp = &models.CategoryIntentResponse{HasIntent: true}
+			if !selectableListingCategory(ctx, s.hierarchyRepo, preferredCat.ID, req.ClassificationSystemCode) {
+				preferredCat = nil
 			}
-			if intentResp.Category == nil || isServiceOrNonProductHierarchy(intentResp.Category) || impliedCategoryID == 1392 || impliedCategoryID == 3529 {
-				intentResp.Category = preferredCat
-				intentResp.Breadcrumbs = preferredCat.Breadcrumbs
-				intentResp.ConfidenceTier = "HIGH"
-				intentResp.HasIntent = true
+			if preferredCat != nil {
+				if intentResp == nil {
+					intentResp = &models.CategoryIntentResponse{HasIntent: true}
+				}
+				if intentResp.Category == nil || isServiceOrNonProductHierarchy(intentResp.Category) || impliedCategoryID == models.CatDesktopPC || impliedCategoryID == models.CatLaptops {
+					intentResp.Category = preferredCat
+					intentResp.Breadcrumbs = preferredCat.Breadcrumbs
+					intentResp.ConfidenceTier = "HIGH"
+					intentResp.HasIntent = true
+				}
 			}
 		}
 	}
 
 	if strings.Contains(normalized, "sofa") || strings.Contains(normalized, "couch") || strings.Contains(normalized, "ሶፋ") || strings.Contains(normalized, "ሶፋው") {
 		if s.hierarchyRepo != nil && intentResp != nil && intentResp.Category != nil && strings.Contains(strings.ToLower(intentResp.Category.NameEn), "repair") {
-			if sofaCat, cErr := s.hierarchyRepo.GetByID(ctx, 2063, detectedLang); cErr == nil && sofaCat != nil {
+			if sofaCat, cErr := s.hierarchyRepo.GetByID(ctx, models.CatSofas, detectedLang); cErr == nil && sofaCat != nil &&
+				selectableListingCategory(ctx, s.hierarchyRepo, sofaCat.ID, req.ClassificationSystemCode) {
 				intentResp.Category = sofaCat
 				intentResp.Breadcrumbs = sofaCat.Breadcrumbs
 			}
@@ -563,12 +569,19 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 		// Attach primary category from canonical entity when intent lacked or mismatched for brand+model
 		if (intentResp == nil || intentResp.Category == nil || (brand != "" && top.PrimaryCategoryID != nil && *top.PrimaryCategoryID != intentResp.Category.ID && impliedCategoryID == 0)) && top.PrimaryCategoryID != nil && s.hierarchyRepo != nil {
 			if cat, cErr := s.hierarchyRepo.GetByID(ctx, *top.PrimaryCategoryID, detectedLang); cErr == nil && cat != nil {
-				if intentResp == nil {
-					intentResp = &models.CategoryIntentResponse{HasIntent: true}
+				if !selectableListingCategory(ctx, s.hierarchyRepo, cat.ID, req.ClassificationSystemCode) {
+					cat = nil
 				}
-				intentResp.Category = cat
-				intentResp.Breadcrumbs = cat.Breadcrumbs
-				intentResp.HasIntent = true
+				if cat == nil {
+					// Canonical entities may have parent or cross-system category links; keep them as entity hints only.
+				} else {
+					if intentResp == nil {
+						intentResp = &models.CategoryIntentResponse{HasIntent: true}
+					}
+					intentResp.Category = cat
+					intentResp.Breadcrumbs = cat.Breadcrumbs
+					intentResp.HasIntent = true
+				}
 			}
 		}
 
@@ -585,53 +598,67 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 		}
 	}
 
-	if intentResp != nil && intentResp.Category != nil {
-		resp.HasMatch = true
-		resp.PrimaryCategory = intentResp.Category
-		if len(resp.PrimaryCategory.Breadcrumbs) == 0 && len(intentResp.Breadcrumbs) > 0 {
-			resp.PrimaryCategory.Breadcrumbs = intentResp.Breadcrumbs
-		}
-		if len(resp.DiscoveryPaths) == 0 && len(intentResp.DiscoveryPaths) > 0 {
-			resp.DiscoveryPaths = intentResp.DiscoveryPaths
-		}
-		if resp.ConfidenceTier == "LOW" && intentResp.ConfidenceTier != "" {
-			resp.ConfidenceTier = intentResp.ConfidenceTier
-		}
-		if resp.MatchLevel == "NONE" {
-			resp.MatchLevel = "CATEGORY_INTENT"
-		}
+	if intentResp != nil {
 		resp.Candidates = intentResp.Alternatives
+		resp.IsAmbiguous = intentResp.IsAmbiguous
+		if intentResp.Category != nil {
+			resp.HasMatch = true
+			resp.PrimaryCategory = intentResp.Category
+			if len(resp.PrimaryCategory.Breadcrumbs) == 0 && len(intentResp.Breadcrumbs) > 0 {
+				resp.PrimaryCategory.Breadcrumbs = intentResp.Breadcrumbs
+			}
+			if len(resp.DiscoveryPaths) == 0 && len(intentResp.DiscoveryPaths) > 0 {
+				resp.DiscoveryPaths = intentResp.DiscoveryPaths
+			}
+			if resp.ConfidenceTier == "LOW" && intentResp.ConfidenceTier != "" {
+				resp.ConfidenceTier = intentResp.ConfidenceTier
+			}
+			if resp.MatchLevel == "NONE" {
+				resp.MatchLevel = "CATEGORY_INTENT"
+			}
+		}
 	}
 
-	// Direct search fallback across full 20,528 categories if still unmatched
+	// Direct search fallback returns suggestions only. Broad text search is not strong enough to assign a category.
 	if !resp.HasMatch && s.hierarchyRepo != nil {
-		searchResults, sErr := s.hierarchyRepo.SearchCategories(ctx, normalized, detectedLang, 8)
+		searchResults, sErr := s.hierarchyRepo.SearchLeafCategories(ctx, normalized, detectedLang, 8, req.ClassificationSystemCode)
 		if sErr == nil && len(searchResults) > 0 {
-			bestIdx := scoreSearchResultForActivity(searchResults, activity)
-			best := searchResults[bestIdx]
-			if cat, cErr := s.hierarchyRepo.GetByID(ctx, best.ID, detectedLang); cErr == nil && cat != nil {
-				resp.HasMatch = true
-				resp.PrimaryCategory = cat
-				resp.ConfidenceTier = "MEDIUM"
-				resp.MatchLevel = "CATALOG_SEARCH"
-				for idx, sr := range searchResults {
-					if idx == bestIdx {
-						continue
-					}
-					resp.Candidates = append(resp.Candidates, models.CategoryIntentCandidate{
-						ID:          sr.ID,
-						Name:        sr.Name,
-						NameEn:      sr.NameEn,
-						NameAm:      sr.NameAm,
-						Slug:        sr.Slug,
-						Level:       sr.Level,
-						Path:        sr.Path,
-						Hierarchy:   sr.Hierarchy,
-						Breadcrumbs: sr.Breadcrumbs,
-						Score:       sr.Score,
-						MatchSource: "CATALOG_SEARCH",
-					})
+			seenCandidates := make(map[int]bool)
+			roots := make(map[string]bool)
+			for _, existing := range resp.Candidates {
+				seenCandidates[existing.ID] = true
+				if root := extractCategoryRootFromPath(existing.Path); root != "" {
+					roots[root] = true
 				}
+			}
+			for _, sr := range searchResults {
+				if seenCandidates[sr.ID] {
+					continue
+				}
+				resp.Candidates = append(resp.Candidates, models.CategoryIntentCandidate{
+					ID: sr.ID, Name: sr.Name, NameEn: sr.NameEn, NameAm: sr.NameAm,
+					NameOm: sr.NameOm, NameTi: sr.NameTi,
+					ClassificationSystemCode: sr.ClassificationSystemCode, NeedsReview: sr.NeedsReview,
+					Slug: sr.Slug, Level: sr.Level,
+					Path: sr.Path, Hierarchy: sr.Hierarchy, Breadcrumbs: sr.Breadcrumbs,
+					Score: sr.Score, MatchSource: "CATALOG_SEARCH",
+				})
+				seenCandidates[sr.ID] = true
+				if root := extractCategoryRootFromPath(sr.Path); root != "" {
+					roots[root] = true
+				}
+			}
+			resp.IsAmbiguous = resp.IsAmbiguous || len(roots) > 1
+			if resp.IsAmbiguous && resp.ClarificationPrompt == "" {
+				resp.ClarificationPrompt = "Several category branches may fit. Choose the right category before publishing."
+			} else if resp.ClassificationHint == "" {
+				resp.ClassificationHint = "Category suggestions found. Confirm the correct category before publishing."
+			}
+			if resp.MatchLevel == "NONE" {
+				resp.MatchLevel = "CATALOG_SUGGESTION"
+			}
+			if resp.ConfidenceTier == "" || resp.ConfidenceTier == "HIGH" {
+				resp.ConfidenceTier = "LOW"
 			}
 		}
 	}
@@ -643,8 +670,8 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 		resp.ClarificationPrompt = hint
 		// Ensure Apple shows both Electronics and Fruits/Agriculture options if search only surfaced one side
 		if baseToken == "apple" && s.hierarchyRepo != nil {
-			fruitHits, _ := s.hierarchyRepo.SearchCategories(ctx, "fruits", detectedLang, 2)
-			techHits, _ := s.hierarchyRepo.SearchCategories(ctx, "smartphone", detectedLang, 2)
+			fruitHits, _ := s.hierarchyRepo.SearchLeafCategories(ctx, "fruits", detectedLang, 2, req.ClassificationSystemCode)
+			techHits, _ := s.hierarchyRepo.SearchLeafCategories(ctx, "smartphone", detectedLang, 2, req.ClassificationSystemCode)
 			seenIDs := map[int]bool{}
 			for _, c := range resp.Candidates {
 				seenIDs[c.ID] = true
@@ -676,7 +703,7 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 
 	// Load child subtypes & pick smart subtype when brand/hint indicates one
 	if resp.PrimaryCategory != nil && s.hierarchyRepo != nil {
-		children, chErr := s.hierarchyRepo.GetChildrenChips(ctx, resp.PrimaryCategory.ID, detectedLang)
+		children, chErr := s.hierarchyRepo.GetChildrenChips(ctx, resp.PrimaryCategory.ID, detectedLang, req.ClassificationSystemCode)
 		if chErr == nil && len(children) > 0 {
 			resp.Subtypes = children
 			if subtypeHint != "" {
@@ -766,6 +793,15 @@ func (s *ClassificationService) ClassifyListingInput(ctx context.Context, req mo
 	}
 
 	return resp, nil
+}
+
+func extractCategoryRootFromPath(path string) string {
+	trimmed := strings.Trim(path, "/")
+	if trimmed == "" {
+		return ""
+	}
+	root, _, _ := strings.Cut(trimmed, "/")
+	return root
 }
 
 func isServiceOrNonProductHierarchy(cat *models.CategoryHierarchy) bool {

@@ -1,6 +1,6 @@
 {
-  "version": "2.2.0",
-  "generated_at": "2026-12-01T14:20:00+00:00",
+  "version": "2.3.0",
+  "generated_at": "2026-12-09T12:00:00-05:00",
   "classification_systems": [
     "SYS_PROD",
     "SYS_SRV",
@@ -9,5 +9,15 @@
     "SYS_EMP",
     "SYS_GIG",
     "SYS_OPP"
+  ],
+  "total_categories": 20529,
+  "active_categories": 19874,
+  "requires_review_categories": 10580,
+  "selectable_categories": 9294,
+  "supported_languages": [
+    "en",
+    "am",
+    "om",
+    "ti"
   ]
 }

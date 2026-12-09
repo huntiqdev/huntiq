@@ -204,6 +204,13 @@ func (s *ClassificationService) GetPlacementByID(ctx context.Context, id int, la
 	return placement, nil
 }
 
+func (s *ClassificationService) GetBreadcrumbs(ctx context.Context, placementID int, lang string) ([]models.CategoryBreadcrumb, error) {
+	if placementID <= 0 {
+		return nil, errors.New("invalid placement ID")
+	}
+	return s.repo.GetBreadcrumbs(ctx, placementID, lang)
+}
+
 func (s *ClassificationService) GetTree(ctx context.Context, schemeCode, lang string, maxDepth int) ([]models.PlacementTreeNode, error) {
 	return s.repo.GetTree(ctx, schemeCode, lang, maxDepth)
 }

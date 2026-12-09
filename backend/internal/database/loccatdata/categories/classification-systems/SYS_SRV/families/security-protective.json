@@ -45,7 +45,11 @@
                 "ti": "ሰ ብ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2969,
@@ -57,7 +61,11 @@
                 "ti": "ሰ ካ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2970,
@@ -69,7 +77,11 @@
                 "ti": "ሰ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2971,
@@ -81,7 +93,11 @@
                 "ti": "ስ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013320,
@@ -101,6 +117,10 @@
                 "Specialized & Custom Access Control Systems",
                 "ልዩና ብጁ Access Control Systems",
                 "ፍሉይን ዝተዳለወን Access Control Systems"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -134,7 +154,11 @@
                 "ti": "ምክ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2974,
@@ -191,6 +215,10 @@
                 "Specialized & Custom Alarm & Monitoring Services",
                 "ልዩና ብጁ Alarm & Monitoring Services",
                 "ፍሉይን ዝተዳለወን Alarm & Monitoring Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -237,7 +265,11 @@
                 "ti": "ካ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2980,
@@ -249,7 +281,11 @@
                 "ti": "ስ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2981,
@@ -261,7 +297,11 @@
                 "ti": "ምክ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013322,
@@ -282,6 +322,10 @@
                 "Surveillance Systems",
                 "ልዩና ብጁ CCTV & Surveillance Systems",
                 "ፍሉይን ዝተዳለወን CCTV & Surveillance Systems"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -321,7 +365,11 @@
                 "ti": "ምክ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2985,
@@ -333,7 +381,11 @@
                 "ti": "ት ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2986,
@@ -345,7 +397,11 @@
                 "ti": "ምር ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013323,
@@ -365,6 +421,10 @@
                 "Specialized & Custom Cybersecurity Consulting",
                 "ልዩና ብጁ Cybersecurity Consulting",
                 "ፍሉይን ዝተዳለወን Cybersecurity Consulting"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -448,6 +508,10 @@
                 "Specialized & Custom Private Investigation Services",
                 "ልዩና ብጁ Private Investigation Services",
                 "ፍሉይን ዝተዳለወን Private Investigation Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -475,7 +539,11 @@
                 "ti": "ደ ን"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2994,
@@ -487,7 +555,11 @@
                 "ti": "ደ ዝ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2995,
@@ -499,7 +571,11 @@
                 "ti": "ደ ቤ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2996,
@@ -511,7 +587,11 @@
                 "ti": "ደ ቦ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013325,
@@ -531,6 +611,10 @@
                 "Specialized & Custom Security Guarding Services",
                 "ልዩና ብጁ Security Guarding Services",
                 "ፍሉይን ዝተዳለወን Security Guarding Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -564,7 +648,11 @@
                 "ti": "ወ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2999,
@@ -604,7 +692,11 @@
                 "ti": "ሸ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013326,
@@ -625,6 +717,10 @@
                 "Specialized & Custom Tactical & Ballistic Defense Supplies",
                 "ልዩና ብጁ Tactical & Ballistic Defense Supplies",
                 "ፍሉይን ዝተዳለወን Tactical & Ballistic Defense Supplies"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -673,7 +769,11 @@
                     "ti": "ሰ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2846,
@@ -685,7 +785,11 @@
                     "ti": "ሰ ምዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2847,
@@ -697,7 +801,11 @@
                     "ti": "ስ ምዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2848,
@@ -709,7 +817,11 @@
                     "ti": "ሕ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013298,
@@ -748,6 +860,10 @@
                         "Premium Grade Certified Specialized & Custom Disaster Preparedness Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Disaster Preparedness",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -767,6 +883,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Disaster Preparedness",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Disaster Preparedness",
                         "ጠንካራ የንግድ ልዩና ብጁ Disaster Preparedness መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -786,6 +906,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Disaster Preparedness",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Disaster Preparedness",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -805,6 +929,10 @@
                         "Standard Industrial Specialized & Custom Disaster Preparedness Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Disaster Preparedness ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -824,6 +952,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Disaster Preparedness",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Disaster Preparedness ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -843,6 +975,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Disaster Preparedness",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Disaster Preparedness ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -862,6 +998,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Disaster Preparedness",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Disaster Preparedness",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -881,6 +1021,10 @@
                         "Reinforced Weatherproof Specialized & Custom Disaster Preparedness Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Disaster Preparedness",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -919,6 +1063,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Disaster Preparedness",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Disaster Preparedness ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Disaster Preparedness"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1111,6 +1259,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Disaster Preparedness"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1144,7 +1296,11 @@
                     "ti": "ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2851,
@@ -1156,7 +1312,11 @@
                     "ti": "ሰ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2852,
@@ -1168,7 +1328,11 @@
                     "ti": "ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2853,
@@ -1180,7 +1344,11 @@
                     "ti": "ሰ ጎ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013299,
@@ -1221,6 +1389,10 @@
                         "Premium Grade Certified Specialized & Custom Emergency & Disaster Relief Supplies Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1241,6 +1413,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Emergency & Disaster Relief Supplies",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies",
                         "ጠንካራ የንግድ ልዩና ብጁ Emergency & Disaster Relief Supplies መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1261,6 +1437,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Emergency & Disaster Relief Supplies",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1281,6 +1461,10 @@
                         "Standard Industrial Specialized & Custom Emergency & Disaster Relief Supplies Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Emergency & Disaster Relief Supplies ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1301,6 +1485,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Emergency & Disaster Relief Supplies",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Emergency & Disaster Relief Supplies ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1321,6 +1509,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Emergency & Disaster Relief Supplies",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Emergency & Disaster Relief Supplies ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1341,6 +1533,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Emergency & Disaster Relief Supplies",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Emergency & Disaster Relief Supplies",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1361,6 +1557,10 @@
                         "Reinforced Weatherproof Specialized & Custom Emergency & Disaster Relief Supplies Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1401,6 +1601,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Emergency & Disaster Relief Supplies",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Emergency & Disaster Relief Supplies ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1603,6 +1807,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Emergency & Disaster Relief Supplies"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1630,7 +1838,11 @@
                     "ti": "ት ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2856,
@@ -1642,7 +1854,11 @@
                     "ti": "ት ዳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2857,
@@ -1654,7 +1870,11 @@
                     "ti": "ት ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2858,
@@ -1705,6 +1925,10 @@
                         "Premium Grade Certified Specialized & Custom Emergency Response Training Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Emergency Response Training",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1724,6 +1948,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Emergency Response Training",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Emergency Response Training",
                         "ጠንካራ የንግድ ልዩና ብጁ Emergency Response Training መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1743,6 +1971,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Emergency Response Training",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Emergency Response Training",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1762,6 +1994,10 @@
                         "Standard Industrial Specialized & Custom Emergency Response Training Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Emergency Response Training ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1781,6 +2017,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Emergency Response Training",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Emergency Response Training ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1800,6 +2040,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Emergency Response Training",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Emergency Response Training ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1819,6 +2063,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Emergency Response Training",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Emergency Response Training",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1838,6 +2086,10 @@
                         "Reinforced Weatherproof Specialized & Custom Emergency Response Training Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Emergency Response Training",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1876,6 +2128,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Emergency Response Training",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Emergency Response Training ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Emergency Response Training"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2068,6 +2324,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Emergency Response Training"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2170,6 +2430,10 @@
                         "Premium Grade Certified Specialized & Custom Fire Safety Equipment Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Fire Safety Equipment",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2189,6 +2453,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Fire Safety Equipment",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Fire Safety Equipment",
                         "ጠንካራ የንግድ ልዩና ብጁ Fire Safety Equipment መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2208,6 +2476,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Fire Safety Equipment",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Fire Safety Equipment",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2227,6 +2499,10 @@
                         "Standard Industrial Specialized & Custom Fire Safety Equipment Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Fire Safety Equipment ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2246,6 +2522,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Fire Safety Equipment",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Fire Safety Equipment ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2265,6 +2545,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Fire Safety Equipment",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Fire Safety Equipment ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2284,6 +2568,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Fire Safety Equipment",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Fire Safety Equipment",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2303,6 +2591,10 @@
                         "Reinforced Weatherproof Specialized & Custom Fire Safety Equipment Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Fire Safety Equipment",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2341,6 +2633,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Fire Safety Equipment",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Fire Safety Equipment ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Fire Safety Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2533,6 +2829,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Fire Safety Equipment"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2596,7 +2896,11 @@
                     "ti": "ካ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013302,
@@ -2635,6 +2939,10 @@
                         "Premium Grade Certified Specialized & Custom Flood Control Services Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Flood Control Services",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2654,6 +2962,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Flood Control Services",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Flood Control Services",
                         "ጠንካራ የንግድ ልዩና ብጁ Flood Control Services መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2673,6 +2985,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Flood Control Services",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Flood Control Services",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2692,6 +3008,10 @@
                         "Standard Industrial Specialized & Custom Flood Control Services Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Flood Control Services ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2711,6 +3031,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Flood Control Services",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Flood Control Services ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2730,6 +3054,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Flood Control Services",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Flood Control Services ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2749,6 +3077,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Flood Control Services",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Flood Control Services",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2768,6 +3100,10 @@
                         "Reinforced Weatherproof Specialized & Custom Flood Control Services Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Flood Control Services",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2806,6 +3142,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Flood Control Services",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Flood Control Services ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Flood Control Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2998,6 +3338,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Flood Control Services"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3025,7 +3369,11 @@
                     "ti": "ፖ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2871,
@@ -3037,7 +3385,11 @@
                     "ti": "ፖ ወ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2872,
@@ -3049,7 +3401,11 @@
                     "ti": "ም ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2873,
@@ -3100,6 +3456,10 @@
                         "Premium Grade Certified Specialized & Custom Public Safety Services Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Public Safety Services",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3119,6 +3479,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Public Safety Services",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Public Safety Services",
                         "ጠንካራ የንግድ ልዩና ብጁ Public Safety Services መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3138,6 +3502,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Public Safety Services",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Public Safety Services",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3157,6 +3525,10 @@
                         "Standard Industrial Specialized & Custom Public Safety Services Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Public Safety Services ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3176,6 +3548,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Public Safety Services",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Public Safety Services ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3195,6 +3571,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Public Safety Services",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Public Safety Services ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3214,6 +3594,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Public Safety Services",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Public Safety Services",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3233,6 +3617,10 @@
                         "Reinforced Weatherproof Specialized & Custom Public Safety Services Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Public Safety Services",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3271,6 +3659,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Public Safety Services",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Public Safety Services ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Public Safety Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3463,6 +3855,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Public Safety Services"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3507,7 +3903,11 @@
                     "ti": "ሰ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2877,
@@ -3572,6 +3972,10 @@
                         "Premium Grade Certified Specialized & Custom Rescue & Extraction Equipment Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3592,6 +3996,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Rescue & Extraction Equipment",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment",
                         "ጠንካራ የንግድ ልዩና ብጁ Rescue & Extraction Equipment መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3612,6 +4020,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Rescue & Extraction Equipment",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3632,6 +4044,10 @@
                         "Standard Industrial Specialized & Custom Rescue & Extraction Equipment Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Rescue & Extraction Equipment ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3652,6 +4068,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Rescue & Extraction Equipment",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Rescue & Extraction Equipment ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3672,6 +4092,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Rescue & Extraction Equipment",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Rescue & Extraction Equipment ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3692,6 +4116,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Rescue & Extraction Equipment",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Rescue & Extraction Equipment",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3712,6 +4140,10 @@
                         "Reinforced Weatherproof Specialized & Custom Rescue & Extraction Equipment Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Rescue & Extraction Equipment",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3752,6 +4184,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Rescue & Extraction Equipment",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Rescue & Extraction Equipment ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Rescue & Extraction Equipment"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3954,6 +4390,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Rescue & Extraction Equipment"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3981,7 +4421,11 @@
                     "ti": "ስ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2881,
@@ -3993,7 +4437,11 @@
                     "ti": "ስ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2882,
@@ -4005,7 +4453,11 @@
                     "ti": "ስ ካ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2883,
@@ -4017,7 +4469,11 @@
                     "ti": "ስ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013304,
@@ -4056,6 +4512,10 @@
                         "Premium Grade Certified Specialized & Custom Traffic Management Services Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Traffic Management Services",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4075,6 +4535,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Traffic Management Services",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Traffic Management Services",
                         "ጠንካራ የንግድ ልዩና ብጁ Traffic Management Services መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4094,6 +4558,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Traffic Management Services",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Traffic Management Services",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4113,6 +4581,10 @@
                         "Standard Industrial Specialized & Custom Traffic Management Services Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Traffic Management Services ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4132,6 +4604,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Traffic Management Services",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Traffic Management Services ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4151,6 +4627,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Traffic Management Services",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Traffic Management Services ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4170,6 +4650,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Traffic Management Services",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Traffic Management Services",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4189,6 +4673,10 @@
                         "Reinforced Weatherproof Specialized & Custom Traffic Management Services Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Traffic Management Services",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4227,6 +4715,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Traffic Management Services",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Traffic Management Services ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Traffic Management Services"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4419,6 +4911,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Traffic Management Services"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -4442,6 +4938,10 @@
                 "Specialized & Custom Public Safety & Emergency Services",
                 "ልዩና ብጁ Public Safety & Emergency Services",
                 "ፍሉይን ዝተዳለወን Public Safety & Emergency Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4465,6 +4965,10 @@
             "Specialized & Custom Security & Protective Services",
             "ልዩና ብጁ Security & Protective Services",
             "ፍሉይን ዝተዳለወን Security & Protective Services"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

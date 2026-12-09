@@ -46,6 +46,7 @@ type PaymentOrder struct {
 	Currency             string                 `json:"currency"`
 	Title                string                 `json:"title"`
 	Status               string                 `json:"status"`
+	FulfillmentStatus    string                 `json:"fulfillment_status"`
 	PayerPhone           *string                `json:"payer_phone,omitempty"`
 	ProviderTxID         *string                `json:"provider_tx_id,omitempty"`
 	CheckoutURL          *string                `json:"checkout_url,omitempty"`

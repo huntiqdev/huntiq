@@ -59,9 +59,10 @@ func confirmCommissions(db *pgxpool.Pool) {
 
 	// Atomically update pending commissions whose pending_until has passed
 	tag, err := db.Exec(ctx, //nolint:gosec
-		`UPDATE referral_commissions
-		 SET status = 'confirmed', confirmed_at = NOW()
-		 WHERE status = 'pending'
+		`UPDATE referral_events
+		 SET status = 'confirmed', confirmed_at = NOW(), updated_at = NOW()
+		 WHERE event_type = 'commission'
+		   AND status = 'pending'
 		   AND pending_until IS NOT NULL
 		   AND pending_until <= NOW()`)
 	if err != nil {

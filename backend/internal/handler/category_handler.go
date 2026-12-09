@@ -49,9 +49,14 @@ func (h *CategoryHandler) logAdminAction(c *fiber.Ctx, action, notes string) {
 
 func (h *CategoryHandler) invalidateCategoryCaches(ctx context.Context) {
 	if h.cache != nil {
-		for _, lang := range []string{"en", "am", "or", "ti", ""} {
-			for _, d := range []int{1, 2, 3, 4, 0} {
-				_ = h.cache.Delete(ctx, fmt.Sprintf("category_tree_%s_d%d", lang, d))
+		for _, lang := range []string{"en", "am", "om", "or", "ti", ""} {
+			for _, d := range []int{1, 2, 3, 4, 0, 6} {
+				for _, system := range []string{"", "SYS_PROD", "SYS_SRV", "SYS_PRM", "SYS_EMP", "SYS_GIG", "SYS_MED", "SYS_OPP"} {
+					_ = h.cache.Delete(ctx, fmt.Sprintf("category_tree_%s_d%d_s%s", lang, d, system))
+					if system == "" {
+						_ = h.cache.Delete(ctx, fmt.Sprintf("category_tree_%s_d%d", lang, d))
+					}
+				}
 			}
 			_ = h.cache.Delete(ctx, fmt.Sprintf("category_tree_%s", lang))
 		}
@@ -63,7 +68,8 @@ func (h *CategoryHandler) invalidateCategoryCaches(ctx context.Context) {
 func (h *CategoryHandler) GetCategoryTree(c *fiber.Ctx) error {
 	lang := c.Query("lang", "en")
 	depth := c.QueryInt("depth", 4)
-	cacheKey := fmt.Sprintf("category_tree_%s_d%d", lang, depth)
+	systemCode := strings.TrimSpace(c.Query("system_code"))
+	cacheKey := fmt.Sprintf("category_tree_%s_d%d_s%s", lang, depth, systemCode)
 
 	if h.cache != nil {
 		if cached, ok := h.cache.Get(c.Context(), cacheKey); ok && len(cached) > 0 {
@@ -72,7 +78,7 @@ func (h *CategoryHandler) GetCategoryTree(c *fiber.Ctx) error {
 		}
 	}
 
-	tree, err := h.svc.GetCategoryTreeWithDepth(c.Context(), lang, depth)
+	tree, err := h.svc.GetCategoryTreeWithDepth(c.Context(), lang, depth, systemCode)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"success": false,
@@ -107,7 +113,7 @@ func (h *CategoryHandler) SearchCategories(c *fiber.Ctx) error {
 	lang := c.Query("lang", "en")
 	limit := c.QueryInt("limit", 20)
 
-	results, err := h.svc.SearchCategories(c.Context(), q, lang, limit)
+	results, err := h.svc.SearchCategories(c.Context(), q, lang, limit, c.Query("system_code"))
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"success": false,
@@ -132,14 +138,14 @@ func (h *CategoryHandler) ResolveCategory(c *fiber.Ctx) error {
 		})
 	}
 	lang := c.Query("lang", "en")
-	intent, err := h.svc.ResolveCategoryIntent(c.Context(), q, lang)
+	intent, err := h.svc.ResolveCategoryIntent(c.Context(), q, lang, c.Query("system_code"))
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"success": false,
 			"error":   "failed to resolve category",
 		})
 	}
-	if !intent.HasIntent || intent.Category == nil {
+	if (!intent.HasIntent || intent.Category == nil) && len(intent.Alternatives) == 0 {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
 			"success": false,
 			"error":   "no matching category found",
@@ -158,7 +164,8 @@ func (h *CategoryHandler) ResolveCategoryIntent(c *fiber.Ctx) error {
 	q := c.Query("q")
 	lang := c.Query("lang", "en")
 	activity := c.Query("activity", "sale")
-	intent, err := h.svc.ResolveCategoryIntent(c.Context(), q, lang)
+	systemCode := strings.TrimSpace(c.Query("system_code"))
+	intent, err := h.svc.ResolveCategoryIntent(c.Context(), q, lang, systemCode)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"success": false,
@@ -167,9 +174,10 @@ func (h *CategoryHandler) ResolveCategoryIntent(c *fiber.Ctx) error {
 	}
 	if h.classSvc != nil && q != "" {
 		if cls, clsErr := h.classSvc.ClassifyListingInput(c.Context(), models.ClassifyProductRequest{
-			Query:    q,
-			Activity: activity,
-			Lang:     lang,
+			Query:                    q,
+			Activity:                 activity,
+			Lang:                     lang,
+			ClassificationSystemCode: systemCode,
 		}); clsErr == nil && cls != nil {
 			intent.InputRole = cls.InputRole
 			intent.IsBrandOnly = cls.IsBrandOnly
@@ -217,6 +225,10 @@ func (h *CategoryHandler) ResolveCategoryIntent(c *fiber.Ctx) error {
 				if len(cls.DiscoveryPaths) > 0 {
 					intent.DiscoveryPaths = cls.DiscoveryPaths
 				}
+			} else if len(cls.Candidates) > 0 {
+				intent.HasIntent = true
+				intent.Alternatives = cls.Candidates
+				intent.IsAmbiguous = cls.IsAmbiguous
 			}
 		}
 	}
@@ -302,6 +314,11 @@ func (h *CategoryHandler) ListCategories(c *fiber.Ctx) error {
 	if lang := c.Query("lang"); lang != "" {
 		filter.Lang = lang
 	}
+	filter.SystemCode = strings.TrimSpace(c.Query("system_code"))
+	if needsReview := c.Query("needs_review"); needsReview != "" {
+		includeReview := needsReview == "true"
+		filter.NeedsReview = &includeReview
+	}
 	if page := c.QueryInt("page", 1); page > 0 {
 		filter.Page = page
 	}
@@ -337,14 +354,17 @@ func (h *CategoryHandler) GetCategoryChildren(c *fiber.Ctx) error {
 
 	lang := c.Query("lang", "en")
 	filter := models.CategoryFilter{
-		ParentID: &id,
-		Lang:     lang,
-		Page:     1,
-		Limit:    500,
+		ParentID:   &id,
+		Lang:       lang,
+		Page:       1,
+		Limit:      500,
+		SystemCode: strings.TrimSpace(c.Query("system_code")),
 	}
 
 	active := true
 	filter.IsActive = &active
+	needsReview := false
+	filter.NeedsReview = &needsReview
 
 	children, err := h.svc.ListCategories(c.Context(), filter)
 	if err != nil {
@@ -541,7 +561,7 @@ func (h *CategoryHandler) GetCategoryStats(c *fiber.Ctx) error {
 // GET /api/categories/roots?lang=en
 func (h *CategoryHandler) GetRoots(c *fiber.Ctx) error {
 	lang := c.Query("lang", "en")
-	roots, err := h.svc.GetRoots(c.Context(), lang)
+	roots, err := h.svc.GetRoots(c.Context(), lang, strings.TrimSpace(c.Query("system_code")))
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"success": false,
@@ -653,13 +673,15 @@ func (h *CategoryHandler) SetCategoryStatus(c *fiber.Ctx) error {
 // GET /api/categories/catalog?q=&letter=&lang=en&root_id=0&page=1&limit=30
 func (h *CategoryHandler) BrowseCatalog(c *fiber.Ctx) error {
 	f := models.CatalogFilter{
-		Query:    c.Query("q"),
-		Letter:   c.Query("letter"),
-		Activity: c.Query("activity"),
-		Lang:     c.Query("lang", "en"),
-		RootID:   c.QueryInt("root_id", 0),
-		Page:     c.QueryInt("page", 1),
-		Limit:    c.QueryInt("limit", 30),
+		Query:      c.Query("q"),
+		Letter:     c.Query("letter"),
+		Activity:   c.Query("activity"),
+		Lang:       c.Query("lang", "en"),
+		SystemCode: strings.TrimSpace(c.Query("system_code")),
+		LeafOnly:   c.Query("leaf_only") == "true",
+		RootID:     c.QueryInt("root_id", 0),
+		Page:       c.QueryInt("page", 1),
+		Limit:      c.QueryInt("limit", 30),
 	}
 	res, err := h.svc.BrowseCatalog(c.Context(), f)
 	if err != nil {

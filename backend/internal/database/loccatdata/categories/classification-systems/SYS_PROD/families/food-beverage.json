@@ -133,6 +133,10 @@
                     "Premium Grade Certified Specialized & Custom Alcoholic Beverages Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Alcoholic Beverages",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -152,6 +156,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Alcoholic Beverages",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Alcoholic Beverages",
                     "ጠንካራ የንግድ ልዩና ብጁ Alcoholic Beverages መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -171,6 +179,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Alcoholic Beverages",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Alcoholic Beverages",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -190,6 +202,10 @@
                     "Standard Industrial Specialized & Custom Alcoholic Beverages Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Alcoholic Beverages ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -209,6 +225,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Alcoholic Beverages",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Alcoholic Beverages ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -228,6 +248,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Alcoholic Beverages",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Alcoholic Beverages ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -247,6 +271,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Alcoholic Beverages",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Alcoholic Beverages",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -266,6 +294,10 @@
                     "Reinforced Weatherproof Specialized & Custom Alcoholic Beverages Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Alcoholic Beverages",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -304,6 +336,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Alcoholic Beverages",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Alcoholic Beverages ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -496,6 +532,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Alcoholic Beverages"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -623,6 +663,10 @@
                     "Premium Grade Certified Specialized & Custom Bakery, Bread & Confectionery Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -644,6 +688,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Bakery, Bread & Confectionery",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery",
                     "ጠንካራ የንግድ ልዩና ብጁ Bakery, Bread & Confectionery መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -665,6 +713,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Bakery, Bread & Confectionery",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -686,6 +738,10 @@
                     "Standard Industrial Specialized & Custom Bakery, Bread & Confectionery Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Bakery, Bread & Confectionery ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -707,6 +763,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Bakery, Bread & Confectionery",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Bakery, Bread & Confectionery ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -728,6 +788,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Bakery, Bread & Confectionery",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Bakery, Bread & Confectionery ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -749,6 +813,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Bakery, Bread & Confectionery",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Bakery, Bread & Confectionery",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -770,6 +838,10 @@
                     "Reinforced Weatherproof Specialized & Custom Bakery, Bread & Confectionery Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -812,6 +884,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Bakery, Bread & Confectionery",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Bakery, Bread & Confectionery ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1024,6 +1100,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Bakery, Bread & Confectionery"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1140,6 +1220,10 @@
                     "Spices Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1160,6 +1244,10 @@
                     "Spices Component",
                     "ከቢድ ናይ ንግዲ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን",
                     "ጠንካራ የንግድ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1180,6 +1268,10 @@
                     "Spices Model",
                     "ሓይሊ ዝቑጥብ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1200,6 +1292,10 @@
                     "Standard Industrial Specialty Forest Coffee, Single-Origin Washed Beans & Spices Assembly",
                     "መደበኛ የኢንዱስትሪ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1220,6 +1316,10 @@
                     "Spices System",
                     "ቀላልና ተንቀሳቃሽ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች ስርዓት",
                     "ተንቀሳቓሲ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1240,6 +1340,10 @@
                     "Spices Module",
                     "ዲጂታል አውቶሜትድ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1260,6 +1364,10 @@
                     "Spices Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1280,6 +1388,10 @@
                     "Spices Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን",
                     "አየር የማይበግረው የተጠናከረ የደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1320,6 +1432,10 @@
                     "Spices Pack",
                     "ብጁ የተዘጋጀ የየደን ልዩ ቡና፣ የታጠበ ነጠላ-ምንጭ ቡናና ቅመማ ቅመሞች ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይ ናይ ጫካ ቡን፣ ዝተሓጸበ ቡንን ቀመማትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1636,6 +1752,10 @@
                     "Premium Grade Certified Specialized & Custom Dairy Products Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Dairy Products",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1655,6 +1775,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Dairy Products",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Dairy Products",
                     "ጠንካራ የንግድ ልዩና ብጁ Dairy Products መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1674,6 +1798,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Dairy Products",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Dairy Products",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1693,6 +1821,10 @@
                     "Standard Industrial Specialized & Custom Dairy Products Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Dairy Products ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1712,6 +1844,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Dairy Products",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Dairy Products ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1731,6 +1867,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Dairy Products",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Dairy Products ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1750,6 +1890,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Dairy Products",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Dairy Products",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1769,6 +1913,10 @@
                     "Reinforced Weatherproof Specialized & Custom Dairy Products Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Dairy Products",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1807,6 +1955,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Dairy Products",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Dairy Products ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Dairy Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1999,6 +2151,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Dairy Products"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2114,6 +2270,10 @@
                     "Vitamins Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2134,6 +2294,10 @@
                     "Vitamins Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins",
                     "ጠንካራ የንግድ ልዩና ብጁ Dietary Supplements & Vitamins መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2154,6 +2318,10 @@
                     "Vitamins Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2174,6 +2342,10 @@
                     "Vitamins Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Dietary Supplements & Vitamins ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2194,6 +2366,10 @@
                     "Vitamins System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Dietary Supplements & Vitamins ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2214,6 +2390,10 @@
                     "Vitamins Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Dietary Supplements & Vitamins ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2234,6 +2414,10 @@
                     "Vitamins Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Dietary Supplements & Vitamins",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2254,6 +2438,10 @@
                     "Vitamins Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2294,6 +2482,10 @@
                     "Vitamins Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Dietary Supplements & Vitamins ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2496,6 +2688,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Dietary Supplements & Vitamins"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2533,6 +2729,10 @@
                 "Butter & Niter Kibbeh",
                 "Dhadhaa fi Qiibiih",
                 "Niter Kibbeh"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -2545,7 +2745,11 @@
                 "ti": "ዘ ፓ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1843,
@@ -2557,7 +2761,11 @@
                 "ti": "ዘ ሰሊ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1844,
@@ -2569,7 +2777,11 @@
                 "ti": "ዘ ፀሓ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013196,
@@ -2610,6 +2822,10 @@
                     "Premium Grade Certified Specialized & Custom Edible Oils & Culinary Fats Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2630,6 +2846,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Edible Oils & Culinary Fats",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats",
                     "ጠንካራ የንግድ ልዩና ብጁ Edible Oils & Culinary Fats መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2650,6 +2870,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Edible Oils & Culinary Fats",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2670,6 +2894,10 @@
                     "Standard Industrial Specialized & Custom Edible Oils & Culinary Fats Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Edible Oils & Culinary Fats ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2690,6 +2918,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Edible Oils & Culinary Fats",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Edible Oils & Culinary Fats ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2710,6 +2942,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Edible Oils & Culinary Fats",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Edible Oils & Culinary Fats ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2730,6 +2966,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Edible Oils & Culinary Fats",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Edible Oils & Culinary Fats",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2750,6 +2990,10 @@
                     "Reinforced Weatherproof Specialized & Custom Edible Oils & Culinary Fats Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2790,6 +3034,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Edible Oils & Culinary Fats",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Edible Oils & Culinary Fats ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2992,6 +3240,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Edible Oils & Culinary Fats"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3026,7 +3278,11 @@
                 "ti": "ኣቑሑ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1852,
@@ -3038,7 +3294,11 @@
                 "ti": "ኣቑሑ ደ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1853,
@@ -3050,7 +3310,11 @@
                 "ti": "ማሽና ሓ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1854,
@@ -3062,7 +3326,11 @@
                 "ti": "ኣቑሑ ፓስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013198,
@@ -3103,6 +3371,10 @@
                     "Premium Grade Certified Specialized & Custom Commercial Processing & Packaging Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Commercial Processing & Packaging",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3123,6 +3395,10 @@
                     "Packaging Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Commercial Processing & Packaging",
                     "ጠንካራ የንግድ ልዩና ብጁ Commercial Processing & Packaging መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3143,6 +3419,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Commercial Processing & Packaging",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Commercial Processing & Packaging",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3163,6 +3443,10 @@
                     "Standard Industrial Specialized & Custom Commercial Processing & Packaging Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Commercial Processing & Packaging ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3183,6 +3467,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Commercial Processing & Packaging",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Commercial Processing & Packaging ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3203,6 +3491,10 @@
                     "Packaging Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Commercial Processing & Packaging ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3223,6 +3515,10 @@
                     "Packaging Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Commercial Processing & Packaging",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3243,6 +3539,10 @@
                     "Reinforced Weatherproof Specialized & Custom Commercial Processing & Packaging Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Commercial Processing & Packaging",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3283,6 +3583,10 @@
                     "Packaging Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Commercial Processing & Packaging ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Commercial Processing & Packaging"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3485,6 +3789,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Commercial Processing & Packaging"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3519,7 +3827,11 @@
                 "ti": "ጅምላ እህ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1862,
@@ -3531,7 +3843,11 @@
                 "ti": "ቅም ንግ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1863,
@@ -3543,7 +3859,11 @@
                 "ti": "ኣቑሑ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1864,
@@ -3555,7 +3875,11 @@
                 "ti": "ኣቑሑ ቤ መ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013200,
@@ -3596,6 +3920,10 @@
                     "Supplies Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3616,6 +3944,10 @@
                     "Supplies Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies",
                     "ጠንካራ የንግድ ልዩና ብጁ Culinary Ingredients & Supplies መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3636,6 +3968,10 @@
                     "Supplies Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3656,6 +3992,10 @@
                     "Supplies Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Culinary Ingredients & Supplies ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3676,6 +4016,10 @@
                     "Supplies System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Culinary Ingredients & Supplies ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3696,6 +4040,10 @@
                     "Supplies Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Culinary Ingredients & Supplies ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3716,6 +4064,10 @@
                     "Supplies Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Culinary Ingredients & Supplies",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3736,6 +4088,10 @@
                     "Supplies Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3776,6 +4132,10 @@
                     "Supplies Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Culinary Ingredients & Supplies ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3978,6 +4338,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Culinary Ingredients & Supplies"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4017,7 +4381,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023840,
@@ -4029,7 +4397,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023841,
@@ -4041,7 +4413,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023842,
@@ -4053,7 +4429,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023843,
@@ -4065,7 +4445,11 @@
                     "ti": "ተንቀሳቓሲ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023844,
@@ -4077,7 +4461,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023845,
@@ -4089,7 +4477,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023846,
@@ -4101,7 +4493,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023847,
@@ -4125,7 +4521,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1023849,
@@ -4322,6 +4722,10 @@
                     "Premium Grade Certified Specialized & Custom Fresh Fruits Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Fresh Fruits",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4341,6 +4745,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Fresh Fruits",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Fresh Fruits",
                     "ጠንካራ የንግድ ልዩና ብጁ Fresh Fruits መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4360,6 +4768,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Fresh Fruits",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Fresh Fruits",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4379,6 +4791,10 @@
                     "Standard Industrial Specialized & Custom Fresh Fruits Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Fresh Fruits ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4398,6 +4814,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Fresh Fruits",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Fresh Fruits ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4417,6 +4837,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Fresh Fruits",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Fresh Fruits ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4436,6 +4860,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Fresh Fruits",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Fresh Fruits",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4455,6 +4883,10 @@
                     "Reinforced Weatherproof Specialized & Custom Fresh Fruits Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Fresh Fruits",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4493,6 +4925,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Fresh Fruits",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Fresh Fruits ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Fresh Fruits"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4685,6 +5121,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Fresh Fruits"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4793,6 +5233,10 @@
                     "Vegetables Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4813,6 +5257,10 @@
                     "Vegetables Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables",
                     "ጠንካራ የንግድ ልዩና ብጁ Fresh Produce & Vegetables መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4833,6 +5281,10 @@
                     "Vegetables Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4853,6 +5305,10 @@
                     "Vegetables Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Fresh Produce & Vegetables ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4873,6 +5329,10 @@
                     "Vegetables System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Fresh Produce & Vegetables ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4893,6 +5353,10 @@
                     "Vegetables Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Fresh Produce & Vegetables ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4913,6 +5377,10 @@
                     "Vegetables Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Fresh Produce & Vegetables",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4933,6 +5401,10 @@
                     "Vegetables Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Fresh Produce & Vegetables",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4973,6 +5445,10 @@
                     "Vegetables Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Fresh Produce & Vegetables ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Fresh Produce & Vegetables"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5175,6 +5651,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Fresh Produce & Vegetables"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5283,6 +5763,10 @@
                     "Premium Grade Certified Specialized & Custom Frozen & Chilled Foods Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Frozen & Chilled Foods",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5303,6 +5787,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Frozen & Chilled Foods",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Frozen & Chilled Foods",
                     "ጠንካራ የንግድ ልዩና ብጁ Frozen & Chilled Foods መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5323,6 +5811,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Frozen & Chilled Foods",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Frozen & Chilled Foods",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5343,6 +5835,10 @@
                     "Standard Industrial Specialized & Custom Frozen & Chilled Foods Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Frozen & Chilled Foods ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5363,6 +5859,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Frozen & Chilled Foods",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Frozen & Chilled Foods ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5383,6 +5883,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Frozen & Chilled Foods",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Frozen & Chilled Foods ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5403,6 +5907,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Frozen & Chilled Foods",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Frozen & Chilled Foods",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5423,6 +5931,10 @@
                     "Reinforced Weatherproof Specialized & Custom Frozen & Chilled Foods Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Frozen & Chilled Foods",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5463,6 +5975,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Frozen & Chilled Foods",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Frozen & Chilled Foods ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Frozen & Chilled Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5665,6 +6181,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Frozen & Chilled Foods"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5779,6 +6299,10 @@
                     "Staple Meals Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5800,6 +6324,10 @@
                     "Staple Meals Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals",
                     "ጠንካራ የንግድ ልዩና ብጁ Grains, Flours & Staple Meals መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5821,6 +6349,10 @@
                     "Staple Meals Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5842,6 +6374,10 @@
                     "Staple Meals Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Grains, Flours & Staple Meals ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5863,6 +6399,10 @@
                     "Staple Meals System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Grains, Flours & Staple Meals ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5884,6 +6424,10 @@
                     "Staple Meals Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Grains, Flours & Staple Meals ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5905,6 +6449,10 @@
                     "Staple Meals Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Grains, Flours & Staple Meals",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5926,6 +6474,10 @@
                     "Staple Meals Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5968,6 +6520,10 @@
                     "Staple Meals Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Grains, Flours & Staple Meals ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6180,6 +6736,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Grains, Flours & Staple Meals"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6212,7 +6772,11 @@
                 "ti": "ሰሬ ህጻ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1887,
@@ -6224,7 +6788,11 @@
                 "ti": "ፎርሙ ህጻ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1888,
@@ -6289,6 +6857,10 @@
                     "Specialized Nutrition Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6309,6 +6881,10 @@
                     "Specialized Nutrition Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition",
                     "ጠንካራ የንግድ ልዩና ብጁ Infant & Specialized Nutrition መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6329,6 +6905,10 @@
                     "Specialized Nutrition Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6349,6 +6929,10 @@
                     "Standard Industrial Specialized & Custom Infant & Specialized Nutrition Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Infant & Specialized Nutrition ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6369,6 +6953,10 @@
                     "Specialized Nutrition System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Infant & Specialized Nutrition ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6389,6 +6977,10 @@
                     "Specialized Nutrition Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Infant & Specialized Nutrition ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6409,6 +7001,10 @@
                     "Specialized Nutrition Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Infant & Specialized Nutrition",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6429,6 +7025,10 @@
                     "Specialized Nutrition Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Infant & Specialized Nutrition",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6469,6 +7069,10 @@
                     "Specialized Nutrition Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Infant & Specialized Nutrition ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Infant & Specialized Nutrition"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6671,6 +7275,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Infant & Specialized Nutrition"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6779,6 +7387,10 @@
                     "Premium Grade Certified Specialized & Custom Local & Ethnic Ingredients Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6799,6 +7411,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Local & Ethnic Ingredients",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients",
                     "ጠንካራ የንግድ ልዩና ብጁ Local & Ethnic Ingredients መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6819,6 +7435,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Local & Ethnic Ingredients",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6839,6 +7459,10 @@
                     "Standard Industrial Specialized & Custom Local & Ethnic Ingredients Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Local & Ethnic Ingredients ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6859,6 +7483,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Local & Ethnic Ingredients",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Local & Ethnic Ingredients ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6879,6 +7507,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Local & Ethnic Ingredients",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Local & Ethnic Ingredients ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6899,6 +7531,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Local & Ethnic Ingredients",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Local & Ethnic Ingredients",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6919,6 +7555,10 @@
                     "Reinforced Weatherproof Specialized & Custom Local & Ethnic Ingredients Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Local & Ethnic Ingredients",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6959,6 +7599,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Local & Ethnic Ingredients",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Local & Ethnic Ingredients ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Local & Ethnic Ingredients"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7161,6 +7805,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Local & Ethnic Ingredients"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -7226,7 +7874,11 @@
                 "ti": "ስጋ ጤል"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1899,
@@ -7283,6 +7935,10 @@
                     "Premium Grade Certified Day-Old Chicks, Dual-Purpose Pullets & Incubator Gear Unit",
                     "ብሉጽ ዝተረጋገጸ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7303,6 +7959,10 @@
                     "Meeshaa Hojii Cimaa Cuuciiwwan Guyyaa Tokkoo fi Meeshaalee Inkiubeetaraa",
                     "ከቢድ ናይ ንግዲ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን",
                     "ጠንካራ የንግድ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7323,6 +7983,10 @@
                     "Qusataa Humnaa Cuuciiwwan Guyyaa Tokkoo fi Meeshaalee Inkiubeetaraa",
                     "ሓይሊ ዝቑጥብ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7343,6 +8007,10 @@
                     "Standard Industrial Day-Old Chicks, Dual-Purpose Pullets & Incubator Gear Assembly",
                     "መደበኛ የኢንዱስትሪ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7363,6 +8031,10 @@
                     "Sirna Salphaa fi Socho'aa Cuuciiwwan Guyyaa Tokkoo fi Meeshaalee Inkiubeetaraa",
                     "ቀላልና ተንቀሳቃሽ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች ስርዓት",
                     "ተንቀሳቓሲ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7383,6 +8055,10 @@
                     "Moojiyulii Dijitaalaa Cuuciiwwan Guyyaa Tokkoo fi Meeshaalee Inkiubeetaraa",
                     "ዲጂታል አውቶሜትድ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7403,6 +8079,10 @@
                     "Meeshaa Dandeettii Guddaa Cuuciiwwan Guyyaa Tokkoo fi Meeshaalee Inkiubeetaraa",
                     "ከፍተኛ አቅም ያለው ሁለገብ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች",
                     "ዓብዪ ዓቕሚ ዘለዎ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7423,6 +8103,10 @@
                     "Reinforced Weatherproof Day-Old Chicks, Dual-Purpose Pullets & Incubator Gear Fixture",
                     "ንኵነታት ኣየር ዝጻወር ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን",
                     "አየር የማይበግረው የተጠናከረ የአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7463,6 +8147,10 @@
                     "Paakii Addaa Cuuciiwwan Guyyaa Tokkoo fi Meeshaalee Inkiubeetaraa",
                     "ብጁ የተዘጋጀ የየአንድ ቀን ጫጩቶች፣ ድርብ ዓላማ ዶሮዎችና የመፈልፈያ ዕቃዎች ጥቅል",
                     "ብፍሉይ ዝተዳለወ ናይ ሓደ መዓልቲ ጨቓዊትን መፈልፈሊ መሳርሒታትን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7771,6 +8459,10 @@
                     "Premium Grade Certified Specialized & Custom Non-Alcoholic Beverages Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7790,6 +8482,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Non-Alcoholic Beverages",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages",
                     "ጠንካራ የንግድ ልዩና ብጁ Non-Alcoholic Beverages መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7809,6 +8505,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Non-Alcoholic Beverages",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7828,6 +8528,10 @@
                     "Standard Industrial Specialized & Custom Non-Alcoholic Beverages Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Non-Alcoholic Beverages ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7847,6 +8551,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Non-Alcoholic Beverages",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Non-Alcoholic Beverages ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7866,6 +8574,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Non-Alcoholic Beverages",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Non-Alcoholic Beverages ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7885,6 +8597,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Non-Alcoholic Beverages",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Non-Alcoholic Beverages",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7904,6 +8620,10 @@
                     "Reinforced Weatherproof Specialized & Custom Non-Alcoholic Beverages Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Non-Alcoholic Beverages",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7942,6 +8662,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Non-Alcoholic Beverages",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Non-Alcoholic Beverages ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Non-Alcoholic Beverages"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8134,6 +8858,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Non-Alcoholic Beverages"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8165,7 +8893,11 @@
                 "ti": "ሰ ሸ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1907,
@@ -8181,6 +8913,10 @@
               "aliases": [
                 "Dry Beans & Pulses",
                 "Pulses"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -8198,6 +8934,10 @@
                 "Noodles",
                 "Pasta & Noodles",
                 "Pasta fi Noodilii"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -8216,6 +8956,10 @@
                 "Staples",
                 "Sugar, Salt & Staples",
                 "Sukkaara fi Soogidda"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -8257,6 +9001,10 @@
                     "Premium Grade Certified Specialized & Custom Packaged & Dry Groceries Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Packaged & Dry Groceries",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8277,6 +9025,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Packaged & Dry Groceries",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Packaged & Dry Groceries",
                     "ጠንካራ የንግድ ልዩና ብጁ Packaged & Dry Groceries መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8297,6 +9049,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Packaged & Dry Groceries",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Packaged & Dry Groceries",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8317,6 +9073,10 @@
                     "Standard Industrial Specialized & Custom Packaged & Dry Groceries Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Packaged & Dry Groceries ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8337,6 +9097,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Packaged & Dry Groceries",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Packaged & Dry Groceries ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8357,6 +9121,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Packaged & Dry Groceries",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Packaged & Dry Groceries ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8377,6 +9145,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Packaged & Dry Groceries",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Packaged & Dry Groceries",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8397,6 +9169,10 @@
                     "Reinforced Weatherproof Specialized & Custom Packaged & Dry Groceries Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Packaged & Dry Groceries",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8437,6 +9213,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Packaged & Dry Groceries",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Packaged & Dry Groceries ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Packaged & Dry Groceries"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8639,6 +9419,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Packaged & Dry Groceries"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8670,7 +9454,11 @@
                 "ti": "ዓሳ ሰ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1912,
@@ -8747,6 +9535,10 @@
                     "Premium Grade Certified Specialized & Custom Seafood & Fish Products Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Seafood & Fish Products",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8767,6 +9559,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Seafood & Fish Products",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Seafood & Fish Products",
                     "ጠንካራ የንግድ ልዩና ብጁ Seafood & Fish Products መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8787,6 +9583,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Seafood & Fish Products",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Seafood & Fish Products",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8807,6 +9607,10 @@
                     "Standard Industrial Specialized & Custom Seafood & Fish Products Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Seafood & Fish Products ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8827,6 +9631,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Seafood & Fish Products",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Seafood & Fish Products ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8847,6 +9655,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Seafood & Fish Products",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Seafood & Fish Products ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8867,6 +9679,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Seafood & Fish Products",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Seafood & Fish Products",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8887,6 +9703,10 @@
                     "Reinforced Weatherproof Specialized & Custom Seafood & Fish Products Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Seafood & Fish Products",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8927,6 +9747,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Seafood & Fish Products",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Seafood & Fish Products ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Seafood & Fish Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9129,6 +9953,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Seafood & Fish Products"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -9261,6 +10089,10 @@
                     "Premium Grade Certified Specialized & Custom Snack Foods & Crisps Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Snack Foods & Crisps",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9281,6 +10113,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Snack Foods & Crisps",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Snack Foods & Crisps",
                     "ጠንካራ የንግድ ልዩና ብጁ Snack Foods & Crisps መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9301,6 +10137,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Snack Foods & Crisps",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Snack Foods & Crisps",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9321,6 +10161,10 @@
                     "Standard Industrial Specialized & Custom Snack Foods & Crisps Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Snack Foods & Crisps ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9341,6 +10185,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Snack Foods & Crisps",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Snack Foods & Crisps ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9361,6 +10209,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Snack Foods & Crisps",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Snack Foods & Crisps ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9381,6 +10233,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Snack Foods & Crisps",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Snack Foods & Crisps",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9401,6 +10257,10 @@
                     "Reinforced Weatherproof Specialized & Custom Snack Foods & Crisps Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Snack Foods & Crisps",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9441,6 +10301,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Snack Foods & Crisps",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Snack Foods & Crisps ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Snack Foods & Crisps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9643,6 +10507,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Snack Foods & Crisps"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -9768,6 +10636,10 @@
                     "Sauces",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9789,6 +10661,10 @@
                     "Sauces",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments",
                     "ጠንካራ የንግድ ልዩና ብጁ Spices, Sauces & Condiments መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9810,6 +10686,10 @@
                     "Sauces",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9831,6 +10711,10 @@
                     "Standard Industrial Specialized & Custom Spices, Sauces & Condiments Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Spices, Sauces & Condiments ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9852,6 +10736,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Spices, Sauces & Condiments",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Spices, Sauces & Condiments ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9873,6 +10761,10 @@
                     "Sauces",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Spices, Sauces & Condiments ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9894,6 +10786,10 @@
                     "Sauces",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Spices, Sauces & Condiments",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9915,6 +10811,10 @@
                     "Sauces",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Spices, Sauces & Condiments",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9957,6 +10857,10 @@
                     "Sauces",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Spices, Sauces & Condiments ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Spices, Sauces & Condiments"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10169,6 +11073,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Spices, Sauces & Condiments"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -10227,7 +11135,11 @@
                 "ti": "ሽሮ ወጥ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1930,
@@ -10299,6 +11211,10 @@
                     "Traditional Foods Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Street & Traditional Foods",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10319,6 +11235,10 @@
                     "Traditional Foods Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Street & Traditional Foods",
                     "ጠንካራ የንግድ ልዩና ብጁ Street & Traditional Foods መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10339,6 +11259,10 @@
                     "Traditional Foods Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Street & Traditional Foods",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10359,6 +11283,10 @@
                     "Traditional Foods Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Street & Traditional Foods ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10379,6 +11307,10 @@
                     "Traditional Foods System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Street & Traditional Foods ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10399,6 +11331,10 @@
                     "Traditional Foods Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Street & Traditional Foods ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10419,6 +11355,10 @@
                     "Traditional Foods Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Street & Traditional Foods",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10439,6 +11379,10 @@
                     "Traditional Foods Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Street & Traditional Foods",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10479,6 +11423,10 @@
                     "Traditional Foods Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Street & Traditional Foods ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Street & Traditional Foods"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10681,6 +11629,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Street & Traditional Foods"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -10704,6 +11656,10 @@
             "Specialized & Custom Food & Beverage",
             "ልዩና ብጁ Food & Beverage",
             "ፍሉይን ዝተዳለወን Food & Beverage"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

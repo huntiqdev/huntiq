@@ -57,7 +57,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031570,
@@ -81,7 +85,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031572,
@@ -93,7 +101,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031573,
@@ -117,7 +129,11 @@
                     "ti": "ፍሉይ ከቢድ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031575,
@@ -129,7 +145,11 @@
                     "ti": "ተገጣጣሚ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031576,
@@ -141,7 +161,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031577,
@@ -153,7 +177,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031578,
@@ -165,8 +193,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -191,7 +227,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031580,
@@ -215,7 +255,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031582,
@@ -227,7 +271,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031583,
@@ -251,7 +299,11 @@
                     "ti": "ፍሉይ ከቢድ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031585,
@@ -263,7 +315,11 @@
                     "ti": "ተገጣጣሚ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031586,
@@ -275,7 +331,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031587,
@@ -287,7 +347,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031588,
@@ -299,8 +363,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤ ምዝ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -325,7 +397,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031590,
@@ -349,7 +425,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031592,
@@ -361,7 +441,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031593,
@@ -385,7 +469,11 @@
                     "ti": "ፍሉይ ከቢድ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031595,
@@ -397,7 +485,11 @@
                     "ti": "ተገጣጣሚ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031596,
@@ -409,7 +501,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031597,
@@ -421,7 +517,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031598,
@@ -433,8 +533,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤ ሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -459,7 +567,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031600,
@@ -483,7 +595,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031602,
@@ -495,7 +611,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031603,
@@ -519,7 +639,11 @@
                     "ti": "ፍሉይ ከቢድ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031605,
@@ -531,7 +655,11 @@
                     "ti": "ተገጣጣሚ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031606,
@@ -543,7 +671,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031607,
@@ -555,7 +687,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031608,
@@ -567,8 +703,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -608,6 +752,10 @@
                     "Premium Grade Certified Specialized & Custom Library Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Library Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -627,6 +775,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Library Services",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Library Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Library Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -646,6 +798,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Library Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Library Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -665,6 +821,10 @@
                     "Standard Industrial Specialized & Custom Library Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Library Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -684,6 +844,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Library Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Library Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -703,6 +867,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Library Services",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Library Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -722,6 +890,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Library Services",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Library Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -741,6 +913,10 @@
                     "Reinforced Weatherproof Specialized & Custom Library Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Library Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -779,6 +955,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Library Services",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Library Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Library Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -971,6 +1151,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Library Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1010,7 +1194,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031690,
@@ -1034,7 +1222,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031692,
@@ -1046,7 +1238,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031693,
@@ -1070,7 +1266,11 @@
                     "ti": "ፍሉይ ከቢድ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031695,
@@ -1082,7 +1282,11 @@
                     "ti": "ተገጣጣሚ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031696,
@@ -1094,7 +1298,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031697,
@@ -1106,7 +1314,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031698,
@@ -1118,8 +1330,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕ ምሕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1152,6 +1372,10 @@
                   "aliases": [
                     "Commercial Grade Editing & Proofreading Unit",
                     "Proofreading Unit"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1184,6 +1408,10 @@
                   "aliases": [
                     "Automated Precision Editing & Proofreading Device",
                     "Proofreading Device"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1200,6 +1428,10 @@
                   "aliases": [
                     "Proofreading Kit",
                     "Standard Industrial Editing & Proofreading Kit"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1232,6 +1464,10 @@
                   "aliases": [
                     "Proofreading Fixture",
                     "Specialized Heavy Editing & Proofreading Fixture"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1248,6 +1484,10 @@
                   "aliases": [
                     "Compact Modular Editing & Proofreading System",
                     "Proofreading System"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1264,6 +1504,10 @@
                   "aliases": [
                     "Proofreading",
                     "Reinforced Weather-Resistant Editing & Proofreading"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1280,6 +1524,10 @@
                   "aliases": [
                     "Digital Intelligent Editing & Proofreading Module",
                     "Proofreading Module"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1296,8 +1544,16 @@
                   "aliases": [
                     "Custom Fabricated Editing & Proofreading Component",
                     "Proofreading Component"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1322,7 +1578,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031710,
@@ -1346,7 +1606,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031712,
@@ -1358,7 +1622,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031713,
@@ -1382,7 +1650,11 @@
                     "ti": "ፍሉይ ከቢድ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031715,
@@ -1394,7 +1666,11 @@
                     "ti": "ተገጣጣሚ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031716,
@@ -1406,7 +1682,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031717,
@@ -1418,7 +1698,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031718,
@@ -1430,7 +1714,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕ ISBN"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -1456,7 +1744,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031720,
@@ -1480,7 +1772,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031722,
@@ -1492,7 +1788,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031723,
@@ -1516,7 +1816,11 @@
                     "ti": "ፍሉይ ከቢድ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031725,
@@ -1528,7 +1832,11 @@
                     "ti": "ተገጣጣሚ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031726,
@@ -1540,7 +1848,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031727,
@@ -1552,7 +1864,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031728,
@@ -1564,8 +1880,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕ ግ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1605,6 +1929,10 @@
                     "Premium Grade Certified Specialized & Custom Publishing Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Publishing Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1624,6 +1952,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Publishing Services",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Publishing Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Publishing Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1643,6 +1975,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Publishing Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Publishing Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1662,6 +1998,10 @@
                     "Standard Industrial Specialized & Custom Publishing Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Publishing Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1681,6 +2021,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Publishing Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Publishing Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1700,6 +2044,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Publishing Services",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Publishing Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1719,6 +2067,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Publishing Services",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Publishing Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1738,6 +2090,10 @@
                     "Reinforced Weatherproof Specialized & Custom Publishing Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Publishing Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1776,6 +2132,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Publishing Services",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Publishing Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Publishing Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1968,6 +2328,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Publishing Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2007,7 +2371,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035600,
@@ -2031,7 +2399,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035602,
@@ -2043,7 +2415,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035603,
@@ -2067,7 +2443,11 @@
                     "ti": "ፍሉይ ከቢድ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035605,
@@ -2079,7 +2459,11 @@
                     "ti": "ተገጣጣሚ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035606,
@@ -2091,7 +2475,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035607,
@@ -2103,7 +2491,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035608,
@@ -2115,7 +2507,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤታት ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2141,7 +2537,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035610,
@@ -2165,7 +2565,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035612,
@@ -2177,7 +2581,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035613,
@@ -2201,7 +2609,11 @@
                     "ti": "ፍሉይ ከቢድ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035615,
@@ -2213,7 +2625,11 @@
                     "ti": "ተገጣጣሚ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035616,
@@ -2225,7 +2641,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035617,
@@ -2237,7 +2657,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035618,
@@ -2249,7 +2673,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሙሉ ትምህርቲ ዘመይነት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2275,7 +2703,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035620,
@@ -2299,7 +2731,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035622,
@@ -2311,7 +2747,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035623,
@@ -2335,7 +2775,11 @@
                     "ti": "ፍሉይ ከቢድ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035625,
@@ -2347,7 +2791,11 @@
                     "ti": "ተገጣጣሚ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035626,
@@ -2359,7 +2807,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035627,
@@ -2371,7 +2823,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035628,
@@ -2383,7 +2839,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፊት ሙሉ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2405,6 +2865,10 @@
                 "Specialized & Custom Boarding Schools",
                 "ልዩና ብጁ Boarding Schools",
                 "ፍሉይን ዝተዳለወን Boarding Schools"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2444,7 +2908,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035630,
@@ -2468,7 +2936,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035632,
@@ -2480,7 +2952,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035633,
@@ -2504,7 +2980,11 @@
                     "ti": "ፍሉይ ከቢድ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035635,
@@ -2516,7 +2996,11 @@
                     "ti": "ተገጣጣሚ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035636,
@@ -2528,7 +3012,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035637,
@@ -2540,7 +3028,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035638,
@@ -2552,7 +3044,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምምሃር ምምራሕ መኪና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2578,7 +3074,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035640,
@@ -2602,7 +3102,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035642,
@@ -2614,7 +3118,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035643,
@@ -2638,7 +3146,11 @@
                     "ti": "ፍሉይ ከቢድ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035645,
@@ -2650,7 +3162,11 @@
                     "ti": "ተገጣጣሚ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035646,
@@ -2662,7 +3178,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035647,
@@ -2674,7 +3194,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035648,
@@ -2686,7 +3210,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኣገልግሎት ፍቃድ ሹፌር"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2712,7 +3240,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035650,
@@ -2736,7 +3268,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035652,
@@ -2748,7 +3284,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035653,
@@ -2772,7 +3312,11 @@
                     "ti": "ፍሉይ ከቢድ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035655,
@@ -2784,7 +3328,11 @@
                     "ti": "ተገጣጣሚ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035656,
@@ -2796,7 +3344,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035657,
@@ -2808,7 +3360,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035658,
@@ -2820,7 +3376,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምምሃር ምምራሕ ከበዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2846,7 +3406,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035660,
@@ -2870,7 +3434,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035662,
@@ -2882,7 +3450,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035663,
@@ -2906,7 +3478,11 @@
                     "ti": "ፍሉይ ከቢድ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035665,
@@ -2918,7 +3494,11 @@
                     "ti": "ተገጣጣሚ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035666,
@@ -2930,7 +3510,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035667,
@@ -2942,7 +3526,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035668,
@@ -2954,7 +3542,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምምሃር ምምራሕ ሞተርሳይክል"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -2976,6 +3568,10 @@
                 "Specialized & Custom Driving Training Schools",
                 "ልዩና ብጁ Driving Training Schools",
                 "ፍሉይን ዝተዳለወን Driving Training Schools"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3015,7 +3611,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035670,
@@ -3039,7 +3639,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035672,
@@ -3051,7 +3655,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035673,
@@ -3075,7 +3683,11 @@
                     "ti": "ፍሉይ ከቢድ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035675,
@@ -3087,7 +3699,11 @@
                     "ti": "ተገጣጣሚ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035676,
@@ -3099,7 +3715,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035677,
@@ -3111,7 +3731,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035678,
@@ -3123,7 +3747,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤት ክንክን መዓልቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3149,7 +3777,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035680,
@@ -3173,7 +3805,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035682,
@@ -3185,7 +3821,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035683,
@@ -3209,7 +3849,11 @@
                     "ti": "ፍሉይ ከቢድ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035685,
@@ -3221,7 +3865,11 @@
                     "ti": "ተገጣጣሚ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035686,
@@ -3233,7 +3881,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035687,
@@ -3245,7 +3897,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035688,
@@ -3257,7 +3913,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኪንደርጋርቴን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3283,7 +3943,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035690,
@@ -3307,7 +3971,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035692,
@@ -3319,7 +3987,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035693,
@@ -3343,7 +4015,11 @@
                     "ti": "ፍሉይ ከቢድ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035695,
@@ -3355,7 +4031,11 @@
                     "ti": "ተገጣጣሚ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035696,
@@ -3367,7 +4047,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035697,
@@ -3379,7 +4063,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035698,
@@ -3391,7 +4079,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቤት ትምህርቲ ዳዕ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3417,7 +4109,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035700,
@@ -3441,7 +4137,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035702,
@@ -3453,7 +4153,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035703,
@@ -3477,7 +4181,11 @@
                     "ti": "ፍሉይ ከቢድ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035705,
@@ -3489,7 +4197,11 @@
                     "ti": "ተገጣጣሚ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035706,
@@ -3501,7 +4213,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035707,
@@ -3513,7 +4229,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035708,
@@ -3525,7 +4245,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕሮግራም ቅድ-ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3547,6 +4271,10 @@
                 "Specialized & Custom Early Childhood Education",
                 "ልዩና ብጁ Early Childhood Education",
                 "ፍሉይን ዝተዳለወን Early Childhood Education"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3593,7 +4321,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035710,
@@ -3617,7 +4349,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035712,
@@ -3629,7 +4365,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035713,
@@ -3653,7 +4393,11 @@
                     "ti": "ፍሉይ ከቢድ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035715,
@@ -3665,7 +4409,11 @@
                     "ti": "ተገጣጣሚ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035716,
@@ -3677,7 +4425,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035717,
@@ -3689,7 +4441,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035718,
@@ -3701,7 +4457,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምክሪ ስርዓት ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3727,7 +4487,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035720,
@@ -3751,7 +4515,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035722,
@@ -3763,7 +4531,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035723,
@@ -3787,7 +4559,11 @@
                     "ti": "ፍሉይ ከቢድ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035725,
@@ -3799,7 +4575,11 @@
                     "ti": "ተገጣጣሚ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035726,
@@ -3811,7 +4591,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035727,
@@ -3823,7 +4607,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035728,
@@ -3835,7 +4623,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምክሪ ትምህርቲ ወጻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3861,7 +4653,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035730,
@@ -3885,7 +4681,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035732,
@@ -3897,7 +4697,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035733,
@@ -3921,7 +4725,11 @@
                     "ti": "ፍሉይ ከቢድ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035735,
@@ -3933,7 +4741,11 @@
                     "ti": "ተገጣጣሚ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035736,
@@ -3945,7 +4757,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035737,
@@ -3957,7 +4773,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035738,
@@ -3969,7 +4789,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምክሪ ምምዝገባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -3992,6 +4816,10 @@
                 "Specialized & Custom Academic Advisory & Admissions",
                 "ልዩና ብጁ Academic Advisory & Admissions",
                 "ፍሉይን ዝተዳለወን Academic Advisory & Admissions"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4039,7 +4867,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035740,
@@ -4063,7 +4895,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035742,
@@ -4075,7 +4911,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035743,
@@ -4099,7 +4939,11 @@
                     "ti": "ፍሉይ ከቢድ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035745,
@@ -4111,7 +4955,11 @@
                     "ti": "ተገጣጣሚ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035746,
@@ -4123,7 +4971,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035747,
@@ -4135,7 +4987,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035748,
@@ -4147,7 +5003,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፈርኒቸር ክፍሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4173,7 +5033,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035750,
@@ -4197,7 +5061,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035752,
@@ -4209,7 +5077,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035753,
@@ -4233,7 +5105,11 @@
                     "ti": "ፍሉይ ከቢድ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035755,
@@ -4245,7 +5121,11 @@
                     "ti": "ተገጣጣሚ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035756,
@@ -4257,7 +5137,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035757,
@@ -4269,7 +5153,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035758,
@@ -4281,7 +5169,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ናይ ላብ መሳርሒት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4307,7 +5199,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035760,
@@ -4331,7 +5227,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035762,
@@ -4343,7 +5243,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035763,
@@ -4367,7 +5271,11 @@
                     "ti": "ፍሉይ ከቢድ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035765,
@@ -4379,7 +5287,11 @@
                     "ti": "ተገጣጣሚ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035766,
@@ -4391,7 +5303,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035767,
@@ -4403,7 +5319,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035768,
@@ -4415,7 +5335,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ስቴሽነሪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4441,7 +5365,11 @@
                     "ti": "ናይ ንግዲ ደረጃ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035770,
@@ -4465,7 +5393,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035772,
@@ -4477,7 +5409,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035773,
@@ -4501,7 +5437,11 @@
                     "ti": "ፍሉይ ከቢድ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035775,
@@ -4513,7 +5453,11 @@
                     "ti": "ተገጣጣሚ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035776,
@@ -4525,7 +5469,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035777,
@@ -4537,7 +5485,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035778,
@@ -4549,7 +5501,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ መጻሕፍቲ ትምህርቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4573,6 +5529,10 @@
                 "Specialized & Custom Classroom, Lab & Learning Materials",
                 "ልዩና ብጁ Classroom, Lab & Learning Materials",
                 "ፍሉይን ዝተዳለወን Classroom, Lab & Learning Materials"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4618,7 +5578,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035780,
@@ -4642,7 +5606,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035782,
@@ -4654,7 +5622,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035783,
@@ -4678,7 +5650,11 @@
                     "ti": "ፍሉይ ከቢድ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035785,
@@ -4690,7 +5666,11 @@
                     "ti": "ተገጣጣሚ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035786,
@@ -4702,7 +5682,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035787,
@@ -4714,7 +5698,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035788,
@@ -4726,7 +5714,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዩኒቨርሲቲ ርሕቀት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4752,7 +5744,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035790,
@@ -4776,7 +5772,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035792,
@@ -4788,7 +5788,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035793,
@@ -4812,7 +5816,11 @@
                     "ti": "ፍሉይ ከቢድ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035795,
@@ -4824,7 +5832,11 @@
                     "ti": "ተገጣጣሚ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035796,
@@ -4836,7 +5848,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035797,
@@ -4848,7 +5864,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035798,
@@ -4860,7 +5880,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕሮግራም ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -4886,7 +5910,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035800,
@@ -4910,7 +5938,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035802,
@@ -4922,7 +5954,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035803,
@@ -4946,7 +5982,11 @@
                     "ti": "ፍሉይ ከቢድ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035805,
@@ -4958,7 +5998,11 @@
                     "ti": "ተገጣጣሚ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035806,
@@ -4970,7 +6014,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035807,
@@ -4982,7 +6030,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035808,
@@ -4994,7 +6046,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዲግሪ ሞያዊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5020,7 +6076,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035810,
@@ -5044,7 +6104,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035812,
@@ -5056,7 +6120,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035813,
@@ -5080,7 +6148,11 @@
                     "ti": "ፍሉይ ከቢድ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035815,
@@ -5092,7 +6164,11 @@
                     "ti": "ተገጣጣሚ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035816,
@@ -5104,7 +6180,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035817,
@@ -5116,7 +6196,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035818,
@@ -5128,7 +6212,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ፕሮግራም ቅድ-ዲፕሎማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5151,6 +6239,10 @@
                 "Universities",
                 "ልዩና ብጁ Higher Education & Universities",
                 "ፍሉይን ዝተዳለወን Higher Education & Universities"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5190,7 +6282,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035820,
@@ -5214,7 +6310,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035822,
@@ -5226,7 +6326,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035823,
@@ -5250,7 +6354,11 @@
                     "ti": "ፍሉይ ከቢድ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035825,
@@ -5262,7 +6370,11 @@
                     "ti": "ተገጣጣሚ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035826,
@@ -5274,7 +6386,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035827,
@@ -5286,7 +6402,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035828,
@@ -5298,7 +6418,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኮርሶታት ኣማርኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5324,7 +6448,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035830,
@@ -5348,7 +6476,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035832,
@@ -5360,7 +6492,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035833,
@@ -5384,7 +6520,11 @@
                     "ti": "ፍሉይ ከቢድ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035835,
@@ -5396,7 +6536,11 @@
                     "ti": "ተገጣጣሚ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035836,
@@ -5408,7 +6552,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035837,
@@ -5420,7 +6568,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035838,
@@ -5432,7 +6584,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኮርሶታት ዓረብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5458,7 +6614,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035840,
@@ -5482,7 +6642,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035842,
@@ -5494,7 +6658,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035843,
@@ -5518,7 +6686,11 @@
                     "ti": "ፍሉይ ከቢድ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035845,
@@ -5530,7 +6702,11 @@
                     "ti": "ተገጣጣሚ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035846,
@@ -5542,7 +6718,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035847,
@@ -5554,7 +6734,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035848,
@@ -5566,7 +6750,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኮርሶታት እንግሊዝኛ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5592,7 +6780,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኮርሶታት ፈረሳይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1035850,
@@ -5616,7 +6808,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኮርሶታት ፈረሳይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5638,6 +6834,10 @@
                 "Specialized & Custom Language Training Courses",
                 "ልዩና ብጁ Language Training Courses",
                 "ፍሉይን ዝተዳለወን Language Training Courses"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5728,6 +6928,10 @@
                 "Specialized & Custom Online & Distance Education",
                 "ልዩና ብጁ Online & Distance Education",
                 "ፍሉይን ዝተዳለወን Online & Distance Education"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5819,6 +7023,10 @@
                 "Specialized & Custom Primary & Secondary Education",
                 "ልዩና ብጁ Primary & Secondary Education",
                 "ፍሉይን ዝተዳለወን Primary & Secondary Education"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5902,6 +7110,10 @@
                 "Specialized & Custom Private Tutoring Services",
                 "ልዩና ብጁ Private Tutoring Services",
                 "ፍሉይን ዝተዳለወን Private Tutoring Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5992,6 +7204,10 @@
                 "Specialized & Custom Professional Certification & Licensing",
                 "ልዩና ብጁ Professional Certification & Licensing",
                 "ፍሉይን ዝተዳለወን Professional Certification & Licensing"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6063,6 +7279,10 @@
                 "Specialized & Custom School Transport Services",
                 "ልዩና ብጁ School Transport Services",
                 "ፍሉይን ዝተዳለወን School Transport Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6146,6 +7366,10 @@
                 "Specialized & Custom Special Needs Education",
                 "ልዩና ብጁ Special Needs Education",
                 "ፍሉይን ዝተዳለወን Special Needs Education"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6236,6 +7460,10 @@
                 "Technical Training",
                 "ልዩና ብጁ Vocational & Technical Training",
                 "ፍሉይን ዝተዳለወን Vocational & Technical Training"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6280,6 +7508,10 @@
                 "Specialized & Custom Research & Scientific Services",
                 "ልዩና ብጁ Research & Scientific Services",
                 "ፍሉይን ዝተዳለወን Research & Scientific Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6303,6 +7535,10 @@
             "Training",
             "ልዩና ብጁ Education & Training",
             "ፍሉይን ዝተዳለወን Education & Training"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

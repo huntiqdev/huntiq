@@ -1,59 +1,102 @@
 {
-  "version": "2.2.0",
-  "total_categories": 20528,
-  "active_categories": 19881,
-  "archived_categories": 647,
+  "version": "2.3.0",
+  "total_categories": 20529,
+  "active_categories": 19874,
+  "archived_categories": 655,
   "active_roots": 34,
   "family_files": 37,
-  "last_updated": "2026-12-01",
+  "last_updated": "2026-12-09",
   "languages": [
     "en",
     "am",
     "om",
     "ti"
   ],
+  "market_scope": {
+    "mode": "single_market",
+    "active_country_code": "ET",
+    "country_code_standard": "ISO 3166-1 alpha-2"
+  },
+  "classification_interoperability": {
+    "canonical_category_ids": "stable internal identifiers",
+    "external_mappings": "versioned many-to-many crosswalks",
+    "standard_registry_file": "external-standards.json",
+    "verified_crosswalks_populated": false,
+    "note": "The active marketplace is Ethiopia. Standard mappings must be sourced from authoritative releases and reviewed; the internal taxonomy is not itself a claim of conformance to an external standard."
+  },
   "classification_systems": [
     {
       "code": "SYS_PROD",
       "name": "Products & Merchandise",
-      "count": 10733,
-      "active_roots": 14
+      "count": 10734,
+      "active_roots": 14,
+      "active_categories": 10089,
+      "archived_categories": 645,
+      "requires_review_categories": 5167,
+      "selectable_categories": 4922
     },
     {
       "code": "SYS_SRV",
       "name": "Professional & Local Services",
       "count": 9096,
-      "active_roots": 15
+      "active_roots": 15,
+      "active_categories": 9087,
+      "archived_categories": 9,
+      "requires_review_categories": 5316,
+      "selectable_categories": 3771
     },
     {
       "code": "SYS_PRM",
       "name": "Property & Real Estate",
       "count": 143,
-      "active_roots": 1
+      "active_roots": 1,
+      "active_categories": 142,
+      "archived_categories": 1,
+      "requires_review_categories": 24,
+      "selectable_categories": 118
     },
     {
       "code": "SYS_MED",
       "name": "Healthcare & Medical",
       "count": 230,
-      "active_roots": 1
+      "active_roots": 1,
+      "active_categories": 230,
+      "archived_categories": 0,
+      "requires_review_categories": 46,
+      "selectable_categories": 184
     },
     {
       "code": "SYS_EMP",
       "name": "Jobs & Workforce",
       "count": 174,
-      "active_roots": 1
+      "active_roots": 1,
+      "active_categories": 174,
+      "archived_categories": 0,
+      "requires_review_categories": 25,
+      "selectable_categories": 149
     },
     {
       "code": "SYS_GIG",
       "name": "Freelance & Digital Gigs",
       "count": 106,
-      "active_roots": 1
+      "active_roots": 1,
+      "active_categories": 106,
+      "archived_categories": 0,
+      "requires_review_categories": 1,
+      "selectable_categories": 105
     },
     {
       "code": "SYS_OPP",
       "name": "Tenders & Business Opportunities",
       "count": 46,
-      "active_roots": 1
+      "active_roots": 1,
+      "active_categories": 46,
+      "archived_categories": 0,
+      "requires_review_categories": 1,
+      "selectable_categories": 45
     }
-  ]
+  ],
+  "inactive_non_archived_categories": 0,
+  "requires_review_categories": 10580,
+  "selectable_categories": 9294
 }

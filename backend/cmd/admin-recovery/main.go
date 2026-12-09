@@ -73,10 +73,10 @@ func main() {
 		token := hex.EncodeToString(b)
 		tokenHash := security.HashToken(token)
 
-		// Insert recovery token into admin_auth_challenges
+		// Insert recovery token into admin_credentials (challenge)
 		_, err = pool.Exec(ctx, `
-			INSERT INTO admin_auth_challenges (challenge, user_id, portal, ceremony_type, session_data, expires_at, created_at)
-			VALUES ($1, $2, 'executive', 'reauth', '{}'::jsonb, NOW() + INTERVAL '15 minutes', NOW())
+			INSERT INTO admin_credentials (credential_kind, identifier, user_id, portal, scope_type, metadata, expires_at, created_at)
+			VALUES ('challenge', $1, $2, 'executive', 'reauth', '{}'::jsonb, NOW() + INTERVAL '15 minutes', NOW())
 		`, tokenHash, user.ID)
 		if err != nil {
 			log.Fatalf("Failed to issue recovery challenge: %v", err)
@@ -84,8 +84,8 @@ func main() {
 
 		// Insert into audit log
 		_, _ = pool.Exec(ctx, `
-			INSERT INTO admin_logs (admin_id, action, notes, created_at)
-			VALUES ($1, 'EMERGENCY_RECOVERY_TOKEN_GENERATED', 'Recovery token generated via offline CLI utility', NOW())
+			INSERT INTO audit_logs (domain, actor_user_id, action, details, created_at)
+			VALUES ('admin', $1, 'EMERGENCY_RECOVERY_TOKEN_GENERATED', '{"notes":"Recovery token generated via offline CLI utility"}'::jsonb, NOW())
 		`, user.ID)
 
 		fmt.Println("=================================================================")
@@ -126,8 +126,8 @@ func main() {
 		}
 
 		_, _ = pool.Exec(ctx, `
-			INSERT INTO admin_logs (admin_id, action, notes, created_at)
-			VALUES ($1, 'PLATFORM_OWNER_BOOTSTRAP', 'Initial Platform Owner provisioned via offline CLI', NOW())
+			INSERT INTO audit_logs (domain, actor_user_id, action, details, created_at)
+			VALUES ('admin', $1, 'PLATFORM_OWNER_BOOTSTRAP', '{"notes":"Initial Platform Owner provisioned via offline CLI"}'::jsonb, NOW())
 		`, id)
 
 		fmt.Println("=================================================================")

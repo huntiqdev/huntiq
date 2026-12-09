@@ -58,10 +58,10 @@ func runOTPCleanup(db *pgxpool.Pool) {
 		log.Printf("[otp-cleanup] deleted %d stale OTP rows", otpCount) //nolint:gosec
 	}
 
-	// Delete user_activity_logs older than 90 days
+	// Delete user activity audit logs older than 90 days
 	tag, err = db.Exec(ctx,
-		`DELETE FROM user_activity_logs
-		 WHERE created_at < NOW() - INTERVAL '90 days'`)
+		`DELETE FROM audit_logs
+		 WHERE domain = 'user_activity' AND created_at < NOW() - INTERVAL '90 days'`)
 	if err != nil {
 		log.Printf("[otp-cleanup] activity_logs cleanup failed: %v", err) //nolint:gosec
 		logJobFailed(db, jobID, err.Error())

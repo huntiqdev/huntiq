@@ -11,6 +11,8 @@ export const buyerApi = {
     fetchAPI<any>('/buyer/password', { method: 'PUT', body: JSON.stringify(data), headers: authHeaders(token) }),
   getBuyerOrders: (token: string) =>
     fetchAPI<any[]>('/buyer/orders', { headers: authHeaders(token) }).then(r => r ?? []),
+  cancelBuyerOrder: (id: number, token: string) =>
+    fetchAPI<any>(`/buyer/orders/${id}`, { method: 'PUT', headers: authHeaders(token) }),
   buyerGetNotifications: (token: string) =>
     fetchAPI<any[]>('/buyer/notifications', { headers: authHeaders(token) }).then(r => r ?? []),
   buyerMarkNotificationRead: (id: number, token: string) =>

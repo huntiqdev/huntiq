@@ -117,11 +117,22 @@ export const publicApi = {
   },
   getProduct: (id: number) => fetchAPI<any>(`/products/${id}`),
   getProductAttributes: (id: number) => fetchAPI<any[]>(`/products/${id}/attributes`).then(r => r ?? []),
-  getRootCategories: (lang = 'en') => fetchAPI<any[]>(`/categories/roots?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
-  getCategoryTree: (lang = 'en', depth = 6) => fetchAPI<any[]>(`/categories/tree?lang=${encodeURIComponent(lang)}&depth=${depth}`).then(r => r ?? []),
-  searchCategories: (q: string, lang = 'en', limit = 20, signal?: AbortSignal) =>
-    fetchAPI<any[]>(`/categories/search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&limit=${limit}`, signal ? { signal } : undefined).then(r => r ?? []),
-  browseCategoryCatalog: (params: { q?: string; letter?: string; lang?: string; page?: number; limit?: number; level?: number; leafOnly?: boolean }) => {
+  getRootCategories: (lang = 'en', systemCode = '') => {
+    const params = new URLSearchParams({ lang });
+    if (systemCode) params.set('system_code', systemCode);
+    return fetchAPI<any[]>(`/categories/roots?${params.toString()}`).then(r => r ?? []);
+  },
+  getCategoryTree: (lang = 'en', depth = 6, systemCode = '') => {
+    const params = new URLSearchParams({ lang, depth: String(depth) });
+    if (systemCode) params.set('system_code', systemCode);
+    return fetchAPI<any[]>(`/categories/tree?${params.toString()}`).then(r => r ?? []);
+  },
+  searchCategories: (q: string, lang = 'en', limit = 20, signal?: AbortSignal, systemCode = '') => {
+    const params = new URLSearchParams({ q, lang, limit: String(limit) });
+    if (systemCode) params.set('system_code', systemCode);
+    return fetchAPI<any[]>(`/categories/search?${params.toString()}`, signal ? { signal } : undefined).then(r => r ?? []);
+  },
+  browseCategoryCatalog: (params: { q?: string; letter?: string; lang?: string; page?: number; limit?: number; level?: number; leafOnly?: boolean; systemCode?: string }) => {
     const sp = new URLSearchParams();
     if (params.q) sp.set('q', params.q);
     if (params.letter) sp.set('letter', params.letter);
@@ -130,13 +141,21 @@ export const publicApi = {
     if (params.limit) sp.set('limit', String(params.limit));
     if (params.level !== undefined) sp.set('level', String(params.level));
     if (params.leafOnly) sp.set('leaf_only', 'true');
+    if (params.systemCode) sp.set('system_code', params.systemCode);
     return fetchAPI<{ items: any[]; total: number; page: number; limit: number; total_pages: number; letter?: string; lang?: string }>(`/categories/catalog?${sp.toString()}`);
   },
   getCategoryAliases: (id: number) =>
     fetchAPI<any[]>(`/categories/${id}/aliases`).then(r => r ?? []),
-  resolveCategoryIntent: (q: string, lang = 'en', signal?: AbortSignal, activity = 'sale') =>
-    fetchAPI<CategoryIntentData>(`/categories/intent?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(lang)}&activity=${encodeURIComponent(activity)}`, signal ? { signal } : undefined),
-  getCategoryChildren: (id: number, lang = 'en') => fetchAPI<any[]>(`/categories/${id}/children?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
+  resolveCategoryIntent: (q: string, lang = 'en', signal?: AbortSignal, activity = 'sale', systemCode = '') => {
+    const params = new URLSearchParams({ q, lang, activity });
+    if (systemCode) params.set('system_code', systemCode);
+    return fetchAPI<CategoryIntentData>(`/categories/intent?${params.toString()}`, signal ? { signal } : undefined);
+  },
+  getCategoryChildren: (id: number, lang = 'en', systemCode = '') => {
+    const params = new URLSearchParams({ lang });
+    if (systemCode) params.set('system_code', systemCode);
+    return fetchAPI<any[]>(`/categories/${id}/children?${params.toString()}`).then(r => r ?? []);
+  },
   getCategoryRelated: (id: number, lang = 'en') => fetchAPI<any[]>(`/categories/${id}/related?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
   getCategoryBySlug: (slug: string, lang = 'en') => fetchAPI<any>(`/categories/slug/${encodeURIComponent(slug)}?lang=${encodeURIComponent(lang)}`),
   getCategoryById: (id: number, lang = 'en') => fetchAPI<any>(`/categories/${id}?lang=${encodeURIComponent(lang)}`),
@@ -144,7 +163,19 @@ export const publicApi = {
     fetchAPI<{ available: boolean; slug: string }>(`/categories/check-slug?slug=${encodeURIComponent(slug)}${excludeId ? `&exclude_id=${excludeId}` : ''}`),
   getCategoryBreadcrumbs: (id: number, lang = 'en') => fetchAPI<any[]>(`/categories/${id}/ancestors?lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
   getCategoryAttributes: (id: number) => fetchAPI<any[]>(`/categories/${id}/attributes`).then(r => r ?? []),
-  getCategories: () => fetchAPI<any[]>('/categories').then(r => r ?? []),
+  getCategories: (params?: { lang?: string; isActive?: boolean; isLeaf?: boolean; needsReview?: boolean; systemCode?: string; page?: number; limit?: number }) => {
+    const sp = new URLSearchParams();
+    if (params?.lang) sp.set('lang', params.lang);
+    if (params?.isActive !== undefined) sp.set('is_active', String(params.isActive));
+    if (params?.isLeaf !== undefined) sp.set('is_leaf', String(params.isLeaf));
+    if (params?.needsReview !== undefined) sp.set('needs_review', String(params.needsReview));
+    if (params?.systemCode) sp.set('system_code', params.systemCode);
+    if (params?.page) sp.set('page', String(params.page));
+    if (params?.limit) sp.set('limit', String(params.limit));
+    const queryString = sp.toString();
+    const query = queryString ? `?${queryString}` : '';
+    return fetchAPI<any[]>(`/categories${query}`).then(r => r ?? []);
+  },
   getPopularCategories: (days = 7, limit = 8) =>
     fetchAPI<any[]>(`/categories/popular?days=${days}&limit=${limit}`).then(r => r ?? []),
   getRegions: () => fetchAPI<Array<{en:string;am?:string;or?:string;ti?:string}>>('/locations/regions').then(r => r ?? []),

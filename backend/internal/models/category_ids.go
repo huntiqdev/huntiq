@@ -80,6 +80,9 @@ const (
 
 	// CatFootwear is the root category for shoes (Nike, Adidas).
 	CatFootwear = 29
+
+	// CatSofas is the category for sofas and couches.
+	CatSofas = 2063
 )
 
 // AnnouncementCategoryIDs returns the full set of category IDs used by the

@@ -134,13 +134,13 @@ func (r *ReferralTokenRepo) GetByReferralCode(ctx context.Context, code string) 
 	return &t, nil
 }
 
-// RecordAttribution inserts an attribution event.
+// RecordAttribution inserts an attribution event into polymorphic `referral_events`.
 func (r *ReferralTokenRepo) RecordAttribution(ctx context.Context, attr *models.ReferralAttribution) (int64, error) {
 	var id int64
 	query := `
-		INSERT INTO referral_attributions (
-			token_id, inviter_id, ip_hash, user_agent_hash, landing_url, status, attributed_at, expires_at
-		) VALUES ($1, $2, $3, $4, $5, 'clicked', NOW(), NOW() + INTERVAL '30 days')
+		INSERT INTO referral_events (
+			event_type, token_id, referrer_id, ip_hash, user_agent_hash, landing_url, status, created_at, expires_at
+		) VALUES ('attribution', $1, $2, $3, $4, $5, 'clicked', NOW(), NOW() + INTERVAL '30 days')
 		RETURNING id
 	`
 	err := r.db.QueryRow(ctx, query, attr.TokenID, attr.InviterID, attr.IPHash, attr.UserAgentHash, attr.LandingURL).Scan(&id)
@@ -175,23 +175,15 @@ func (r *ReferralTokenRepo) IncrementConversionCount(ctx context.Context, tokenI
 func (r *ReferralTokenRepo) FindLatestActiveAttribution(ctx context.Context, tokenID int, ipHash string) (*models.ReferralAttribution, error) {
 	var a models.ReferralAttribution
 	query := `
-		SELECT id, token_id, inviter_id, ip_hash, user_agent_hash, landing_url, status, registered_user_id, attributed_at, expires_at
-		FROM referral_attributions
-		WHERE token_id = $1 AND ip_hash = $2 AND status = 'clicked' AND expires_at > NOW()
-		ORDER BY attributed_at DESC
+		SELECT id, token_id, referrer_id, ip_hash, user_agent_hash, landing_url, status, referred_id, created_at, expires_at
+		FROM referral_events
+		WHERE event_type = 'attribution' AND token_id = $1 AND ip_hash = $2 AND status = 'clicked' AND expires_at > NOW()
+		ORDER BY created_at DESC
 		LIMIT 1
 	`
 	err := r.db.QueryRow(ctx, query, tokenID, ipHash).Scan(
-		&a.ID,
-		&a.TokenID,
-		&a.InviterID,
-		&a.IPHash,
-		&a.UserAgentHash,
-		&a.LandingURL,
-		&a.Status,
-		&a.RegisteredUserID,
-		&a.AttributedAt,
-		&a.ExpiresAt,
+		&a.ID, &a.TokenID, &a.InviterID, &a.IPHash, &a.UserAgentHash, &a.LandingURL,
+		&a.Status, &a.RegisteredUserID, &a.AttributedAt, &a.ExpiresAt,
 	)
 	if err != nil {
 		return nil, err
@@ -202,9 +194,9 @@ func (r *ReferralTokenRepo) FindLatestActiveAttribution(ctx context.Context, tok
 // LockAttributionOnRegistration finalizes attribution upon phone verification.
 func (r *ReferralTokenRepo) LockAttributionOnRegistration(ctx context.Context, attributionID int64, newUserID int) error {
 	_, err := r.db.Exec(ctx, `
-		UPDATE referral_attributions
-		SET status = 'registered', registered_user_id = $1
-		WHERE id = $2
+		UPDATE referral_events
+		SET status = 'registered', referred_id = $1, updated_at = NOW()
+		WHERE id = $2 AND event_type = 'attribution'
 	`, newUserID, attributionID)
 	return err
 }

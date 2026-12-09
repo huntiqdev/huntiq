@@ -217,13 +217,16 @@ var settingNumericKeys = map[string]bool{
 	"max_image_size_mb": true,
 	// Currency & payment
 	"currency_tolerance": true,
+	// Enquiry abuse controls
+	"enquiry_duplicate_cooldown_minutes": true,
+	"enquiry_account_limit_per_hour":     true,
 	// Dynamic demand & security
-	"hourly_rate_percentile":   true,
-	"jwt_grace_period_ms":      true,
+	"hourly_rate_percentile":    true,
+	"jwt_grace_period_ms":       true,
 	"session_check_interval_ms": true,
-	"otp_length":               true,
-	"retry_max_attempts":       true,
-	"search_debounce_ms":       true,
+	"otp_length":                true,
+	"retry_max_attempts":        true,
+	"search_debounce_ms":        true,
 }
 
 // settingBooleanKeys is the set of platform_settings keys whose values must be "true" or "false".
@@ -252,6 +255,15 @@ func validateSettings(settings map[string]string) error {
 		}
 		if settingBooleanKeys[k] && v != "true" && v != "false" {
 			return fmt.Errorf("setting %q must be \"true\" or \"false\", got %q", k, v)
+		}
+		if max, ok := map[string]int64{
+			"enquiry_duplicate_cooldown_minutes": 10080,
+			"enquiry_account_limit_per_hour":     10000,
+		}[k]; ok {
+			n, err := strconv.ParseInt(v, 10, 64)
+			if err != nil || n < 0 || n > max {
+				return fmt.Errorf("setting %q must be a whole number from 0 to %d", k, max)
+			}
 		}
 	}
 	return nil
@@ -839,4 +851,3 @@ func (s *AdminService) AssignSecurityZone(ctx context.Context, zoneCode string, 
 func (s *AdminService) RevokeSecurityZone(ctx context.Context, zoneCode string, targetAdminID, revokedByAdminID int, reason string) error {
 	return s.repo.RevokeSecurityZone(ctx, zoneCode, targetAdminID, revokedByAdminID, reason)
 }
-

@@ -197,11 +197,27 @@ func (r *AdminRepo) HasPermission(ctx context.Context, adminID int, permission s
 // ── Admin Activity Logs ───────────────────────────────────────────────────────
 
 func (r *AdminRepo) InsertAdminLog(ctx context.Context, l models.AdminLog) error {
-	_, err := r.db.Exec(ctx, `
-		INSERT INTO admin_logs (admin_id, product_id, target_user_id, action, notes, details, ip_address, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())`,
-		l.AdminID, l.ProductID, l.TargetUserID, l.Action, l.Notes, l.Details, l.IPAddress)
-	return err
+	var entType string
+	var entID *int64
+	if l.ProductID != nil {
+		entType = "product"
+		v := int64(*l.ProductID)
+		entID = &v
+	}
+	return (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:       "admin",
+		Action:       l.Action,
+		ActorUserID:  &l.AdminID,
+		TargetUserID: l.TargetUserID,
+		EntityType:   entType,
+		EntityID:     entID,
+		IPAddress:    l.IPAddress,
+		Details: map[string]interface{}{
+			"notes":      l.Notes,
+			"details":    l.Details,
+			"product_id": l.ProductID,
+		},
+	})
 }
 
 // validAdminLogActions is the allowlist of action values accepted in log filters.
@@ -234,7 +250,7 @@ func (r *AdminRepo) ListAdminLogs(ctx context.Context, f models.AdminLogFilter) 
 	args := []interface{}{}
 
 	if f.AdminID > 0 {
-		args = appendCond(&wb, args, " AND al.admin_id=", f.AdminID)
+		args = appendCond(&wb, args, " AND al.actor_user_id=", f.AdminID)
 	}
 	if f.Action != "" {
 		args = appendCond(&wb, args, " AND al.action=", f.Action)
@@ -249,34 +265,26 @@ func (r *AdminRepo) ListAdminLogs(ctx context.Context, f models.AdminLogFilter) 
 		args = appendCond(&wb, args, " AND al.created_at<=", f.DateTo+" 23:59:59")
 	}
 
-	whereStr := wb.String()
+	whereStr := "al.domain = 'admin' AND " + wb.String()
 
 	// Count
 	var total int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM admin_logs al WHERE `+whereStr, args...).Scan(&total)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM audit_logs al WHERE `+whereStr, args...).Scan(&total)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	limit := f.Limit
-	if limit <= 0 || limit > 100 {
-		limit = 50
-	}
-	page := f.Page
-	if page < 1 {
-		page = 1
-	}
-	offset := (page - 1) * limit
+	limit, _, offset := NormalizeLimitPage(f.Limit, f.Page, 50, 100)
 
 	i := len(args) + 1
 	args = append(args, limit, offset)
 	rows, err := r.db.Query(ctx,
-		`SELECT al.id, al.admin_id, COALESCE(u.name,'') AS admin_name,
-		       al.product_id, al.target_user_id, COALESCE(tu.name,'') AS target_name,
-		       al.action, COALESCE(al.notes,''), COALESCE(al.details,''), COALESCE(al.ip_address,''),
+		`SELECT al.id::int, COALESCE(al.actor_user_id, 0), COALESCE(u.name,'') AS admin_name,
+		       (al.details->>'product_id')::int, al.target_user_id, COALESCE(tu.name,'') AS target_name,
+		       al.action, COALESCE(al.details->>'notes',''), COALESCE(al.details->>'details',''), COALESCE(al.ip_address,''),
 		       al.created_at
-		FROM admin_logs al
-		LEFT JOIN users u  ON u.id = al.admin_id
+		FROM audit_logs al
+		LEFT JOIN users u  ON u.id = al.actor_user_id
 		LEFT JOIN users tu ON tu.id = al.target_user_id
 		WHERE `+whereStr+`
 		ORDER BY al.created_at DESC
@@ -323,10 +331,18 @@ func (r *AdminRepo) SetSellerTier(ctx context.Context, userID int, tier string, 
 	if err != nil {
 		return err
 	}
-	_, _ = r.db.Exec(ctx, `
-		INSERT INTO user_tier_history (user_id, tier_type, old_tier, new_tier, changed_by, reason)
-		VALUES ($1, 'membership', $2, $3, $4, $5)`,
-		userID, oldEff, tier, changedBy, reason)
+	_ = (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:       "user_tier",
+		Action:       "tier_changed",
+		ActorUserID:  &changedBy,
+		TargetUserID: &userID,
+		Details: map[string]interface{}{
+			"tier_type": "membership",
+			"old_tier":  oldEff,
+			"new_tier":  tier,
+			"reason":    reason,
+		},
+	})
 	return nil
 }
 
@@ -337,14 +353,14 @@ func (r *AdminRepo) SetBuyerTier(ctx context.Context, userID int, tier string, c
 func (r *AdminRepo) ListTierHistory(ctx context.Context, userID int) ([]models.TierHistory, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT h.id, h.user_id, COALESCE(u.name,'') AS user_name,
-		       h.tier_type, h.old_tier, h.new_tier,
-		       h.changed_by, COALESCE(a.name,'') AS changed_by_name,
-		       COALESCE(h.reason,''), h.created_at
-		FROM user_tier_history h
-		LEFT JOIN users u ON u.id = h.user_id
-		LEFT JOIN users a ON a.id = h.changed_by
-		WHERE h.user_id=$1
+		SELECT h.id::int, COALESCE(h.target_user_id, 0), COALESCE(u.name,'') AS user_name,
+		       COALESCE(h.details->>'tier_type','membership'), COALESCE(h.details->>'old_tier',''), COALESCE(h.details->>'new_tier',''),
+		       h.actor_user_id, COALESCE(a.name,'') AS changed_by_name,
+		       COALESCE(h.details->>'reason',''), h.created_at
+		FROM audit_logs h
+		LEFT JOIN users u ON u.id = h.target_user_id
+		LEFT JOIN users a ON a.id = h.actor_user_id
+		WHERE h.domain = 'user_tier' AND h.target_user_id=$1
 		ORDER BY h.created_at DESC`, userID)
 	if err != nil {
 		return nil, err
@@ -422,9 +438,9 @@ func (r *AdminRepo) DeleteAdminLogs(ctx context.Context, before string) (int64, 
 	var tag interface{ RowsAffected() int64 }
 	var err error
 	if before == "" {
-		tag, err = r.db.Exec(ctx, `DELETE FROM admin_logs`) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+		tag, err = r.db.Exec(ctx, `DELETE FROM audit_logs WHERE domain = 'admin'`) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 	} else {
-		tag, err = r.db.Exec(ctx, `DELETE FROM admin_logs WHERE created_at < $1::date`, before) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+		tag, err = r.db.Exec(ctx, `DELETE FROM audit_logs WHERE domain = 'admin' AND created_at < $1::date`, before) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 	}
 	if err != nil {
 		return 0, err
@@ -589,8 +605,11 @@ func (r *AdminRepo) approveUpgradeRequest(ctx context.Context, requestID, adminI
 		WHERE id=$2`, requestedTier, userID, requestedTier, requestedTier)
 	if err == nil && role == "buyer" {
 		_, err = tx.Exec(ctx, `
-			INSERT INTO buyer_tier_payments (buyer_id, tier, amount, reference, payer_phone, payment_method)
-			VALUES ($1, $2::buyer_tier, $3, $4, $5, $6)`,
+			INSERT INTO payment_orders (order_id, user_id, provider, environment, order_type, target_tier, user_role, duration_days, amount, currency, title, status, payer_phone, is_demo, verified_at)
+			VALUES (COALESCE(NULLIF($4,''), 'BTP-' || $1::text || '-' || EXTRACT(EPOCH FROM NOW())::bigint::text),
+			        $1, COALESCE(NULLIF($6,''), 'manual'), 'production', 'tier_upgrade', $2, 'buyer', 30, $3, 'ETB',
+			        'Buyer ' || $2 || ' upgrade', 'SUCCESSFUL', $5, false, NOW())
+			ON CONFLICT (order_id) DO NOTHING`,
 			userID, requestedTier, amount, reference, payerPhone, paymentMethod)
 	}
 	if err != nil {
@@ -658,9 +677,10 @@ func (r *AdminRepo) GetUpgradeRequestDetails(ctx context.Context, requestID int)
 // ListPendingFeePayments returns products where the seller has submitted a payment
 // claim (fee_payment_pending=TRUE) but admin has not yet verified it (fee_paid=FALSE).
 func (r *AdminRepo) IssueWarning(ctx context.Context, userID, adminID int, reason string) error {
-	// 1. Insert warning record
 	//nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	_, err := r.db.Exec(ctx, `INSERT INTO user_warnings (user_id, admin_id, reason) VALUES ($1, $2, $3)`, userID, adminID, reason)
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO moderation_cases (case_type, subject_user_id, reporter_id, reason, status)
+		VALUES ('user_warning', $1, $2, $3, 'active')`, userID, adminID, reason)
 	return err
 }
 
@@ -873,10 +893,14 @@ func (r *AdminRepo) RepairMissingAdminEmails(ctx context.Context, adminID int, e
 		if err != nil {
 			return err
 		}
-		_, _ = tx.Exec(ctx,
-			`INSERT INTO admin_logs (admin_id, target_user_id, action, notes, created_at)
-			VALUES ($1, $2, 'repair_missing_email', $3, NOW())`,
-			adminID, id, "Repaired missing admin email to: "+email)
+		targetID := id
+		_ = WriteAuditTx(ctx, tx, AuditEvent{
+			Domain:       "admin",
+			Action:       "repair_missing_email",
+			ActorUserID:  &adminID,
+			TargetUserID: &targetID,
+			Details:      map[string]interface{}{"notes": "Repaired missing admin email to: " + email},
+		})
 	}
 
 	return tx.Commit(ctx)

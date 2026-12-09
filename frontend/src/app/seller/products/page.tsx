@@ -52,6 +52,7 @@ function SellerProductsContent() {
 
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [eligibility, setEligibility] = useState<UploadEligibility | null>(null);
+  const [availabilityUpdating, setAvailabilityUpdating] = useState<number | null>(null);
 
   const load = useCallback(() => {
     if (!user) return;
@@ -86,6 +87,20 @@ function SellerProductsContent() {
       setProducts(prev => prev.filter(p => p.id !== id));
       load();
     } catch (err: any) { setError(err.message); }
+  };
+
+  const setAvailability = async (id: number, status: string) => {
+    if (!user) return;
+    setAvailabilityUpdating(id);
+    setError('');
+    try {
+      await api.setSellerProductAvailability(id, status, user.token);
+      setProducts(prev => prev.map(p => p.id === id ? { ...p, availability_status: status } : p));
+    } catch (err: any) {
+      setError(err?.message || 'Could not update listing availability');
+    } finally {
+      setAvailabilityUpdating(null);
+    }
   };
 
   const FILTERS = ['all', 'pending', 'approved', 'rejected', 'expired'];
@@ -318,6 +333,23 @@ function SellerProductsContent() {
 
                 {/* Actions */}
                 <div className="flex gap-2 mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+                  {p.status === 'approved' && (
+                    <label className="flex items-center gap-2 text-[11px] font-semibold text-zinc-500">
+                      {u.availability_label ?? 'Availability'}
+                      <select
+                        value={p.availability_status || 'available'}
+                        disabled={availabilityUpdating === p.id}
+                        onChange={e => setAvailability(p.id, e.target.value)}
+                        className="max-w-[210px] min-h-[36px] rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-2 text-xs text-zinc-800 dark:text-zinc-200"
+                        aria-label={u.availability_label ?? 'Listing availability'}
+                      >
+                        <option value="available">{u.availability_available ?? 'Available'}</option>
+                        <option value="temporarily_unavailable">{u.availability_temporary ?? 'Temporarily unavailable'}</option>
+                        <option value="owner_confirmed_unavailable">{u.availability_owner_unavailable ?? 'Owner confirmed unavailable'}</option>
+                        <option value="withdrawn">{u.availability_withdrawn ?? 'Withdrawn'}</option>
+                      </select>
+                    </label>
+                  )}
                   {canEdit && (
                     <button onClick={() => setEditing(p)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 text-zinc-600 dark:text-zinc-400 hover:text-orange-600 text-xs font-bold transition-all">

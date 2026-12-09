@@ -22,6 +22,7 @@ export interface CategoryNode {
   name_am?: string;
   name_om?: string;
   name_ti?: string;
+  classification_system_code?: string;
   slug: string;
   level: number;
   is_leaf: boolean;
@@ -78,12 +79,9 @@ export default function CategoryTreeSelector({
     setLoading(true);
     try {
       let data: any[] = [];
-      try {
-        // Fast initial tree fetch from canonical category hierarchy (supporting up to 6 levels)
-        data = await api.getCategoryTree(language, 6);
-      } catch {
-        data = await api.getTree(schemeCode, language, 6);
-      }
+      // Seller listings store category_hierarchy IDs. Do not fall back to
+      // classification placement IDs, which are a separate identifier space.
+      data = await api.getCategoryTree(language, 6, schemeCode);
 
       const normalize = (n: any): CategoryNode => ({
         id: n.id,
@@ -156,9 +154,9 @@ export default function CategoryTreeSelector({
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const results = await api.searchCategories(q, language, 40);
+        const results = await api.searchCategories(q, language, 40, undefined, schemeCode);
         if (Array.isArray(results)) {
-          const mapped: FlattenedLeafBranch[] = results.map(r => {
+          const mapped: FlattenedLeafBranch[] = results.filter(r => r.is_leaf).map(r => {
             const leafName = r.name || r.name_en;
             const bcs = Array.isArray(r.breadcrumbs) ? r.breadcrumbs : [];
             const rootName = bcs[0]?.name || 'General';
@@ -179,6 +177,7 @@ export default function CategoryTreeSelector({
                 name_am: r.name_am,
                 name_om: r.name_om,
                 name_ti: r.name_ti,
+                classification_system_code: r.classification_system_code,
                 slug: r.slug,
                 level: r.level,
                 is_leaf: r.is_leaf,
@@ -207,7 +206,7 @@ export default function CategoryTreeSelector({
       const currentPath = [...breadcrumbs, currentName];
 
       const hasChildren = Array.isArray(node.children) && node.children.length > 0;
-      if (node.is_leaf || !hasChildren) {
+      if (node.is_leaf) {
         leaves.push({
           id: node.id,
           leafName: currentName,
@@ -228,7 +227,7 @@ export default function CategoryTreeSelector({
     categories.forEach(root => {
       const rootTitle = getNodeName(root);
       const hasChildren = Array.isArray(root.children) && root.children.length > 0;
-      if (root.is_leaf || !hasChildren) {
+      if (root.is_leaf) {
         leaves.push({
           id: root.id,
           leafName: rootTitle,
@@ -304,12 +303,7 @@ export default function CategoryTreeSelector({
     // On-demand lazy load children for deeper levels (layers 4, 5, 6)
     if (node && !node.is_leaf && (!node.children || node.children.length === 0)) {
       try {
-        let rawChildren: any[] = [];
-        try {
-          rawChildren = await api.getCategoryChildren(id, language);
-        } catch {
-          rawChildren = await api.getChildren(id, language);
-        }
+        const rawChildren = await api.getCategoryChildren(id, language, schemeCode);
         const children = rawChildren;
         if (Array.isArray(children) && children.length > 0) {
           const normalize = (n: any): CategoryNode => ({
@@ -347,6 +341,7 @@ export default function CategoryTreeSelector({
   };
 
   const handleSelect = (category: CategoryNode) => {
+    if (!category.is_leaf) return;
     setSelected(category.id);
     setSelectedNodeCache(category);
     onChange(category.id, category);

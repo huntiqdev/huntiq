@@ -275,13 +275,13 @@ func (r *AttributeRepo) CreateAttributeDefinition(ctx context.Context, attr *mod
 	return id, err
 }
 
-// AssignAttributeToCategory assigns an attribute to a category
+// AssignAttributeToCategory assigns an attribute to a category rule (classification_attribute_rules)
 func (r *AttributeRepo) AssignAttributeToCategory(ctx context.Context, ca *models.CategoryAttribute) error {
 	query := `
-		INSERT INTO category_attributes (
-			category_id, attribute_id, is_required, is_inherited, display_order
+		INSERT INTO classification_attribute_rules (
+			placement_id, attribute_id, is_required, is_inherited, display_order
 		) VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (category_id, attribute_id) DO UPDATE
+		ON CONFLICT (placement_id, attribute_id) DO UPDATE
 		SET is_required = EXCLUDED.is_required,
 		    display_order = EXCLUDED.display_order`
 
@@ -292,10 +292,10 @@ func (r *AttributeRepo) AssignAttributeToCategory(ctx context.Context, ca *model
 	return err
 }
 
-// RemoveAttributeFromCategory removes an attribute from a category
+// RemoveAttributeFromCategory removes an attribute from a category rule
 func (r *AttributeRepo) RemoveAttributeFromCategory(ctx context.Context, categoryID, attributeID int) error {
 	tag, err := r.db.Exec(ctx,
-		`DELETE FROM category_attributes WHERE category_id = $1 AND attribute_id = $2`,
+		`DELETE FROM classification_attribute_rules WHERE placement_id = $1 AND attribute_id = $2`,
 		categoryID, attributeID,
 	)
 	if err != nil {

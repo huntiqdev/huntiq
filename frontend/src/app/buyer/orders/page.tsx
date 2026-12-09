@@ -4,14 +4,14 @@ import { useAuth } from '@/context/AuthContext';
 import { useLocale } from '@/hooks/useLocale';
 import { api } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
-import { ShoppingCart, RefreshCw } from 'lucide-react';
+import { MessageSquare, RefreshCw, X } from 'lucide-react';
 import { ORDER_STATUS } from '@/lib/constants/statuses';
 
 const STATUS_NAMES: Record<string, Record<string, string>> = {
-  en: { all: 'All', pending: 'Pending', accepted: 'Accepted', completed: 'Completed', declined: 'Declined', cancelled: 'Cancelled' },
-  am: { all: 'ሁሉም', pending: 'በመጠባበቅ ላይ', accepted: 'ተቀባይነት አግኝቷል', completed: 'ተጠናቋል', declined: 'ተቀባይነት አላገኘም', cancelled: 'ተሰርዟል' },
-  or: { all: 'Hunda', pending: 'Eeggamaa', accepted: 'Fudhatameera', completed: 'Xumurameera', declined: 'Kufaa Ta\'e', cancelled: 'Haqameera' },
-  ti: { all: 'ኩሉ', pending: 'ይጽበ ኣሎ', accepted: 'ተቐባልነት ረኺቡ', completed: 'ተወዲኡ', declined: 'ተነጺጉ', cancelled: 'ተሰሪዙ' },
+  en: { all: 'All', pending: 'Pending', contacted: 'Contacted', accepted: 'Accepted', closed: 'Closed', completed: 'Closed', declined: 'Declined', cancelled: 'Cancelled' },
+  am: { all: 'ሁሉም', pending: 'በመጠባበቅ ላይ', contacted: 'ተገናኝቷል', accepted: 'ተቀባይነት አግኝቷል', closed: 'ተዘግቷል', completed: 'ተዘግቷል', declined: 'ውድቅ ተደርጓል', cancelled: 'ተሰርዟል' },
+  or: { all: 'Hunda', pending: 'Eeggamaa', contacted: 'Wal qunnamaniiru', accepted: 'Fudhatameera', closed: 'Cufameera', completed: 'Cufameera', declined: 'Didameera', cancelled: 'Haqameera' },
+  ti: { all: 'ኩሉ', pending: 'ይጽበ ኣሎ', contacted: 'ርክብ ተገይሩ', accepted: 'ተቐባልነት ረኺቡ', closed: 'ተዓጽዩ', completed: 'ተዓጽዩ', declined: 'ተነጺጉ', cancelled: 'ተሰሪዙ' },
 };
 
 export default function BuyerOrdersPage() {
@@ -23,6 +23,8 @@ export default function BuyerOrdersPage() {
   const [orders, setOrders]   = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter]   = useState('all');
+  const [acting, setActing] = useState<number | null>(null);
+  const [error, setError] = useState('');
 
   const load = () => {
     if (!user) return;
@@ -37,10 +39,20 @@ export default function BuyerOrdersPage() {
   const filtered = filter === 'all' ? orders : orders.filter(o => o.status === filter);
   const statuses = ['all', ...Array.from(new Set(orders.map(o => o.status)))];
 
+  const cancelEnquiry = async (id: number) => {
+    if (!user) return;
+    setActing(id); setError('');
+    try {
+      await api.cancelBuyerOrder(id, user.token);
+      setOrders(prev => prev.map(o => o.id === id ? { ...o, status: 'cancelled' } : o));
+    } catch (err: any) { setError(err?.message || 'Could not cancel enquiry'); }
+    finally { setActing(null); }
+  };
+
   if (loading) return <div className="flex items-center justify-center h-64"><Spinner /></div>;
 
   const titleText =
-    lang === 'am' ? 'የእኔ ጥያቄዎች' : lang === 'or' ? 'Gaaffilee Koo' : lang === 'ti' ? 'ሕቶታተይ' : 'My Requests';
+      lang === 'am' ? 'የእኔ ጥያቄዎች' : lang === 'or' ? 'Gaaffilee Koo' : lang === 'ti' ? 'ሕቶታተይ' : 'My Enquiries';
   const subtitleText =
     lang === 'am'
       ? `ከ${orders.length} ውስጥ ${filtered.length} ጥያቄዎች`
@@ -57,6 +69,14 @@ export default function BuyerOrdersPage() {
     lang === 'am' ? 'የቀረበ ዋጋ' : lang === 'or' ? 'Gatii Dhiyaate' : lang === 'ti' ? 'ዝቐረበ ዋጋ' : 'Offer';
   const sellerLabel =
     lang === 'am' ? 'ሻጭ' : lang === 'or' ? 'Gurguraa' : lang === 'ti' ? 'ሸያጢ' : 'Seller';
+  const lifecycleNote = lang === 'am'
+    ? 'HUNTIQ በቀጥታ ያገናኝዎታል። የጥያቄ ሁኔታ ርክብን ብቻ ይከታተላል፤ ስምምነትን ወይም ክፍያን አያረጋግጥም።'
+    : lang === 'or'
+    ? 'HUNTIQ kallattiin isin wal qunnamsiisa. Haalli gaaffii qunnamtii qofa agarsiisa; waliigaltee yookaan kaffaltii hin mirkaneessu.'
+    : lang === 'ti'
+    ? 'HUNTIQ ብቐጥታ የራኽበኩም። ኩነታት ሕቶ ርክብ ጥራይ ይከታተል፤ ስምምዕ ወይ ክፍሊት ኣየረጋግጽን።'
+    : 'HUNTIQ connects you directly. Enquiry status tracks contact only; it does not confirm an agreement or payment.';
+  const cancelLabel = lang === 'am' ? 'ጥያቄውን ሰርዝ' : lang === 'or' ? 'Gaaffii haqii' : lang === 'ti' ? 'ነቲ ሕቶ ሰርዞ' : 'Cancel enquiry';
 
   return (
     <div className="space-y-5 max-w-2xl">
@@ -65,15 +85,16 @@ export default function BuyerOrdersPage() {
           <h1 className="text-xl font-black text-zinc-900 dark:text-white">{titleText}</h1>
           <p className="text-xs text-zinc-500 mt-0.5">{subtitleText}</p>
         </div>
-        <button onClick={load} className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-700 dark:hover:text-white transition-all tap-bounce active:scale-90 min-h-[38px] min-w-[38px] flex items-center justify-center" aria-label="Refresh orders">
+        <button onClick={load} className="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-700 dark:hover:text-white transition-all tap-bounce active:scale-90 min-h-[38px] min-w-[38px] flex items-center justify-center" aria-label="Refresh enquiries">
           <RefreshCw size={14} />
         </button>
       </div>
 
       <div className="p-3 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 rounded-2xl text-xs text-blue-800 dark:text-blue-300 flex items-center gap-2">
         <span className="text-base">📢</span>
-        <span>Central Announcement Platform: Verified sellers and landlords contact you directly by phone or message to finalize transactions.</span>
+        <span>{lifecycleNote}</span>
       </div>
+      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
 
       {/* Status filter */}
       <div className="flex gap-1.5 flex-wrap">
@@ -91,7 +112,7 @@ export default function BuyerOrdersPage() {
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-48 gap-3 text-zinc-400">
-          <ShoppingCart size={32} className="opacity-30" />
+          <MessageSquare size={32} className="opacity-30" />
           <p className="text-sm">{emptyText}</p>
         </div>
       ) : (
@@ -116,6 +137,12 @@ export default function BuyerOrdersPage() {
                     <p className="text-xs text-zinc-500 mt-1 bg-zinc-50 dark:bg-zinc-800 rounded-lg px-2.5 py-1.5">
                       {sellerLabel}: "{o.seller_note}"
                     </p>
+                  )}
+                  {(o.status === 'pending' || o.status === 'contacted' || o.status === 'accepted') && (
+                    <button onClick={() => cancelEnquiry(o.id)} disabled={acting === o.id}
+                      className="inline-flex items-center gap-1 mt-3 rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300 disabled:opacity-50">
+                      <X size={12} /> {cancelLabel}
+                    </button>
                   )}
                 </div>
                 <p className="text-[10px] text-zinc-400 shrink-0 whitespace-nowrap">

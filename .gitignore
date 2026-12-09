@@ -43,3 +43,6 @@ backend/uploads/*.webp
 # Scratch directory
 scratch/
 
+
+# Compiled server binary
+backend/server

@@ -176,12 +176,16 @@ func (r *AdminHierarchyRepository) ReactivateAdmin(ctx context.Context, adminID 
 	return err
 }
 
-// AssignRegion assigns a region to an admin
+// AssignRegion assigns a region to an admin inside admin_hierarchy.regions
 func (r *AdminHierarchyRepository) AssignRegion(ctx context.Context, ar *models.AdminRegion) error {
 	query := `
-		INSERT INTO admin_regions (admin_id, region, created_at)
-		VALUES ($1, $2, $3)
-		ON CONFLICT (admin_id, region) DO NOTHING
+		UPDATE admin_hierarchy
+		SET regions = CASE
+			WHEN $2 = ANY(regions) THEN regions
+			ELSE array_append(regions, $2)
+		END,
+		updated_at = $3
+		WHERE admin_id = $1
 	`
 	_, err := r.db.Exec(ctx, query, ar.AdminID, ar.Region, ar.CreatedAt)
 	return err
@@ -190,10 +194,10 @@ func (r *AdminHierarchyRepository) AssignRegion(ctx context.Context, ar *models.
 // GetAdminRegions returns all regions assigned to an admin
 func (r *AdminHierarchyRepository) GetAdminRegions(ctx context.Context, adminID uuid.UUID) ([]*models.AdminRegion, error) {
 	query := `
-		SELECT admin_id, region, created_at
-		FROM admin_regions
+		SELECT admin_id, reg, created_at
+		FROM admin_hierarchy, unnest(regions) AS reg
 		WHERE admin_id = $1
-		ORDER BY created_at ASC
+		ORDER BY reg ASC
 	`
 	rows, err := r.db.Query(ctx, query, adminID)
 	if err != nil {
@@ -216,7 +220,7 @@ func (r *AdminHierarchyRepository) GetAdminRegions(ctx context.Context, adminID 
 
 // RemoveAdminRegions removes all regions for an admin
 func (r *AdminHierarchyRepository) RemoveAdminRegions(ctx context.Context, adminID uuid.UUID) error {
-	query := `DELETE FROM admin_regions WHERE admin_id = $1`
+	query := `UPDATE admin_hierarchy SET regions = '{}'::text[], updated_at = NOW() WHERE admin_id = $1`
 	_, err := r.db.Exec(ctx, query, adminID)
 	return err
 }
@@ -224,12 +228,11 @@ func (r *AdminHierarchyRepository) RemoveAdminRegions(ctx context.Context, admin
 // GetRegionAdmins returns all admins assigned to a specific region
 func (r *AdminHierarchyRepository) GetRegionAdmins(ctx context.Context, region string) ([]*models.AdminHierarchy, error) {
 	query := `
-		SELECT ah.admin_id, ah.level, ah.parent_id, ah.created_by, ah.is_active, ah.can_create, ah.can_suspend,
-		       ah.suspended_at, ah.suspended_by, ah.suspension_reason, ah.created_at, ah.updated_at
-		FROM admin_hierarchy ah
-		INNER JOIN admin_regions ar ON ah.admin_id = ar.admin_id
-		WHERE ar.region = $1 AND ah.is_active = true
-		ORDER BY ah.created_at ASC
+		SELECT admin_id, level, parent_id, created_by, is_active, can_create, can_suspend,
+		       suspended_at, suspended_by, suspension_reason, created_at, updated_at
+		FROM admin_hierarchy
+		WHERE $1 = ANY(regions) AND is_active = true
+		ORDER BY created_at ASC
 	`
 	rows, err := r.db.Query(ctx, query, region)
 	if err != nil {
@@ -254,26 +257,33 @@ func (r *AdminHierarchyRepository) GetRegionAdmins(ctx context.Context, region s
 	return admins, rows.Err()
 }
 
-// LogCreation logs the creation of a sub-admin
-func (r *AdminHierarchyRepository) LogCreation(ctx context.Context, log *models.AdminCreationLog) error {
-	query := `
-		INSERT INTO admin_creation_log (creator_id, new_admin_id, level, regions, created_at)
-		VALUES ($1, $2, $3, $4, $5)
-	`
-	_, err := r.db.Exec(ctx, query, log.CreatorID, log.NewAdminID, log.Level, log.Regions, log.CreatedAt)
-	return err
+// LogCreation logs the creation of a sub-admin into polymorphic `audit_logs`
+func (r *AdminHierarchyRepository) LogCreation(ctx context.Context, l *models.AdminCreationLog) error {
+	return (BaseRepo{db: r.db}).WriteAudit(ctx, AuditEvent{
+		Domain:     "admin_creation",
+		Action:     "ADMIN_CREATED",
+		EntityType: "admin_hierarchy",
+		EntityUID:  l.NewAdminID.String(),
+		Details: map[string]interface{}{
+			"creator_id":   l.CreatorID.String(),
+			"new_admin_id": l.NewAdminID.String(),
+			"level":        l.Level,
+			"regions":      l.Regions,
+		},
+	})
 }
 
-// GetCreationHistory returns creation history for an admin
+// GetCreationHistory returns creation history for an admin from `audit_logs`
 func (r *AdminHierarchyRepository) GetCreationHistory(ctx context.Context, creatorID uuid.UUID) ([]*models.AdminCreationLog, error) {
 	query := `
-		SELECT creator_id, new_admin_id, level, regions, created_at
-		FROM admin_creation_log
-		WHERE creator_id = $1
+		SELECT details->>'creator_id', details->>'new_admin_id', COALESCE(details->>'level',''),
+		       ARRAY(SELECT jsonb_array_elements_text(COALESCE(details->'regions','[]'::jsonb))), created_at
+		FROM audit_logs
+		WHERE domain = 'admin_creation' AND details->>'creator_id' = $1
 		ORDER BY created_at DESC
 		LIMIT 100
 	`
-	rows, err := r.db.Query(ctx, query, creatorID)
+	rows, err := r.db.Query(ctx, query, creatorID.String())
 	if err != nil {
 		return nil, err
 	}
@@ -281,14 +291,16 @@ func (r *AdminHierarchyRepository) GetCreationHistory(ctx context.Context, creat
 
 	var logs []*models.AdminCreationLog
 	for rows.Next() {
-		log := &models.AdminCreationLog{}
-		err := rows.Scan(&log.CreatorID, &log.NewAdminID, &log.Level, &log.Regions, &log.CreatedAt)
+		l := &models.AdminCreationLog{}
+		var cStr, nStr string
+		err := rows.Scan(&cStr, &nStr, &l.Level, &l.Regions, &l.CreatedAt)
 		if err != nil {
 			return nil, err
 		}
-		logs = append(logs, log)
+		l.CreatorID, _ = uuid.Parse(cStr)
+		l.NewAdminID, _ = uuid.Parse(nStr)
+		logs = append(logs, l)
 	}
-
 	return logs, rows.Err()
 }
 

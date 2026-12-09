@@ -78,7 +78,7 @@ export default function BuyerDashboardPage() {
 
   const pending = orders.filter(o => o.status === 'pending').length;
   const accepted = orders.filter(o => o.status === 'accepted').length;
-  const completed = orders.filter(o => o.status === 'completed').length;
+  const closed = orders.filter(o => o.status === 'closed').length;
   const perks = TIER_PERKS[buyerTier] ?? TIER_PERKS.normal;
   const localizedTier = tierDict[buyerTier] ?? buyerTier;
 
@@ -106,13 +106,13 @@ export default function BuyerDashboardPage() {
         {[
           { key: 'pending', label: u.pending_requests ?? 'Pending Requests', value: pending, color: 'text-blue-500', bg: 'bg-blue-100 dark:bg-blue-900/30' },
           { key: 'accepted', label: u.accepted_orders ?? 'Accepted Orders', value: accepted, color: 'text-green-500', bg: 'bg-green-100 dark:bg-green-900/30' },
-          { key: 'completed', label: u.completed_deals ?? 'Completed Deals', value: completed, color: 'text-emerald-500', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
+          { key: 'closed', label: u.closed_enquiries ?? 'Closed Enquiries', value: closed, color: 'text-emerald-500', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
         ].map(({ key, label, value, color, bg }) => (
           <div key={key} className="hq-surface rounded-2xl p-2.5 sm:p-4 transition-all">
             <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${bg} flex items-center justify-center mb-1.5 sm:mb-2`}>
               {key === 'pending' && <Clock size={13} className={color} />}
               {key === 'accepted' && <CheckCircle size={13} className={color} />}
-              {key === 'completed' && <Sparkles size={13} className={color} />}
+              {key === 'closed' && <Sparkles size={13} className={color} />}
             </div>
             <p className={`text-lg sm:text-2xl font-black ${color}`}>{value}</p>
             <p className="text-[10px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 leading-tight">{label}</p>
@@ -221,7 +221,7 @@ export default function BuyerDashboardPage() {
                 </div>
                 <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase shrink-0 ${o.status === 'pending' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600' :
                   o.status === 'accepted' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' :
-                    o.status === 'completed' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600' :
+              o.status === 'closed' ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600' :
                       o.status === 'rejected' ? 'bg-red-100 dark:bg-red-900/30 text-red-500' :
                         'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
                   }`}>{o.status}</span>

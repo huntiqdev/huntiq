@@ -13,5 +13,8 @@
   "total_categories": 174,
   "families": [
     "workforce-employment"
-  ]
+  ],
+  "active_categories": 174,
+  "requires_review_categories": 25,
+  "selectable_categories": 149
 }

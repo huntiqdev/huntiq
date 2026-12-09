@@ -3,7 +3,7 @@
 HUNTIQ Comprehensive QA Lead & Adversarial Test Suite
 Full multi-perspective audit of:
   - Multi-level arbitrary depth taxonomy (Levels 0-5)
-  - Materialized path and tree consistency across 20,528 categories
+  - Materialized path and tree consistency across 20,529 categories
   - Leaf vs branch constraints
   - Acyclic tree integrity
   - Security, boundary & negative testing of category endpoints
@@ -76,7 +76,7 @@ def run_qa_suite():
         WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
     """)
     table_count = cur.fetchone()[0]
-    test("Database Schema", "Base Table Count (Target: 80-83 Enterprise Tables)", table_count in (76, 80, 83), f"Count: {table_count}")
+    test("Database Schema", "Base Table Count (SOLID <= 60 Enterprise Tables)", 50 <= table_count <= 60, f"Count: {table_count}")
 
     # Check unreferenced legacy tables do not exist (excluding active 071 Universal Entity Engine tables)
     cur.execute("""
@@ -105,7 +105,7 @@ def run_qa_suite():
     # ==============================================================================
     cur.execute("SELECT count(*) FROM category_hierarchy;")
     total_cats = cur.fetchone()[0]
-    test("Taxonomy Integrity", "Total Categories in DB (20,528)", total_cats == 20528, f"Total: {total_cats}")
+    test("Taxonomy Integrity", "Total Categories in DB (20,529)", total_cats == 20529, f"Total: {total_cats}")
 
     # Acyclic check & zero orphan parents
     cur.execute("""
@@ -240,7 +240,7 @@ def run_qa_suite():
     manifest_file = "/home/poven/GO PROJECT/sellbuy/backend/internal/database/loccatdata/categories/manifest.json"
     with open(manifest_file, "r", encoding="utf-8") as f:
         manifest = json.load(f)
-    test("JSON Sync", "Manifest Version 2.2.0 and Total 20,528", manifest.get("version") == "2.2.0" and manifest.get("total_categories") == 20528, f"Version: {manifest.get('version')}, Total: {manifest.get('total_categories')}")
+    test("JSON Sync", "Manifest Version 2.3.0 and Total 20,529", manifest.get("version") == "2.3.0" and manifest.get("total_categories") == 20529, f"Version: {manifest.get('version')}, Total: {manifest.get('total_categories')}")
 
     categories_dir = "/home/poven/GO PROJECT/sellbuy/backend/internal/database/loccatdata/categories/classification-systems"
     total_json_cats = 0
@@ -259,7 +259,7 @@ def run_qa_suite():
                         fj = json.load(f)
                         total_json_cats += _count_tree(fj.get("categories", []))
 
-    test("JSON Sync", "Total Categories in Canonical Family JSON Files Equals DB (20,528)", total_json_cats == total_cats and family_file_count == manifest.get("family_files"), f"JSON: {total_json_cats}, DB: {total_cats}, Files: {family_file_count}")
+    test("JSON Sync", "Total Categories in Canonical Family JSON Files Equals DB (20,529)", total_json_cats == total_cats and family_file_count == manifest.get("family_files"), f"JSON: {total_json_cats}, DB: {total_cats}, Files: {family_file_count}")
 
     # ==============================================================================
     # 7. PRODUCT REFERENTIAL INTEGRITY

@@ -27,6 +27,7 @@ func (h *ClassificationHandler) ClassifyListing(c *fiber.Ctx) error {
 		req.Activity = c.Query("activity", "sale")
 		req.Lang = c.Query("lang", "en")
 		req.Subtype = c.Query("subtype", "")
+		req.ClassificationSystemCode = c.Query("system_code", "")
 	}
 
 	req.Query = strings.TrimSpace(req.Query)

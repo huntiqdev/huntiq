@@ -47,7 +47,11 @@ func (r *ReferralRepo) GetStats(ctx context.Context, userID int) (*ReferralStats
 	).Scan(&stats.InvitedCount)
 
 	_ = r.db.QueryRow(ctx, //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
-		`SELECT COALESCE(SUM(commission_amount),0) FROM referral_commissions WHERE referrer_id = $1`, userID,
+		`SELECT COALESCE(SUM(re.amount),0) FROM referral_events re
+		 WHERE re.event_type = 'commission' AND re.referrer_id = $1
+		   AND (re.paid_at IS NOT NULL OR NOT EXISTS (
+		       SELECT 1 FROM transactions t WHERE t.id = re.transaction_id AND t.tx_scope = 'reported_agreement'
+		   ))`, userID,
 	).Scan(&stats.TotalCommission)
 
 	return stats, nil
@@ -55,25 +59,25 @@ func (r *ReferralRepo) GetStats(ctx context.Context, userID int) (*ReferralStats
 
 // GetCommissions returns paginated commission history for an inviter.
 func (r *ReferralRepo) GetCommissions(ctx context.Context, inviterID int, page, limit int) ([]CommissionEntry, int, error) {
-	if limit <= 0 || limit > 100 {
-		limit = 50
-	}
-	if page < 1 {
-		page = 1
-	}
-	offset := (page - 1) * limit
+	limit, page, offset := NormalizeLimitPage(limit, page, 50, 100)
 
 	var total int
 	_ = r.db.QueryRow(ctx, //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
-		`SELECT COUNT(*) FROM referral_commissions WHERE referrer_id = $1`, inviterID,
+		`SELECT COUNT(*) FROM referral_events rc WHERE rc.event_type = 'commission' AND rc.referrer_id = $1
+		 AND (rc.paid_at IS NOT NULL OR NOT EXISTS (
+		     SELECT 1 FROM transactions t WHERE t.id = rc.transaction_id AND t.tx_scope = 'reported_agreement'
+		 ))`, inviterID,
 	).Scan(&total)
 
 	rows, err := r.db.Query(ctx, `
-		SELECT rc.id, rc.referred_id, COALESCE(u.name,''), rc.transaction_amount,
-		       rc.commission_amount, rc.transaction_type, rc.created_at
-		FROM referral_commissions rc
+		SELECT rc.id::int, rc.referred_id, COALESCE(u.name,''), COALESCE(rc.transaction_amount,0),
+		       rc.amount, COALESCE(rc.transaction_type,''), rc.created_at
+		FROM referral_events rc
 		LEFT JOIN users u ON u.id = rc.referred_id
-		WHERE rc.referrer_id = $1
+		WHERE rc.event_type = 'commission' AND rc.referrer_id = $1
+		  AND (rc.paid_at IS NOT NULL OR NOT EXISTS (
+		      SELECT 1 FROM transactions t WHERE t.id = rc.transaction_id AND t.tx_scope = 'reported_agreement'
+		  ))
 		ORDER BY rc.created_at DESC
 		LIMIT $2 OFFSET $3`, inviterID, limit, offset)
 	if err != nil {
@@ -110,10 +114,11 @@ func (r *ReferralRepo) RecordCommission(ctx context.Context, inviterID, invitedU
 	commission := math.Round(txAmount*rate*100) / 100
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	_, err := r.db.Exec(ctx, `
-		INSERT INTO referral_commissions
-		  (referrer_id, referred_id, transaction_amount, commission_amount, transaction_type, transaction_id)
-		VALUES ($1, $2, $3, $4, $5, $6)
-		ON CONFLICT ON CONSTRAINT uq_referral_commission_source DO NOTHING`,
+		INSERT INTO referral_events
+		  (event_type, referrer_id, referred_id, transaction_amount, amount, transaction_type, transaction_id, status)
+		VALUES ('commission', $1, $2, $3, $4, $5, $6, 'confirmed')
+		ON CONFLICT (referrer_id, referred_id, transaction_id)
+		WHERE event_type = 'commission' AND transaction_id IS NOT NULL DO NOTHING`,
 		inviterID, invitedUserID, txAmount, commission, txType, sourceID)
 	return err
 }
@@ -140,12 +145,12 @@ func (r *ReferralRepo) RecordPendingCommission(
 
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	_, err := r.db.Exec(ctx, `
-		INSERT INTO referral_commissions
-		  (referrer_id, referred_id, transaction_amount, commission_amount, 
-		   transaction_type, transaction_id, 
-		   status, pending_until, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7, NOW())
-		ON CONFLICT ON CONSTRAINT uq_referral_commission_source DO NOTHING`,
+		INSERT INTO referral_events
+		  (event_type, referrer_id, referred_id, transaction_amount, amount,
+		   transaction_type, transaction_id, status, pending_until, created_at)
+		VALUES ('commission', $1, $2, $3, $4, $5, $6, 'pending', $7, NOW())
+		ON CONFLICT (referrer_id, referred_id, transaction_id)
+		WHERE event_type = 'commission' AND transaction_id IS NOT NULL DO NOTHING`,
 		inviterID, invitedUserID, txAmount, commission, txType, sourceID, pendingUntil)
 	return err
 }
@@ -252,9 +257,9 @@ func (r *ReferralRepo) AcceptInvitationByCode(ctx context.Context, userID int, r
 	// The partial unique index only covers pending rows, so we guard with a manual check.
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	_, _ = r.db.Exec(ctx, `
-		INSERT INTO invitation_requests (user_id, inviter_code_submitted, status)
-		VALUES ($1, $2, 'accepted')
-		ON CONFLICT (user_id) WHERE status = 'accepted' DO NOTHING`,
+		INSERT INTO moderation_cases (case_type, subject_user_id, reason, status)
+		VALUES ('invitation_request', $1, $2, 'accepted')
+		ON CONFLICT (subject_user_id) WHERE case_type = 'invitation_request' AND status = 'accepted' DO NOTHING`,
 		userID, referralCode)
 
 	return nil
@@ -299,9 +304,9 @@ func (r *ReferralRepo) GetPendingInvitationRequest(ctx context.Context, userID i
 	req := &InvitationRequest{}
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	err := r.db.QueryRow(ctx, `
-		SELECT id, user_id, inviter_code_submitted, status, reject_reason, created_at
-		FROM invitation_requests
-		WHERE user_id = $1 AND status = 'pending'
+		SELECT id::int, subject_user_id, reason, status, NULLIF(decision,''), created_at
+		FROM moderation_cases
+		WHERE case_type = 'invitation_request' AND subject_user_id = $1 AND status = 'pending'
 		ORDER BY created_at DESC LIMIT 1`, userID,
 	).Scan(&req.ID, &req.UserID, &req.InviterCodeSubmitted, &req.Status, &req.RejectReason, &req.CreatedAt)
 	if err != nil {
@@ -359,7 +364,8 @@ func (r *ReferralRepo) AdminListReferrals(ctx context.Context, page, limit int, 
 	selectSQL := "SELECT u.id, u.name, u.phone, u.role," +
 		" inv.id, inv.name, inv.referral_code, inv.referral_suspended," +
 		" u.invitation_accepted_at," +
-		" COALESCE((SELECT SUM(commission_amount) FROM referral_commissions WHERE referrer_id = inv.id AND referred_id = u.id), 0)" +
+		" COALESCE((SELECT SUM(rc.amount) FROM referral_events rc WHERE rc.event_type = 'commission' AND rc.referrer_id = inv.id AND rc.referred_id = u.id" +
+		" AND (rc.paid_at IS NOT NULL OR NOT EXISTS (SELECT 1 FROM transactions t WHERE t.id = rc.transaction_id AND t.tx_scope = 'reported_agreement'))), 0)" +
 		" FROM users u JOIN users inv ON inv.id = u.invited_by" +
 		" WHERE u.invited_by IS NOT NULL" + searchClause +
 		fmt.Sprintf(" ORDER BY u.invitation_accepted_at DESC LIMIT $%d OFFSET $%d", n-1, n)
@@ -395,7 +401,10 @@ func (r *ReferralRepo) AdminGetReferralOverview(ctx context.Context) (map[string
 	var totalCommissions float64
 	var totalRows int
 	_ = r.db.QueryRow(ctx, //nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
-		`SELECT COALESCE(SUM(commission_amount),0), COUNT(*) FROM referral_commissions`,
+		`SELECT COALESCE(SUM(rc.amount),0), COUNT(*) FROM referral_events rc WHERE rc.event_type = 'commission'
+		 AND (rc.paid_at IS NOT NULL OR NOT EXISTS (
+		     SELECT 1 FROM transactions t WHERE t.id = rc.transaction_id AND t.tx_scope = 'reported_agreement'
+		 ))`,
 	).Scan(&totalCommissions, &totalRows)
 	result["total_commissions_paid"] = totalCommissions
 	result["total_commission_rows"] = totalRows
@@ -416,9 +425,13 @@ func (r *ReferralRepo) AdminGetReferralOverview(ctx context.Context) (map[string
 	{
 		rows, err := r.db.Query(ctx, `
 			SELECT rc.referrer_id, COALESCE(u.name,''), COUNT(*) AS commission_count,
-			       SUM(rc.commission_amount) AS total_earned
-			FROM referral_commissions rc
+			       SUM(rc.amount) AS total_earned
+			FROM referral_events rc
 			LEFT JOIN users u ON u.id = rc.referrer_id
+			WHERE rc.event_type = 'commission'
+			  AND (rc.paid_at IS NOT NULL OR NOT EXISTS (
+			      SELECT 1 FROM transactions t WHERE t.id = rc.transaction_id AND t.tx_scope = 'reported_agreement'
+			  ))
 			GROUP BY rc.referrer_id, u.name
 			ORDER BY total_earned DESC
 			LIMIT 10`)
@@ -446,10 +459,14 @@ func (r *ReferralRepo) AdminGetReferralOverview(ctx context.Context) (map[string
 	// Commissions by transaction type
 	{
 		typeRows, err := r.db.Query(ctx, `
-			SELECT transaction_type, COUNT(*), SUM(commission_amount)
-			FROM referral_commissions
+			SELECT COALESCE(transaction_type,''), COUNT(*), SUM(amount)
+			FROM referral_events
+			WHERE event_type = 'commission'
+			  AND (paid_at IS NOT NULL OR NOT EXISTS (
+			      SELECT 1 FROM transactions t WHERE t.id = referral_events.transaction_id AND t.tx_scope = 'reported_agreement'
+			  ))
 			GROUP BY transaction_type
-			ORDER BY SUM(commission_amount) DESC`)
+			ORDER BY SUM(amount) DESC`)
 		var byType []map[string]interface{}
 		if err == nil {
 			for typeRows.Next() {
@@ -506,14 +523,17 @@ func (r *ReferralRepo) GetUserBalance(ctx context.Context, userID int) (*UserBal
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	err := r.db.QueryRow(ctx, `
 		SELECT
-			COALESCE(SUM(commission_amount), 0) AS total_earned,
-			COALESCE((SELECT SUM(amount) FROM referral_withdrawals 
-			          WHERE user_id = $1 AND status IN ('approved', 'paid')), 0) AS total_withdrawn,
-			COALESCE(SUM(commission_amount), 0) - 
-			COALESCE((SELECT SUM(amount) FROM referral_withdrawals 
-			          WHERE user_id = $1 AND status IN ('approved', 'paid', 'pending')), 0) AS available_balance
-		FROM referral_commissions
-		WHERE referrer_id = $1 AND status = 'confirmed'`, userID,
+			COALESCE(SUM(amount), 0) AS total_earned,
+			COALESCE((SELECT SUM(amount) FROM referral_events
+			          WHERE event_type = 'withdrawal' AND referrer_id = $1 AND status IN ('approved', 'paid')), 0) AS total_withdrawn,
+			COALESCE(SUM(amount), 0) -
+			COALESCE((SELECT SUM(amount) FROM referral_events
+			          WHERE event_type = 'withdrawal' AND referrer_id = $1 AND status IN ('approved', 'paid', 'pending')), 0) AS available_balance
+		FROM referral_events
+		WHERE event_type = 'commission' AND referrer_id = $1 AND status = 'confirmed'
+		  AND (paid_at IS NOT NULL OR NOT EXISTS (
+		      SELECT 1 FROM transactions t WHERE t.id = referral_events.transaction_id AND t.tx_scope = 'reported_agreement'
+		  ))`, userID,
 	).Scan(&bal.TotalEarned, &bal.TotalWithdrawn, &bal.AvailableBalance)
 	if err != nil {
 		return &UserBalance{}, nil
@@ -522,9 +542,12 @@ func (r *ReferralRepo) GetUserBalance(ctx context.Context, userID int) (*UserBal
 	// Fetch pending commission amount for display (not withdrawable yet)
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	_ = r.db.QueryRow(ctx, `
-		SELECT COALESCE(SUM(commission_amount), 0)
-		FROM referral_commissions
-		WHERE referrer_id = $1 AND status = 'pending'`, userID,
+		SELECT COALESCE(SUM(amount), 0)
+		FROM referral_events
+		WHERE event_type = 'commission' AND referrer_id = $1 AND status = 'pending'
+		  AND NOT EXISTS (
+		      SELECT 1 FROM transactions t WHERE t.id = referral_events.transaction_id AND t.tx_scope = 'reported_agreement'
+		  )`, userID,
 	).Scan(&bal.PendingAmount)
 
 	return bal, nil
@@ -589,11 +612,11 @@ func (r *ReferralRepo) RequestWithdrawal(ctx context.Context, userID int, amount
 			FROM referral_balance_view
 			WHERE user_id = $1
 		)
-		INSERT INTO referral_withdrawals (user_id, amount, payment_method, payer_phone)
-		SELECT $1, $2, $3, $4
+		INSERT INTO referral_events (event_type, referrer_id, amount, payment_method, payer_phone, status)
+		SELECT 'withdrawal', $1, $2, $3, $4, 'pending'
 		FROM balance
 		WHERE avail >= $2
-		RETURNING id`,
+		RETURNING id::int`,
 		userID, amount, paymentMethod, strings.TrimSpace(payerPhone),
 	).Scan(&id)
 	if err != nil {
@@ -613,10 +636,10 @@ func (r *ReferralRepo) RequestWithdrawal(ctx context.Context, userID int, amount
 func (r *ReferralRepo) GetMyWithdrawals(ctx context.Context, userID int) ([]WithdrawalRequest, error) {
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	rows, err := r.db.Query(ctx, `
-		SELECT id, user_id, amount, status, payment_method, payer_phone,
+		SELECT id::int, referrer_id, amount, status, COALESCE(payment_method,''), COALESCE(payer_phone,''),
 		       reference, admin_note, created_at, reviewed_at, reviewed_by, paid_at
-		FROM referral_withdrawals
-		WHERE user_id = $1
+		FROM referral_events
+		WHERE event_type = 'withdrawal' AND referrer_id = $1
 		ORDER BY created_at DESC
 		LIMIT 50`, userID)
 	if err != nil {
@@ -656,15 +679,15 @@ func (r *ReferralRepo) AdminListWithdrawals(ctx context.Context, status string, 
 
 	var total int
 	//nolint:gosec // G201: statusClause built from static SQL fragments with $N placeholders only
-	_ = r.db.QueryRow(ctx, "SELECT COUNT(*) FROM referral_withdrawals w WHERE 1=1"+statusClause, args...).Scan(&total)
+	_ = r.db.QueryRow(ctx, "SELECT COUNT(*) FROM referral_events w WHERE w.event_type = 'withdrawal'"+statusClause, args...).Scan(&total)
 
 	args = append(args, limit, offset)
 	n := len(args)
-	selectSQL := "SELECT w.id, w.user_id, COALESCE(u.name,''), COALESCE(u.phone,'')," +
-		" w.amount, w.status, w.payment_method, w.payer_phone," +
+	selectSQL := "SELECT w.id::int, w.referrer_id, COALESCE(u.name,''), COALESCE(u.phone,'')," +
+		" w.amount, w.status, COALESCE(w.payment_method,''), COALESCE(w.payer_phone,'')," +
 		" w.reference, w.admin_note, w.created_at, w.reviewed_at, w.reviewed_by, w.paid_at" +
-		" FROM referral_withdrawals w LEFT JOIN users u ON u.id = w.user_id" +
-		" WHERE 1=1" + statusClause +
+		" FROM referral_events w LEFT JOIN users u ON u.id = w.referrer_id" +
+		" WHERE w.event_type = 'withdrawal'" + statusClause +
 		fmt.Sprintf(" ORDER BY w.created_at DESC LIMIT $%d OFFSET $%d", n-1, n)
 	//nolint:gosec // G201: SQL built from static strings with computed $N placeholders, no user input in structure
 	rows, err := r.db.Query(ctx, selectSQL, args...)
@@ -699,9 +722,9 @@ func (r *ReferralRepo) AdminApproveWithdrawal(ctx context.Context, withdrawalID,
 	}
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	tag, err := r.db.Exec(ctx, `
-		UPDATE referral_withdrawals
-		SET status = 'approved', reviewed_by = $1, reviewed_at = NOW(), admin_note = $2
-		WHERE id = $3 AND status = 'pending'`,
+		UPDATE referral_events
+		SET status = 'approved', reviewed_by = $1, reviewed_at = NOW(), admin_note = $2, updated_at = NOW()
+		WHERE id = $3 AND event_type = 'withdrawal' AND status = 'pending'`,
 		adminID, noteVal, withdrawalID)
 	if err != nil {
 		return err
@@ -719,9 +742,9 @@ func (r *ReferralRepo) AdminRejectWithdrawal(ctx context.Context, withdrawalID, 
 	}
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	tag, err := r.db.Exec(ctx, `
-		UPDATE referral_withdrawals
-		SET status = 'rejected', reviewed_by = $1, reviewed_at = NOW(), admin_note = $2
-		WHERE id = $3 AND status = 'pending'`,
+		UPDATE referral_events
+		SET status = 'rejected', reviewed_by = $1, reviewed_at = NOW(), admin_note = $2, updated_at = NOW()
+		WHERE id = $3 AND event_type = 'withdrawal' AND status = 'pending'`,
 		adminID, reason, withdrawalID)
 	if err != nil {
 		return err
@@ -739,9 +762,9 @@ func (r *ReferralRepo) AdminMarkWithdrawalPaid(ctx context.Context, withdrawalID
 	}
 	//nolint:gosec // G201/G202: parameterized query, no user input in SQL structure
 	tag, err := r.db.Exec(ctx, `
-		UPDATE referral_withdrawals
-		SET status = 'paid', reviewed_by = $1, paid_at = NOW(), reference = $2
-		WHERE id = $3 AND status = 'approved'`,
+		UPDATE referral_events
+		SET status = 'paid', reviewed_by = $1, paid_at = NOW(), reference = $2, updated_at = NOW()
+		WHERE id = $3 AND event_type = 'withdrawal' AND status = 'approved'`,
 		adminID, reference, withdrawalID)
 	if err != nil {
 		return err
@@ -756,10 +779,10 @@ func (r *ReferralRepo) AdminMarkWithdrawalPaid(ctx context.Context, withdrawalID
 func (r *ReferralRepo) GetWithdrawalByID(ctx context.Context, id int) (*WithdrawalRequest, error) {
 	var w WithdrawalRequest
 	query := `
-		SELECT id, user_id, amount, status, payment_method, payer_phone,
+		SELECT id::int, referrer_id, amount, status, COALESCE(payment_method,''), COALESCE(payer_phone,''),
 		       reference, admin_note, created_at, reviewed_at, reviewed_by, paid_at
-		FROM referral_withdrawals
-		WHERE id = $1
+		FROM referral_events
+		WHERE id = $1 AND event_type = 'withdrawal'
 	`
 	err := r.db.QueryRow(ctx, query, id).Scan(
 		&w.ID, &w.UserID, &w.Amount, &w.Status, &w.PaymentMethod, &w.PayerPhone,

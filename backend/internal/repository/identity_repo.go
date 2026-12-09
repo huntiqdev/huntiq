@@ -223,8 +223,9 @@ func (r *IdentityRepo) RecordVerifiedPhone(ctx context.Context, userID int, phon
 	defer tx.Rollback(ctx)
 
 	_, err = tx.Exec(ctx, `
-		INSERT INTO user_phone_verifications (user_id, phone, purpose, verified_at, expires_at)
-		VALUES ($1, $2, $3, NOW(), NOW() + INTERVAL '24 hours')
+		INSERT INTO verification_sessions (session_kind, session_uid, user_id, purpose, identifier, status, verified_at, expires_at, created_at, updated_at)
+		VALUES ('phone_verified', 'PV-' || $1::text || '-' || $2, $1, $3, $2, 'verified', NOW(), NOW() + INTERVAL '24 hours', NOW(), NOW())
+		ON CONFLICT (session_kind, session_uid) DO UPDATE SET verified_at = NOW(), expires_at = NOW() + INTERVAL '24 hours', status = 'verified', updated_at = NOW()
 	`, userID, phone, purpose)
 	if err != nil {
 		return fmt.Errorf("record phone verification: %w", err)
@@ -259,9 +260,9 @@ func (r *IdentityRepo) HasVerifiedPhoneForUpgrade(ctx context.Context, userID in
 
 	var recentPhone string
 	err2 := r.db.QueryRow(ctx, `
-		SELECT phone
-		FROM user_phone_verifications
-		WHERE user_id = $1 AND expires_at > NOW()
+		SELECT identifier
+		FROM verification_sessions
+		WHERE session_kind = 'phone_verified' AND user_id = $1 AND expires_at > NOW()
 		ORDER BY verified_at DESC
 		LIMIT 1
 	`, userID).Scan(&recentPhone)

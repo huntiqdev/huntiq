@@ -351,7 +351,8 @@ func (r *AdminRepo) ListAllTransactionsFilteredPaged(ctx context.Context, page, 
 		       t.amount, COALESCE(t.fee_amount, 0), COALESCE(t.broker_fee, 0), COALESCE(t.seller_gets, 0),
 		       COALESCE(t.transaction_type, 'listing_fee'), COALESCE(t.payment_method, ''),
 		       COALESCE(t.payment_reference, ''), COALESCE(t.payer_phone, ''),
-		       t.status, COALESCE(t.notes, ''), t.created_at, t.updated_at
+		       t.status, COALESCE(t.notes, ''), t.created_at, t.updated_at,
+		       COALESCE(t.tx_scope, 'platform'), COALESCE(t.agreement_verification_status,''), t.reported_at
 		FROM transactions t
 		WHERE %s
 		ORDER BY t.created_at DESC
@@ -373,7 +374,8 @@ func (r *AdminRepo) ListAllTransactionsFilteredPaged(ctx context.Context, page, 
 			&t.Amount, &t.FeeAmount, &t.BrokerFee, &t.SellerGets,
 			&t.TransactionType, &t.PaymentMethod,
 			&t.PaymentReference, &t.PayerPhone,
-			&t.Status, &t.Notes, &t.CreatedAt, &t.UpdatedAt); err != nil {
+			&t.Status, &t.Notes, &t.CreatedAt, &t.UpdatedAt, &t.TxScope,
+			&t.AgreementVerificationStatus, &t.ReportedAt); err != nil {
 			return nil, 0, err
 		}
 		txns = append(txns, t)
@@ -530,7 +532,7 @@ func (r *AdminRepo) SetSellerActive(ctx context.Context, sellerID int, active bo
 func (r *AdminRepo) ListAllTransactions(ctx context.Context) ([]models.Transaction, error) {
 	rows, err := //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
 		r.db.Query(ctx, `
-		SELECT id, product_id, COALESCE(seller_id,0), buyer_name, buyer_phone, amount, broker_fee, seller_gets, status, COALESCE(notes,''), created_at, updated_at
+		SELECT id, product_id, COALESCE(seller_id,0), buyer_name, buyer_phone, amount, broker_fee, seller_gets, status, COALESCE(notes,''), created_at, updated_at, COALESCE(tx_scope,'platform'), COALESCE(agreement_verification_status,''), reported_at
 		FROM transactions
 		ORDER BY created_at DESC
 		LIMIT 500`)
@@ -542,7 +544,8 @@ func (r *AdminRepo) ListAllTransactions(ctx context.Context) ([]models.Transacti
 	for rows.Next() {
 		var t models.Transaction
 		if err := rows.Scan(&t.ID, &t.ProductID, &t.SellerID, &t.BuyerName, &t.BuyerPhone,
-			&t.Amount, &t.BrokerFee, &t.SellerGets, &t.Status, &t.Notes, &t.CreatedAt, &t.UpdatedAt); err != nil {
+			&t.Amount, &t.BrokerFee, &t.SellerGets, &t.Status, &t.Notes, &t.CreatedAt, &t.UpdatedAt,
+			&t.TxScope, &t.AgreementVerificationStatus, &t.ReportedAt); err != nil {
 			return nil, err
 		}
 		txns = append(txns, t)

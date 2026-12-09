@@ -79,7 +79,11 @@
                 "ti": "ሜዳ ሳር"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2763,
@@ -112,6 +116,10 @@
                 "Specialized & Custom Agricultural Land & Farmland",
                 "ልዩና ብጁ Agricultural Land & Farmland",
                 "ፍሉይን ዝተዳለወን Agricultural Land & Farmland"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -195,6 +203,10 @@
                 "Specialized & Custom Commercial Office Space",
                 "ልዩና ብጁ Commercial Office Space",
                 "ፍሉይን ዝተዳለወን Commercial Office Space"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -253,7 +265,11 @@
                 "ti": "ሾ ሩም"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2773,
@@ -285,6 +301,10 @@
                 "Specialized & Custom Commercial Retail Space",
                 "ልዩና ብጁ Commercial Retail Space",
                 "ፍሉይን ዝተዳለወን Commercial Retail Space"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -356,6 +376,10 @@
                 "Specialized & Custom Hospitality Property",
                 "ልዩና ብጁ Hospitality Property",
                 "ፍሉይን ዝተዳለወን Hospitality Property"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -447,6 +471,10 @@
                 "Warehouses",
                 "ልዩና ብጁ Industrial Property & Warehouses",
                 "ፍሉይን ዝተዳለወን Industrial Property & Warehouses"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -540,6 +568,10 @@
                 "Specialized & Custom Land, Plots & Development",
                 "ልዩና ብጁ Land, Plots & Development",
                 "ፍሉይን ዝተዳለወን Land, Plots & Development"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -618,6 +650,10 @@
                 "Specialized & Custom Mortgage & Financing Services",
                 "ልዩና ብጁ Mortgage & Financing Services",
                 "ፍሉይን ዝተዳለወን Mortgage & Financing Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -709,6 +745,10 @@
                 "Specialized & Custom Brokerage & Agency Services",
                 "ልዩና ብጁ Brokerage & Agency Services",
                 "ፍሉይን ዝተዳለወን Brokerage & Agency Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -800,6 +840,10 @@
                 "Specialized & Custom Real Estate & Land Development",
                 "ልዩና ብጁ Real Estate & Land Development",
                 "ፍሉይን ዝተዳለወን Real Estate & Land Development"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -879,6 +923,10 @@
                 "Specialized & Custom Title & Property Insurance",
                 "ልዩና ብጁ Title & Property Insurance",
                 "ፍሉይን ዝተዳለወን Title & Property Insurance"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -959,6 +1007,10 @@
                 "Title Deed",
                 "ልዩና ብጁ Legal, Title Deed & Notary",
                 "ፍሉይን ዝተዳለወን Legal, Title Deed & Notary"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1038,6 +1090,10 @@
                 "Specialized & Custom Building Maintenance & Renovation",
                 "ልዩና ብጁ Building Maintenance & Renovation",
                 "ፍሉይን ዝተዳለወን Building Maintenance & Renovation"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1129,6 +1185,10 @@
                 "Specialized & Custom Facility & Estate Management",
                 "ልዩና ብጁ Facility & Estate Management",
                 "ፍሉይን ዝተዳለወን Facility & Estate Management"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1222,6 +1282,10 @@
                 "Survey",
                 "ልዩና ብጁ Valuation, Survey & Appraisal",
                 "ፍሉይን ዝተዳለወን Valuation, Survey & Appraisal"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1391,6 +1455,10 @@
                 "Specialized & Custom Residential Apartments & Condominiums",
                 "ልዩና ብጁ Residential Apartments & Condominiums",
                 "ፍሉይን ዝተዳለወን Residential Apartments & Condominiums"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1493,6 +1561,10 @@
                 "Villas",
                 "ልዩና ብጁ Residential Houses & Villas",
                 "ፍሉይን ዝተዳለወን Residential Houses & Villas"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1524,7 +1596,11 @@
                 "ti": "ቦታ ምሕባር"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2837,
@@ -1569,6 +1645,10 @@
                 "Specialized & Custom Shared Housing & Co-Living",
                 "ልዩና ብጁ Shared Housing & Co-Living",
                 "ፍሉይን ዝተዳለወን Shared Housing & Co-Living"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1647,6 +1727,10 @@
                 "Vacation",
                 "ልዩና ብጁ Short-Term Rental & Vacation",
                 "ፍሉይን ዝተዳለወን Short-Term Rental & Vacation"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2121,6 +2205,10 @@
                     "Specialized & Custom Furnished Apartments for Rent",
                     "ልዩና ብጁ Furnished Apartments for Rent",
                     "ፍሉይን ዝተዳለወን Furnished Apartments for Rent"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2144,6 +2232,10 @@
                 "Specialized & Custom Apartments & Condos",
                 "ልዩና ብጁ Apartments & Condos",
                 "ፍሉይን ዝተዳለወን Apartments & Condos"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2196,6 +2288,10 @@
             "Specialized & Custom Property & Real Estate",
             "ልዩና ብጁ Property & Real Estate",
             "ፍሉይን ዝተዳለወን Property & Real Estate"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

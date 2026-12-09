@@ -570,6 +570,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             }
           ]

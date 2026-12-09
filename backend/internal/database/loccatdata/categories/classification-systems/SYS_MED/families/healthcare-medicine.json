@@ -109,6 +109,10 @@
                 "Specialized & Custom Ambulance & Emergency Medical",
                 "ልዩና ብጁ Ambulance & Emergency Medical",
                 "ፍሉይን ዝተዳለወን Ambulance & Emergency Medical"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -199,6 +203,10 @@
                 "Specialized & Custom Dental Equipment & Instruments",
                 "ልዩና ብጁ Dental Equipment & Instruments",
                 "ፍሉይን ዝተዳለወን Dental Equipment & Instruments"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -289,6 +297,10 @@
                 "Specialized & Custom Diagnostic & Imaging Equipment",
                 "ልዩና ብጁ Diagnostic & Imaging Equipment",
                 "ፍሉይን ዝተዳለወን Diagnostic & Imaging Equipment"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -346,7 +358,11 @@
                 "ti": "ሆስፒ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 2141,
@@ -379,6 +395,10 @@
                 "Specialized & Custom Healthcare Services & Facilities",
                 "ልዩና ብጁ Healthcare Services & Facilities",
                 "ፍሉይን ዝተዳለወን Healthcare Services & Facilities"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -426,6 +446,10 @@
                     "Specialized & Custom Elderly Home Care",
                     "ልዩና ብጁ Elderly Home Care",
                     "ፍሉይን ዝተዳለወን Elderly Home Care"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -460,6 +484,10 @@
                     "Specialized & Custom Home Nursing",
                     "ልዩና ብጁ Home Nursing",
                     "ፍሉይን ዝተዳለወን Home Nursing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -506,6 +534,10 @@
                     "Specialized & Custom Home Physiotherapy",
                     "ልዩና ብጁ Home Physiotherapy",
                     "ፍሉይን ዝተዳለወን Home Physiotherapy"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -528,6 +560,10 @@
                 "Specialized & Custom Home Healthcare Services",
                 "ልዩና ብጁ Home Healthcare Services",
                 "ፍሉይን ዝተዳለወን Home Healthcare Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -619,6 +655,10 @@
                 "Specialized & Custom Hospital PPE & Infection Control",
                 "ልዩና ብጁ Hospital PPE & Infection Control",
                 "ፍሉይን ዝተዳለወን Hospital PPE & Infection Control"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -709,6 +749,10 @@
                 "Specialized & Custom Laboratory Instruments & Reagents",
                 "ልዩና ብጁ Laboratory Instruments & Reagents",
                 "ፍሉይን ዝተዳለወን Laboratory Instruments & Reagents"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -811,6 +855,10 @@
                 "Specialized & Custom Medical Consumables & Disposables",
                 "ልዩና ብጁ Medical Consumables & Disposables",
                 "ፍሉይን ዝተዳለወን Medical Consumables & Disposables"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -894,6 +942,10 @@
                 "Specialized & Custom Medical Waste Disposal",
                 "ልዩና ብጁ Medical Waste Disposal",
                 "ፍሉይን ዝተዳለወን Medical Waste Disposal"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -984,6 +1036,10 @@
                 "Specialized & Custom Mental Health Services",
                 "ልዩና ብጁ Mental Health Services",
                 "ፍሉይን ዝተዳለወን Mental Health Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1081,6 +1137,10 @@
                 "Specialized & Custom Mobility Aids & Rehabilitation Equipment",
                 "ልዩና ብጁ Mobility Aids & Rehabilitation Equipment",
                 "ፍሉይን ዝተዳለወን Mobility Aids & Rehabilitation Equipment"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1169,6 +1229,10 @@
                 "Specialized & Custom Ophthalmic & Optical Equipment",
                 "ልዩና ብጁ Ophthalmic & Optical Equipment",
                 "ፍሉይን ዝተዳለወን Ophthalmic & Optical Equipment"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1252,6 +1316,10 @@
                 "Specialized & Custom Patient Monitoring Equipment",
                 "ልዩና ብጁ Patient Monitoring Equipment",
                 "ፍሉይን ዝተዳለወን Patient Monitoring Equipment"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1343,6 +1411,10 @@
                 "Specialized & Custom Pharmaceuticals & Medicines",
                 "ልዩና ብጁ Pharmaceuticals & Medicines",
                 "ፍሉይን ዝተዳለወን Pharmaceuticals & Medicines"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1433,6 +1505,10 @@
                 "Specialized & Custom Physiotherapy & Rehabilitation Gear",
                 "ልዩና ብጁ Physiotherapy & Rehabilitation Gear",
                 "ፍሉይን ዝተዳለወን Physiotherapy & Rehabilitation Gear"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1516,6 +1592,10 @@
                 "Specialized & Custom Surgical Instruments",
                 "ልዩና ብጁ Surgical Instruments",
                 "ፍሉይን ዝተዳለወን Surgical Instruments"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1606,6 +1686,10 @@
                 "Specialized & Custom Telemedicine & Remote Health",
                 "ልዩና ብጁ Telemedicine & Remote Health",
                 "ፍሉይን ዝተዳለወን Telemedicine & Remote Health"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1696,6 +1780,10 @@
                 "Specialized & Custom Traditional & Herbal Medicine",
                 "ልዩና ብጁ Traditional & Herbal Medicine",
                 "ፍሉይን ዝተዳለወን Traditional & Herbal Medicine"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1863,6 +1951,10 @@
                     "Specialized & Custom Branded Pharmaceuticals",
                     "ልዩና ብጁ Branded Pharmaceuticals",
                     "ፍሉይን ዝተዳለወን Branded Pharmaceuticals"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1945,6 +2037,10 @@
                     "Specialized & Custom Clinical Trials Services",
                     "ልዩና ብጁ Clinical Trials Services",
                     "ፍሉይን ዝተዳለወን Clinical Trials Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2027,6 +2123,10 @@
                     "Specialized & Custom Drug Manufacturing",
                     "ልዩና ብጁ Drug Manufacturing",
                     "ፍሉይን ዝተዳለወን Drug Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2109,6 +2209,10 @@
                     "Specialized & Custom Drug Regulatory Services",
                     "ልዩና ብጁ Drug Regulatory Services",
                     "ፍሉይን ዝተዳለወን Drug Regulatory Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2191,6 +2295,10 @@
                     "Specialized & Custom Generic Drugs",
                     "ልዩና ብጁ Generic Drugs",
                     "ፍሉይን ዝተዳለወን Generic Drugs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2279,6 +2387,10 @@
                     "Traditional Medicines",
                     "ልዩና ብጁ Herbal & Traditional Medicines",
                     "ፍሉይን ዝተዳለወን Herbal & Traditional Medicines"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2361,6 +2473,10 @@
                     "Specialized & Custom Medical Supplies Manufacturing",
                     "ልዩና ብጁ Medical Supplies Manufacturing",
                     "ፍሉይን ዝተዳለወን Medical Supplies Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2443,6 +2559,10 @@
                     "Specialized & Custom Pharmaceutical Distribution",
                     "ልዩና ብጁ Pharmaceutical Distribution",
                     "ፍሉይን ዝተዳለወን Pharmaceutical Distribution"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2525,6 +2645,10 @@
                     "Specialized & Custom Pharmacy Retail",
                     "ልዩና ብጁ Pharmacy Retail",
                     "ፍሉይን ዝተዳለወን Pharmacy Retail"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2560,7 +2684,11 @@
                 "ti": "ሕ ቁ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3035,
@@ -2572,7 +2700,11 @@
                 "ti": "ሙ አ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3036,
@@ -2584,7 +2716,11 @@
                 "ti": "ሕ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3037,
@@ -2596,7 +2732,11 @@
                 "ti": "ማ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013143,
@@ -2637,6 +2777,10 @@
                     "Rehabilitation Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2657,6 +2801,10 @@
                     "Rehabilitation Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation",
                     "ጠንካራ የንግድ ልዩና ብጁ Sports Medicine & Rehabilitation መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2677,6 +2825,10 @@
                     "Rehabilitation Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2697,6 +2849,10 @@
                     "Standard Industrial Specialized & Custom Sports Medicine & Rehabilitation Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Sports Medicine & Rehabilitation ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2717,6 +2873,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Sports Medicine & Rehabilitation",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Sports Medicine & Rehabilitation ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2737,6 +2897,10 @@
                     "Rehabilitation Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Sports Medicine & Rehabilitation ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2757,6 +2921,10 @@
                     "Rehabilitation Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Sports Medicine & Rehabilitation",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2777,6 +2945,10 @@
                     "Reinforced Weatherproof Specialized & Custom Sports Medicine & Rehabilitation Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2817,6 +2989,10 @@
                     "Rehabilitation Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Sports Medicine & Rehabilitation ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3019,6 +3195,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Sports Medicine & Rehabilitation"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3603,6 +3783,10 @@
             "Specialized & Custom Healthcare & Medicine",
             "ልዩና ብጁ Healthcare & Medicine",
             "ፍሉይን ዝተዳለወን Healthcare & Medicine"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

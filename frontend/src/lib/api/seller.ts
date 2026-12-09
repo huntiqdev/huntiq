@@ -22,6 +22,8 @@ export const sellerApi = {
     fetchAPI<any>('/seller/products', { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
   updateSellerProduct: (id: number, data: any, token: string) =>
     fetchAPI<any>(`/seller/products/${id}`, { method: 'PUT', body: JSON.stringify(data), headers: authHeaders(token) }),
+  setSellerProductAvailability: (id: number, availability_status: string, token: string) =>
+    fetchAPI<any>(`/seller/products/${id}/availability`, { method: 'PUT', body: JSON.stringify({ availability_status }), headers: authHeaders(token) }),
   deleteSellerProduct: (id: number, token: string) =>
     fetchAPI<any>(`/seller/products/${id}`, { method: 'DELETE', headers: authHeaders(token) }),
   getSellerTransactions: (token: string) =>

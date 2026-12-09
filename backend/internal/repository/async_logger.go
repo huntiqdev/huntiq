@@ -112,34 +112,31 @@ func (al *AsyncLogger) flushBatch(batch []AsyncActivityLog) {
 	n := len(batch)
 	placeholders := make([]string, n)
 	for i := range placeholders {
-		base := i * 6
-		placeholders[i] = "($" + strconv.Itoa(base+1) + ",$" + strconv.Itoa(base+2) +
-			",$" + strconv.Itoa(base+3) + ",$" + strconv.Itoa(base+4) +
-			",$" + strconv.Itoa(base+5) + ",$" + strconv.Itoa(base+6) + ")"
+		base := i * 5
+		placeholders[i] = "('user_activity',$" + strconv.Itoa(base+1) + ",$" + strconv.Itoa(base+2) +
+			",NULLIF($" + strconv.Itoa(base+3) + ",''),NULLIF($" + strconv.Itoa(base+4) + ",''),$" + strconv.Itoa(base+5) + ")"
 	}
-	sql := `INSERT INTO user_activity_logs (event, phone, email, user_type, ip_address, meta) VALUES ` +
+	sql := `INSERT INTO audit_logs (domain, action, entity_type, entity_uid, ip_address, details) VALUES ` +
 		strings.Join(placeholders, ",") //nolint:gosec // G201: placeholders built from static template with computed $N indices using strconv.Itoa
 
 	// Populate args separately — user values never touch the SQL string above.
-	args := make([]interface{}, 0, n*6)
+	args := make([]interface{}, 0, n*5)
 	for _, entry := range batch {
-		var phone, email, ip, meta interface{}
-		if entry.Phone != "" {
-			phone = entry.Phone
+		uid := entry.Phone
+		if uid == "" {
+			uid = entry.Email
 		}
-		if entry.Email != "" {
-			email = entry.Email
+		det := map[string]interface{}{
+			"phone":     entry.Phone,
+			"email":     entry.Email,
+			"user_type": entry.UserType,
+			"success":   true,
+			"meta":      entry.Meta,
 		}
-		if entry.IPAddress != "" {
-			ip = entry.IPAddress
-		}
-		if entry.Meta != "" {
-			meta = entry.Meta
-		}
-		args = append(args, entry.Event, phone, email, entry.UserType, ip, meta)
+		args = append(args, entry.Event, entry.UserType, uid, entry.IPAddress, MarshalJSONB(det))
 	}
 
 	if _, err := al.db.Exec(ctx, sql, args...); err != nil {
-		log.Printf("[ERROR] Failed to flush activity logs batch (size=%d)", len(batch))
+		log.Printf("[ERROR] Failed to flush activity logs batch (size=%d): %v", len(batch), err)
 	}
 }

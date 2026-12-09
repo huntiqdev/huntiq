@@ -1049,17 +1049,17 @@ func (r *UserRepo) GetBuyerTier(ctx context.Context, userID int) (string, error)
 	return tier, err
 }
 
-func (r *UserRepo) ListOrdersByBuyerPhone(ctx context.Context, phone string) ([]map[string]interface{}, error) {
+func (r *UserRepo) ListOrdersByBuyerID(ctx context.Context, buyerID int) ([]map[string]interface{}, error) {
 	rows, err := r.db.Query(ctx, `
 		SELECT o.id, o.product_id, o.seller_id, o.buyer_name, o.buyer_phone,
-		       COALESCE(o.message,''), o.status, COALESCE(o.seller_note,''),
-		       o.created_at, o.updated_at,
+		       COALESCE(o.message,''), CASE WHEN o.status='completed' THEN 'closed' ELSE o.status END, COALESCE(o.seller_note,''),
+		       o.created_at, o.updated_at, o.contacted_at, o.closed_at,
 		       COALESCE(p.title,''), COALESCE(p.price,0)
 		FROM order_requests o
 		LEFT JOIN products p ON p.id = o.product_id
-		WHERE o.buyer_phone = $1
+		WHERE o.buyer_id = $1
 		ORDER BY o.created_at DESC
-		LIMIT 100`, phone)
+		LIMIT 100`, buyerID)
 	if err != nil {
 		return nil, err
 	}
@@ -1068,11 +1068,11 @@ func (r *UserRepo) ListOrdersByBuyerPhone(ctx context.Context, phone string) ([]
 	for rows.Next() {
 		var id, productID, sellerID int
 		var buyerName, buyerPhone, message, status, sellerNote string
-		var createdAt, updatedAt interface{}
+		var createdAt, updatedAt, contactedAt, closedAt interface{}
 		var productTitle string
 		var productPrice float64
 		if err := rows.Scan(&id, &productID, &sellerID, &buyerName, &buyerPhone,
-			&message, &status, &sellerNote, &createdAt, &updatedAt,
+			&message, &status, &sellerNote, &createdAt, &updatedAt, &contactedAt, &closedAt,
 			&productTitle, &productPrice); err != nil {
 			return nil, err
 		}
@@ -1081,10 +1081,35 @@ func (r *UserRepo) ListOrdersByBuyerPhone(ctx context.Context, phone string) ([]
 			"buyer_name": buyerName, "buyer_phone": buyerPhone,
 			"message": message, "status": status, "seller_note": sellerNote,
 			"created_at": createdAt, "updated_at": updatedAt,
+			"contacted_at": contactedAt, "closed_at": closedAt,
 			"product_title": productTitle, "product_price": productPrice,
 		})
 	}
 	return out, rows.Err()
+}
+
+// CancelBuyerOrder lets an account cancel only its own still-active enquiry.
+func (r *UserRepo) CancelBuyerOrder(ctx context.Context, orderID, buyerID int) error {
+	tx, err := r.db.Begin(ctx)
+	if err != nil { return err }
+	defer tx.Rollback(ctx)
+	var current string
+	var sellerID int
+	err = tx.QueryRow(ctx, `SELECT status, seller_id FROM order_requests WHERE id=$1 AND buyer_id=$2 FOR UPDATE`, orderID, buyerID).Scan(&current, &sellerID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) { return errors.New("enquiry not found") }
+		return err
+	}
+	if current != "pending" && current != "contacted" && current != "accepted" {
+		return fmt.Errorf("cannot cancel an enquiry in %s state", current)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE order_requests SET status='cancelled', updated_at=NOW() WHERE id=$1 AND buyer_id=$2`, orderID, buyerID); err != nil { return err }
+	if _, err := tx.Exec(ctx, `INSERT INTO order_request_status_history
+		(order_request_id, actor_id, actor_role, from_status, to_status)
+		VALUES ($1,$2,'buyer',$3,'cancelled')`, orderID, buyerID, current); err != nil { return err }
+	if _, err := tx.Exec(ctx, `INSERT INTO notifications (user_id, title, message, type)
+		VALUES ($1, 'Enquiry cancelled', 'A buyer cancelled enquiry #' || $2 || '.', 'enquiry')`, sellerID, orderID); err != nil { return err }
+	return tx.Commit(ctx)
 }
 
 // UpdateUnverifiedRegistration updates name, email, and password on an existing
@@ -1265,10 +1290,10 @@ func (r *UserRepo) ListActivityLogs(ctx context.Context, f ActivityLogFilter) ([
 
 	var total int
 	if err := r.db.QueryRow(ctx, `
-		SELECT COUNT(*) FROM user_activity_logs WHERE 1=1
-		AND ($1::text IS NULL OR event = $1)
-		AND ($2::text IS NULL OR phone ILIKE $2 ESCAPE '\')
-		AND ($3::text IS NULL OR user_type = $3)
+		SELECT COUNT(*) FROM audit_logs WHERE domain = 'user_activity'
+		AND ($1::text IS NULL OR action = $1)
+		AND ($2::text IS NULL OR COALESCE(details->>'phone', entity_uid, '') ILIKE $2 ESCAPE '\')
+		AND ($3::text IS NULL OR COALESCE(details->>'user_type', entity_type, '') = $3)
 		AND ($4::timestamptz IS NULL OR created_at >= $4)
 		AND ($5::timestamptz IS NULL OR created_at <= $5)`,
 		eventArg, phoneArg, userTypeArg, dateFromArg, dateToArg).Scan(&total); err != nil {
@@ -1276,11 +1301,12 @@ func (r *UserRepo) ListActivityLogs(ctx context.Context, f ActivityLogFilter) ([
 	}
 
 	rows, err := r.db.Query(ctx, `
-		SELECT id, event, COALESCE(phone,''), COALESCE(email,''), user_type, COALESCE(ip_address,''), COALESCE(meta,''), created_at
-		FROM user_activity_logs WHERE 1=1
-		AND ($1::text IS NULL OR event = $1)
-		AND ($2::text IS NULL OR phone ILIKE $2 ESCAPE '\')
-		AND ($3::text IS NULL OR user_type = $3)
+		SELECT id, action, COALESCE(details->>'phone', entity_uid, ''), COALESCE(details->>'email',''),
+		       COALESCE(details->>'user_type', entity_type, ''), COALESCE(ip_address,''), COALESCE(details->>'meta',''), created_at
+		FROM audit_logs WHERE domain = 'user_activity'
+		AND ($1::text IS NULL OR action = $1)
+		AND ($2::text IS NULL OR COALESCE(details->>'phone', entity_uid, '') ILIKE $2 ESCAPE '\')
+		AND ($3::text IS NULL OR COALESCE(details->>'user_type', entity_type, '') = $3)
 		AND ($4::timestamptz IS NULL OR created_at >= $4)
 		AND ($5::timestamptz IS NULL OR created_at <= $5)
 		ORDER BY created_at DESC LIMIT $6 OFFSET $7`,

@@ -86,7 +86,7 @@ func (r *LedgerRepo) RecordLedgerTransaction(ctx context.Context, txEntry *model
 
 	// 1. Check idempotency
 	var existingID int64
-	err = tx.QueryRow(ctx, `SELECT id FROM ledger_transactions WHERE idempotency_key = $1`, txEntry.IdempotencyKey).Scan(&existingID)
+	err = tx.QueryRow(ctx, `SELECT id FROM transactions WHERE tx_scope = 'ledger' AND idempotency_key = $1`, txEntry.IdempotencyKey).Scan(&existingID)
 	if err == nil {
 		// Already applied idempotently
 		return nil
@@ -200,13 +200,13 @@ func (r *LedgerRepo) RecordLedgerTransaction(ctx context.Context, txEntry *model
 		return fmt.Errorf("failed to update wallet balance: %w", err)
 	}
 
-	// 5. Insert ledger entry
+	// 5. Insert ledger entry into unified transactions table (tx_scope = 'ledger')
 	var insertedID int64
 	err = tx.QueryRow(ctx, `
-		INSERT INTO ledger_transactions (
-			ledger_tx_id, user_id, debit_account, credit_account, amount, currency,
-			entry_type, reference_id, source_event, status, idempotency_key, notes, actor_id, created_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())
+		INSERT INTO transactions (
+			tx_scope, tx_uid, user_id, debit_account, credit_account, amount, currency,
+			transaction_type, payment_reference, source_event, status, idempotency_key, notes, actor_id, created_at, updated_at
+		) VALUES ('ledger', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW(), NOW())
 		RETURNING id
 	`, txEntry.LedgerTxID, txEntry.UserID, txEntry.DebitAccount, txEntry.CreditAccount,
 		txEntry.Amount, txEntry.Currency, txEntry.EntryType, txEntry.ReferenceID,
@@ -221,24 +221,19 @@ func (r *LedgerRepo) RecordLedgerTransaction(ctx context.Context, txEntry *model
 
 // GetLedgerTransactions retrieves paginated transactions for a specific user.
 func (r *LedgerRepo) GetLedgerTransactions(ctx context.Context, userID int, limit, offset int) ([]models.LedgerTransaction, int, error) {
-	if limit <= 0 || limit > 100 {
-		limit = 50
-	}
-	if offset < 0 {
-		offset = 0
-	}
+	limit, offset = NormalizeLimitOffset(limit, offset, 50, 100)
 
 	var total int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM ledger_transactions WHERE user_id = $1`, userID).Scan(&total)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM transactions WHERE tx_scope = 'ledger' AND user_id = $1`, userID).Scan(&total)
 	if err != nil {
 		return nil, 0, err
 	}
 
 	rows, err := r.db.Query(ctx, `
-		SELECT id, ledger_tx_id, user_id, debit_account, credit_account, amount, currency,
-		       entry_type, reference_id, source_event, status, idempotency_key, notes, actor_id, created_at
-		FROM ledger_transactions
-		WHERE user_id = $1
+		SELECT id, COALESCE(tx_uid,''), user_id, COALESCE(debit_account,''), COALESCE(credit_account,''), amount, currency,
+		       transaction_type, payment_reference, COALESCE(source_event,''), status, COALESCE(idempotency_key,''), notes, actor_id, created_at
+		FROM transactions
+		WHERE tx_scope = 'ledger' AND user_id = $1
 		ORDER BY created_at DESC
 		LIMIT $2 OFFSET $3
 	`, userID, limit, offset)
@@ -251,21 +246,9 @@ func (r *LedgerRepo) GetLedgerTransactions(ctx context.Context, userID int, limi
 	for rows.Next() {
 		var t models.LedgerTransaction
 		if err := rows.Scan(
-			&t.ID,
-			&t.LedgerTxID,
-			&t.UserID,
-			&t.DebitAccount,
-			&t.CreditAccount,
-			&t.Amount,
-			&t.Currency,
-			&t.EntryType,
-			&t.ReferenceID,
-			&t.SourceEvent,
-			&t.Status,
-			&t.IdempotencyKey,
-			&t.Notes,
-			&t.ActorID,
-			&t.CreatedAt,
+			&t.ID, &t.LedgerTxID, &t.UserID, &t.DebitAccount, &t.CreditAccount,
+			&t.Amount, &t.Currency, &t.EntryType, &t.ReferenceID, &t.SourceEvent,
+			&t.Status, &t.IdempotencyKey, &t.Notes, &t.ActorID, &t.CreatedAt,
 		); err != nil {
 			return nil, 0, err
 		}
@@ -277,23 +260,19 @@ func (r *LedgerRepo) GetLedgerTransactions(ctx context.Context, userID int, limi
 
 // GetAllLedgerTransactions retrieves system-wide audit transactions for administrators.
 func (r *LedgerRepo) GetAllLedgerTransactions(ctx context.Context, limit, offset int) ([]models.LedgerTransaction, int, error) {
-	if limit <= 0 || limit > 100 {
-		limit = 50
-	}
-	if offset < 0 {
-		offset = 0
-	}
+	limit, offset = NormalizeLimitOffset(limit, offset, 50, 100)
 
 	var total int
-	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM ledger_transactions`).Scan(&total)
+	err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM transactions WHERE tx_scope = 'ledger'`).Scan(&total)
 	if err != nil {
 		return nil, 0, err
 	}
 
 	rows, err := r.db.Query(ctx, `
-		SELECT id, ledger_tx_id, user_id, debit_account, credit_account, amount, currency,
-		       entry_type, reference_id, source_event, status, idempotency_key, notes, actor_id, created_at
-		FROM ledger_transactions
+		SELECT id, COALESCE(tx_uid,''), user_id, COALESCE(debit_account,''), COALESCE(credit_account,''), amount, currency,
+		       transaction_type, payment_reference, COALESCE(source_event,''), status, COALESCE(idempotency_key,''), notes, actor_id, created_at
+		FROM transactions
+		WHERE tx_scope = 'ledger'
 		ORDER BY created_at DESC
 		LIMIT $1 OFFSET $2
 	`, limit, offset)
@@ -306,21 +285,9 @@ func (r *LedgerRepo) GetAllLedgerTransactions(ctx context.Context, limit, offset
 	for rows.Next() {
 		var t models.LedgerTransaction
 		if err := rows.Scan(
-			&t.ID,
-			&t.LedgerTxID,
-			&t.UserID,
-			&t.DebitAccount,
-			&t.CreditAccount,
-			&t.Amount,
-			&t.Currency,
-			&t.EntryType,
-			&t.ReferenceID,
-			&t.SourceEvent,
-			&t.Status,
-			&t.IdempotencyKey,
-			&t.Notes,
-			&t.ActorID,
-			&t.CreatedAt,
+			&t.ID, &t.LedgerTxID, &t.UserID, &t.DebitAccount, &t.CreditAccount,
+			&t.Amount, &t.Currency, &t.EntryType, &t.ReferenceID, &t.SourceEvent,
+			&t.Status, &t.IdempotencyKey, &t.Notes, &t.ActorID, &t.CreatedAt,
 		); err != nil {
 			return nil, 0, err
 		}
@@ -339,27 +306,15 @@ func (r *LedgerRepo) GetActiveRewardPolicy(ctx context.Context) (*models.Referra
 		       max_rewards_per_inviter, reward_holding_days, is_active, version,
 		       effective_from, effective_to, updated_by, created_at, updated_at
 		FROM referral_reward_policies
-		WHERE is_active = true
+		WHERE is_active = true AND COALESCE(is_snapshot, false) = false
 		ORDER BY id DESC
 		LIMIT 1
 	`
 	err := r.db.QueryRow(ctx, query).Scan(
-		&p.ID,
-		&p.PolicyName,
-		&p.RegistrationRewardAmount,
-		&p.TransactionRewardPercent,
-		&p.MinQualifyingTxAmount,
-		&p.MaxRewardPerTx,
-		&p.MaxLifetimePerReferred,
-		&p.MaxRewardsPerInviter,
-		&p.RewardHoldingDays,
-		&p.IsActive,
-		&p.Version,
-		&p.EffectiveFrom,
-		&p.EffectiveTo,
-		&p.UpdatedBy,
-		&p.CreatedAt,
-		&p.UpdatedAt,
+		&p.ID, &p.PolicyName, &p.RegistrationRewardAmount, &p.TransactionRewardPercent,
+		&p.MinQualifyingTxAmount, &p.MaxRewardPerTx, &p.MaxLifetimePerReferred,
+		&p.MaxRewardsPerInviter, &p.RewardHoldingDays, &p.IsActive, &p.Version,
+		&p.EffectiveFrom, &p.EffectiveTo, &p.UpdatedBy, &p.CreatedAt, &p.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err
@@ -367,7 +322,7 @@ func (r *LedgerRepo) GetActiveRewardPolicy(ctx context.Context) (*models.Referra
 	return &p, nil
 }
 
-// UpdateRewardPolicy modifies the policy and writes an immutable audit record to policy versions.
+// UpdateRewardPolicy modifies the policy and writes an immutable snapshot row in referral_reward_policies.
 func (r *LedgerRepo) UpdateRewardPolicy(ctx context.Context, p *models.ReferralRewardPolicy, changedBy int, changeReason string) error {
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
@@ -375,25 +330,30 @@ func (r *LedgerRepo) UpdateRewardPolicy(ctx context.Context, p *models.ReferralR
 	}
 	defer tx.Rollback(ctx)
 
-	// 1. Snapshot current version
 	var cur models.ReferralRewardPolicy
 	err = tx.QueryRow(ctx, `
-		SELECT id, version, registration_reward_amount, transaction_reward_percent, min_qualifying_tx_amount, max_reward_per_tx, reward_holding_days
+		SELECT id, policy_name, version, registration_reward_amount, transaction_reward_percent,
+		       min_qualifying_tx_amount, max_reward_per_tx, max_lifetime_per_referred,
+		       max_rewards_per_inviter, reward_holding_days
 		FROM referral_reward_policies
 		WHERE id = $1
 		FOR UPDATE
-	`, p.ID).Scan(&cur.ID, &cur.Version, &cur.RegistrationRewardAmount, &cur.TransactionRewardPercent, &cur.MinQualifyingTxAmount, &cur.MaxRewardPerTx, &cur.RewardHoldingDays)
+	`, p.ID).Scan(&cur.ID, &cur.PolicyName, &cur.Version, &cur.RegistrationRewardAmount, &cur.TransactionRewardPercent,
+		&cur.MinQualifyingTxAmount, &cur.MaxRewardPerTx, &cur.MaxLifetimePerReferred, &cur.MaxRewardsPerInviter, &cur.RewardHoldingDays)
 	if err != nil {
 		return err
 	}
 
-	// 2. Insert into referral_reward_policy_versions
 	_, err = tx.Exec(ctx, `
-		INSERT INTO referral_reward_policy_versions (
-			policy_id, version, registration_reward_amount, transaction_reward_percent,
-			min_qualifying_tx_amount, max_reward_per_tx, reward_holding_days, changed_by, change_reason, created_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
-	`, cur.ID, cur.Version, cur.RegistrationRewardAmount, cur.TransactionRewardPercent, cur.MinQualifyingTxAmount, cur.MaxRewardPerTx, cur.RewardHoldingDays, changedBy, changeReason)
+		INSERT INTO referral_reward_policies (
+			policy_name, registration_reward_amount, transaction_reward_percent,
+			min_qualifying_tx_amount, max_reward_per_tx, max_lifetime_per_referred,
+			max_rewards_per_inviter, reward_holding_days, is_active, version,
+			effective_from, updated_by, parent_policy_id, is_snapshot, change_reason, created_at, updated_at
+		) VALUES ($1 || ' v' || $2::text, $3, $4, $5, $6, $7, $8, $9, false, $2, NOW(), $10, $11, true, $12, NOW(), NOW())
+	`, cur.PolicyName, cur.Version, cur.RegistrationRewardAmount, cur.TransactionRewardPercent,
+		cur.MinQualifyingTxAmount, cur.MaxRewardPerTx, cur.MaxLifetimePerReferred, cur.MaxRewardsPerInviter,
+		cur.RewardHoldingDays, changedBy, cur.ID, changeReason)
 	if err != nil {
 		return fmt.Errorf("failed to save policy audit snapshot: %w", err)
 	}

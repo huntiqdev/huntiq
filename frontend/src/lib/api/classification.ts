@@ -188,6 +188,7 @@ export interface ClassifyProductResponse {
   primary_category?: {
     id: number;
     parent_id?: number | null;
+    classification_system_code?: string;
     name_en: string;
     name_am?: string;
     name_om?: string;
@@ -196,6 +197,15 @@ export interface ClassifyProductResponse {
     level: number;
     path?: string;
     is_leaf?: boolean;
+    needs_review?: boolean;
+    external_classifications?: Array<{
+      standard_code: string;
+      standard_version: string;
+      external_code: string;
+      external_label?: string;
+      mapping_relation: string;
+      source_uri?: string;
+    }>;
     breadcrumbs?: Array<{ id: number; name: string; slug: string; level: number }>;
   };
   suggested_subtype?: {
@@ -204,6 +214,8 @@ export interface ClassifyProductResponse {
     name: string;
     name_en: string;
     name_am?: string;
+    name_om?: string;
+    name_ti?: string;
     slug: string;
     level: number;
     is_leaf: boolean;
@@ -220,9 +232,13 @@ export interface ClassifyProductResponse {
   }>;
   candidates?: Array<{
     id: number;
+    classification_system_code?: string;
+    needs_review?: boolean;
     name: string;
     name_en: string;
     name_am?: string;
+    name_om?: string;
+    name_ti?: string;
     slug: string;
     level: number;
     path: string;
@@ -264,9 +280,10 @@ export interface ClassifyProductResponse {
 
 export const classificationApi = {
   // Product-first intelligent classification endpoint
-  classifyListing: (query: string, activity: 'sale' | 'rent' | 'announce' = 'sale', lang = 'en', subtype?: string) => {
+  classifyListing: (query: string, activity: 'sale' | 'rent' | 'announce' = 'sale', lang = 'en', subtype?: string, systemCode = '') => {
     const params = new URLSearchParams({ q: query, activity, lang });
     if (subtype) params.set('subtype', subtype);
+    if (systemCode) params.set('system_code', systemCode);
     return fetchAPI<ClassifyProductResponse>(`/classification/classify?${params.toString()}`);
   },
 

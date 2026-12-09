@@ -1,18 +1,31 @@
 {
   "ethiopian_keyword_map": {
     "ስልክ": "phone",
+    "ተሌፎን": "phone",
+    "ሞባይል": "phone",
+    "bilbila": "phone",
     "መኪና": "car",
+    "ማኪና": "car",
+    "konkolaataa": "car",
     "ቤት": "house",
+    "ገዛ": "house",
+    "mana": "house",
     "ኮምፒውተር": "laptop",
+    "ኮምፒተር": "laptop",
+    "kompiitara": "laptop",
     "ቴሌቪዥን": "tv",
     "sumsung": "samsung",
     "samsong": "samsung",
+    "samsng": "samsung",
+    "ifone": "iphone",
     "phon": "phone",
     "fone": "phone",
     "phne": "phone",
+    "lapotp": "laptop",
     "vits": "vitz",
     "dril": "drill",
     "drils": "drill",
+    "mous": "mouse",
     "adisabeba": "Addis Ababa",
     "addisababa": "Addis Ababa"
   },
@@ -21,10 +34,12 @@
       "phone",
       "mobile",
       "cellphone",
+      "smartphone",
       "phon",
       "fone",
       "phne",
       "ስልክ",
+      "ተሌፎን",
       "bilbila"
     ],
     [
@@ -32,6 +47,7 @@
       "vehicle",
       "automobile",
       "መኪና",
+      "ማኪና",
       "konkolaataa"
     ],
     [
@@ -40,19 +56,29 @@
       "apartment",
       "villa",
       "ቤት",
+      "ገዛ",
       "mana"
     ],
     [
       "laptop",
       "computer",
       "pc",
+      "lapotp",
       "ኮምፒውተር",
+      "ኮምፒተር",
       "kompiitara"
     ],
     [
       "tv",
       "television",
       "ቴሌቪዥን"
+    ],
+    [
+      "mouse",
+      "computer mouse",
+      "wireless mouse",
+      "ማውዝ",
+      "mawuusii"
     ]
   ],
   "known_ethiopian_locations": [

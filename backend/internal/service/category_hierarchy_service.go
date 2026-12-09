@@ -35,11 +35,11 @@ func (s *CategoryHierarchyService) GetBySlug(ctx context.Context, slug string, l
 }
 
 // GetRoots returns all active root categories
-func (s *CategoryHierarchyService) GetRoots(ctx context.Context, lang string) ([]models.CategoryHierarchy, error) {
+func (s *CategoryHierarchyService) GetRoots(ctx context.Context, lang string, systemCodes ...string) ([]models.CategoryHierarchy, error) {
 	if lang == "" {
 		lang = "en"
 	}
-	return s.repo.GetRoots(ctx, lang)
+	return s.repo.GetRoots(ctx, lang, systemCodes...)
 }
 
 // ListCategories retrieves categories with filtering
@@ -54,27 +54,27 @@ func (s *CategoryHierarchyService) ListCategories(ctx context.Context, f models.
 }
 
 // GetCategoryTree builds the hierarchical tree
-func (s *CategoryHierarchyService) GetCategoryTree(ctx context.Context, lang string) ([]models.CategoryTree, error) {
+func (s *CategoryHierarchyService) GetCategoryTree(ctx context.Context, lang string, systemCodes ...string) ([]models.CategoryTree, error) {
 	if lang == "" {
 		lang = "en"
 	}
-	return s.repo.GetCategoryTree(ctx, lang)
+	return s.repo.GetCategoryTree(ctx, lang, systemCodes...)
 }
 
 // GetCategoryTreeWithDepth builds the hierarchical tree up to a specified depth
-func (s *CategoryHierarchyService) GetCategoryTreeWithDepth(ctx context.Context, lang string, depth int) ([]models.CategoryTree, error) {
+func (s *CategoryHierarchyService) GetCategoryTreeWithDepth(ctx context.Context, lang string, depth int, systemCodes ...string) ([]models.CategoryTree, error) {
 	if lang == "" {
 		lang = "en"
 	}
-	return s.repo.GetCategoryTreeWithDepth(ctx, lang, depth)
+	return s.repo.GetCategoryTreeWithDepth(ctx, lang, depth, systemCodes...)
 }
 
 // SearchCategories performs an ultra-fast hierarchical search returning full breadcrumbs
-func (s *CategoryHierarchyService) SearchCategories(ctx context.Context, term string, lang string, limit int) ([]models.CategorySearchResult, error) {
+func (s *CategoryHierarchyService) SearchCategories(ctx context.Context, term string, lang string, limit int, systemCodes ...string) ([]models.CategorySearchResult, error) {
 	if lang == "" {
 		lang = "en"
 	}
-	return s.repo.SearchCategories(ctx, term, lang, limit)
+	return s.repo.SearchCategories(ctx, term, lang, limit, systemCodes...)
 }
 
 // GetBreadcrumbs returns the category path
@@ -168,6 +168,15 @@ func (s *CategoryHierarchyService) CreateCategory(ctx context.Context, cat *mode
 	if cat.NameEn == "" {
 		return 0, fmt.Errorf("name_en is required")
 	}
+	cat.ClassificationSystemCode = strings.ToUpper(strings.TrimSpace(cat.ClassificationSystemCode))
+	if !isSupportedCategorySystem(cat.ClassificationSystemCode) {
+		return 0, fmt.Errorf("a supported classification_system_code is required")
+	}
+	if len(cat.ReviewReasons) > 0 {
+		cat.NeedsReview = true
+	} else if !cat.NeedsReview {
+		cat.ReviewReasons = []string{}
+	}
 	if cat.Slug == "" {
 		cat.Slug = generateSlug(cat.NameEn)
 	} else {
@@ -201,6 +210,12 @@ func (s *CategoryHierarchyService) CreateCategory(ctx context.Context, cat *mode
 		if parent.IsLeaf {
 			return 0, fmt.Errorf("cannot add child to leaf category")
 		}
+		if parent.NeedsReview {
+			return 0, fmt.Errorf("cannot add a child under a category pending editorial review")
+		}
+		if parent.ClassificationSystemCode != cat.ClassificationSystemCode {
+			return 0, fmt.Errorf("parent and child must belong to the same classification system")
+		}
 	}
 
 	return s.repo.CreateCategory(ctx, cat)
@@ -213,6 +228,25 @@ func (s *CategoryHierarchyService) UpdateCategory(ctx context.Context, cat *mode
 	}
 	if cat.NameEn == "" {
 		return fmt.Errorf("name_en is required")
+	}
+	existing, err := s.repo.GetByID(ctx, cat.ID, "en")
+	if err != nil || existing == nil {
+		return fmt.Errorf("category not found")
+	}
+	cat.ClassificationSystemCode = strings.ToUpper(strings.TrimSpace(cat.ClassificationSystemCode))
+	if cat.ClassificationSystemCode == "" {
+		cat.ClassificationSystemCode = existing.ClassificationSystemCode
+	}
+	if !isSupportedCategorySystem(cat.ClassificationSystemCode) {
+		return fmt.Errorf("a supported classification_system_code is required")
+	}
+	if cat.ClassificationSystemCode != existing.ClassificationSystemCode {
+		return fmt.Errorf("classification system changes require a versioned taxonomy migration")
+	}
+	if len(cat.ReviewReasons) > 0 {
+		cat.NeedsReview = true
+	} else if !cat.NeedsReview {
+		cat.ReviewReasons = []string{}
 	}
 	if cat.Slug == "" {
 		cat.Slug = generateSlug(cat.NameEn)
@@ -239,6 +273,19 @@ func (s *CategoryHierarchyService) UpdateCategory(ctx context.Context, cat *mode
 
 	// Prevent circular references with descendants
 	if cat.ParentID != nil {
+		parent, parentErr := s.repo.GetByID(ctx, *cat.ParentID, "en")
+		if parentErr != nil || parent == nil {
+			return fmt.Errorf("parent category not found")
+		}
+		if parent.IsLeaf {
+			return fmt.Errorf("cannot add a child to a leaf category")
+		}
+		if parent.NeedsReview {
+			return fmt.Errorf("cannot move a category under a category pending editorial review")
+		}
+		if parent.ClassificationSystemCode != cat.ClassificationSystemCode {
+			return fmt.Errorf("parent and child must belong to the same classification system")
+		}
 		descendants, err := s.repo.GetDescendants(ctx, cat.ID)
 		if err == nil {
 			for _, descID := range descendants {
@@ -250,6 +297,15 @@ func (s *CategoryHierarchyService) UpdateCategory(ctx context.Context, cat *mode
 	}
 
 	return s.repo.UpdateCategory(ctx, cat)
+}
+
+func isSupportedCategorySystem(code string) bool {
+	switch code {
+	case "SYS_PROD", "SYS_SRV", "SYS_PRM", "SYS_EMP", "SYS_GIG", "SYS_MED", "SYS_OPP":
+		return true
+	default:
+		return false
+	}
 }
 
 // DeleteCategory validates and deletes a category
@@ -282,14 +338,14 @@ func (s *CategoryHierarchyService) ResolveCategoryByAlias(ctx context.Context, t
 }
 
 // ResolveCategoryIntent analyzes any user query and returns complete hierarchical discovery data
-func (s *CategoryHierarchyService) ResolveCategoryIntent(ctx context.Context, term string, lang string) (*models.CategoryIntentResponse, error) {
+func (s *CategoryHierarchyService) ResolveCategoryIntent(ctx context.Context, term string, lang string, systemCodes ...string) (*models.CategoryIntentResponse, error) {
 	if s.repo == nil {
 		return &models.CategoryIntentResponse{
 			HasIntent: false,
 			Query:     term,
 		}, nil
 	}
-	return s.repo.ResolveCategoryIntent(ctx, term, lang)
+	return s.repo.ResolveCategoryIntent(ctx, term, lang, systemCodes...)
 }
 
 // ResolveLegacyCategoryID maps root category slug and ID to legacy category table ID dynamically from the database

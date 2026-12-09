@@ -51,7 +51,11 @@
                 "ti": "ቀ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3005,
@@ -63,7 +67,11 @@
                 "ti": "ጫ ሩ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3006,
@@ -75,7 +83,11 @@
                 "ti": "ሰ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3007,
@@ -87,7 +99,11 @@
                 "ti": "ወ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013327,
@@ -128,6 +144,10 @@
                     "Running Gear Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Athletics & Running Gear",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -148,6 +168,10 @@
                     "Running Gear Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Athletics & Running Gear",
                     "ጠንካራ የንግድ ልዩና ብጁ Athletics & Running Gear መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -168,6 +192,10 @@
                     "Running Gear Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Athletics & Running Gear",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -188,6 +216,10 @@
                     "Standard Industrial Specialized & Custom Athletics & Running Gear Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Athletics & Running Gear ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -208,6 +240,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Athletics & Running Gear",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Athletics & Running Gear ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -228,6 +264,10 @@
                     "Running Gear Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Athletics & Running Gear ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -248,6 +288,10 @@
                     "Running Gear Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Athletics & Running Gear",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -268,6 +312,10 @@
                     "Running Gear Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Athletics & Running Gear",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -308,6 +356,10 @@
                     "Running Gear Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Athletics & Running Gear ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Athletics & Running Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -510,6 +562,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Athletics & Running Gear"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -543,7 +599,11 @@
                 "ti": "ጂ ዳ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3010,
@@ -555,7 +615,11 @@
                 "ti": "ጂ ስ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3011,
@@ -567,7 +631,11 @@
                 "ti": "ጂ ማ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3012,
@@ -579,7 +647,11 @@
                 "ti": "ጂ ት"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013328,
@@ -620,6 +692,10 @@
                     "Premium Grade Certified Specialized & Custom Fitness & Gym Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Fitness & Gym Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -640,6 +716,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Fitness & Gym Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Fitness & Gym Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Fitness & Gym Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -660,6 +740,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Fitness & Gym Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Fitness & Gym Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -680,6 +764,10 @@
                     "Standard Industrial Specialized & Custom Fitness & Gym Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Fitness & Gym Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -700,6 +788,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Fitness & Gym Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Fitness & Gym Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -720,6 +812,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Fitness & Gym Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Fitness & Gym Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -740,6 +836,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Fitness & Gym Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Fitness & Gym Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -760,6 +860,10 @@
                     "Reinforced Weatherproof Specialized & Custom Fitness & Gym Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Fitness & Gym Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -800,6 +904,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Fitness & Gym Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Fitness & Gym Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Fitness & Gym Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1002,6 +1110,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Fitness & Gym Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1035,7 +1147,11 @@
                 "ti": "ት ቦ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3015,
@@ -1047,7 +1163,11 @@
                 "ti": "ት ካ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3016,
@@ -1059,7 +1179,11 @@
                 "ti": "ት ታ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3017,
@@ -1071,7 +1195,11 @@
                 "ti": "ት ት"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013329,
@@ -1112,6 +1240,10 @@
                     "Premium Grade Certified Specialized & Custom Martial Arts & Combat Sports Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1132,6 +1264,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Martial Arts & Combat Sports",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports",
                     "ጠንካራ የንግድ ልዩና ብጁ Martial Arts & Combat Sports መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1152,6 +1288,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Martial Arts & Combat Sports",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1172,6 +1312,10 @@
                     "Standard Industrial Specialized & Custom Martial Arts & Combat Sports Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Martial Arts & Combat Sports ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1192,6 +1336,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Martial Arts & Combat Sports",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Martial Arts & Combat Sports ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1212,6 +1360,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Martial Arts & Combat Sports",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Martial Arts & Combat Sports ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1232,6 +1384,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Martial Arts & Combat Sports",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Martial Arts & Combat Sports",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1252,6 +1408,10 @@
                     "Reinforced Weatherproof Specialized & Custom Martial Arts & Combat Sports Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Martial Arts & Combat Sports",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1292,6 +1452,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Martial Arts & Combat Sports",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Martial Arts & Combat Sports ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Martial Arts & Combat Sports"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1494,6 +1658,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Martial Arts & Combat Sports"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1527,7 +1695,11 @@
                 "ti": "ቦ ሳ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3020,
@@ -1539,7 +1711,11 @@
                 "ti": "ጫ ሃ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3021,
@@ -1551,7 +1727,11 @@
                 "ti": "ካ ሳ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3022,
@@ -1563,7 +1743,11 @@
                 "ti": "ካ ቴ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013330,
@@ -1604,6 +1788,10 @@
                     "Premium Grade Certified Specialized & Custom Outdoor Recreation & Camping Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1624,6 +1812,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Outdoor Recreation & Camping",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping",
                     "ጠንካራ የንግድ ልዩና ብጁ Outdoor Recreation & Camping መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1644,6 +1836,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Outdoor Recreation & Camping",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1664,6 +1860,10 @@
                     "Standard Industrial Specialized & Custom Outdoor Recreation & Camping Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Outdoor Recreation & Camping ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1684,6 +1884,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Outdoor Recreation & Camping",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Outdoor Recreation & Camping ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1704,6 +1908,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Outdoor Recreation & Camping",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Outdoor Recreation & Camping ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1724,6 +1932,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Outdoor Recreation & Camping",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Outdoor Recreation & Camping",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1744,6 +1956,10 @@
                     "Reinforced Weatherproof Specialized & Custom Outdoor Recreation & Camping Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Outdoor Recreation & Camping",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1784,6 +2000,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Outdoor Recreation & Camping",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Outdoor Recreation & Camping ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Outdoor Recreation & Camping"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1986,6 +2206,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Outdoor Recreation & Camping"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2013,7 +2237,11 @@
                 "ti": "ስ አ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3040,
@@ -2025,7 +2253,11 @@
                 "ti": "ስ ባ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3041,
@@ -2037,7 +2269,11 @@
                 "ti": "ስ ፊ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3042,
@@ -2049,7 +2285,11 @@
                 "ti": "ስ ቮ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013332,
@@ -2088,6 +2328,10 @@
                     "Premium Grade Certified Specialized & Custom Team Sports Gear Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Team Sports Gear",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2107,6 +2351,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Team Sports Gear",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Team Sports Gear",
                     "ጠንካራ የንግድ ልዩና ብጁ Team Sports Gear መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2126,6 +2374,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Team Sports Gear",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Team Sports Gear",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2145,6 +2397,10 @@
                     "Standard Industrial Specialized & Custom Team Sports Gear Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Team Sports Gear ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2164,6 +2420,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Team Sports Gear",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Team Sports Gear ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2183,6 +2443,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Team Sports Gear",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Team Sports Gear ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2202,6 +2466,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Team Sports Gear",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Team Sports Gear",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2221,6 +2489,10 @@
                     "Reinforced Weatherproof Specialized & Custom Team Sports Gear Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Team Sports Gear",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2259,6 +2531,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Team Sports Gear",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Team Sports Gear ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Team Sports Gear"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2451,6 +2727,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Team Sports Gear"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2478,7 +2758,11 @@
                 "ti": "ሸ አ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3045,
@@ -2490,7 +2774,11 @@
                 "ti": "ሸ ካ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3046,
@@ -2502,7 +2790,11 @@
                 "ti": "ዓ ሸ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 3047,
@@ -2514,7 +2806,11 @@
                 "ti": "ወ ሸ"
               },
               "is_leaf": true,
-              "display_order": 0
+              "display_order": 0,
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
+              ]
             },
             {
               "id": 1013333,
@@ -2553,6 +2849,10 @@
                     "Premium Grade Certified Specialized & Custom Water Sports Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Water Sports Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2572,6 +2872,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Water Sports Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Water Sports Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Water Sports Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2591,6 +2895,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Water Sports Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Water Sports Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2610,6 +2918,10 @@
                     "Standard Industrial Specialized & Custom Water Sports Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Water Sports Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2629,6 +2941,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Water Sports Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Water Sports Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2648,6 +2964,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Water Sports Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Water Sports Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2667,6 +2987,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Water Sports Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Water Sports Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2686,6 +3010,10 @@
                     "Reinforced Weatherproof Specialized & Custom Water Sports Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Water Sports Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2724,6 +3052,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Water Sports Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Water Sports Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Water Sports Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2916,6 +3248,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Water Sports Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2970,7 +3306,11 @@
                     "ti": "ሰ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1536,
@@ -2982,7 +3322,11 @@
                     "ti": "ሰ ሞ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1537,
@@ -2994,7 +3338,11 @@
                     "ti": "ሰ ፎ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1538,
@@ -3006,7 +3354,11 @@
                     "ti": "ሰ ፖ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013588,
@@ -3047,6 +3399,10 @@
                         "Premium Grade Certified Specialized & Custom Hobbies & Leisure Products Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Hobbies & Leisure Products",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3067,6 +3423,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Hobbies & Leisure Products",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Hobbies & Leisure Products",
                         "ጠንካራ የንግድ ልዩና ብጁ Hobbies & Leisure Products መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3087,6 +3447,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Hobbies & Leisure Products",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Hobbies & Leisure Products",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3107,6 +3471,10 @@
                         "Standard Industrial Specialized & Custom Hobbies & Leisure Products Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Hobbies & Leisure Products ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3127,6 +3495,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Hobbies & Leisure Products",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Hobbies & Leisure Products ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3147,6 +3519,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Hobbies & Leisure Products",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Hobbies & Leisure Products ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3167,6 +3543,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Hobbies & Leisure Products",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Hobbies & Leisure Products",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3187,6 +3567,10 @@
                         "Reinforced Weatherproof Specialized & Custom Hobbies & Leisure Products Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Hobbies & Leisure Products",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3227,6 +3611,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Hobbies & Leisure Products",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Hobbies & Leisure Products ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Hobbies & Leisure Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3429,6 +3817,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Hobbies & Leisure Products"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3456,7 +3848,11 @@
                     "ti": "ሙ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1541,
@@ -3468,7 +3864,11 @@
                     "ti": "ሙ ጊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1542,
@@ -3480,7 +3880,11 @@
                     "ti": "ሙ ፒ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1543,
@@ -3492,7 +3896,11 @@
                     "ti": "ሙ ን"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013590,
@@ -3531,6 +3939,10 @@
                         "Premium Grade Certified Specialized & Custom Musical Instruments Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Musical Instruments",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3550,6 +3962,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Musical Instruments",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Musical Instruments",
                         "ጠንካራ የንግድ ልዩና ብጁ Musical Instruments መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3569,6 +3985,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Musical Instruments",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Musical Instruments",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3588,6 +4008,10 @@
                         "Standard Industrial Specialized & Custom Musical Instruments Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Musical Instruments ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3607,6 +4031,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Musical Instruments",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Musical Instruments ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3626,6 +4054,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Musical Instruments",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Musical Instruments ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3645,6 +4077,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Musical Instruments",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Musical Instruments",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3664,6 +4100,10 @@
                         "Reinforced Weatherproof Specialized & Custom Musical Instruments Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Musical Instruments",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3702,6 +4142,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Musical Instruments",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Musical Instruments ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Musical Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3894,6 +4338,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Musical Instruments"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3933,7 +4381,11 @@
                     "ti": "ሙ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1552,
@@ -3945,7 +4397,11 @@
                     "ti": "ሙ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1553,
@@ -3957,7 +4413,11 @@
                     "ti": "ሙ ወ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013290,
@@ -3996,6 +4456,10 @@
                         "Premium Grade Certified Specialized & Custom Traditional Ethiopian Instruments Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4015,6 +4479,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Traditional Ethiopian Instruments",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments",
                         "ጠንካራ የንግድ ልዩና ብጁ Traditional Ethiopian Instruments መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4034,6 +4502,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Traditional Ethiopian Instruments",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4053,6 +4525,10 @@
                         "Standard Industrial Specialized & Custom Traditional Ethiopian Instruments Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Traditional Ethiopian Instruments ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4072,6 +4548,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Traditional Ethiopian Instruments",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Traditional Ethiopian Instruments ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4091,6 +4571,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Traditional Ethiopian Instruments",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Traditional Ethiopian Instruments ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4110,6 +4594,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Traditional Ethiopian Instruments",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Traditional Ethiopian Instruments",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4129,6 +4617,10 @@
                         "Reinforced Weatherproof Specialized & Custom Traditional Ethiopian Instruments Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4167,6 +4659,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Traditional Ethiopian Instruments",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Traditional Ethiopian Instruments ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4359,6 +4855,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Traditional Ethiopian Instruments"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -4382,6 +4882,10 @@
                 "Specialized & Custom Entertainment & Recreation",
                 "ልዩና ብጁ Entertainment & Recreation",
                 "ፍሉይን ዝተዳለወን Entertainment & Recreation"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4405,6 +4909,10 @@
             "Specialized & Custom Sports & Fitness",
             "ልዩና ብጁ Sports & Fitness",
             "ፍሉይን ዝተዳለወን Sports & Fitness"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

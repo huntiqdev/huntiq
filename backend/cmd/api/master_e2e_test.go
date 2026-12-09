@@ -3,12 +3,15 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -18,7 +21,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/joho/godotenv"
 	"github.com/your-org/used-tools-marketplace/internal/config"
 	"github.com/your-org/used-tools-marketplace/internal/database"
 	handlers "github.com/your-org/used-tools-marketplace/internal/handler"
@@ -105,15 +107,49 @@ func (e *e2eEnv) lastOTP(phone, purpose string) (string, bool) {
 	return v.Code, ok
 }
 
-func loadLiveDBConfig(t *testing.T) *config.Config {
+func loadTestDBConfig(t *testing.T) *config.Config {
 	t.Helper()
-	_ = godotenv.Load("../../.env")
-	_ = godotenv.Load("../.env")
-	_ = godotenv.Load(".env")
-	if os.Getenv("APP_ENV") == "" {
-		_ = os.Setenv("APP_ENV", "development")
+	dsn := strings.TrimSpace(os.Getenv("HUNTIQ_E2E_DATABASE_URL"))
+	if dsn == "" {
+		t.Skip("set HUNTIQ_E2E_DATABASE_URL to a dedicated disposable database to run API integration tests")
 	}
-	return config.Load()
+	parsedDSN, err := url.Parse(dsn)
+	if err != nil || !strings.Contains(strings.ToLower(parsedDSN.Path), "test") {
+		t.Fatal("HUNTIQ_E2E_DATABASE_URL must point to a dedicated test database whose name contains 'test'")
+	}
+	host := parsedDSN.Query().Get("host")
+	if host == "" {
+		host = parsedDSN.Hostname()
+	}
+	loopback := host == "localhost" || strings.HasPrefix(host, "/tmp/")
+	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+		loopback = true
+	}
+	if !loopback {
+		t.Fatal("HUNTIQ_E2E_DATABASE_URL must connect through localhost or a /tmp Unix socket")
+	}
+	previousDSN, hadDSN := os.LookupEnv("DATABASE_URL")
+	if err := os.Setenv("DATABASE_URL", dsn); err != nil {
+		t.Fatalf("set test database URL: %v", err)
+	}
+	t.Cleanup(func() {
+		if hadDSN {
+			_ = os.Setenv("DATABASE_URL", previousDSN)
+		} else {
+			_ = os.Unsetenv("DATABASE_URL")
+		}
+	})
+	return &config.Config{
+		DBMaxConns:     8,
+		DBMinConns:     1,
+		AppBaseURL:     "http://localhost:3000",
+		FrontendURL:    "http://localhost:3000",
+		JWTSecret:      strings.Repeat("j", 40),
+		AllowOrigin:    "http://localhost:3000",
+		OTPEncryptKey:  base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{'k'}, 32)),
+		DevMode:        true,
+		NIDPTimeoutSec: 5,
+	}
 }
 
 func buildE2EApp(
@@ -176,6 +212,10 @@ func buildE2EApp(
 	paymentSvc := service.NewPaymentService(paymentRepo, userRepo, smsMgr, cfg.FrontendURL).WithIdentityService(identitySvc)
 	productSvc := service.NewProductService(productRepo, catRepo, locRepo, userRepo)
 
+	catHierRepo := repository.NewCategoryHierarchyRepo(db)
+	catHierSvc := service.NewCategoryHierarchyService(catHierRepo)
+	catHierH := handlers.NewCategoryHandler(catHierSvc)
+
 	authH := handlers.NewAuthHandler(authSvc, db).WithDevMode(true)
 	identityH := handlers.NewIdentityHandler(identitySvc).WithNIDP(nidpSvc, entRepo)
 	memH := handlers.NewMembershipHandler(entSvc, entRepo, memSvc, membershipRepo, nidpSvc, nidpRepo, userRepo, sellerRepo)
@@ -185,7 +225,6 @@ func buildE2EApp(
 	ultraH := handlers.NewUltraHandler(ultraSvc)
 	payH := handlers.NewPaymentHandler(paymentSvc, adminRepo).WithMembershipService(memSvc)
 	prodH := handlers.NewProductHandler(productSvc, authSvc)
-	catHierH := handlers.NewCategoryHandler(service.NewCategoryHierarchyService(repository.NewCategoryHierarchyRepo(db)))
 
 	mw := middleware.New(cfg.JWTSecret).
 		WithIsActiveChecker(func(userID int) (bool, error) {
@@ -247,6 +286,9 @@ func buildE2EApp(
 	api.Get("/products/:id", mw.OptionalAuth, prodH.Get)
 	api.Get("/categories/roots", catHierH.GetRoots)
 	api.Get("/categories/tree", catHierH.GetCategoryTree)
+	api.Get("/categories/search", catHierH.SearchCategories)
+	api.Get("/categories/catalog", catHierH.BrowseCatalog)
+	api.Get("/categories/intent", catHierH.ResolveCategoryIntent)
 	api.Get("/categories/:id/related", catHierH.GetCategoryRelated)
 
 	api.Post("/identity/verify", mw.RequireAuth, identityH.VerifyIdentity)
@@ -290,7 +332,7 @@ func buildE2EApp(
 
 func setupE2EEnv(t *testing.T) *e2eEnv {
 	t.Helper()
-	baseCfg := loadLiveDBConfig(t)
+	baseCfg := loadTestDBConfig(t)
 	db, err := database.NewPool(baseCfg)
 	if err != nil {
 		t.Fatalf("failed to connect to PostgreSQL: %v", err)
@@ -374,26 +416,14 @@ func (e *e2eEnv) cleanupAll() {
 		_, _ = e.db.Exec(ctx, `UPDATE users SET organization_id = NULL WHERE organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = $1 AND org_role = 'owner')`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM organizations WHERE id IN (SELECT organization_id FROM organization_members WHERE user_id = $1 AND org_role = 'owner')`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM organization_members WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM listing_deletion_events WHERE seller_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM refund_requests WHERE requester_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM referral_commissions WHERE referrer_id = $1 OR referred_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM referral_withdrawals WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM buyer_tier_payments WHERE buyer_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM telebirr_orders WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM ledger_transactions WHERE user_id = $1`, uid)
+		_, _ = e.db.Exec(ctx, `DELETE FROM moderation_cases WHERE reporter_id = $1 OR subject_user_id = $1`, uid)
+		_, _ = e.db.Exec(ctx, `DELETE FROM referral_events WHERE referrer_id = $1 OR referred_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM transactions WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM user_tier_history WHERE user_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM products WHERE seller_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM ultra_audit_logs WHERE actor_user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM ultra_workspaces WHERE owner_user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM phone_change_history WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM phone_reconciliation_sessions WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM national_id_otp_sessions WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM identity_audit_logs WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM identity_verification_sessions WHERE user_id = $1`, uid)
+		_, _ = e.db.Exec(ctx, `DELETE FROM verification_sessions WHERE user_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM identity_verifications WHERE user_id = $1`, uid)
-		_, _ = e.db.Exec(ctx, `DELETE FROM membership_upgrade_transactions WHERE user_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM payment_orders WHERE user_id = $1`, uid)
+		_, _ = e.db.Exec(ctx, `DELETE FROM audit_logs WHERE actor_user_id = $1 OR target_user_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM otp_codes WHERE user_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM notifications WHERE user_id = $1`, uid)
 		_, _ = e.db.Exec(ctx, `DELETE FROM user_capabilities WHERE user_id = $1`, uid)
@@ -568,7 +598,7 @@ func (e *e2eEnv) completeOfficialKYC(t *testing.T, userID int, token, phone, fin
 	}
 
 	var nonce string
-	_ = e.db.QueryRow(context.Background(), `SELECT request_nonce FROM identity_verification_sessions WHERE session_uid = $1`, initData.Session.SessionUID).Scan(&nonce)
+	_ = e.db.QueryRow(context.Background(), `SELECT COALESCE(payload->>'request_nonce','') FROM verification_sessions WHERE session_kind = 'identity_kyc' AND session_uid = $1`, initData.Session.SessionUID).Scan(&nonce)
 
 	cbBody, _ := json.Marshal(map[string]any{
 		"session_uid":      initData.Session.SessionUID,
@@ -830,7 +860,7 @@ func TestMaster_03_OfficialNIDPHonestUnavailableAndSignedFlowAndDisplayVsLegal(t
 
 	// Replay same callback payload must be rejected
 	var txID, nonce string
-	_ = env.db.QueryRow(ctx, `SELECT provider_tx_id, request_nonce FROM identity_verification_sessions WHERE session_uid = $1`, sessUID).Scan(&txID, &nonce)
+	_ = env.db.QueryRow(ctx, `SELECT COALESCE(payload->>'provider_tx_id',''), COALESCE(payload->>'request_nonce','') FROM verification_sessions WHERE session_kind = 'identity_kyc' AND session_uid = $1`, sessUID).Scan(&txID, &nonce)
 	replayBody, _ := json.Marshal(map[string]any{
 		"session_uid": sessUID, "provider_tx_id": txID, "nonce": nonce, "status": "verified",
 		"legal_name": "Tampered Replay", "registered_phone": phone,
@@ -894,7 +924,7 @@ func TestMaster_04_PhoneReconciliationAndDuplicateConflict(t *testing.T) {
 	_ = json.Unmarshal(iEnv.Data, &initData)
 
 	var nonce string
-	_ = env.db.QueryRow(ctx, `SELECT request_nonce FROM identity_verification_sessions WHERE session_uid = $1`, initData.Session.SessionUID).Scan(&nonce)
+	_ = env.db.QueryRow(ctx, `SELECT COALESCE(payload->>'request_nonce','') FROM verification_sessions WHERE session_kind = 'identity_kyc' AND session_uid = $1`, initData.Session.SessionUID).Scan(&nonce)
 
 	cbBody, _ := json.Marshal(map[string]any{
 		"session_uid":      initData.Session.SessionUID,
@@ -960,9 +990,9 @@ func TestMaster_04_PhoneReconciliationAndDuplicateConflict(t *testing.T) {
 	}
 
 	var histCount int
-	_ = env.db.QueryRow(ctx, `SELECT COUNT(*) FROM phone_change_history WHERE user_id = $1 AND old_phone = $2 AND new_phone = $3`, uidB, oldPhone, newFreePhone).Scan(&histCount)
+	_ = env.db.QueryRow(ctx, `SELECT COUNT(*) FROM audit_logs WHERE domain = 'phone_change' AND target_user_id = $1 AND details->>'old_phone' = $2 AND details->>'new_phone' = $3`, uidB, oldPhone, newFreePhone).Scan(&histCount)
 	if histCount != 1 {
-		t.Fatalf("expected 1 phone_change_history audit entry, got %d", histCount)
+		t.Fatalf("expected 1 phone_change audit entry, got %d", histCount)
 	}
 
 	// Duplicate conflict scenario: User C already owns Phone C; User D attempts to reconcile to Phone C -> 409 CONFLICT
@@ -982,7 +1012,7 @@ func TestMaster_04_PhoneReconciliationAndDuplicateConflict(t *testing.T) {
 	}
 	_ = json.Unmarshal(iDEnv.Data, &initD)
 	var nonceD string
-	_ = env.db.QueryRow(ctx, `SELECT request_nonce FROM identity_verification_sessions WHERE session_uid = $1`, initD.Session.SessionUID).Scan(&nonceD)
+	_ = env.db.QueryRow(ctx, `SELECT COALESCE(payload->>'request_nonce','') FROM verification_sessions WHERE session_kind = 'identity_kyc' AND session_uid = $1`, initD.Session.SessionUID).Scan(&nonceD)
 
 	cbDBody, _ := json.Marshal(map[string]any{
 		"session_uid": initD.Session.SessionUID, "provider_tx_id": initD.Session.ProviderTxID, "nonce": nonceD,
@@ -1095,7 +1125,7 @@ func TestMaster_05_ProgressiveHierarchyIdempotencyLockWebhooksAndDemoGone(t *tes
 
 	var midTier, failedState string
 	_ = env.db.QueryRow(ctx, `SELECT membership_tier FROM users WHERE id = $1`, uid).Scan(&midTier)
-	_ = env.db.QueryRow(ctx, `SELECT status FROM membership_upgrade_transactions WHERE upgrade_uid = $1`, u1Data.Upgrade.UpgradeUID).Scan(&failedState)
+	_ = env.db.QueryRow(ctx, `SELECT status FROM transactions WHERE tx_scope = 'upgrade' AND tx_uid = $1`, u1Data.Upgrade.UpgradeUID).Scan(&failedState)
 	if midTier != "normal" || failedState != "failed" {
 		t.Fatalf("expected tier='normal' and tx='failed' after failed webhook, got tier=%q state=%q", midTier, failedState)
 	}
@@ -1646,5 +1676,69 @@ func TestMaster_12_TaxonomyIntegrityAndCrossDiscovery(t *testing.T) {
 	_ = env.db.QueryRow(ctx, `SELECT primary_category_id FROM canonical_entities WHERE id = 17`).Scan(&ce17)
 	if ce15 != 1500 || ce17 != 1020001 {
 		t.Fatalf("expected canonical_entities #15=1500 & #17=1020001, got %d & %d", ce15, ce17)
+	}
+}
+
+func TestMaster_13_SolidPolymorphicConsolidation(t *testing.T) {
+	env := setupE2EEnv(t)
+	ctx := context.Background()
+
+	var tableCount int
+	if err := env.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM information_schema.tables
+		WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`).Scan(&tableCount); err != nil {
+		t.Fatalf("count base tables failed: %v", err)
+	}
+	if tableCount > 60 {
+		t.Fatalf("expected consolidated SOLID schema <= 60 base tables, got %d", tableCount)
+	}
+
+	requiredSupertypes := []string{
+		"audit_logs", "verification_sessions", "admin_credentials", "moderation_cases",
+		"provider_configs", "fpa_records", "ultra_resources", "referral_events",
+	}
+	for _, tbl := range requiredSupertypes {
+		var exists bool
+		_ = env.db.QueryRow(ctx, `SELECT to_regclass('public.' || $1) IS NOT NULL`, tbl).Scan(&exists)
+		if !exists {
+			t.Fatalf("expected polymorphic supertype table %q to exist", tbl)
+		}
+	}
+
+	droppedTables := []string{
+		"admin_logs", "user_activity_logs", "user_tier_history", "identity_audit_logs",
+		"ultra_audit_logs", "sms_delivery_logs", "payment_provider_configs", "sms_provider_configs",
+		"referral_commissions", "referral_withdrawals", "telebirr_orders", "buyer_tier_payments",
+		"ledger_transactions", "membership_upgrade_transactions", "admin_notifications",
+	}
+	for _, tbl := range droppedTables {
+		var isBase bool
+		_ = env.db.QueryRow(ctx, `
+			SELECT EXISTS(
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name = $1
+			)`, tbl).Scan(&isBase)
+		if isBase {
+			t.Fatalf("expected redundant legacy table %q to be consolidated/dropped", tbl)
+		}
+	}
+
+	for _, vw := range []string{"category_attributes", "category_applicable_attributes", "referral_balance_view"} {
+		var exists bool
+		_ = env.db.QueryRow(ctx, `
+			SELECT EXISTS(
+				SELECT 1 FROM information_schema.views
+				WHERE table_schema = 'public' AND table_name = $1
+			)`, vw).Scan(&exists)
+		if !exists {
+			t.Fatalf("expected compatibility view %q to exist", vw)
+		}
+	}
+
+	var payProvCount, smsProvCount int
+	_ = env.db.QueryRow(ctx, `SELECT COUNT(*) FROM provider_configs WHERE provider_kind = 'payment'`).Scan(&payProvCount)
+	_ = env.db.QueryRow(ctx, `SELECT COUNT(*) FROM provider_configs WHERE provider_kind = 'sms'`).Scan(&smsProvCount)
+	if payProvCount < 3 || smsProvCount < 3 {
+		t.Fatalf("expected preserved provider configs (>=3 each), got payment=%d sms=%d", payProvCount, smsProvCount)
 	}
 }

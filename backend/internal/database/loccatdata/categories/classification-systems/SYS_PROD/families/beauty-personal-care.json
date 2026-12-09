@@ -63,7 +63,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026220,
@@ -75,7 +79,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026221,
@@ -87,7 +95,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026222,
@@ -99,7 +111,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026223,
@@ -111,7 +127,11 @@
                     "ti": "ተንቀሳቓሲ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026224,
@@ -123,7 +143,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026225,
@@ -135,7 +159,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026226,
@@ -147,7 +175,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026227,
@@ -171,7 +203,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ም ዓ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026229,
@@ -293,6 +329,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -317,7 +357,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026240,
@@ -329,7 +373,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026241,
@@ -341,7 +389,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026242,
@@ -353,7 +405,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026243,
@@ -365,7 +421,11 @@
                     "ti": "ተንቀሳቓሲ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026244,
@@ -377,7 +437,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026245,
@@ -389,7 +453,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026246,
@@ -401,7 +469,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026247,
@@ -425,7 +497,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026249,
@@ -547,6 +623,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -571,7 +651,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026260,
@@ -583,7 +667,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026261,
@@ -595,7 +683,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026262,
@@ -607,7 +699,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026263,
@@ -619,7 +715,11 @@
                     "ti": "ተንቀሳቓሲ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026264,
@@ -631,7 +731,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026265,
@@ -643,7 +747,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026266,
@@ -655,7 +763,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026267,
@@ -679,7 +791,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ም ሊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026269,
@@ -801,6 +917,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -825,7 +945,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026280,
@@ -837,7 +961,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026281,
@@ -849,7 +977,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026282,
@@ -861,7 +993,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026283,
@@ -873,7 +1009,11 @@
                     "ti": "ተንቀሳቓሲ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026284,
@@ -885,7 +1025,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026285,
@@ -897,7 +1041,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026286,
@@ -909,7 +1057,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026287,
@@ -933,7 +1085,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ም ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1026289,
@@ -1073,8 +1229,16 @@
                     "Specialized & Custom Mascaras",
                     "ልዩና ብጁ Mascaras",
                     "ፍሉይን ዝተዳለወን Mascaras"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -1116,6 +1280,10 @@
                     "Premium Grade Certified Specialized & Custom Cosmetics & Makeup Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Cosmetics & Makeup",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1136,6 +1304,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Cosmetics & Makeup",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Cosmetics & Makeup",
                     "ጠንካራ የንግድ ልዩና ብጁ Cosmetics & Makeup መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1156,6 +1328,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Cosmetics & Makeup",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Cosmetics & Makeup",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1176,6 +1352,10 @@
                     "Standard Industrial Specialized & Custom Cosmetics & Makeup Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Cosmetics & Makeup ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1196,6 +1376,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Cosmetics & Makeup",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Cosmetics & Makeup ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1216,6 +1400,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Cosmetics & Makeup",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Cosmetics & Makeup ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1236,6 +1424,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Cosmetics & Makeup",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Cosmetics & Makeup",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1256,6 +1448,10 @@
                     "Reinforced Weatherproof Specialized & Custom Cosmetics & Makeup Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Cosmetics & Makeup",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1296,6 +1492,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Cosmetics & Makeup",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Cosmetics & Makeup ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Cosmetics & Makeup"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1498,6 +1698,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Cosmetics & Makeup"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1553,6 +1757,10 @@
                     "Hair Extensions Unit",
                     "Premium Grade Certified Braids & Hair Extensions Unit",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ጥቅል ፀጉርና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1570,6 +1778,10 @@
                     "Hair Extensions Component",
                     "Heavy-Duty Commercial Braids & Hair Extensions Component",
                     "ጠንካራ የንግድ ጥቅል ፀጉርና ቅጥያ መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1587,6 +1799,10 @@
                     "Eco-Friendly Energy-Saving Braids & Hair Extensions Model",
                     "Hair Extensions Model",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ጥቅል ፀጉርና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1604,6 +1820,10 @@
                     "Hair Extensions Assembly",
                     "Standard Industrial Braids & Hair Extensions Assembly",
                     "መደበኛ የኢንዱስትሪ ጥቅል ፀጉርና ቅጥያ ስብስብ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1622,6 +1842,10 @@
                     "Hair Extensions System",
                     "Sirna Salphaa fi Socho'aa Marsaa Rifeensa",
                     "ቀላልና ተንቀሳቃሽ ጥቅል ፀጉርና ቅጥያ ስርዓት"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1639,6 +1863,10 @@
                     "Digital Automated Braids & Hair Extensions Module",
                     "Hair Extensions Module",
                     "ዲጂታል አውቶሜትድ ጥቅል ፀጉርና ቅጥያ ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1656,6 +1884,10 @@
                     "Hair Extensions Device",
                     "High-Capacity Multi-Function Braids & Hair Extensions Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ጥቅል ፀጉርና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1673,6 +1905,10 @@
                     "Hair Extensions Fixture",
                     "Reinforced Weatherproof Braids & Hair Extensions Fixture",
                     "አየር የማይበግረው የተጠናከረ ጥቅል ፀጉርና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1707,6 +1943,10 @@
                     "Custom Fabricated Braids & Hair Extensions Pack",
                     "Hair Extensions Pack",
                     "ብጁ የተዘጋጀ የጥቅል ፀጉርና ቅጥያ ጥቅል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1916,6 +2156,10 @@
                     "Treatments Unit",
                     "ብሉጽ ዝተረጋገጸ ዘይቲ ጸጉርን ሕክምናን",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የፀጉር ዘይትና ህክምና"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1934,6 +2178,10 @@
                     "Treatments Component",
                     "ከቢድ ናይ ንግዲ ዘይቲ ጸጉርን ሕክምናን",
                     "ጠንካራ የንግድ የፀጉር ዘይትና ህክምና መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1952,6 +2200,10 @@
                     "Treatments Model",
                     "ሓይሊ ዝቑጥብ ዘይቲ ጸጉርን ሕክምናን",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የፀጉር ዘይትና ህክምና"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1970,6 +2222,10 @@
                     "Treatments Assembly",
                     "መደበኛ የኢንዱስትሪ የፀጉር ዘይትና ህክምና ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ዘይቲ ጸጉርን ሕክምናን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1989,6 +2245,10 @@
                     "Treatments System",
                     "ቀላልና ተንቀሳቃሽ የፀጉር ዘይትና ህክምና ስርዓት",
                     "ተንቀሳቓሲ ዘይቲ ጸጉርን ሕክምናን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2007,6 +2267,10 @@
                     "Treatments Module",
                     "ዲጂታል አውቶሜትድ የፀጉር ዘይትና ህክምና ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ዘይቲ ጸጉርን ሕክምናን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2025,6 +2289,10 @@
                     "Treatments Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ የፀጉር ዘይትና ህክምና",
                     "ዓብዪ ዓቕሚ ዘለዎ ዘይቲ ጸጉርን ሕክምናን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2043,6 +2311,10 @@
                     "Treatments Fixture",
                     "ንኵነታት ኣየር ዝጻወር ዘይቲ ጸጉርን ሕክምናን",
                     "አየር የማይበግረው የተጠናከረ የፀጉር ዘይትና ህክምና"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2079,6 +2351,10 @@
                     "Treatments Pack",
                     "ብጁ የተዘጋጀ የየፀጉር ዘይትና ህክምና ጥቅል",
                     "ብፍሉይ ዝተዳለወ ዘይቲ ጸጉርን ሕክምናን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2295,6 +2571,10 @@
                     "Extensions Unit",
                     "Premium Grade Certified Human Hair Wigs & Extensions Unit",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የሰው ፀጉር ዊግና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2312,6 +2592,10 @@
                     "Extensions Component",
                     "Heavy-Duty Commercial Human Hair Wigs & Extensions Component",
                     "ጠንካራ የንግድ የሰው ፀጉር ዊግና ቅጥያ መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2329,6 +2613,10 @@
                     "Eco-Friendly Energy-Saving Human Hair Wigs & Extensions Model",
                     "Extensions Model",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የሰው ፀጉር ዊግና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2346,6 +2634,10 @@
                     "Extensions Assembly",
                     "Standard Industrial Human Hair Wigs & Extensions Assembly",
                     "መደበኛ የኢንዱስትሪ የሰው ፀጉር ዊግና ቅጥያ ስብስብ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2364,6 +2656,10 @@
                     "Extensions System",
                     "Sirna Salphaa fi Socho'aa Rifeensa Haaraa",
                     "ቀላልና ተንቀሳቃሽ የሰው ፀጉር ዊግና ቅጥያ ስርዓት"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2381,6 +2677,10 @@
                     "Digital Automated Human Hair Wigs & Extensions Module",
                     "Extensions Module",
                     "ዲጂታል አውቶሜትድ የሰው ፀጉር ዊግና ቅጥያ ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2398,6 +2698,10 @@
                     "Extensions Device",
                     "High-Capacity Multi-Function Human Hair Wigs & Extensions Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ የሰው ፀጉር ዊግና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2415,6 +2719,10 @@
                     "Extensions Fixture",
                     "Reinforced Weatherproof Human Hair Wigs & Extensions Fixture",
                     "አየር የማይበግረው የተጠናከረ የሰው ፀጉር ዊግና ቅጥያ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2449,6 +2757,10 @@
                     "Custom Fabricated Human Hair Wigs & Extensions Pack",
                     "Extensions Pack",
                     "ብጁ የተዘጋጀ የየሰው ፀጉር ዊግና ቅጥያ ጥቅል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2660,6 +2972,10 @@
                     "Qooda Daldalaa Shaampuu fi Kondishineeraa",
                     "ናይ ንግዲ ደረጃ ሻምፖን ኮንዲሽነርን",
                     "የንግድ ደረጃ ሻምፖና ኮንዲሽነር ክፍል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2698,6 +3014,10 @@
                     "Meeshaa Qulqullinaa Ootomaatikii Shaampuu fi Kondishineeraa",
                     "አውቶሜትድ ትክክለኛ ሻምፖና ኮንዲሽነር መሣሪያ",
                     "ኣውቶሜትድ ትክክለኛ ሻምፖን ኮንዲሽነርን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2717,6 +3037,10 @@
                     "Standard Industrial Shampoos & Conditioners Kit",
                     "መደበኛ የኢንዱስትሪ ሻምፖና ኮንዲሽነር ኪት",
                     "ስሩዕ ናይ ኢንዱስትሪ ሻምፖን ኮንዲሽነርን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2755,6 +3079,10 @@
                     "Specialized Heavy Shampoos & Conditioners Fixture",
                     "ልዩ ከባድ ሻምፖና ኮንዲሽነር መገጣጠሚያ",
                     "ፍሉይ ከቢድ ሻምፖን ኮንዲሽነርን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2774,6 +3102,10 @@
                     "Sirna Socho'aa Shaampuu fi Kondishineeraa",
                     "ቀላል ተገጣጣሚ ሻምፖና ኮንዲሽነር ስርዓት",
                     "ተገጣጣሚ ሻምፖን ኮንዲሽነርን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2793,6 +3125,10 @@
                     "Reinforced Weather-Resistant Shampoos & Conditioners",
                     "ንኵነታት ኣየር ዝጻወር ሻምፖን ኮንዲሽነርን",
                     "የአየር ንብረት ተከላካይ ሻምፖና ኮንዲሽነር"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2812,6 +3148,10 @@
                     "Moojiyulii Sammu-qabeessa Shaampuu fi Kondishineeraa",
                     "ዲጂታል ብልሒ ዘለዎ ሻምፖን ኮንዲሽነርን",
                     "ዲጂታል ዘመናዊ ሻምፖና ኮንዲሽነር ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2831,6 +3171,10 @@
                     "Kutaa Addaa Shaampuu fi Kondishineeraa",
                     "ብጁ የተሰራ ሻምፖና ኮንዲሽነር አካል",
                     "ብፍሉይ ዝተዳለወ ሻምፖን ኮንዲሽነርን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 }
               ]
@@ -2874,6 +3218,10 @@
                     "Wigs Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Haircare Products & Wigs",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2894,6 +3242,10 @@
                     "Wigs Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Haircare Products & Wigs",
                     "ጠንካራ የንግድ ልዩና ብጁ Haircare Products & Wigs መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2914,6 +3266,10 @@
                     "Wigs Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Haircare Products & Wigs",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2934,6 +3290,10 @@
                     "Wigs Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Haircare Products & Wigs ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2954,6 +3314,10 @@
                     "Wigs System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Haircare Products & Wigs ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2974,6 +3338,10 @@
                     "Wigs Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Haircare Products & Wigs ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2994,6 +3362,10 @@
                     "Wigs Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Haircare Products & Wigs",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3014,6 +3386,10 @@
                     "Wigs Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Haircare Products & Wigs",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3054,6 +3430,10 @@
                     "Wigs Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Haircare Products & Wigs ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Haircare Products & Wigs"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3256,6 +3636,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Haircare Products & Wigs"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3295,7 +3679,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031270,
@@ -3319,7 +3707,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031272,
@@ -3331,7 +3723,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031273,
@@ -3355,7 +3751,11 @@
                     "ti": "ፍሉይ ከቢድ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031275,
@@ -3367,7 +3767,11 @@
                     "ti": "ተገጣጣሚ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031276,
@@ -3379,7 +3783,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031277,
@@ -3391,7 +3799,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031278,
@@ -3403,8 +3815,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3429,7 +3849,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031280,
@@ -3453,7 +3877,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031282,
@@ -3465,7 +3893,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031283,
@@ -3489,7 +3921,11 @@
                     "ti": "ፍሉይ ከቢድ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031285,
@@ -3501,7 +3937,11 @@
                     "ti": "ተገጣጣሚ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031286,
@@ -3513,7 +3953,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031287,
@@ -3525,7 +3969,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031288,
@@ -3537,8 +3985,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3563,7 +4019,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031290,
@@ -3587,7 +4047,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031292,
@@ -3599,7 +4063,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031293,
@@ -3623,7 +4091,11 @@
                     "ti": "ፍሉይ ከቢድ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031295,
@@ -3635,7 +4107,11 @@
                     "ti": "ተገጣጣሚ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031296,
@@ -3647,7 +4123,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031297,
@@ -3659,7 +4139,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031298,
@@ -3671,8 +4155,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ብ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3697,7 +4189,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031300,
@@ -3721,7 +4217,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031302,
@@ -3733,7 +4233,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031303,
@@ -3757,7 +4261,11 @@
                     "ti": "ፍሉይ ከቢድ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031305,
@@ -3769,7 +4277,11 @@
                     "ti": "ተገጣጣሚ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031306,
@@ -3781,7 +4293,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031307,
@@ -3793,7 +4309,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031308,
@@ -3805,8 +4325,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3846,6 +4374,10 @@
                     "Premium Grade Certified Specialized & Custom Personal Hygiene Products Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Personal Hygiene Products",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3865,6 +4397,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Personal Hygiene Products",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Personal Hygiene Products",
                     "ጠንካራ የንግድ ልዩና ብጁ Personal Hygiene Products መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3884,6 +4420,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Personal Hygiene Products",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Personal Hygiene Products",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3903,6 +4443,10 @@
                     "Standard Industrial Specialized & Custom Personal Hygiene Products Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Personal Hygiene Products ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3922,6 +4466,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Personal Hygiene Products",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Personal Hygiene Products ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3941,6 +4489,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Personal Hygiene Products",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Personal Hygiene Products ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3960,6 +4512,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Personal Hygiene Products",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Personal Hygiene Products",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3979,6 +4535,10 @@
                     "Reinforced Weatherproof Specialized & Custom Personal Hygiene Products Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Personal Hygiene Products",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4017,6 +4577,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Personal Hygiene Products",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Personal Hygiene Products ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Personal Hygiene Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4209,6 +4773,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Personal Hygiene Products"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4248,7 +4816,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030240,
@@ -4260,7 +4832,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030241,
@@ -4272,7 +4848,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030242,
@@ -4284,7 +4864,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030243,
@@ -4296,7 +4880,11 @@
                     "ti": "ተንቀሳቓሲ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030244,
@@ -4308,7 +4896,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030245,
@@ -4320,7 +4912,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030246,
@@ -4332,7 +4928,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030247,
@@ -4356,7 +4956,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ፊ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030249,
@@ -4478,6 +5082,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -4502,7 +5110,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030260,
@@ -4514,7 +5126,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030261,
@@ -4526,7 +5142,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030262,
@@ -4538,7 +5158,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030263,
@@ -4550,7 +5174,11 @@
                     "ti": "ተንቀሳቓሲ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030264,
@@ -4562,7 +5190,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030265,
@@ -4574,7 +5206,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030266,
@@ -4586,7 +5222,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030267,
@@ -4610,7 +5250,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030269,
@@ -4732,6 +5376,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -4756,7 +5404,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021840,
@@ -4768,7 +5420,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021841,
@@ -4780,7 +5436,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021842,
@@ -4792,7 +5452,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021843,
@@ -4804,7 +5468,11 @@
                     "ti": "ተንቀሳቓሲ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021844,
@@ -4816,7 +5484,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021845,
@@ -4828,7 +5500,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021846,
@@ -4840,7 +5516,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021847,
@@ -4864,7 +5544,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ሴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021849,
@@ -4986,6 +5670,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -5010,7 +5698,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031360,
@@ -5034,7 +5726,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031362,
@@ -5046,7 +5742,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031363,
@@ -5070,7 +5770,11 @@
                     "ti": "ፍሉይ ከቢድ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031365,
@@ -5082,7 +5786,11 @@
                     "ti": "ተገጣጣሚ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031366,
@@ -5094,7 +5802,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031367,
@@ -5106,7 +5818,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1031368,
@@ -5118,8 +5834,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ቅ ፀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -5159,6 +5883,10 @@
                     "Premium Grade Certified Specialized & Custom Skincare Products Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Skincare Products",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5178,6 +5906,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Skincare Products",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Skincare Products",
                     "ጠንካራ የንግድ ልዩና ብጁ Skincare Products መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5197,6 +5929,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Skincare Products",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Skincare Products",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5216,6 +5952,10 @@
                     "Standard Industrial Specialized & Custom Skincare Products Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Skincare Products ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5235,6 +5975,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Skincare Products",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Skincare Products ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5254,6 +5998,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Skincare Products",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Skincare Products ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5273,6 +6021,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Skincare Products",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Skincare Products",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5292,6 +6044,10 @@
                     "Reinforced Weatherproof Specialized & Custom Skincare Products Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Skincare Products",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5330,6 +6086,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Skincare Products",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Skincare Products ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Skincare Products"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5522,6 +6282,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Skincare Products"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5545,6 +6309,10 @@
             "Specialized & Custom Beauty & Personal Care",
             "ልዩና ብጁ Beauty & Personal Care",
             "ፍሉይን ዝተዳለወን Beauty & Personal Care"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

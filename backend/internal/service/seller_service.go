@@ -67,7 +67,17 @@ func (s *SellerService) RecordListingFeePayment(ctx context.Context, sellerID in
 // ── Order Requests ────────────────────────────────────────────────────────────
 
 func (s *SellerService) CreateOrderRequest(ctx context.Context, req dto.CreateOrderRequest) (*models.OrderRequest, error) {
-	if req.BuyerName == "" || req.BuyerPhone == "" {
+	if req.BuyerID != nil && *req.BuyerID > 0 {
+		// Authenticated contact details come from the registered account. Ignore any
+		// client-supplied name, phone, or email; there is no verified alternate-contact flow.
+		buyer, err := s.repo.GetProfile(ctx, *req.BuyerID)
+		if err != nil || buyer == nil || !buyer.IsActive {
+			return nil, errors.New("authenticated account not available")
+		}
+		req.BuyerName, req.BuyerPhone, req.BuyerEmail = buyer.Name, buyer.Phone, buyer.Email
+		req.BuyerTier = buyer.BuyerTier
+	}
+	if strings.TrimSpace(req.BuyerName) == "" || strings.TrimSpace(req.BuyerPhone) == "" {
 		return nil, errors.New("buyer_name and buyer_phone are required")
 	}
 	phoneRes := validations.ValidateEthiopianPhone(req.BuyerPhone)
@@ -93,7 +103,8 @@ func (s *SellerService) CreateOrderRequest(ctx context.Context, req dto.CreateOr
 		return nil, errors.New("cannot create an order request on your own product")
 	}
 	if sellerUser, err := s.repo.GetProfile(ctx, sellerID); err == nil && sellerUser != nil {
-		if sellerUser.Phone == req.BuyerPhone {
+		sellerPhone := validations.ValidateEthiopianPhone(sellerUser.Phone)
+		if sellerPhone.Valid && sellerPhone.Normalized == req.BuyerPhone {
 			return nil, errors.New("cannot create an order request on your own product")
 		}
 	}
@@ -109,6 +120,7 @@ func (s *SellerService) CreateOrderRequest(ctx context.Context, req dto.CreateOr
 	o := &models.OrderRequest{
 		ProductID:        req.ProductID,
 		SellerID:         sellerID,
+		BuyerID:          req.BuyerID,
 		BuyerName:        req.BuyerName,
 		BuyerPhone:       req.BuyerPhone,
 		BuyerEmail:       req.BuyerEmail,
@@ -130,11 +142,15 @@ func (s *SellerService) ListOrders(ctx context.Context, sellerID int) ([]models.
 }
 
 func (s *SellerService) UpdateOrderStatus(ctx context.Context, orderID, sellerID int, req dto.UpdateOrderRequest) error {
-	allowed := map[string]bool{"accepted": true, "declined": true, "completed": true, "cancelled": true}
+	allowed := map[string]bool{"contacted": true, "accepted": true, "declined": true, "completed": true, "closed": true, "cancelled": true}
 	if !allowed[req.Status] {
 		return errors.New("invalid status")
 	}
 	return s.repo.UpdateOrderStatus(ctx, orderID, sellerID, req.Status, req.SellerNote)
+}
+
+func (s *SellerService) CancelBuyerOrder(ctx context.Context, orderID, buyerID int) error {
+	return s.repo.CancelBuyerOrder(ctx, orderID, buyerID)
 }
 
 // ── Tier Upgrade Requests ─────────────────────────────────────────────────────

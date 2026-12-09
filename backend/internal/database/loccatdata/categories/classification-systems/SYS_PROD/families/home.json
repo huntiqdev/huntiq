@@ -111,6 +111,10 @@
                     "Traditional Baking Equipment",
                     "ልዩና ብጁ Electric Injera Mitad & Traditional Baking Equipment",
                     "ፍሉይን ዝተዳለወን Electric Injera Mitad & Traditional Baking Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -152,6 +156,10 @@
                     "Premium Grade Certified Specialized & Custom Kitchen Appliances Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Kitchen Appliances",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -171,6 +179,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Kitchen Appliances",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Kitchen Appliances",
                     "ጠንካራ የንግድ ልዩና ብጁ Kitchen Appliances መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -190,6 +202,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Kitchen Appliances",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Kitchen Appliances",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -209,6 +225,10 @@
                     "Standard Industrial Specialized & Custom Kitchen Appliances Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Kitchen Appliances ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -228,6 +248,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Kitchen Appliances",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Kitchen Appliances ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -247,6 +271,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Kitchen Appliances",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Kitchen Appliances ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -266,6 +294,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Kitchen Appliances",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Kitchen Appliances",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -285,6 +317,10 @@
                     "Reinforced Weatherproof Specialized & Custom Kitchen Appliances Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Kitchen Appliances",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -323,6 +359,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Kitchen Appliances",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Kitchen Appliances ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Kitchen Appliances"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -515,6 +555,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Kitchen Appliances"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -570,7 +614,11 @@
                     "ti": "ሸ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2215,
@@ -587,6 +635,10 @@
                     "Blankets & Duvets",
                     "Duvets",
                     "Gaabii fi Ciisicha"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -599,7 +651,11 @@
                     "ti": "ሳ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2217,
@@ -616,6 +672,10 @@
                     "Ciisicha fi Kussii",
                     "Cushions",
                     "Pillows & Cushions"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -659,6 +719,10 @@
                         "Premium Grade Certified Specialized & Custom Bedding, Linens & Mattresses Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -680,6 +744,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Bedding, Linens & Mattresses",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses",
                         "ጠንካራ የንግድ ልዩና ብጁ Bedding, Linens & Mattresses መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -701,6 +769,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Bedding, Linens & Mattresses",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -722,6 +794,10 @@
                         "Standard Industrial Specialized & Custom Bedding, Linens & Mattresses Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Bedding, Linens & Mattresses ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -743,6 +819,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Bedding, Linens & Mattresses",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Bedding, Linens & Mattresses ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -764,6 +844,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Bedding, Linens & Mattresses",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Bedding, Linens & Mattresses ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -785,6 +869,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Bedding, Linens & Mattresses",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Bedding, Linens & Mattresses",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -806,6 +894,10 @@
                         "Reinforced Weatherproof Specialized & Custom Bedding, Linens & Mattresses Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -848,6 +940,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Bedding, Linens & Mattresses",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Bedding, Linens & Mattresses ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1060,6 +1156,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Bedding, Linens & Mattresses"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1093,7 +1193,11 @@
                     "ti": "ቡ ጀ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2220,
@@ -1105,7 +1209,11 @@
                     "ti": "ስ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2221,
@@ -1122,6 +1230,10 @@
                     "Daabboo fi Mukaana",
                     "Pans",
                     "Pots & Pans"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -1134,7 +1246,11 @@
                     "ti": "ሰ ጭ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013252,
@@ -1177,6 +1293,10 @@
                         "Traditional Sets Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1198,6 +1318,10 @@
                         "Traditional Sets Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets",
                         "ጠንካራ የንግድ ልዩና ብጁ Cookware, Cutlery & Traditional Sets መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1219,6 +1343,10 @@
                         "Traditional Sets Model",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1240,6 +1368,10 @@
                         "Traditional Sets Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Cookware, Cutlery & Traditional Sets ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1261,6 +1393,10 @@
                         "Traditional Sets System",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Cookware, Cutlery & Traditional Sets ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1282,6 +1418,10 @@
                         "Traditional Sets Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Cookware, Cutlery & Traditional Sets ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1303,6 +1443,10 @@
                         "Traditional Sets Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Cookware, Cutlery & Traditional Sets",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1324,6 +1468,10 @@
                         "Traditional Sets Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1366,6 +1514,10 @@
                         "Traditional Sets Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Cookware, Cutlery & Traditional Sets ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1578,6 +1730,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Cookware, Cutlery & Traditional Sets"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1625,8 +1781,16 @@
                         "Specialized & Custom Measuring Tools",
                         "ልዩና ብጁ Measuring Tools",
                         "ፍሉይን ዝተዳለወን Measuring Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -1659,8 +1823,16 @@
                         "Specialized & Custom Paint Tools",
                         "ልዩና ብጁ Paint Tools",
                         "ፍሉይን ዝተዳለወን Paint Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -1693,8 +1865,16 @@
                         "Specialized & Custom Power Drills",
                         "ልዩና ብጁ Power Drills",
                         "ፍሉይን ዝተዳለወን Power Drills"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -1707,7 +1887,11 @@
                     "ti": "ሸ ታ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013253,
@@ -1746,6 +1930,10 @@
                         "Premium Grade Certified Specialized & Custom Home Improvement Tools Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Home Improvement Tools",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1765,6 +1953,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Home Improvement Tools",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Home Improvement Tools",
                         "ጠንካራ የንግድ ልዩና ብጁ Home Improvement Tools መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1784,6 +1976,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Home Improvement Tools",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Home Improvement Tools",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1803,6 +1999,10 @@
                         "Standard Industrial Specialized & Custom Home Improvement Tools Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Home Improvement Tools ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1822,6 +2022,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Home Improvement Tools",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Home Improvement Tools ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1841,6 +2045,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Home Improvement Tools",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Home Improvement Tools ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1860,6 +2068,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Home Improvement Tools",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Home Improvement Tools",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1879,6 +2091,10 @@
                         "Reinforced Weatherproof Specialized & Custom Home Improvement Tools Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Home Improvement Tools",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -1917,6 +2133,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Home Improvement Tools",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Home Improvement Tools ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Home Improvement Tools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2109,6 +2329,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Home Improvement Tools"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2162,8 +2386,16 @@
                         "Specialized & Custom Shelving",
                         "ልዩና ብጁ Shelving",
                         "ፍሉይን ዝተዳለወን Shelving"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -2176,7 +2408,11 @@
                     "ti": "ጫ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2231,
@@ -2188,7 +2424,11 @@
                     "ti": "ሳ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2232,
@@ -2204,6 +2444,10 @@
                   "aliases": [
                     "Closets",
                     "Wardrobes & Closets"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -2245,6 +2489,10 @@
                         "Premium Grade Certified Specialized & Custom Home Storage & Organization Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Home Storage & Organization",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2265,6 +2513,10 @@
                         "Organization Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Home Storage & Organization",
                         "ጠንካራ የንግድ ልዩና ብጁ Home Storage & Organization መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2285,6 +2537,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Home Storage & Organization",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Home Storage & Organization",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2305,6 +2561,10 @@
                         "Standard Industrial Specialized & Custom Home Storage & Organization Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Home Storage & Organization ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2325,6 +2585,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Home Storage & Organization",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Home Storage & Organization ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2345,6 +2609,10 @@
                         "Organization Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Home Storage & Organization ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2365,6 +2633,10 @@
                         "Organization Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Home Storage & Organization",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2385,6 +2657,10 @@
                         "Reinforced Weatherproof Specialized & Custom Home Storage & Organization Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Home Storage & Organization",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2425,6 +2701,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Home Storage & Organization",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Home Storage & Organization ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Home Storage & Organization"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2627,6 +2907,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Home Storage & Organization"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2654,7 +2938,11 @@
                     "ti": "ም ጽ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2235,
@@ -2666,7 +2954,11 @@
                     "ti": "ሳ ዲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2236,
@@ -2698,8 +2990,16 @@
                         "Specialized & Custom Disinfectants",
                         "ልዩና ብጁ Disinfectants",
                         "ፍሉይን ዝተዳለወን Disinfectants"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -2751,6 +3051,10 @@
                         "Premium Grade Certified Specialized & Custom Household Cleaning Products Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Household Cleaning Products",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2770,6 +3074,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Household Cleaning Products",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Household Cleaning Products",
                         "ጠንካራ የንግድ ልዩና ብጁ Household Cleaning Products መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2789,6 +3097,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Household Cleaning Products",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Household Cleaning Products",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2808,6 +3120,10 @@
                         "Standard Industrial Specialized & Custom Household Cleaning Products Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Household Cleaning Products ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2827,6 +3143,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Household Cleaning Products",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Household Cleaning Products ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2846,6 +3166,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Household Cleaning Products",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Household Cleaning Products ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2865,6 +3189,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Household Cleaning Products",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Household Cleaning Products",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2884,6 +3212,10 @@
                         "Reinforced Weatherproof Specialized & Custom Household Cleaning Products Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Household Cleaning Products",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -2922,6 +3254,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Household Cleaning Products",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Household Cleaning Products ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Household Cleaning Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3114,6 +3450,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Household Cleaning Products"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3147,7 +3487,11 @@
                     "ti": "ማ ደ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2240,
@@ -3159,7 +3503,11 @@
                     "ti": "ምፋ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2241,
@@ -3171,7 +3519,11 @@
                     "ti": "ቀ ቫ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2242,
@@ -3224,6 +3576,10 @@
                         "Premium Grade Certified Specialized & Custom Laundry & Cleaning Appliances Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3244,6 +3600,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Laundry & Cleaning Appliances",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances",
                         "ጠንካራ የንግድ ልዩና ብጁ Laundry & Cleaning Appliances መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3264,6 +3624,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Laundry & Cleaning Appliances",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3284,6 +3648,10 @@
                         "Standard Industrial Specialized & Custom Laundry & Cleaning Appliances Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Laundry & Cleaning Appliances ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3304,6 +3672,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Laundry & Cleaning Appliances",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Laundry & Cleaning Appliances ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3324,6 +3696,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Laundry & Cleaning Appliances",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Laundry & Cleaning Appliances ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3344,6 +3720,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Laundry & Cleaning Appliances",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Laundry & Cleaning Appliances",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3364,6 +3744,10 @@
                         "Reinforced Weatherproof Specialized & Custom Laundry & Cleaning Appliances Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3404,6 +3788,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Laundry & Cleaning Appliances",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Laundry & Cleaning Appliances ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3606,6 +3994,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Laundry & Cleaning Appliances"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3659,8 +4051,16 @@
                         "Stoves",
                         "ልዩና ብጁ Ovens & Stoves",
                         "ፍሉይን ዝተዳለወን Ovens & Stoves"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -3678,6 +4078,10 @@
                     "Freezers",
                     "Friijii fi Qabbanaa'aa",
                     "Refrigerators & Freezers"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -3690,7 +4094,11 @@
                     "ti": "ማ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2247,
@@ -3702,7 +4110,11 @@
                     "ti": "ማ ሞ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013256,
@@ -3741,6 +4153,10 @@
                         "Premium Grade Certified Specialized & Custom Major Kitchen Appliances Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Major Kitchen Appliances",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3760,6 +4176,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Major Kitchen Appliances",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Major Kitchen Appliances",
                         "ጠንካራ የንግድ ልዩና ብጁ Major Kitchen Appliances መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3779,6 +4199,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Major Kitchen Appliances",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Major Kitchen Appliances",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3798,6 +4222,10 @@
                         "Standard Industrial Specialized & Custom Major Kitchen Appliances Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Major Kitchen Appliances ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3817,6 +4245,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Major Kitchen Appliances",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Major Kitchen Appliances ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3836,6 +4268,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Major Kitchen Appliances",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Major Kitchen Appliances ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3855,6 +4291,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Major Kitchen Appliances",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Major Kitchen Appliances",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3874,6 +4314,10 @@
                         "Reinforced Weatherproof Specialized & Custom Major Kitchen Appliances Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Major Kitchen Appliances",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -3912,6 +4356,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Major Kitchen Appliances",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Major Kitchen Appliances ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Major Kitchen Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4104,6 +4552,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Major Kitchen Appliances"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -4137,7 +4589,11 @@
                     "ti": "ቀ ጡ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2250,
@@ -4149,7 +4605,11 @@
                     "ti": "ፈ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2251,
@@ -4161,7 +4621,11 @@
                     "ti": "ቀ ት"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2252,
@@ -4173,7 +4637,11 @@
                     "ti": "ቀ ወ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013257,
@@ -4214,6 +4682,10 @@
                         "Premium Grade Certified Specialized & Custom Refrigeration & Cooling Appliances Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4234,6 +4706,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Refrigeration & Cooling Appliances",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances",
                         "ጠንካራ የንግድ ልዩና ብጁ Refrigeration & Cooling Appliances መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4254,6 +4730,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Refrigeration & Cooling Appliances",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4274,6 +4754,10 @@
                         "Standard Industrial Specialized & Custom Refrigeration & Cooling Appliances Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Refrigeration & Cooling Appliances ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4294,6 +4778,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Refrigeration & Cooling Appliances",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Refrigeration & Cooling Appliances ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4314,6 +4802,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Refrigeration & Cooling Appliances",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Refrigeration & Cooling Appliances ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4334,6 +4826,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Refrigeration & Cooling Appliances",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Refrigeration & Cooling Appliances",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4354,6 +4850,10 @@
                         "Reinforced Weatherproof Specialized & Custom Refrigeration & Cooling Appliances Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4394,6 +4894,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Refrigeration & Cooling Appliances",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Refrigeration & Cooling Appliances ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4596,6 +5100,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Refrigeration & Cooling Appliances"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -4634,6 +5142,10 @@
                     "Candles & Incense",
                     "Incense",
                     "Shamaata fi Itan"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -4646,7 +5158,11 @@
                     "ti": "ም ና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2256,
@@ -4658,7 +5174,11 @@
                     "ti": "ም ፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2257,
@@ -4670,7 +5190,11 @@
                     "ti": "ም ቅ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013258,
@@ -4711,6 +5235,10 @@
                         "Premium Grade Certified Specialized & Custom Seasonal & Decorative Items Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Seasonal & Decorative Items",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4731,6 +5259,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Seasonal & Decorative Items",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Seasonal & Decorative Items",
                         "ጠንካራ የንግድ ልዩና ብጁ Seasonal & Decorative Items መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4751,6 +5283,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Seasonal & Decorative Items",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Seasonal & Decorative Items",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4771,6 +5307,10 @@
                         "Standard Industrial Specialized & Custom Seasonal & Decorative Items Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Seasonal & Decorative Items ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4791,6 +5331,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Seasonal & Decorative Items",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Seasonal & Decorative Items ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4811,6 +5355,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Seasonal & Decorative Items",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Seasonal & Decorative Items ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4831,6 +5379,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Seasonal & Decorative Items",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Seasonal & Decorative Items",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4851,6 +5403,10 @@
                         "Reinforced Weatherproof Specialized & Custom Seasonal & Decorative Items Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Seasonal & Decorative Items",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -4891,6 +5447,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Seasonal & Decorative Items",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Seasonal & Decorative Items ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Seasonal & Decorative Items"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5093,6 +5653,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Seasonal & Decorative Items"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -5125,6 +5689,10 @@
                     "Blenders & Mixers",
                     "Mixerota fi Blenderota",
                     "Mixers"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -5137,7 +5705,11 @@
                     "ti": "ኤ ሚ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2261,
@@ -5149,7 +5721,11 @@
                     "ti": "ምድ ኤ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2262,
@@ -5200,6 +5776,10 @@
                         "Premium Grade Certified Specialized & Custom Small Domestic Appliances Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Small Domestic Appliances",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5219,6 +5799,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Small Domestic Appliances",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Small Domestic Appliances",
                         "ጠንካራ የንግድ ልዩና ብጁ Small Domestic Appliances መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5238,6 +5822,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Small Domestic Appliances",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Small Domestic Appliances",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5257,6 +5845,10 @@
                         "Standard Industrial Specialized & Custom Small Domestic Appliances Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Small Domestic Appliances ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5276,6 +5868,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Small Domestic Appliances",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Small Domestic Appliances ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5295,6 +5891,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Small Domestic Appliances",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Small Domestic Appliances ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5314,6 +5914,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Small Domestic Appliances",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Small Domestic Appliances",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5333,6 +5937,10 @@
                         "Reinforced Weatherproof Specialized & Custom Small Domestic Appliances Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Small Domestic Appliances",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5371,6 +5979,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Small Domestic Appliances",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Small Domestic Appliances ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Small Domestic Appliances"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5563,6 +6175,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Small Domestic Appliances"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -5590,7 +6206,11 @@
                     "ti": "ሰ ደ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2265,
@@ -5602,7 +6222,11 @@
                     "ti": "ሰ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2266,
@@ -5614,7 +6238,11 @@
                     "ti": "ሸ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2267,
@@ -5626,7 +6254,11 @@
                     "ti": "ስ ቴ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013259,
@@ -5665,6 +6297,10 @@
                         "Premium Grade Certified Specialized & Custom Smart Home Automation Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Smart Home Automation",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5684,6 +6320,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Smart Home Automation",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Smart Home Automation",
                         "ጠንካራ የንግድ ልዩና ብጁ Smart Home Automation መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5703,6 +6343,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Smart Home Automation",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Smart Home Automation",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5722,6 +6366,10 @@
                         "Standard Industrial Specialized & Custom Smart Home Automation Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Smart Home Automation ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5741,6 +6389,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Smart Home Automation",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Smart Home Automation ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5760,6 +6412,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Smart Home Automation",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Smart Home Automation ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5779,6 +6435,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Smart Home Automation",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Smart Home Automation",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5798,6 +6458,10 @@
                         "Reinforced Weatherproof Specialized & Custom Smart Home Automation Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Smart Home Automation",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -5836,6 +6500,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Smart Home Automation",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Smart Home Automation ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Smart Home Automation"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6028,6 +6696,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Smart Home Automation"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6051,6 +6723,10 @@
                 "Specialized & Custom Home Appliances & Kitchenware",
                 "ልዩና ብጁ Home Appliances & Kitchenware",
                 "ፍሉይን ዝተዳለወን Home Appliances & Kitchenware"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6105,7 +6781,11 @@
                     "ti": "ወ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2027,
@@ -6117,7 +6797,11 @@
                     "ti": "ጠ ጥ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2028,
@@ -6141,7 +6825,11 @@
                     "ti": "ቁ ቪ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013212,
@@ -6182,6 +6870,10 @@
                         "Vintage Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Antique & Vintage Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6202,6 +6894,10 @@
                         "Vintage Furniture Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Antique & Vintage Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Antique & Vintage Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6222,6 +6918,10 @@
                         "Vintage Furniture Model",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Antique & Vintage Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6242,6 +6942,10 @@
                         "Vintage Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Antique & Vintage Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6262,6 +6966,10 @@
                         "Vintage Furniture System",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Antique & Vintage Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6282,6 +6990,10 @@
                         "Vintage Furniture Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Antique & Vintage Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6302,6 +7014,10 @@
                         "Vintage Furniture Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Antique & Vintage Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6322,6 +7038,10 @@
                         "Vintage Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Antique & Vintage Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6362,6 +7082,10 @@
                         "Vintage Furniture Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Antique & Vintage Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Antique & Vintage Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6564,6 +7288,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Antique & Vintage Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -6596,6 +7324,10 @@
                     "Beds & Frames",
                     "Frames",
                     "Siree fi Freemii"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -6608,7 +7340,11 @@
                     "ti": "ሸ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2033,
@@ -6620,7 +7356,11 @@
                     "ti": "ፈ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2034,
@@ -6671,6 +7411,10 @@
                         "Premium Grade Certified Specialized & Custom Bedroom Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Bedroom Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6690,6 +7434,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Bedroom Furniture",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Bedroom Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Bedroom Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6709,6 +7457,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Bedroom Furniture",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Bedroom Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6728,6 +7480,10 @@
                         "Standard Industrial Specialized & Custom Bedroom Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Bedroom Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6747,6 +7503,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Bedroom Furniture",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Bedroom Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6766,6 +7526,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Bedroom Furniture",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Bedroom Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6785,6 +7549,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Bedroom Furniture",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Bedroom Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6804,6 +7572,10 @@
                         "Reinforced Weatherproof Specialized & Custom Bedroom Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Bedroom Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -6842,6 +7614,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Bedroom Furniture",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Bedroom Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Bedroom Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7034,6 +7810,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Bedroom Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -7061,7 +7841,11 @@
                     "ti": "አ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2037,
@@ -7093,8 +7877,16 @@
                         "Specialized & Custom Custom Kitchen Cabinets",
                         "ልዩና ብጁ Custom Kitchen Cabinets",
                         "ፍሉይን ዝተዳለወን Custom Kitchen Cabinets"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -7107,7 +7899,11 @@
                     "ti": "ቢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2039,
@@ -7119,7 +7915,11 @@
                     "ti": "ሶ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013215,
@@ -7158,6 +7958,10 @@
                         "Premium Grade Certified Specialized & Custom Custom Furniture Making Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Custom Furniture Making",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7177,6 +7981,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Custom Furniture Making",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Custom Furniture Making",
                         "ጠንካራ የንግድ ልዩና ብጁ Custom Furniture Making መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7196,6 +8004,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Custom Furniture Making",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Custom Furniture Making",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7215,6 +8027,10 @@
                         "Standard Industrial Specialized & Custom Custom Furniture Making Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Custom Furniture Making ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7234,6 +8050,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Custom Furniture Making",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Custom Furniture Making ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7253,6 +8073,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Custom Furniture Making",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Custom Furniture Making ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7272,6 +8096,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Custom Furniture Making",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Custom Furniture Making",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7291,6 +8119,10 @@
                         "Reinforced Weatherproof Specialized & Custom Custom Furniture Making Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Custom Furniture Making",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7329,6 +8161,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Custom Furniture Making",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Custom Furniture Making ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Custom Furniture Making"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7521,6 +8357,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Custom Furniture Making"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -7568,8 +8408,16 @@
                         "Specialized & Custom Bar Stools",
                         "ልዩና ብጁ Bar Stools",
                         "ፍሉይን ዝተዳለወን Bar Stools"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -7582,7 +8430,11 @@
                     "ti": "ወ ም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2043,
@@ -7594,7 +8446,11 @@
                     "ti": "ጠ ም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2044,
@@ -7606,7 +8462,11 @@
                     "ti": "ም ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013217,
@@ -7645,6 +8505,10 @@
                         "Premium Grade Certified Specialized & Custom Dining Room Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Dining Room Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7664,6 +8528,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Dining Room Furniture",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Dining Room Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Dining Room Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7683,6 +8551,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Dining Room Furniture",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Dining Room Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7702,6 +8574,10 @@
                         "Standard Industrial Specialized & Custom Dining Room Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Dining Room Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7721,6 +8597,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Dining Room Furniture",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Dining Room Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7740,6 +8620,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Dining Room Furniture",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Dining Room Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7759,6 +8643,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Dining Room Furniture",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Dining Room Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7778,6 +8666,10 @@
                         "Reinforced Weatherproof Specialized & Custom Dining Room Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Dining Room Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -7816,6 +8708,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Dining Room Furniture",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Dining Room Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Dining Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8008,6 +8904,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Dining Room Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -8044,6 +8944,10 @@
                     "Blinds",
                     "Curtains & Blinds",
                     "Shaashii fi Blinds"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -8061,6 +8965,10 @@
                     "Lampa fi Ibsaa",
                     "Lamps & Lighting",
                     "Lighting"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
                   ]
                 },
                 {
@@ -8090,7 +8998,11 @@
                     "ti": "ፈ ም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013219,
@@ -8131,6 +9043,10 @@
                         "Premium Grade Certified Specialized & Custom Home Décor & Furnishings Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Home Décor & Furnishings",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8151,6 +9067,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Home Décor & Furnishings",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Home Décor & Furnishings",
                         "ጠንካራ የንግድ ልዩና ብጁ Home Décor & Furnishings መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8171,6 +9091,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Home Décor & Furnishings",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Home Décor & Furnishings",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8191,6 +9115,10 @@
                         "Standard Industrial Specialized & Custom Home Décor & Furnishings Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Home Décor & Furnishings ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8211,6 +9139,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Home Décor & Furnishings",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Home Décor & Furnishings ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8231,6 +9163,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Home Décor & Furnishings",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Home Décor & Furnishings ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8251,6 +9187,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Home Décor & Furnishings",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Home Décor & Furnishings",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8271,6 +9211,10 @@
                         "Reinforced Weatherproof Specialized & Custom Home Décor & Furnishings Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Home Décor & Furnishings",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8311,6 +9255,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Home Décor & Furnishings",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Home Décor & Furnishings ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Home Décor & Furnishings"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8513,6 +9461,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Home Décor & Furnishings"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -8545,7 +9497,11 @@
                     "ti": "ቁ ሆ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2057,
@@ -8569,7 +9525,11 @@
                     "ti": "ሰ ሆ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2059,
@@ -8581,7 +9541,11 @@
                     "ti": "ወ ሆ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013220,
@@ -8622,6 +9586,10 @@
                         "Premium Grade Certified Specialized & Custom Medical & Hospital Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Medical & Hospital Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8642,6 +9610,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Medical & Hospital Furniture",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Medical & Hospital Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Medical & Hospital Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8662,6 +9634,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Medical & Hospital Furniture",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Medical & Hospital Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8682,6 +9658,10 @@
                         "Standard Industrial Specialized & Custom Medical & Hospital Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Medical & Hospital Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8702,6 +9682,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Medical & Hospital Furniture",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Medical & Hospital Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8722,6 +9706,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Medical & Hospital Furniture",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Medical & Hospital Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8742,6 +9730,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Medical & Hospital Furniture",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Medical & Hospital Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8762,6 +9754,10 @@
                         "Reinforced Weatherproof Specialized & Custom Medical & Hospital Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Medical & Hospital Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -8802,6 +9798,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Medical & Hospital Furniture",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Medical & Hospital Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Medical & Hospital Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9004,6 +10004,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Medical & Hospital Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -9031,7 +10035,11 @@
                     "ti": "ጠ ቡ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2062,
@@ -9043,7 +10051,11 @@
                     "ti": "ቁ ሳ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2063,
@@ -9074,7 +10086,11 @@
                     "ti": "ሳ ቲ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013221,
@@ -9113,6 +10129,10 @@
                         "Premium Grade Certified Specialized & Custom Living Room Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Living Room Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9132,6 +10152,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Living Room Furniture",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Living Room Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Living Room Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9151,6 +10175,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Living Room Furniture",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Living Room Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9170,6 +10198,10 @@
                         "Standard Industrial Specialized & Custom Living Room Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Living Room Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9189,6 +10221,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Living Room Furniture",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Living Room Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9208,6 +10244,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Living Room Furniture",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Living Room Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9227,6 +10267,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Living Room Furniture",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Living Room Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9246,6 +10290,10 @@
                         "Reinforced Weatherproof Specialized & Custom Living Room Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Living Room Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9284,6 +10332,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Living Room Furniture",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Living Room Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Living Room Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9476,6 +10528,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Living Room Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -9521,7 +10577,11 @@
                     "ti": "ጠ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2068,
@@ -9533,7 +10593,11 @@
                     "ti": "ወ ቢ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2069,
@@ -9545,7 +10609,11 @@
                     "ti": "ጠ ቢ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013222,
@@ -9586,6 +10654,10 @@
                         "Workspace Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Office & Workspace Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9606,6 +10678,10 @@
                         "Workspace Furniture Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Office & Workspace Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Office & Workspace Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9626,6 +10702,10 @@
                         "Workspace Furniture Model",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Office & Workspace Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9646,6 +10726,10 @@
                         "Workspace Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Office & Workspace Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9666,6 +10750,10 @@
                         "Workspace Furniture System",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Office & Workspace Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9686,6 +10774,10 @@
                         "Workspace Furniture Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Office & Workspace Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9706,6 +10798,10 @@
                         "Workspace Furniture Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Office & Workspace Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9726,6 +10822,10 @@
                         "Workspace Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Office & Workspace Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9766,6 +10866,10 @@
                         "Workspace Furniture Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Office & Workspace Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Office & Workspace Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -9968,8 +11072,16 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Office & Workspace Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -10002,7 +11114,11 @@
                     "ti": "ወ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2072,
@@ -10014,7 +11130,11 @@
                     "ti": "ጠ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2073,
@@ -10026,7 +11146,11 @@
                     "ti": "ሳ ሃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 2074,
@@ -10038,7 +11162,11 @@
                     "ti": "ከ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013135,
@@ -10081,6 +11209,10 @@
                         "Premium Grade Certified Specialized & Custom Outdoor, Patio & Garden Furniture Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10102,6 +11234,10 @@
                         "Patio",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture",
                         "ጠንካራ የንግድ ልዩና ብጁ Outdoor, Patio & Garden Furniture መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10123,6 +11259,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Outdoor, Patio & Garden Furniture",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10144,6 +11284,10 @@
                         "Standard Industrial Specialized & Custom Outdoor, Patio & Garden Furniture Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Outdoor, Patio & Garden Furniture ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10165,6 +11309,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Outdoor, Patio & Garden Furniture",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Outdoor, Patio & Garden Furniture ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10186,6 +11334,10 @@
                         "Patio",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Outdoor, Patio & Garden Furniture ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10207,6 +11359,10 @@
                         "Patio",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Outdoor, Patio & Garden Furniture",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10228,6 +11384,10 @@
                         "Reinforced Weatherproof Specialized & Custom Outdoor, Patio & Garden Furniture Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10270,6 +11430,10 @@
                         "Patio",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Outdoor, Patio & Garden Furniture ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10482,8 +11646,16 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Outdoor, Patio & Garden Furniture"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -10505,6 +11677,10 @@
                 "Specialized & Custom Furniture & Home Furnishings",
                 "ልዩና ብጁ Furniture & Home Furnishings",
                 "ፍሉይን ዝተዳለወን Furniture & Home Furnishings"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]

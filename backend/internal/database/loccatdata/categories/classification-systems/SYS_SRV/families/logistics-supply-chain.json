@@ -163,6 +163,10 @@
                     "Premium Grade Certified Agricultural Finance & Insurance Unit",
                     "ብሉጽ ዝተረጋገጸ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የግብርና ፋይናንስና ኢንሹራንስ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -182,6 +186,10 @@
                     "Meeshaa Hojii Cimaa Maallaqa fi Inshuraansii Qonnaa",
                     "ከቢድ ናይ ንግዲ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን",
                     "ጠንካራ የንግድ የግብርና ፋይናንስና ኢንሹራንስ መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -201,6 +209,10 @@
                     "Qusataa Humnaa Maallaqa fi Inshuraansii Qonnaa",
                     "ሓይሊ ዝቑጥብ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የግብርና ፋይናንስና ኢንሹራንስ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -220,6 +232,10 @@
                     "Standard Industrial Agricultural Finance & Insurance Assembly",
                     "መደበኛ የኢንዱስትሪ የግብርና ፋይናንስና ኢንሹራንስ ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -239,6 +255,10 @@
                     "Sirna Salphaa fi Socho'aa Maallaqa fi Inshuraansii Qonnaa",
                     "ቀላልና ተንቀሳቃሽ የግብርና ፋይናንስና ኢንሹራንስ ስርዓት",
                     "ተንቀሳቓሲ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -258,6 +278,10 @@
                     "Moojiyulii Dijitaalaa Maallaqa fi Inshuraansii Qonnaa",
                     "ዲጂታል አውቶሜትድ የግብርና ፋይናንስና ኢንሹራንስ ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -277,6 +301,10 @@
                     "Meeshaa Dandeettii Guddaa Maallaqa fi Inshuraansii Qonnaa",
                     "ከፍተኛ አቅም ያለው ሁለገብ የግብርና ፋይናንስና ኢንሹራንስ",
                     "ዓብዪ ዓቕሚ ዘለዎ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -296,6 +324,10 @@
                     "Reinforced Weatherproof Agricultural Finance & Insurance Fixture",
                     "ንኵነታት ኣየር ዝጻወር ናይ ሕርሻ ፋይናንስን ኢንሹራንስን",
                     "አየር የማይበግረው የተጠናከረ የግብርና ፋይናንስና ኢንሹራንስ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -334,6 +366,10 @@
                     "Paakii Addaa Maallaqa fi Inshuraansii Qonnaa",
                     "ብጁ የተዘጋጀ የየግብርና ፋይናንስና ኢንሹራንስ ጥቅል",
                     "ብፍሉይ ዝተዳለወ ናይ ሕርሻ ፋይናንስን ኢንሹራንስን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -545,6 +581,10 @@
                     "Specialized & Custom Agricultural Finance & Insurance",
                     "ልዩና ብጁ Agricultural Finance & Insurance",
                     "ፍሉይን ዝተዳለወን Agricultural Finance & Insurance"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -608,7 +648,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020360,
@@ -620,7 +664,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020361,
@@ -632,7 +680,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020362,
@@ -644,7 +696,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020363,
@@ -656,7 +712,11 @@
                     "ti": "ተንቀሳቓሲ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020364,
@@ -668,7 +728,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020365,
@@ -680,7 +744,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020366,
@@ -692,7 +760,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020367,
@@ -716,7 +788,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ናይ ሕርሻ ገበያ መረጃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020369,
@@ -856,6 +932,10 @@
                     "Specialized & Custom Agricultural Market Information",
                     "ልዩና ብጁ Agricultural Market Information",
                     "ፍሉይን ዝተዳለወን Agricultural Market Information"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -941,6 +1021,10 @@
                     "Precision Farming Unit",
                     "Premium Grade Certified Agricultural Technology & Precision Farming Unit",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የግብርና ቴክኖሎጂ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -958,6 +1042,10 @@
                     "Heavy-Duty Commercial Agricultural Technology & Precision Farming Component",
                     "Precision Farming Component",
                     "ጠንካራ የንግድ የግብርና ቴክኖሎጂ መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -975,6 +1063,10 @@
                     "Eco-Friendly Energy-Saving Agricultural Technology & Precision Farming Model",
                     "Precision Farming Model",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የግብርና ቴክኖሎጂ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -992,6 +1084,10 @@
                     "Precision Farming Assembly",
                     "Standard Industrial Agricultural Technology & Precision Farming Assembly",
                     "መደበኛ የኢንዱስትሪ የግብርና ቴክኖሎጂ ስብስብ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1010,6 +1106,10 @@
                     "Precision Farming System",
                     "Sirna Salphaa fi Socho'aa Teknoolojii Qonnaa",
                     "ቀላልና ተንቀሳቃሽ የግብርና ቴክኖሎጂ ስርዓት"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1027,6 +1127,10 @@
                     "Digital Automated Agricultural Technology & Precision Farming Module",
                     "Precision Farming Module",
                     "ዲጂታል አውቶሜትድ የግብርና ቴክኖሎጂ ሞጁል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1044,6 +1148,10 @@
                     "High-Capacity Multi-Function Agricultural Technology & Precision Farming Device",
                     "Precision Farming Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ የግብርና ቴክኖሎጂ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1061,6 +1169,10 @@
                     "Precision Farming Fixture",
                     "Reinforced Weatherproof Agricultural Technology & Precision Farming Fixture",
                     "አየር የማይበግረው የተጠናከረ የግብርና ቴክኖሎጂ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1095,6 +1207,10 @@
                     "Custom Fabricated Agricultural Technology & Precision Farming Pack",
                     "Precision Farming Pack",
                     "ብጁ የተዘጋጀ የየግብርና ቴክኖሎጂ ጥቅል"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1287,6 +1403,10 @@
                     "Specialized & Custom Agricultural Technology & Precision Farming",
                     "ልዩና ብጁ Agricultural Technology & Precision Farming",
                     "ፍሉይን ዝተዳለወን Agricultural Technology & Precision Farming"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1350,7 +1470,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020400,
@@ -1362,7 +1486,11 @@
                     "ti": "ከቢድ ናይ ንግዲ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020401,
@@ -1374,7 +1502,11 @@
                     "ti": "ሓይሊ ዝቑጥብ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020402,
@@ -1386,7 +1518,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020403,
@@ -1398,7 +1534,11 @@
                     "ti": "ተንቀሳቓሲ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020404,
@@ -1410,7 +1550,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020405,
@@ -1422,7 +1566,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020406,
@@ -1434,7 +1582,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020407,
@@ -1458,7 +1610,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ እንዳግም ምጥቃም ቆሻሻ ሕርሻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1020409,
@@ -1598,6 +1754,10 @@
                     "Specialized & Custom Agricultural Waste Utilization",
                     "ልዩና ብጁ Agricultural Waste Utilization",
                     "ፍሉይን ዝተዳለወን Agricultural Waste Utilization"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -1681,6 +1841,10 @@
                   "aliases": [
                     "Analysis Unit",
                     "Premium Grade Certified Soil Testing & Analysis Unit"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1697,6 +1861,10 @@
                   "aliases": [
                     "Analysis Component",
                     "Heavy-Duty Commercial Soil Testing & Analysis Component"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1714,6 +1882,10 @@
                     "Analysis Model",
                     "Eco-Friendly Energy-Saving Soil Testing & Analysis Model",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የአፈር ምርመራ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1730,6 +1902,10 @@
                   "aliases": [
                     "Analysis Assembly",
                     "Standard Industrial Soil Testing & Analysis Assembly"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1748,6 +1924,10 @@
                     "Compact Portable Soil Testing & Analysis System",
                     "Sirna Salphaa fi Socho'aa Qorannoo Laaftuu",
                     "ቀላልና ተንቀሳቃሽ የአፈር ምርመራ ስርዓት"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1764,6 +1944,10 @@
                   "aliases": [
                     "Analysis Module",
                     "Digital Automated Soil Testing & Analysis Module"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1780,6 +1964,10 @@
                   "aliases": [
                     "Analysis Device",
                     "High-Capacity Multi-Function Soil Testing & Analysis Device"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1796,6 +1984,10 @@
                   "aliases": [
                     "Analysis Fixture",
                     "Reinforced Weatherproof Soil Testing & Analysis Fixture"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1828,6 +2020,10 @@
                   "aliases": [
                     "Analysis Pack",
                     "Custom Fabricated Soil Testing & Analysis Pack"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2012,6 +2208,10 @@
                     "Specialized & Custom Soil Testing & Analysis",
                     "ልዩና ብጁ Soil Testing & Analysis",
                     "ፍሉይን ዝተዳለወን Soil Testing & Analysis"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2055,6 +2255,10 @@
                     "Premium Grade Certified Specialized & Custom Enabling Services & Logistics Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Enabling Services & Logistics",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2075,6 +2279,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Enabling Services & Logistics",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Enabling Services & Logistics",
                     "ጠንካራ የንግድ ልዩና ብጁ Enabling Services & Logistics መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2095,6 +2303,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Enabling Services & Logistics",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Enabling Services & Logistics",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2115,6 +2327,10 @@
                     "Standard Industrial Specialized & Custom Enabling Services & Logistics Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Enabling Services & Logistics ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2135,6 +2351,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Enabling Services & Logistics",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Enabling Services & Logistics ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2155,6 +2375,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Enabling Services & Logistics",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Enabling Services & Logistics ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2175,6 +2399,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Enabling Services & Logistics",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Enabling Services & Logistics",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2195,6 +2423,10 @@
                     "Reinforced Weatherproof Specialized & Custom Enabling Services & Logistics Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Enabling Services & Logistics",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2235,6 +2467,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Enabling Services & Logistics",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Enabling Services & Logistics ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Enabling Services & Logistics"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2437,6 +2673,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Enabling Services & Logistics"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2534,6 +2774,10 @@
                     "Specialized & Custom Agricultural Consulting & Advisory",
                     "ልዩና ብጁ Agricultural Consulting & Advisory",
                     "ፍሉይን ዝተዳለወን Agricultural Consulting & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2605,6 +2849,10 @@
                     "Specialized & Custom Agricultural Extension Services",
                     "ልዩና ብጁ Agricultural Extension Services",
                     "ፍሉይን ዝተዳለወን Agricultural Extension Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2736,6 +2984,10 @@
                     "Specialized & Custom Agricultural Mechanization Services",
                     "ልዩና ብጁ Agricultural Mechanization Services",
                     "ፍሉይን ዝተዳለወን Agricultural Mechanization Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2807,6 +3059,10 @@
                     "Specialized & Custom Contract Farming Services",
                     "ልዩና ብጁ Contract Farming Services",
                     "ፍሉይን ዝተዳለወን Contract Farming Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2878,6 +3134,10 @@
                     "Specialized & Custom Crop Harvesting Services",
                     "ልዩና ብጁ Crop Harvesting Services",
                     "ፍሉይን ዝተዳለወን Crop Harvesting Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -2997,6 +3257,10 @@
                     "Specialized & Custom Farm Labor Services",
                     "ልዩና ብጁ Farm Labor Services",
                     "ፍሉይን ዝተዳለወን Farm Labor Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3068,6 +3332,10 @@
                     "Specialized & Custom Farm Management Services",
                     "ልዩና ብጁ Farm Management Services",
                     "ፍሉይን ዝተዳለወን Farm Management Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3151,6 +3419,10 @@
                     "Specialized & Custom Land Preparation Services",
                     "ልዩና ብጁ Land Preparation Services",
                     "ፍሉይን ዝተዳለወን Land Preparation Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3222,6 +3494,10 @@
                     "Specialized & Custom Seed Certification Services",
                     "ልዩና ብጁ Seed Certification Services",
                     "ፍሉይን ዝተዳለወን Seed Certification Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -3265,6 +3541,10 @@
                     "Premium Grade Certified Specialized & Custom Farming Services & Advisory Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Farming Services & Advisory",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3285,6 +3565,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Farming Services & Advisory",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Farming Services & Advisory",
                     "ጠንካራ የንግድ ልዩና ብጁ Farming Services & Advisory መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3305,6 +3589,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Farming Services & Advisory",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Farming Services & Advisory",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3325,6 +3613,10 @@
                     "Standard Industrial Specialized & Custom Farming Services & Advisory Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Farming Services & Advisory ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3345,6 +3637,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Farming Services & Advisory",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Farming Services & Advisory ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3365,6 +3661,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Farming Services & Advisory",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Farming Services & Advisory ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3385,6 +3685,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Farming Services & Advisory",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Farming Services & Advisory",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3405,6 +3709,10 @@
                     "Reinforced Weatherproof Specialized & Custom Farming Services & Advisory Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Farming Services & Advisory",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3445,6 +3753,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Farming Services & Advisory",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Farming Services & Advisory ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Farming Services & Advisory"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3647,6 +3959,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Farming Services & Advisory"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3686,7 +4002,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030450,
@@ -3710,7 +4030,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030452,
@@ -3722,7 +4046,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030453,
@@ -3746,7 +4074,11 @@
                     "ti": "ፍሉይ ከቢድ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030455,
@@ -3758,7 +4090,11 @@
                     "ti": "ተገጣጣሚ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030456,
@@ -3770,7 +4106,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030457,
@@ -3782,7 +4122,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030458,
@@ -3794,8 +4138,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዝ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3820,7 +4172,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030460,
@@ -3844,7 +4200,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030462,
@@ -3856,7 +4216,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030463,
@@ -3880,7 +4244,11 @@
                     "ti": "ፍሉይ ከቢድ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030465,
@@ -3892,7 +4260,11 @@
                     "ti": "ተገጣጣሚ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030466,
@@ -3904,7 +4276,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030467,
@@ -3916,7 +4292,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030468,
@@ -3928,8 +4308,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዝ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -3954,7 +4342,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030470,
@@ -3978,7 +4370,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030472,
@@ -3990,7 +4386,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030473,
@@ -4014,7 +4414,11 @@
                     "ti": "ፍሉይ ከቢድ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030475,
@@ -4026,7 +4430,11 @@
                     "ti": "ተገጣጣሚ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030476,
@@ -4038,7 +4446,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030477,
@@ -4050,7 +4462,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030478,
@@ -4062,8 +4478,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዝ ፍ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -4088,7 +4512,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030480,
@@ -4112,7 +4540,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030482,
@@ -4124,7 +4556,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030483,
@@ -4148,7 +4584,11 @@
                     "ti": "ፍሉይ ከቢድ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030485,
@@ -4160,7 +4600,11 @@
                     "ti": "ተገጣጣሚ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030486,
@@ -4172,7 +4616,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030487,
@@ -4184,7 +4632,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030488,
@@ -4196,8 +4648,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ዝ ዶ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -4237,6 +4697,10 @@
                     "Premium Grade Certified Specialized & Custom Animal Breeding Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Animal Breeding Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4256,6 +4720,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Animal Breeding Services",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Animal Breeding Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Animal Breeding Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4275,6 +4743,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Animal Breeding Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Animal Breeding Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4294,6 +4766,10 @@
                     "Standard Industrial Specialized & Custom Animal Breeding Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Animal Breeding Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4313,6 +4789,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Animal Breeding Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Animal Breeding Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4332,6 +4812,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Animal Breeding Services",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Animal Breeding Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4351,6 +4835,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Animal Breeding Services",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Animal Breeding Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4370,6 +4858,10 @@
                     "Reinforced Weatherproof Specialized & Custom Animal Breeding Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Animal Breeding Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4408,6 +4900,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Animal Breeding Services",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Animal Breeding Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Animal Breeding Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4600,6 +5096,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Animal Breeding Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4643,7 +5143,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030520,
@@ -4667,7 +5171,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030522,
@@ -4679,7 +5187,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030523,
@@ -4703,7 +5215,11 @@
                     "ti": "ፍሉይ ከቢድ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030525,
@@ -4715,7 +5231,11 @@
                     "ti": "ተገጣጣሚ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030526,
@@ -4727,7 +5247,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030527,
@@ -4739,7 +5263,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030528,
@@ -4751,8 +5279,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሰ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -4777,7 +5313,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030530,
@@ -4801,7 +5341,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030532,
@@ -4813,7 +5357,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030533,
@@ -4837,7 +5385,11 @@
                     "ti": "ፍሉይ ከቢድ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030535,
@@ -4849,7 +5401,11 @@
                     "ti": "ተገጣጣሚ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030536,
@@ -4861,7 +5417,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030537,
@@ -4873,7 +5433,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030538,
@@ -4885,8 +5449,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሰ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -4911,7 +5483,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030540,
@@ -4935,7 +5511,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030542,
@@ -4947,7 +5527,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030543,
@@ -4971,7 +5555,11 @@
                     "ti": "ፍሉይ ከቢድ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030545,
@@ -4983,7 +5571,11 @@
                     "ti": "ተገጣጣሚ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030546,
@@ -4995,7 +5587,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030547,
@@ -5007,7 +5603,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030548,
@@ -5019,8 +5619,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሰ ዱ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -5062,6 +5670,10 @@
                     "Rescue Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5082,6 +5694,10 @@
                     "Rescue Services Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Animal Shelter & Rescue Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5102,6 +5718,10 @@
                     "Rescue Services Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5122,6 +5742,10 @@
                     "Standard Industrial Specialized & Custom Animal Shelter & Rescue Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Animal Shelter & Rescue Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5142,6 +5766,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Animal Shelter & Rescue Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Animal Shelter & Rescue Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5162,6 +5790,10 @@
                     "Rescue Services Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Animal Shelter & Rescue Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5182,6 +5814,10 @@
                     "Rescue Services Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Animal Shelter & Rescue Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5202,6 +5838,10 @@
                     "Rescue Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5242,6 +5882,10 @@
                     "Rescue Services Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Animal Shelter & Rescue Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5444,6 +6088,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Animal Shelter & Rescue Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5483,7 +6131,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030550,
@@ -5507,7 +6159,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030552,
@@ -5519,7 +6175,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030553,
@@ -5543,7 +6203,11 @@
                     "ti": "ፍሉይ ከቢድ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030555,
@@ -5555,7 +6219,11 @@
                     "ti": "ተገጣጣሚ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030556,
@@ -5567,7 +6235,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030557,
@@ -5579,7 +6251,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030558,
@@ -5591,7 +6267,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ምቁጽጻር ሕማም"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5625,8 +6305,16 @@
                     "Specialized & Custom Herd Health Services",
                     "ልዩና ብጁ Herd Health Services",
                     "ፍሉይን ዝተዳለወን Herd Health Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -5651,7 +6339,11 @@
                     "ti": "ናይ ንግዲ ደረጃ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030560,
@@ -5675,7 +6367,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030562,
@@ -5687,7 +6383,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030563,
@@ -5711,7 +6411,11 @@
                     "ti": "ፍሉይ ከቢድ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030565,
@@ -5723,7 +6427,11 @@
                     "ti": "ተገጣጣሚ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030566,
@@ -5735,7 +6443,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030567,
@@ -5747,7 +6459,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030568,
@@ -5759,7 +6475,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ መዛግብቲ ጥዕና"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -5785,7 +6505,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030570,
@@ -5809,7 +6533,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030572,
@@ -5821,7 +6549,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030573,
@@ -5845,7 +6577,11 @@
                     "ti": "ፍሉይ ከቢድ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030575,
@@ -5857,7 +6593,11 @@
                     "ti": "ተገጣጣሚ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030576,
@@ -5869,7 +6609,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030577,
@@ -5881,7 +6625,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030578,
@@ -5893,8 +6641,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሕ ክ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -5936,6 +6692,10 @@
                     "Premium Grade Certified Breeding Bulls, Dairy Heifers & Exotic Sheep Breeds Unit",
                     "ብሉጽ ዝተረጋገጸ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5956,6 +6716,10 @@
                     "Meeshaa Hojii Cimaa Kormaalee Horsiisaa, Saawwan Aannanii fi Hoolota Filataman",
                     "ከቢድ ናይ ንግዲ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን",
                     "ጠንካራ የንግድ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5976,6 +6740,10 @@
                     "Qusataa Humnaa Kormaalee Horsiisaa, Saawwan Aannanii fi Hoolota Filataman",
                     "ሓይሊ ዝቑጥብ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5996,6 +6764,10 @@
                     "Standard Industrial Breeding Bulls, Dairy Heifers & Exotic Sheep Breeds Assembly",
                     "መደበኛ የኢንዱስትሪ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6016,6 +6788,10 @@
                     "Sirna Salphaa fi Socho'aa Kormaalee Horsiisaa, Saawwan Aannanii fi Hoolota Filataman",
                     "ቀላልና ተንቀሳቃሽ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች ስርዓት",
                     "ተንቀሳቓሲ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6036,6 +6812,10 @@
                     "Moojiyulii Dijitaalaa Kormaalee Horsiisaa, Saawwan Aannanii fi Hoolota Filataman",
                     "ዲጂታል አውቶሜትድ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6056,6 +6836,10 @@
                     "Meeshaa Dandeettii Guddaa Kormaalee Horsiisaa, Saawwan Aannanii fi Hoolota Filataman",
                     "ከፍተኛ አቅም ያለው ሁለገብ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች",
                     "ዓብዪ ዓቕሚ ዘለዎ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6076,6 +6860,10 @@
                     "Reinforced Weatherproof Breeding Bulls, Dairy Heifers & Exotic Sheep Breeds Fixture",
                     "ንኵነታት ኣየር ዝጻወር ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን",
                     "አየር የማይበግረው የተጠናከረ የማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6116,6 +6904,10 @@
                     "Paakii Addaa Kormaalee Horsiisaa, Saawwan Aannanii fi Hoolota Filataman",
                     "ብጁ የተዘጋጀ የየማዳቀያ ኮርማዎች፣ የወተት ጊደሮችና የተመረጡ የበግ ዝርያዎች ጥቅል",
                     "ብፍሉይ ዝተዳለወ ናይ ምፍራይ ዝርያታት ከብትን ኣባጊዕን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6357,7 +7149,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030630,
@@ -6381,7 +7177,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030632,
@@ -6393,7 +7193,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030633,
@@ -6417,7 +7221,11 @@
                     "ti": "ፍሉይ ከቢድ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030635,
@@ -6429,7 +7237,11 @@
                     "ti": "ተገጣጣሚ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030636,
@@ -6441,7 +7253,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030637,
@@ -6453,7 +7269,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030638,
@@ -6465,8 +7285,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኢ ው"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -6491,7 +7319,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030640,
@@ -6515,7 +7347,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030642,
@@ -6527,7 +7363,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030643,
@@ -6551,7 +7391,11 @@
                     "ti": "ፍሉይ ከቢድ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030645,
@@ -6563,7 +7407,11 @@
                     "ti": "ተገጣጣሚ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030646,
@@ -6575,7 +7423,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030647,
@@ -6587,7 +7439,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030648,
@@ -6599,8 +7455,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኢ ከ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -6625,7 +7489,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030650,
@@ -6649,7 +7517,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030652,
@@ -6661,7 +7533,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030653,
@@ -6685,7 +7561,11 @@
                     "ti": "ፍሉይ ከቢድ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030655,
@@ -6697,7 +7577,11 @@
                     "ti": "ተገጣጣሚ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030656,
@@ -6709,7 +7593,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030657,
@@ -6721,7 +7609,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030658,
@@ -6733,8 +7625,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ኢ ብ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -6774,6 +7674,10 @@
                     "Premium Grade Certified Specialized & Custom Pet Insurance Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Pet Insurance Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6793,6 +7697,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Pet Insurance Services",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Pet Insurance Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Pet Insurance Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6812,6 +7720,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Pet Insurance Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Pet Insurance Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6831,6 +7743,10 @@
                     "Standard Industrial Specialized & Custom Pet Insurance Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Pet Insurance Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6850,6 +7766,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Pet Insurance Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Pet Insurance Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6869,6 +7789,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Pet Insurance Services",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Pet Insurance Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6888,6 +7812,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Pet Insurance Services",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Pet Insurance Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6907,6 +7835,10 @@
                     "Reinforced Weatherproof Specialized & Custom Pet Insurance Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Pet Insurance Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6945,6 +7877,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Pet Insurance Services",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Pet Insurance Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Pet Insurance Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7137,6 +8073,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Pet Insurance Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -7176,7 +8116,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030700,
@@ -7200,7 +8144,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030702,
@@ -7212,7 +8160,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030703,
@@ -7236,7 +8188,11 @@
                     "ti": "ፍሉይ ከቢድ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030705,
@@ -7248,7 +8204,11 @@
                     "ti": "ተገጣጣሚ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030706,
@@ -7260,7 +8220,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030707,
@@ -7272,7 +8236,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030708,
@@ -7284,8 +8252,16 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሕ ሌ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -7310,7 +8286,11 @@
                     "ti": "ናይ ንግዲ ደረጃ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030710,
@@ -7334,7 +8314,11 @@
                     "ti": "ኣውቶሜትድ ትክክለኛ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030712,
@@ -7346,7 +8330,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030713,
@@ -7370,7 +8358,11 @@
                     "ti": "ፍሉይ ከቢድ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030715,
@@ -7382,7 +8374,11 @@
                     "ti": "ተገጣጣሚ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030716,
@@ -7394,7 +8390,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030717,
@@ -7406,7 +8406,11 @@
                     "ti": "ዲጂታል ብልሒ ዘለዎ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1030718,
@@ -7418,7 +8422,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሕ ትልቅ እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 }
               ]
             },
@@ -7452,8 +8460,16 @@
                     "Specialized & Custom Mobile Vet",
                     "ልዩና ብጁ Mobile Vet",
                     "ፍሉይን ዝተዳለወን Mobile Vet"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -7478,7 +8494,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021620,
@@ -7490,7 +8510,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021621,
@@ -7502,7 +8526,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021622,
@@ -7514,7 +8542,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021623,
@@ -7526,7 +8558,11 @@
                     "ti": "ተንቀሳቓሲ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021624,
@@ -7538,7 +8574,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021625,
@@ -7550,7 +8590,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021626,
@@ -7562,7 +8606,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021627,
@@ -7586,7 +8634,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ሕ ት እ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1021629,
@@ -7708,6 +8760,10 @@
                   "is_leaf": true,
                   "display_order": 0
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "suspect_truncated_translation"
               ]
             },
             {
@@ -7747,6 +8803,10 @@
                     "Premium Grade Certified Specialized & Custom Veterinary Services Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Veterinary Services",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7766,6 +8826,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Veterinary Services",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Veterinary Services",
                     "ጠንካራ የንግድ ልዩና ብጁ Veterinary Services መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7785,6 +8849,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Veterinary Services",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Veterinary Services",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7804,6 +8872,10 @@
                     "Standard Industrial Specialized & Custom Veterinary Services Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Veterinary Services ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7823,6 +8895,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Veterinary Services",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Veterinary Services ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7842,6 +8918,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Veterinary Services",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Veterinary Services ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7861,6 +8941,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Veterinary Services",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Veterinary Services",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7880,6 +8964,10 @@
                     "Reinforced Weatherproof Specialized & Custom Veterinary Services Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Veterinary Services",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7918,6 +9006,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Veterinary Services",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Veterinary Services ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Veterinary Services"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8110,6 +9202,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Veterinary Services"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8198,6 +9294,10 @@
                 "Specialized & Custom Cold Chain & Refrigerated Logistics",
                 "ልዩና ብጁ Cold Chain & Refrigerated Logistics",
                 "ፍሉይን ዝተዳለወን Cold Chain & Refrigerated Logistics"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8288,6 +9388,10 @@
                 "Specialized & Custom Courier & Delivery Services",
                 "ልዩና ብጁ Courier & Delivery Services",
                 "ፍሉይን ዝተዳለወን Courier & Delivery Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8378,6 +9482,10 @@
                 "Specialized & Custom Equipment Rental & Leasing",
                 "ልዩና ብጁ Equipment Rental & Leasing",
                 "ፍሉይን ዝተዳለወን Equipment Rental & Leasing"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8461,6 +9569,10 @@
                 "Specialized & Custom Freight Transport Services",
                 "ልዩና ብጁ Freight Transport Services",
                 "ፍሉይን ዝተዳለወን Freight Transport Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8549,6 +9661,10 @@
                 "Specialized & Custom Inventory Management Services",
                 "ልዩና ብጁ Inventory Management Services",
                 "ፍሉይን ዝተዳለወን Inventory Management Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8632,6 +9748,10 @@
                 "Specialized & Custom Last-Mile Delivery Services",
                 "ልዩና ብጁ Last-Mile Delivery Services",
                 "ፍሉይን ዝተዳለወን Last-Mile Delivery Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8722,6 +9842,10 @@
                 "Specialized & Custom Moving & Relocation Services",
                 "ልዩና ብጁ Moving & Relocation Services",
                 "ፍሉይን ዝተዳለወን Moving & Relocation Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8805,6 +9929,10 @@
                 "Specialized & Custom Supply Chain Consulting",
                 "ልዩና ብጁ Supply Chain Consulting",
                 "ፍሉይን ዝተዳለወን Supply Chain Consulting"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8895,6 +10023,10 @@
                 "Storage Services",
                 "ልዩና ብጁ Warehousing & Storage Services",
                 "ፍሉይን ዝተዳለወን Warehousing & Storage Services"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8918,6 +10050,10 @@
             "Supply Chain",
             "ልዩና ብጁ Logistics & Supply Chain",
             "ፍሉይን ዝተዳለወን Logistics & Supply Chain"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

@@ -121,6 +121,10 @@
                     "Premium Grade Certified Specialized & Custom 3D Printing & Additive Manufacturing Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -141,6 +145,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa 3D Printing & Additive Manufacturing",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing",
                     "ጠንካራ የንግድ ልዩና ብጁ 3D Printing & Additive Manufacturing መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -161,6 +169,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa 3D Printing & Additive Manufacturing",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -181,6 +193,10 @@
                     "Standard Industrial Specialized & Custom 3D Printing & Additive Manufacturing Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ 3D Printing & Additive Manufacturing ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -201,6 +217,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa 3D Printing & Additive Manufacturing",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ 3D Printing & Additive Manufacturing ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -221,6 +241,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa 3D Printing & Additive Manufacturing",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ 3D Printing & Additive Manufacturing ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -241,6 +265,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa 3D Printing & Additive Manufacturing",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ 3D Printing & Additive Manufacturing",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -261,6 +289,10 @@
                     "Reinforced Weatherproof Specialized & Custom 3D Printing & Additive Manufacturing Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -301,6 +333,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa 3D Printing & Additive Manufacturing",
                     "ብጁ የተዘጋጀ የልዩና ብጁ 3D Printing & Additive Manufacturing ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -503,6 +539,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን 3D Printing & Additive Manufacturing"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -614,6 +654,10 @@
                     "Presses Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን CNC Lathes & Presses",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -634,6 +678,10 @@
                     "Presses Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን CNC Lathes & Presses",
                     "ጠንካራ የንግድ ልዩና ብጁ CNC Lathes & Presses መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -654,6 +702,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa CNC Lathes & Presses",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን CNC Lathes & Presses",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -674,6 +726,10 @@
                     "Standard Industrial Specialized & Custom CNC Lathes & Presses Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ CNC Lathes & Presses ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -694,6 +750,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa CNC Lathes & Presses",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ CNC Lathes & Presses ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -714,6 +774,10 @@
                     "Presses Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ CNC Lathes & Presses ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -734,6 +798,10 @@
                     "Presses Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ CNC Lathes & Presses",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -754,6 +822,10 @@
                     "Reinforced Weatherproof Specialized & Custom CNC Lathes & Presses Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን CNC Lathes & Presses",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -794,6 +866,10 @@
                     "Presses Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ CNC Lathes & Presses ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን CNC Lathes & Presses"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -996,6 +1072,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን CNC Lathes & Presses"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1105,6 +1185,10 @@
                     "Racking Systems Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1125,6 +1209,10 @@
                     "Racking Systems Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems",
                     "ጠንካራ የንግድ ልዩና ብጁ Factory Storage & Racking Systems መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1145,6 +1233,10 @@
                     "Racking Systems Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1165,6 +1257,10 @@
                     "Standard Industrial Specialized & Custom Factory Storage & Racking Systems Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Factory Storage & Racking Systems ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1185,6 +1281,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Factory Storage & Racking Systems",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Factory Storage & Racking Systems ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1205,6 +1305,10 @@
                     "Racking Systems Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Factory Storage & Racking Systems ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1225,6 +1329,10 @@
                     "Racking Systems Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Factory Storage & Racking Systems",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1245,6 +1353,10 @@
                     "Reinforced Weatherproof Specialized & Custom Factory Storage & Racking Systems Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Factory Storage & Racking Systems",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1285,6 +1397,10 @@
                     "Racking Systems Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Factory Storage & Racking Systems ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Factory Storage & Racking Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1487,6 +1603,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Factory Storage & Racking Systems"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -1597,6 +1717,10 @@
                     "Premium Grade Certified Specialized & Custom Food & Beverage Processing Machinery Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1617,6 +1741,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Food & Beverage Processing Machinery",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery",
                     "ጠንካራ የንግድ ልዩና ብጁ Food & Beverage Processing Machinery መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1637,6 +1765,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Food & Beverage Processing Machinery",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1657,6 +1789,10 @@
                     "Standard Industrial Specialized & Custom Food & Beverage Processing Machinery Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Food & Beverage Processing Machinery ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1677,6 +1813,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Food & Beverage Processing Machinery",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Food & Beverage Processing Machinery ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1697,6 +1837,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Food & Beverage Processing Machinery",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Food & Beverage Processing Machinery ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1717,6 +1861,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Food & Beverage Processing Machinery",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Food & Beverage Processing Machinery",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1737,6 +1885,10 @@
                     "Reinforced Weatherproof Specialized & Custom Food & Beverage Processing Machinery Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1777,6 +1929,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Food & Beverage Processing Machinery",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Food & Beverage Processing Machinery ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -1979,6 +2135,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Food & Beverage Processing Machinery"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2093,6 +2253,10 @@
                     "Vacuum",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2114,6 +2278,10 @@
                     "Vacuum",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps",
                     "ጠንካራ የንግድ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2135,6 +2303,10 @@
                     "Vacuum",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2156,6 +2328,10 @@
                     "Vacuum",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2177,6 +2353,10 @@
                     "Vacuum",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2198,6 +2378,10 @@
                     "Vacuum",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2219,6 +2403,10 @@
                     "Vacuum",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2240,6 +2428,10 @@
                     "Vacuum",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2282,6 +2474,10 @@
                     "Vacuum",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Compressors, Vacuum & Industrial Pumps ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2494,6 +2690,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Compressors, Vacuum & Industrial Pumps"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -2622,6 +2822,10 @@
                     "Premium Grade Certified Specialized & Custom Power Transmission, Gears & Motors Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2643,6 +2847,10 @@
                     "Motors Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors",
                     "ጠንካራ የንግድ ልዩና ብጁ Power Transmission, Gears & Motors መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2664,6 +2872,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Power Transmission, Gears & Motors",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2685,6 +2897,10 @@
                     "Standard Industrial Specialized & Custom Power Transmission, Gears & Motors Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Power Transmission, Gears & Motors ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2706,6 +2922,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Power Transmission, Gears & Motors",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Power Transmission, Gears & Motors ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2727,6 +2947,10 @@
                     "Motors Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Power Transmission, Gears & Motors ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2748,6 +2972,10 @@
                     "Motors Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Power Transmission, Gears & Motors",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2769,6 +2997,10 @@
                     "Reinforced Weatherproof Specialized & Custom Power Transmission, Gears & Motors Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -2811,6 +3043,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Power Transmission, Gears & Motors",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Power Transmission, Gears & Motors ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3023,6 +3259,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Power Transmission, Gears & Motors"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3141,6 +3381,10 @@
                     "Workwear",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3162,6 +3406,10 @@
                     "Workwear",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE",
                     "ጠንካራ የንግድ ልዩና ብጁ Industrial Safety, Workwear & PPE መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3183,6 +3431,10 @@
                     "Workwear",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3204,6 +3456,10 @@
                     "Workwear",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Industrial Safety, Workwear & PPE ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3225,6 +3481,10 @@
                     "Workwear",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Industrial Safety, Workwear & PPE ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3246,6 +3506,10 @@
                     "Workwear",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Industrial Safety, Workwear & PPE ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3267,6 +3531,10 @@
                     "Workwear",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Industrial Safety, Workwear & PPE",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3288,6 +3556,10 @@
                     "Workwear",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3330,6 +3602,10 @@
                     "Workwear",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Industrial Safety, Workwear & PPE ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3542,6 +3818,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Industrial Safety, Workwear & PPE"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -3660,6 +3940,10 @@
                     "Premium Grade Certified Specialized & Custom Precision Testing & Metrology Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Precision Testing & Metrology",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3680,6 +3964,10 @@
                     "Metrology Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Precision Testing & Metrology",
                     "ጠንካራ የንግድ ልዩና ብጁ Precision Testing & Metrology መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3700,6 +3988,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Precision Testing & Metrology",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Precision Testing & Metrology",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3720,6 +4012,10 @@
                     "Standard Industrial Specialized & Custom Precision Testing & Metrology Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Precision Testing & Metrology ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3740,6 +4036,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Precision Testing & Metrology",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Precision Testing & Metrology ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3760,6 +4060,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Precision Testing & Metrology",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Precision Testing & Metrology ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3780,6 +4084,10 @@
                     "Metrology Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Precision Testing & Metrology",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3800,6 +4108,10 @@
                     "Reinforced Weatherproof Specialized & Custom Precision Testing & Metrology Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Precision Testing & Metrology",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -3840,6 +4152,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Precision Testing & Metrology",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Precision Testing & Metrology ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Precision Testing & Metrology"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4042,6 +4358,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Precision Testing & Metrology"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4144,6 +4464,10 @@
                     "Premium Grade Certified Specialized & Custom Material Handling Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Material Handling Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4163,6 +4487,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Material Handling Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Material Handling Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Material Handling Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4182,6 +4510,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Material Handling Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Material Handling Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4201,6 +4533,10 @@
                     "Standard Industrial Specialized & Custom Material Handling Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Material Handling Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4220,6 +4556,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Material Handling Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Material Handling Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4239,6 +4579,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Material Handling Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Material Handling Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4258,6 +4602,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Material Handling Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Material Handling Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4277,6 +4625,10 @@
                     "Reinforced Weatherproof Specialized & Custom Material Handling Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Material Handling Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4315,6 +4667,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Material Handling Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Material Handling Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Material Handling Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4507,6 +4863,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Material Handling Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -4546,7 +4906,11 @@
                     "ti": "ብሉጽ ዝተረጋገጸ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024420,
@@ -4558,7 +4922,11 @@
                     "ti": "ከቢድ ናይ ንግዲ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024421,
@@ -4570,7 +4938,11 @@
                     "ti": "ሓይሊ ዝቑጥብ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024422,
@@ -4582,7 +4954,11 @@
                     "ti": "ስሩዕ ናይ ኢንዱስትሪ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024423,
@@ -4594,7 +4970,11 @@
                     "ti": "ተንቀሳቓሲ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024424,
@@ -4606,7 +4986,11 @@
                     "ti": "ዲጂታል ኣውቶሜትድ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024425,
@@ -4618,7 +5002,11 @@
                     "ti": "ዓብዪ ዓቕሚ ዘለዎ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024426,
@@ -4630,7 +5018,11 @@
                     "ti": "ንኵነታት ኣየር ዝጻወር ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024427,
@@ -4654,7 +5046,11 @@
                     "ti": "ብፍሉይ ዝተዳለወ ማሽናት መቅደድ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
+                  ]
                 },
                 {
                   "id": 1024429,
@@ -4851,6 +5247,10 @@
                     "Premium Grade Certified Specialized & Custom Metalworking Machinery Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Metalworking Machinery",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4870,6 +5270,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Metalworking Machinery",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Metalworking Machinery",
                     "ጠንካራ የንግድ ልዩና ብጁ Metalworking Machinery መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4889,6 +5293,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Metalworking Machinery",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Metalworking Machinery",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4908,6 +5316,10 @@
                     "Standard Industrial Specialized & Custom Metalworking Machinery Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Metalworking Machinery ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4927,6 +5339,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Metalworking Machinery",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Metalworking Machinery ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4946,6 +5362,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Metalworking Machinery",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Metalworking Machinery ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4965,6 +5385,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Metalworking Machinery",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Metalworking Machinery",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -4984,6 +5408,10 @@
                     "Reinforced Weatherproof Specialized & Custom Metalworking Machinery Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Metalworking Machinery",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5022,6 +5450,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Metalworking Machinery",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Metalworking Machinery ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Metalworking Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5214,6 +5646,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Metalworking Machinery"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5322,6 +5758,10 @@
                     "Premium Grade Certified Specialized & Custom Plastics Molding & Extrusion Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5342,6 +5782,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Plastics Molding & Extrusion",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion",
                     "ጠንካራ የንግድ ልዩና ብጁ Plastics Molding & Extrusion መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5362,6 +5806,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Plastics Molding & Extrusion",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5382,6 +5830,10 @@
                     "Standard Industrial Specialized & Custom Plastics Molding & Extrusion Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Plastics Molding & Extrusion ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5402,6 +5854,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Plastics Molding & Extrusion",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Plastics Molding & Extrusion ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5422,6 +5878,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Plastics Molding & Extrusion",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Plastics Molding & Extrusion ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5442,6 +5902,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Plastics Molding & Extrusion",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Plastics Molding & Extrusion",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5462,6 +5926,10 @@
                     "Reinforced Weatherproof Specialized & Custom Plastics Molding & Extrusion Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Plastics Molding & Extrusion",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5502,6 +5970,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Plastics Molding & Extrusion",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Plastics Molding & Extrusion ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Plastics Molding & Extrusion"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5704,6 +6176,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Plastics Molding & Extrusion"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -5814,6 +6290,10 @@
                     "Workshop Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5834,6 +6314,10 @@
                     "Workshop Equipment Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Power Tools & Workshop Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5854,6 +6338,10 @@
                     "Workshop Equipment Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5874,6 +6362,10 @@
                     "Workshop Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Power Tools & Workshop Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5894,6 +6386,10 @@
                     "Workshop Equipment System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Power Tools & Workshop Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5914,6 +6410,10 @@
                     "Workshop Equipment Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Power Tools & Workshop Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5934,6 +6434,10 @@
                     "Workshop Equipment Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Power Tools & Workshop Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5954,6 +6458,10 @@
                     "Workshop Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -5994,6 +6502,10 @@
                     "Workshop Equipment Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Power Tools & Workshop Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6196,6 +6708,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Power Tools & Workshop Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6307,6 +6823,10 @@
                     "Premium Grade Certified Specialized & Custom Quality Control & Inspection Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Quality Control & Inspection",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6327,6 +6847,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Quality Control & Inspection",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Quality Control & Inspection",
                     "ጠንካራ የንግድ ልዩና ብጁ Quality Control & Inspection መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6347,6 +6871,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Quality Control & Inspection",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Quality Control & Inspection",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6367,6 +6895,10 @@
                     "Standard Industrial Specialized & Custom Quality Control & Inspection Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Quality Control & Inspection ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6387,6 +6919,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Quality Control & Inspection",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Quality Control & Inspection ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6407,6 +6943,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Quality Control & Inspection",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Quality Control & Inspection ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6427,6 +6967,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Quality Control & Inspection",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Quality Control & Inspection",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6447,6 +6991,10 @@
                     "Reinforced Weatherproof Specialized & Custom Quality Control & Inspection Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Quality Control & Inspection",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6487,6 +7035,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Quality Control & Inspection",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Quality Control & Inspection ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Quality Control & Inspection"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6689,6 +7241,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Quality Control & Inspection"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -6800,6 +7356,10 @@
                     "Premium Grade Certified Specialized & Custom Robotics & Industrial Automation Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Robotics & Industrial Automation",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6820,6 +7380,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Robotics & Industrial Automation",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Robotics & Industrial Automation",
                     "ጠንካራ የንግድ ልዩና ብጁ Robotics & Industrial Automation መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6840,6 +7404,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Robotics & Industrial Automation",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Robotics & Industrial Automation",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6860,6 +7428,10 @@
                     "Standard Industrial Specialized & Custom Robotics & Industrial Automation Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Robotics & Industrial Automation ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6880,6 +7452,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Robotics & Industrial Automation",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Robotics & Industrial Automation ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6900,6 +7476,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Robotics & Industrial Automation",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Robotics & Industrial Automation ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6920,6 +7500,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Robotics & Industrial Automation",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Robotics & Industrial Automation",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6940,6 +7524,10 @@
                     "Reinforced Weatherproof Specialized & Custom Robotics & Industrial Automation Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Robotics & Industrial Automation",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -6980,6 +7568,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Robotics & Industrial Automation",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Robotics & Industrial Automation ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Robotics & Industrial Automation"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7182,6 +7774,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Robotics & Industrial Automation"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -7292,6 +7888,10 @@
                     "Premium Grade Certified Specialized & Custom Textile & Garment Manufacturing Machinery Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7312,6 +7912,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Textile & Garment Manufacturing Machinery",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery",
                     "ጠንካራ የንግድ ልዩና ብጁ Textile & Garment Manufacturing Machinery መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7332,6 +7936,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Textile & Garment Manufacturing Machinery",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7352,6 +7960,10 @@
                     "Standard Industrial Specialized & Custom Textile & Garment Manufacturing Machinery Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Textile & Garment Manufacturing Machinery ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7372,6 +7984,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Textile & Garment Manufacturing Machinery",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Textile & Garment Manufacturing Machinery ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7392,6 +8008,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Textile & Garment Manufacturing Machinery",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Textile & Garment Manufacturing Machinery ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7412,6 +8032,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Textile & Garment Manufacturing Machinery",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Textile & Garment Manufacturing Machinery",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7432,6 +8056,10 @@
                     "Reinforced Weatherproof Specialized & Custom Textile & Garment Manufacturing Machinery Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7472,6 +8100,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Textile & Garment Manufacturing Machinery",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Textile & Garment Manufacturing Machinery ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7674,6 +8306,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Textile & Garment Manufacturing Machinery"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -7782,6 +8418,10 @@
                     "Premium Grade Certified Specialized & Custom Welding & Fabrication Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7802,6 +8442,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Welding & Fabrication Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Welding & Fabrication Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7822,6 +8466,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Welding & Fabrication Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7842,6 +8490,10 @@
                     "Standard Industrial Specialized & Custom Welding & Fabrication Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Welding & Fabrication Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7862,6 +8514,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Welding & Fabrication Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Welding & Fabrication Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7882,6 +8538,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Welding & Fabrication Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Welding & Fabrication Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7902,6 +8562,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Welding & Fabrication Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Welding & Fabrication Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7922,6 +8586,10 @@
                     "Reinforced Weatherproof Specialized & Custom Welding & Fabrication Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Welding & Fabrication Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -7962,6 +8630,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Welding & Fabrication Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Welding & Fabrication Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Welding & Fabrication Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8164,6 +8836,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Welding & Fabrication Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8272,6 +8948,10 @@
                     "Sawmill Machinery Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8292,6 +8972,10 @@
                     "Sawmill Machinery Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery",
                     "ጠንካራ የንግድ ልዩና ብጁ Woodworking & Sawmill Machinery መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8312,6 +8996,10 @@
                     "Sawmill Machinery Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8332,6 +9020,10 @@
                     "Standard Industrial Specialized & Custom Woodworking & Sawmill Machinery Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Woodworking & Sawmill Machinery ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8352,6 +9044,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Woodworking & Sawmill Machinery",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Woodworking & Sawmill Machinery ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8372,6 +9068,10 @@
                     "Sawmill Machinery Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Woodworking & Sawmill Machinery ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8392,6 +9092,10 @@
                     "Sawmill Machinery Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Woodworking & Sawmill Machinery",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8412,6 +9116,10 @@
                     "Sawmill Machinery Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8452,6 +9160,10 @@
                     "Sawmill Machinery Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Woodworking & Sawmill Machinery ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8654,6 +9366,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Woodworking & Sawmill Machinery"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -8764,6 +9480,10 @@
                     "Supplies Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8784,6 +9504,10 @@
                     "Supplies Component",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies",
                     "ጠንካራ የንግድ ልዩና ብጁ Laboratory Equipment & Supplies መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8804,6 +9528,10 @@
                     "Supplies Model",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8824,6 +9552,10 @@
                     "Supplies Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Laboratory Equipment & Supplies ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8844,6 +9576,10 @@
                     "Supplies System",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Laboratory Equipment & Supplies ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8864,6 +9600,10 @@
                     "Supplies Module",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Laboratory Equipment & Supplies ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8884,6 +9624,10 @@
                     "Supplies Device",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Laboratory Equipment & Supplies",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8904,6 +9648,10 @@
                     "Supplies Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -8944,6 +9692,10 @@
                     "Supplies Pack",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Laboratory Equipment & Supplies ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9146,6 +9898,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Laboratory Equipment & Supplies"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -9254,6 +10010,10 @@
                     "Premium Grade Certified Specialized & Custom Scientific Instruments & Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9274,6 +10034,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Scientific Instruments & Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Scientific Instruments & Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9294,6 +10058,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Scientific Instruments & Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9314,6 +10082,10 @@
                     "Standard Industrial Specialized & Custom Scientific Instruments & Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Scientific Instruments & Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9334,6 +10106,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Scientific Instruments & Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Scientific Instruments & Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9354,6 +10130,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Scientific Instruments & Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Scientific Instruments & Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9374,6 +10154,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Scientific Instruments & Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Scientific Instruments & Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9394,6 +10178,10 @@
                     "Reinforced Weatherproof Specialized & Custom Scientific Instruments & Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Scientific Instruments & Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9434,6 +10222,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Scientific Instruments & Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Scientific Instruments & Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Scientific Instruments & Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9636,6 +10428,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Scientific Instruments & Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -9711,6 +10507,10 @@
                     "Structural Building Cement",
                     "ልዩና ብጁ Hydraulic & Structural Building Cement",
                     "ፍሉይን ዝተዳለወን Hydraulic & Structural Building Cement"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -9773,6 +10573,10 @@
                     "Specialized & Custom Solar & Renewable Energy Systems",
                     "ልዩና ብጁ Solar & Renewable Energy Systems",
                     "ፍሉይን ዝተዳለወን Solar & Renewable Energy Systems"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -9814,6 +10618,10 @@
                     "Premium Grade Certified Specialized & Custom Commercial Equipment Unit",
                     "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Commercial Equipment",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9833,6 +10641,10 @@
                     "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Commercial Equipment",
                     "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Commercial Equipment",
                     "ጠንካራ የንግድ ልዩና ብጁ Commercial Equipment መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9852,6 +10664,10 @@
                     "Qusataa Humnaa Kan Addaa fi Filatamaa Commercial Equipment",
                     "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Commercial Equipment",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9871,6 +10687,10 @@
                     "Standard Industrial Specialized & Custom Commercial Equipment Assembly",
                     "መደበኛ የኢንዱስትሪ ልዩና ብጁ Commercial Equipment ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9890,6 +10710,10 @@
                     "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Commercial Equipment",
                     "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Commercial Equipment ስርዓት",
                     "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9909,6 +10733,10 @@
                     "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Commercial Equipment",
                     "ዲጂታል አውቶሜትድ ልዩና ብጁ Commercial Equipment ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9928,6 +10756,10 @@
                     "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Commercial Equipment",
                     "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Commercial Equipment",
                     "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9947,6 +10779,10 @@
                     "Reinforced Weatherproof Specialized & Custom Commercial Equipment Fixture",
                     "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Commercial Equipment",
                     "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -9985,6 +10821,10 @@
                     "Paakii Addaa Kan Addaa fi Filatamaa Commercial Equipment",
                     "ብጁ የተዘጋጀ የልዩና ብጁ Commercial Equipment ጥቅል",
                     "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Commercial Equipment"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10177,6 +11017,10 @@
                     "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Commercial Equipment"
                   ]
                 }
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -10259,6 +11103,10 @@
                     "Specialized & Custom Power Tools & Electric Machinery",
                     "ልዩና ብጁ Power Tools & Electric Machinery",
                     "ፍሉይን ዝተዳለወን Power Tools & Electric Machinery"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -10317,6 +11165,10 @@
                     "Specialized & Custom Drills, Impact Drivers & Rotary Hammers",
                     "ልዩና ብጁ Drills, Impact Drivers & Rotary Hammers",
                     "ፍሉይን ዝተዳለወን Drills, Impact Drivers & Rotary Hammers"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -10360,6 +11212,10 @@
                     "Torque Tools",
                     "ብሉጽ ዝተረጋገጸ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን",
                     "ከፍተኛ ጥራት ያለው የተመሰከረለት የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10380,6 +11236,10 @@
                     "Torque Tools",
                     "ከቢድ ናይ ንግዲ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን",
                     "ጠንካራ የንግድ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች መለዋወጫ"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10400,6 +11260,10 @@
                     "Torque Tools",
                     "ሓይሊ ዝቑጥብ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን",
                     "ኃይል ቆጣቢና ለአካባቢ ተስማሚ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10420,6 +11284,10 @@
                     "Torque Tools",
                     "መደበኛ የኢንዱስትሪ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች ስብስብ",
                     "ስሩዕ ናይ ኢንዱስትሪ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10440,6 +11308,10 @@
                     "Torque Tools",
                     "ቀላልና ተንቀሳቃሽ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች ስርዓት",
                     "ተንቀሳቓሲ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10460,6 +11332,10 @@
                     "Torque Tools",
                     "ዲጂታል አውቶሜትድ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች ሞጁል",
                     "ዲጂታል ኣውቶሜትድ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10480,6 +11356,10 @@
                     "Torque Tools",
                     "ከፍተኛ አቅም ያለው ሁለገብ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች",
                     "ዓብዪ ዓቕሚ ዘለዎ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10500,6 +11380,10 @@
                     "Torque Tools",
                     "ንኵነታት ኣየር ዝጻወር ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን",
                     "አየር የማይበግረው የተጠናከረ የትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10540,6 +11424,10 @@
                     "Torque Tools",
                     "ብጁ የተዘጋጀ የየትክክለኛነት መለኪያ መሣሪያዎች፣ የቶርክ ዕቃዎችና መቆንጠጫዎች ጥቅል",
                     "ብፍሉይ ዝተዳለወ ትክክለኛ መዐቀኒ መሳርሒታትን ቶርክን"
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generated_attribute_variant"
                   ]
                 },
                 {
@@ -10797,7 +11685,11 @@
                     "ti": "ስ ባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1455,
@@ -10809,7 +11701,11 @@
                     "ti": "ፔ ባ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1456,
@@ -10821,7 +11717,11 @@
                     "ti": "ብ ቻ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1457,
@@ -10833,7 +11733,11 @@
                     "ti": "ጸ ደ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013100,
@@ -10874,6 +11778,10 @@
                         "Premium Grade Certified Specialized & Custom Biomass & Bioenergy Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Biomass & Bioenergy",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10894,6 +11802,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Biomass & Bioenergy",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Biomass & Bioenergy",
                         "ጠንካራ የንግድ ልዩና ብጁ Biomass & Bioenergy መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10914,6 +11826,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Biomass & Bioenergy",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Biomass & Bioenergy",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10934,6 +11850,10 @@
                         "Standard Industrial Specialized & Custom Biomass & Bioenergy Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Biomass & Bioenergy ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10954,6 +11874,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Biomass & Bioenergy",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Biomass & Bioenergy ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10974,6 +11898,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Biomass & Bioenergy",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Biomass & Bioenergy ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -10994,6 +11922,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Biomass & Bioenergy",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Biomass & Bioenergy",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11014,6 +11946,10 @@
                         "Reinforced Weatherproof Specialized & Custom Biomass & Bioenergy Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Biomass & Bioenergy",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11054,6 +11990,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Biomass & Bioenergy",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Biomass & Bioenergy ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Biomass & Bioenergy"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11256,6 +12196,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Biomass & Bioenergy"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -11283,7 +12227,11 @@
                     "ti": "ቀ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1460,
@@ -11295,7 +12243,11 @@
                     "ti": "ጥ ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1461,
@@ -11307,7 +12259,11 @@
                     "ti": "ም ሰ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1462,
@@ -11319,7 +12275,11 @@
                     "ti": "ሜ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013477,
@@ -11358,6 +12318,10 @@
                         "Premium Grade Certified Specialized & Custom Electrical Grid Infrastructure Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11377,6 +12341,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Electrical Grid Infrastructure",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure",
                         "ጠንካራ የንግድ ልዩና ብጁ Electrical Grid Infrastructure መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11396,6 +12364,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Electrical Grid Infrastructure",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11415,6 +12387,10 @@
                         "Standard Industrial Specialized & Custom Electrical Grid Infrastructure Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Electrical Grid Infrastructure ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11434,6 +12410,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Electrical Grid Infrastructure",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Electrical Grid Infrastructure ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11453,6 +12433,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Electrical Grid Infrastructure",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Electrical Grid Infrastructure ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11472,6 +12456,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Electrical Grid Infrastructure",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Electrical Grid Infrastructure",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11491,6 +12479,10 @@
                         "Reinforced Weatherproof Specialized & Custom Electrical Grid Infrastructure Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Electrical Grid Infrastructure",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11529,6 +12521,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Electrical Grid Infrastructure",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Electrical Grid Infrastructure ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Electrical Grid Infrastructure"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11721,6 +12717,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Electrical Grid Infrastructure"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -11755,7 +12755,11 @@
                     "ti": "ትር ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1465,
@@ -11767,7 +12771,11 @@
                     "ti": "ትር ጸ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1466,
@@ -11779,7 +12787,11 @@
                     "ti": "ስ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1467,
@@ -11791,7 +12803,11 @@
                     "ti": "ቦ ስ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013478,
@@ -11832,6 +12848,10 @@
                         "Switchboards Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11852,6 +12872,10 @@
                         "Switchboards Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards",
                         "ጠንካራ የንግድ ልዩና ብጁ Electrical Transformers & Switchboards መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11872,6 +12896,10 @@
                         "Switchboards Model",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11892,6 +12920,10 @@
                         "Switchboards Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Electrical Transformers & Switchboards ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11912,6 +12944,10 @@
                         "Switchboards System",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Electrical Transformers & Switchboards ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11932,6 +12968,10 @@
                         "Switchboards Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Electrical Transformers & Switchboards ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11952,6 +12992,10 @@
                         "Switchboards Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Electrical Transformers & Switchboards",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -11972,6 +13016,10 @@
                         "Switchboards Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12012,6 +13060,10 @@
                         "Switchboards Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Electrical Transformers & Switchboards ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12214,6 +13266,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Electrical Transformers & Switchboards"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -12324,6 +13380,10 @@
                         "Premium Grade Certified Specialized & Custom Energy Storage & Batteries Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Energy Storage & Batteries",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12344,6 +13404,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Energy Storage & Batteries",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Energy Storage & Batteries",
                         "ጠንካራ የንግድ ልዩና ብጁ Energy Storage & Batteries መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12364,6 +13428,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Energy Storage & Batteries",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Energy Storage & Batteries",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12384,6 +13452,10 @@
                         "Standard Industrial Specialized & Custom Energy Storage & Batteries Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Energy Storage & Batteries ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12404,6 +13476,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Energy Storage & Batteries",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Energy Storage & Batteries ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12424,6 +13500,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Energy Storage & Batteries",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Energy Storage & Batteries ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12444,6 +13524,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Energy Storage & Batteries",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Energy Storage & Batteries",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12464,6 +13548,10 @@
                         "Reinforced Weatherproof Specialized & Custom Energy Storage & Batteries Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Energy Storage & Batteries",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12504,6 +13592,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Energy Storage & Batteries",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Energy Storage & Batteries ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Energy Storage & Batteries"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -12706,6 +13798,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Energy Storage & Batteries"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -12752,7 +13848,11 @@
                         "ti": "ብሉጽ ዝተረጋገጸ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022840,
@@ -12764,7 +13864,11 @@
                         "ti": "ከቢድ ናይ ንግዲ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022841,
@@ -12776,7 +13880,11 @@
                         "ti": "ሓይሊ ዝቑጥብ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022842,
@@ -12788,7 +13896,11 @@
                         "ti": "ስሩዕ ናይ ኢንዱስትሪ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022843,
@@ -12800,7 +13912,11 @@
                         "ti": "ተንቀሳቓሲ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022844,
@@ -12812,7 +13928,11 @@
                         "ti": "ዲጂታል ኣውቶሜትድ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022845,
@@ -12824,7 +13944,11 @@
                         "ti": "ዓብዪ ዓቕሚ ዘለዎ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022846,
@@ -12836,7 +13960,11 @@
                         "ti": "ንኵነታት ኣየር ዝጻወር ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022847,
@@ -12860,7 +13988,11 @@
                         "ti": "ብፍሉይ ዝተዳለወ ኬ"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1022849,
@@ -13018,7 +14150,11 @@
                         "ti": "ብሉጽ ዝተረጋገጸ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023060,
@@ -13030,7 +14166,11 @@
                         "ti": "ከቢድ ናይ ንግዲ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023061,
@@ -13042,7 +14182,11 @@
                         "ti": "ሓይሊ ዝቑጥብ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023062,
@@ -13054,7 +14198,11 @@
                         "ti": "ስሩዕ ናይ ኢንዱስትሪ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023063,
@@ -13066,7 +14214,11 @@
                         "ti": "ተንቀሳቓሲ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023064,
@@ -13078,7 +14230,11 @@
                         "ti": "ዲጂታል ኣውቶሜትድ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023065,
@@ -13090,7 +14246,11 @@
                         "ti": "ዓብዪ ዓቕሚ ዘለዎ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023066,
@@ -13102,7 +14262,11 @@
                         "ti": "ንኵነታት ኣየር ዝጻወር ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023067,
@@ -13126,7 +14290,11 @@
                         "ti": "ብፍሉይ ዝተዳለወ ስ LPG"
                       },
                       "is_leaf": true,
-                      "display_order": 0
+                      "display_order": 0,
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
+                      ]
                     },
                     {
                       "id": 1023069,
@@ -13260,7 +14428,11 @@
                     "ti": "ስ ፔ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013084,
@@ -13301,6 +14473,10 @@
                         "Premium Grade Certified Specialized & Custom Gas & Petroleum Products Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Gas & Petroleum Products",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13321,6 +14497,10 @@
                         "Petroleum Products Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Gas & Petroleum Products",
                         "ጠንካራ የንግድ ልዩና ብጁ Gas & Petroleum Products መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13341,6 +14521,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Gas & Petroleum Products",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Gas & Petroleum Products",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13361,6 +14545,10 @@
                         "Standard Industrial Specialized & Custom Gas & Petroleum Products Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Gas & Petroleum Products ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13381,6 +14569,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Gas & Petroleum Products",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Gas & Petroleum Products ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13401,6 +14593,10 @@
                         "Petroleum Products Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Gas & Petroleum Products ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13421,6 +14617,10 @@
                         "Petroleum Products Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Gas & Petroleum Products",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13441,6 +14641,10 @@
                         "Reinforced Weatherproof Specialized & Custom Gas & Petroleum Products Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Gas & Petroleum Products",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13481,6 +14685,10 @@
                         "Petroleum Products Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Gas & Petroleum Products ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Gas & Petroleum Products"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13683,6 +14891,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Gas & Petroleum Products"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -13710,7 +14922,11 @@
                     "ti": "ም ሃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1490,
@@ -13722,7 +14938,11 @@
                     "ti": "ቱ ሃ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1491,
@@ -13734,7 +14954,11 @@
                     "ti": "ሃ ማ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1492,
@@ -13746,7 +14970,11 @@
                     "ti": "ሃ ማይ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1013085,
@@ -13785,6 +15013,10 @@
                         "Premium Grade Certified Specialized & Custom Hydropower Systems Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Hydropower Systems",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13804,6 +15036,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Hydropower Systems",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Hydropower Systems",
                         "ጠንካራ የንግድ ልዩና ብጁ Hydropower Systems መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13823,6 +15059,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Hydropower Systems",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Hydropower Systems",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13842,6 +15082,10 @@
                         "Standard Industrial Specialized & Custom Hydropower Systems Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Hydropower Systems ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13861,6 +15105,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Hydropower Systems",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Hydropower Systems ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13880,6 +15128,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Hydropower Systems",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Hydropower Systems ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13899,6 +15151,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Hydropower Systems",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Hydropower Systems",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13918,6 +15174,10 @@
                         "Reinforced Weatherproof Specialized & Custom Hydropower Systems Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Hydropower Systems",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -13956,6 +15216,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Hydropower Systems",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Hydropower Systems ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Hydropower Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14148,6 +15412,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Hydropower Systems"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -14201,6 +15469,10 @@
                         "Specialized & Custom Diesel Generators",
                         "ልዩና ብጁ Diesel Generators",
                         "ፍሉይን ዝተዳለወን Diesel Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
                   ]
@@ -14235,6 +15507,10 @@
                         "Specialized & Custom Industrial Generators",
                         "ልዩና ብጁ Industrial Generators",
                         "ፍሉይን ዝተዳለወን Industrial Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
                   ]
@@ -14269,6 +15545,10 @@
                         "Specialized & Custom Petrol Generators",
                         "ልዩና ብጁ Petrol Generators",
                         "ፍሉይን ዝተዳለወን Petrol Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
                   ]
@@ -14303,6 +15583,10 @@
                         "Specialized & Custom Standby Generators",
                         "ልዩና ብጁ Standby Generators",
                         "ፍሉይን ዝተዳለወን Standby Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generic_specialized_placeholder"
                       ]
                     }
                   ]
@@ -14346,6 +15630,10 @@
                         "Premium Grade Certified Specialized & Custom Power Generation & Generators Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Power Generation & Generators",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14366,6 +15654,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Power Generation & Generators",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Power Generation & Generators",
                         "ጠንካራ የንግድ ልዩና ብጁ Power Generation & Generators መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14386,6 +15678,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Power Generation & Generators",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Power Generation & Generators",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14406,6 +15702,10 @@
                         "Standard Industrial Specialized & Custom Power Generation & Generators Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Power Generation & Generators ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14426,6 +15726,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Power Generation & Generators",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Power Generation & Generators ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14446,6 +15750,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Power Generation & Generators",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Power Generation & Generators ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14466,6 +15774,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Power Generation & Generators",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Power Generation & Generators",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14486,6 +15798,10 @@
                         "Reinforced Weatherproof Specialized & Custom Power Generation & Generators Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Power Generation & Generators",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14526,6 +15842,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Power Generation & Generators",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Power Generation & Generators ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Power Generation & Generators"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14728,6 +16048,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Power Generation & Generators"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -14873,6 +16197,10 @@
                         "Premium Grade Certified Specialized & Custom Solar Energy Systems Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Solar Energy Systems",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14892,6 +16220,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Solar Energy Systems",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Solar Energy Systems",
                         "ጠንካራ የንግድ ልዩና ብጁ Solar Energy Systems መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14911,6 +16243,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Solar Energy Systems",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Solar Energy Systems",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14930,6 +16266,10 @@
                         "Standard Industrial Specialized & Custom Solar Energy Systems Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Solar Energy Systems ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14949,6 +16289,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Solar Energy Systems",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Solar Energy Systems ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14968,6 +16312,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Solar Energy Systems",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Solar Energy Systems ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -14987,6 +16335,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Solar Energy Systems",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Solar Energy Systems",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15006,6 +16358,10 @@
                         "Reinforced Weatherproof Specialized & Custom Solar Energy Systems Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Solar Energy Systems",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15044,6 +16400,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Solar Energy Systems",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Solar Energy Systems ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Solar Energy Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15236,6 +16596,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Solar Energy Systems"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -15275,7 +16639,11 @@
                     "ti": "ምክሪ ጸ ንፋ"
                   },
                   "is_leaf": true,
-                  "display_order": 0
+                  "display_order": 0,
+                  "needs_review": true,
+                  "review_reasons": [
+                    "suspect_truncated_translation"
+                  ]
                 },
                 {
                   "id": 1511,
@@ -15338,6 +16706,10 @@
                         "Premium Grade Certified Specialized & Custom Wind Power Systems Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Wind Power Systems",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15357,6 +16729,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Wind Power Systems",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Wind Power Systems",
                         "ጠንካራ የንግድ ልዩና ብጁ Wind Power Systems መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15376,6 +16752,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Wind Power Systems",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Wind Power Systems",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15395,6 +16775,10 @@
                         "Standard Industrial Specialized & Custom Wind Power Systems Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Wind Power Systems ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15414,6 +16798,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Wind Power Systems",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Wind Power Systems ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15433,6 +16821,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Wind Power Systems",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Wind Power Systems ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15452,6 +16844,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Wind Power Systems",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Wind Power Systems",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15471,6 +16867,10 @@
                         "Reinforced Weatherproof Specialized & Custom Wind Power Systems Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Wind Power Systems",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15509,6 +16909,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Wind Power Systems",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Wind Power Systems ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Wind Power Systems"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15701,6 +17105,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Wind Power Systems"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -15724,6 +17132,10 @@
                 "Utilities",
                 "ልዩና ብጁ Energy & Utilities",
                 "ፍሉይን ዝተዳለወን Energy & Utilities"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -15851,6 +17263,10 @@
                         "Premium Grade Certified Specialized & Custom Food-Grade Packaging Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Food-Grade Packaging",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15870,6 +17286,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Food-Grade Packaging",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Food-Grade Packaging",
                         "ጠንካራ የንግድ ልዩና ብጁ Food-Grade Packaging መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15889,6 +17309,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Food-Grade Packaging",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Food-Grade Packaging",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15908,6 +17332,10 @@
                         "Standard Industrial Specialized & Custom Food-Grade Packaging Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Food-Grade Packaging ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15927,6 +17355,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Food-Grade Packaging",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Food-Grade Packaging ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15946,6 +17378,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Food-Grade Packaging",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Food-Grade Packaging ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15965,6 +17401,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Food-Grade Packaging",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Food-Grade Packaging",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -15984,6 +17424,10 @@
                         "Reinforced Weatherproof Specialized & Custom Food-Grade Packaging Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Food-Grade Packaging",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16022,6 +17466,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Food-Grade Packaging",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Food-Grade Packaging ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Food-Grade Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16214,6 +17662,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Food-Grade Packaging"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -16316,6 +17768,10 @@
                         "Premium Grade Certified Specialized & Custom Industrial Packaging Machinery Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Industrial Packaging Machinery",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16335,6 +17791,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Industrial Packaging Machinery",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Industrial Packaging Machinery",
                         "ጠንካራ የንግድ ልዩና ብጁ Industrial Packaging Machinery መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16354,6 +17814,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Industrial Packaging Machinery",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Industrial Packaging Machinery",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16373,6 +17837,10 @@
                         "Standard Industrial Specialized & Custom Industrial Packaging Machinery Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Industrial Packaging Machinery ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16392,6 +17860,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Industrial Packaging Machinery",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Industrial Packaging Machinery ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16411,6 +17883,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Industrial Packaging Machinery",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Industrial Packaging Machinery ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16430,6 +17906,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Industrial Packaging Machinery",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Industrial Packaging Machinery",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16449,6 +17929,10 @@
                         "Reinforced Weatherproof Specialized & Custom Industrial Packaging Machinery Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Industrial Packaging Machinery",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16487,6 +17971,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Industrial Packaging Machinery",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Industrial Packaging Machinery ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Industrial Packaging Machinery"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16679,6 +18167,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Industrial Packaging Machinery"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -16789,6 +18281,10 @@
                         "Premium Grade Certified Specialized & Custom Packaging Materials & Containers Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Packaging Materials & Containers",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16809,6 +18305,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Packaging Materials & Containers",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Packaging Materials & Containers",
                         "ጠንካራ የንግድ ልዩና ብጁ Packaging Materials & Containers መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16829,6 +18329,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Packaging Materials & Containers",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Packaging Materials & Containers",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16849,6 +18353,10 @@
                         "Standard Industrial Specialized & Custom Packaging Materials & Containers Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Packaging Materials & Containers ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16869,6 +18377,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Packaging Materials & Containers",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Packaging Materials & Containers ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16889,6 +18401,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Packaging Materials & Containers",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Packaging Materials & Containers ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16909,6 +18425,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Packaging Materials & Containers",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Packaging Materials & Containers",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16929,6 +18449,10 @@
                         "Reinforced Weatherproof Specialized & Custom Packaging Materials & Containers Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Packaging Materials & Containers",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -16969,6 +18493,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Packaging Materials & Containers",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Packaging Materials & Containers ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Packaging Materials & Containers"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17171,6 +18699,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Packaging Materials & Containers"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -17281,6 +18813,10 @@
                         "Presses Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Printing Equipment & Presses",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17301,6 +18837,10 @@
                         "Presses Component",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Printing Equipment & Presses",
                         "ጠንካራ የንግድ ልዩና ብጁ Printing Equipment & Presses መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17321,6 +18861,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Printing Equipment & Presses",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Printing Equipment & Presses",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17341,6 +18885,10 @@
                         "Standard Industrial Specialized & Custom Printing Equipment & Presses Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Printing Equipment & Presses ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17361,6 +18909,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Printing Equipment & Presses",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Printing Equipment & Presses ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17381,6 +18933,10 @@
                         "Presses Module",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Printing Equipment & Presses ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17401,6 +18957,10 @@
                         "Presses Device",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Printing Equipment & Presses",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17421,6 +18981,10 @@
                         "Reinforced Weatherproof Specialized & Custom Printing Equipment & Presses Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Printing Equipment & Presses",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17461,6 +19025,10 @@
                         "Presses Pack",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Printing Equipment & Presses ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Printing Equipment & Presses"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17663,6 +19231,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Printing Equipment & Presses"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -17772,6 +19344,10 @@
                         "Premium Grade Certified Specialized & Custom Sustainable & Eco-Friendly Packaging Unit",
                         "ብሉጽ ዝተረጋገጸ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging",
                         "ከፍተኛ ጥራት ያለው የተመሰከረለት ልዩና ብጁ Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17792,6 +19368,10 @@
                         "Meeshaa Hojii Cimaa Kan Addaa fi Filatamaa Sustainable & Eco-Friendly Packaging",
                         "ከቢድ ናይ ንግዲ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging",
                         "ጠንካራ የንግድ ልዩና ብጁ Sustainable & Eco-Friendly Packaging መለዋወጫ"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17812,6 +19392,10 @@
                         "Qusataa Humnaa Kan Addaa fi Filatamaa Sustainable & Eco-Friendly Packaging",
                         "ሓይሊ ዝቑጥብ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging",
                         "ኃይል ቆጣቢና ለአካባቢ ተስማሚ ልዩና ብጁ Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17832,6 +19416,10 @@
                         "Standard Industrial Specialized & Custom Sustainable & Eco-Friendly Packaging Assembly",
                         "መደበኛ የኢንዱስትሪ ልዩና ብጁ Sustainable & Eco-Friendly Packaging ስብስብ",
                         "ስሩዕ ናይ ኢንዱስትሪ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17852,6 +19440,10 @@
                         "Sirna Salphaa fi Socho'aa Kan Addaa fi Filatamaa Sustainable & Eco-Friendly Packaging",
                         "ቀላልና ተንቀሳቃሽ ልዩና ብጁ Sustainable & Eco-Friendly Packaging ስርዓት",
                         "ተንቀሳቓሲ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17872,6 +19464,10 @@
                         "Moojiyulii Dijitaalaa Kan Addaa fi Filatamaa Sustainable & Eco-Friendly Packaging",
                         "ዲጂታል አውቶሜትድ ልዩና ብጁ Sustainable & Eco-Friendly Packaging ሞጁል",
                         "ዲጂታል ኣውቶሜትድ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17892,6 +19488,10 @@
                         "Meeshaa Dandeettii Guddaa Kan Addaa fi Filatamaa Sustainable & Eco-Friendly Packaging",
                         "ከፍተኛ አቅም ያለው ሁለገብ ልዩና ብጁ Sustainable & Eco-Friendly Packaging",
                         "ዓብዪ ዓቕሚ ዘለዎ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17912,6 +19512,10 @@
                         "Reinforced Weatherproof Specialized & Custom Sustainable & Eco-Friendly Packaging Fixture",
                         "ንኵነታት ኣየር ዝጻወር ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging",
                         "አየር የማይበግረው የተጠናከረ ልዩና ብጁ Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -17952,6 +19556,10 @@
                         "Paakii Addaa Kan Addaa fi Filatamaa Sustainable & Eco-Friendly Packaging",
                         "ብጁ የተዘጋጀ የልዩና ብጁ Sustainable & Eco-Friendly Packaging ጥቅል",
                         "ብፍሉይ ዝተዳለወ ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging"
+                      ],
+                      "needs_review": true,
+                      "review_reasons": [
+                        "generated_attribute_variant"
                       ]
                     },
                     {
@@ -18154,6 +19762,10 @@
                         "ክሰፍሕ ዝኽእል ፍሉይን ዝተዳለወን Sustainable & Eco-Friendly Packaging"
                       ]
                     }
+                  ],
+                  "needs_review": true,
+                  "review_reasons": [
+                    "generic_specialized_placeholder"
                   ]
                 }
               ]
@@ -18177,6 +19789,10 @@
                 "Specialized & Custom Packaging & Printing",
                 "ልዩና ብጁ Packaging & Printing",
                 "ፍሉይን ዝተዳለወን Packaging & Printing"
+              ],
+              "needs_review": true,
+              "review_reasons": [
+                "generic_specialized_placeholder"
               ]
             }
           ]
@@ -18199,6 +19815,10 @@
             "Specialized & Custom Industrial Manufacturing",
             "ልዩና ብጁ Industrial Manufacturing",
             "ፍሉይን ዝተዳለወን Industrial Manufacturing"
+          ],
+          "needs_review": true,
+          "review_reasons": [
+            "generic_specialized_placeholder"
           ]
         }
       ]

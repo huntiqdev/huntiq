@@ -13,5 +13,8 @@
   "total_categories": 106,
   "families": [
     "freelance-gig-services"
-  ]
+  ],
+  "active_categories": 106,
+  "requires_review_categories": 1,
+  "selectable_categories": 105
 }
