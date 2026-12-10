@@ -1022,7 +1022,15 @@
     "hiw_step3_title": "ተወያዩ እና ስምምነት ያድርጉ",
     "hiw_step3_desc": "ሻጮችን ቀጥታ ያናግሩ። አስፈላጊ አርባቢ የለም, ምስጢራዊ ክፍያ የለም።",
     "tier_section_title": "የሻጭ እና ተጠቃሚ ዕቅዶች",
-    "tier_section_toggle": "ምን ዓይነት ደረጃዎች እንዳሉ ይመልከቱ"
+    "tier_section_toggle": "ምን ዓይነት ደረጃዎች እንዳሉ ይመልከቱ",
+    "intent_buy_rent": "ይግዙ / ይከራዩ",
+    "intent_sell": "ይሽጡ / አከራዩ",
+    "intent_service": "አገልግሎት እና ስራ",
+    "intent_property": "ሪል እስቴት",
+    "intent_browse_all": "ሁሉንም ያስሱ",
+    "intent_heading": "ምን ይፈልጋሉ?",
+    "intent_in_location": "ውስጥ",
+    "confirm_location": "አረጋግጥ"
   },
   "errors": {
     "_comment": "የምርጫ የስህተት መልእክቶች በተመረጡት ቋንቋ ይታያሉ",

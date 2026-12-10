@@ -1022,7 +1022,15 @@
     "hiw_step3_title": "Walqunnamuu fi waliigaltee godhuu",
     "hiw_step3_desc": "Gurguurtota kallattiin quunnamuu. Daldaala gidduu hin jiru, kaffaltii dhoksaa hin jiru.",
     "tier_section_title": "Karoora Gurgurtaa fi Bittaa",
-    "tier_section_toggle": "Sadarkaaleen akkamitti hojjatan ilaali"
+    "tier_section_toggle": "Sadarkaaleen akkamitti hojjatan ilaali",
+    "intent_buy_rent": "Bituu / Kireeffadhu",
+    "intent_sell": "Gurguri / Liqeessii",
+    "intent_service": "Tajaajilaa fi Hojii",
+    "intent_property": "Qabeenya",
+    "intent_browse_all": "Hunda Qoradhu",
+    "intent_heading": "Maal barbaaddaa?",
+    "intent_in_location": "keessatti",
+    "confirm_location": "Mirkaneessi"
   },
   "errors": {
     "_comment": "Hubbiroo dogoggoraa hojjattootaaf afaan isaanii filatamaan agarsiifamu",

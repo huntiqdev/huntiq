@@ -1022,7 +1022,15 @@
     "hiw_step3_title": "Contact & deal",
     "hiw_step3_desc": "Contact sellers directly. No middlemen, no hidden fees.",
     "tier_section_title": "Seller & Buyer plans",
-    "tier_section_toggle": "See how tiers work"
+    "tier_section_toggle": "See how tiers work",
+    "intent_buy_rent": "Buy / Rent",
+    "intent_sell": "Sell / Landlord",
+    "intent_service": "Services & Jobs",
+    "intent_property": "Property",
+    "intent_browse_all": "Browse everything",
+    "intent_heading": "What are you looking for?",
+    "intent_in_location": "in",
+    "confirm_location": "Confirm"
   },
   "errors": {
     "_comment": "Categorized error messages shown to users in their preferred language",

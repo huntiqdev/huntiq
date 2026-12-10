@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Search, ArrowRight, ChevronLeft, ChevronRight, Store, X, Loader2 } from 'lucide-react';
+import { MapPin, ArrowRight, ChevronLeft, ChevronRight, Store, X, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useLocale } from '@/hooks/useLocale';
 import { buildDiscoverySearchURL } from '@/lib/discovery-search.mjs';
@@ -65,37 +65,49 @@ function BannerMedia({ banner }: { banner: Banner }) {
   return null;
 }
 
-// ── Docked discovery bar ──────────────────────────────────────────────────────
+// ── Docked 2-step discovery bar ──────────────────────────────────────────────
+// Step 1: Type / GPS-detect location → confirm
+// Step 2: Choose intent (Buy/Rent | Sell | Services | Browse all) → /products
+
+const INTENTS = [
+  { value: 'all',      icon: '🔍', labelKey: 'intent_browse_all' },
+  { value: 'sale',     icon: '🛍️', labelKey: 'intent_buy_rent'   },
+  { value: 'rent',     icon: '🏠', labelKey: 'intent_sell'        },
+  { value: 'announce', icon: '💼', labelKey: 'intent_service'     },
+] as const;
 
 function DiscoveryBar() {
   const { t, locale } = useLocale();
   const ui = t.ui as any;
   const router = useRouter();
 
-  const [query,         setQuery]         = useState('');
-  const [location,      setLocation]      = useState<LocationValue>({});
-  const [results,       setResults]       = useState<any[]>([]);
-  const [open,          setOpen]          = useState(false);
-  const [loading,       setLoading]       = useState(false);
-  const [gpsLoading,    setGpsLoading]    = useState(false);
-  const [gpsFeedback,   setGpsFeedback]   = useState('');
+  // step 1 = location, step 2 = intent
+  const [step,         setStep]         = useState<1 | 2>(1);
+  const [query,        setQuery]        = useState('');
+  const [location,     setLocation]     = useState<LocationValue>({});
+  const [locationLabel, setLocationLabel] = useState('');
+  const [results,      setResults]      = useState<any[]>([]);
+  const [open,         setOpen]         = useState(false);
+  const [loading,      setLoading]      = useState(false);
+  const [gpsLoading,   setGpsLoading]   = useState(false);
 
-  // Debounced location-name search
+  const hasLocation = !!(location.region || location.location_hierarchy_id);
+
+  // Debounced hierarchy search
   useEffect(() => {
     const q = query.trim();
-    if (!q) { setResults([]); setOpen(false); return; }
+    if (!q || step === 2) { setResults([]); setOpen(false); return; }
     setLoading(true);
     const timer = setTimeout(() => {
       api.searchLocationHierarchy(q, locale)
-        .then(r => { setResults(r ?? []); setOpen(true); })
+        .then(r => { setResults(r ?? []); setOpen((r ?? []).length > 0); })
         .catch(() => setResults([]))
         .finally(() => setLoading(false));
     }, 240);
     return () => clearTimeout(timer);
-  }, [query, locale]);
+  }, [query, locale, step]);
 
-  // Extract region/subcity from hierarchy node breadcrumbs
-  const applyNode = (node: any) => {
+  const extractLevels = (node: any): LocationValue => {
     const lv: LocationValue = {};
     for (const bc of node.breadcrumbs ?? []) {
       if (bc.location_type === 'region' || bc.location_type === 'city') lv.region = bc.name;
@@ -104,20 +116,26 @@ function DiscoveryBar() {
       if (bc.location_type === 'woreda')  lv.woreda  = bc.name;
     }
     if (node.location_type === 'region' || node.location_type === 'city')
-      lv.region  = node.name_en ?? node.name;
+      lv.region = node.name_en ?? node.name;
     if (node.id) lv.location_hierarchy_id = node.id;
+    return lv;
+  };
+
+  const applyNode = (node: any) => {
+    const lv = extractLevels(node);
     setLocation(lv);
-    const display = [lv.region, lv.subcity, lv.woreda].filter(Boolean).join(', ');
+    const display = [lv.subcity, lv.region].filter(Boolean).join(', ');
+    setLocationLabel(display);
     setQuery(display);
     setOpen(false);
     setResults([]);
+    // Auto-advance to step 2
+    setTimeout(() => setStep(2), 150);
   };
 
-  // 1-tap GPS
   const handleGps = () => {
     if (!navigator.geolocation) return;
     setGpsLoading(true);
-    setGpsFeedback('');
     navigator.geolocation.getCurrentPosition(
       async pos => {
         try {
@@ -126,14 +144,15 @@ function DiscoveryBar() {
           if (m.region || m.city) {
             const lv: LocationValue = {
               region:   m.region || m.city,
-              subcity:  m.subcity  || '',
-              woreda:   m.woreda   || '',
+              subcity:  m.subcity || '',
+              woreda:   m.woreda  || '',
               location_hierarchy_id: m.location_id,
             };
             setLocation(lv);
-            const display = [lv.region, lv.subcity].filter(Boolean).join(', ');
-            setQuery(display);
-            setGpsFeedback(`📍 ${m.name ?? display}`);
+            const label = [m.subcity, m.region || m.city].filter(Boolean).join(', ');
+            setLocationLabel(label);
+            setQuery(label);
+            setStep(2);
           }
         } catch {}
         setGpsLoading(false);
@@ -143,90 +162,154 @@ function DiscoveryBar() {
     );
   };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(buildDiscoverySearchURL({ query, location, categoryId: undefined, listingType: 'all' }));
+  const handleIntentClick = (intentValue: string) => {
+    const url = buildDiscoverySearchURL({
+      query: '',
+      location,
+      categoryId: undefined,
+      listingType: intentValue as any,
+    });
+    router.push(url);
   };
 
+  const handleStep1Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (hasLocation) setStep(2);
+  };
+
+  const inLabel = locationLabel || query;
+
   return (
-    <form onSubmit={submit} className="relative z-20 flex flex-col xs:flex-row items-stretch gap-1.5 xs:gap-2">
-      {/* Location input row */}
-      <div className="flex flex-1 items-center gap-1 bg-white dark:bg-zinc-800 rounded-xl shadow-lg overflow-visible min-h-[48px] border border-white/30">
-        {/* GPS button */}
-        <button type="button" onClick={handleGps} disabled={gpsLoading}
-          className="flex items-center justify-center w-10 h-10 ml-1 rounded-lg text-[#1769E0] hover:bg-blue-50 dark:hover:bg-zinc-700 transition-all shrink-0"
-          title={ui.gps_use_location ?? 'Use current location'}>
-          {gpsLoading
-            ? <Loader2 size={16} className="animate-spin" />
-            : <MapPin size={16} />}
-        </button>
+    <div className="relative z-20">
 
-        {/* Text search */}
-        <div className="flex-1 relative">
-          <input
-            type="text"
-            value={query}
-            onChange={e => { setQuery(e.target.value); setLocation({}); }}
-            onFocus={() => results.length > 0 && setOpen(true)}
-            placeholder={ui.loc_search_placeholder ?? 'Type a place — Addis Ababa, Bole, Oromia…'}
-            className="w-full bg-transparent text-zinc-900 dark:text-zinc-100 text-sm font-medium placeholder-zinc-400 outline-none py-3 pr-8"
-          />
-          {query && (
-            <button type="button" onClick={() => { setQuery(''); setLocation({}); setResults([]); setOpen(false); setGpsFeedback(''); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600">
-              <X size={13} />
+      {/* ── STEP 1: Location ── */}
+      {step === 1 && (
+        <form onSubmit={handleStep1Submit} className="flex flex-col xs:flex-row items-stretch gap-1.5 xs:gap-2">
+          <div className="flex flex-1 items-center gap-1 bg-white dark:bg-zinc-800 rounded-xl shadow-lg min-h-[48px] border border-white/30 overflow-visible">
+            {/* GPS */}
+            <button type="button" onClick={handleGps} disabled={gpsLoading}
+              className="flex items-center justify-center w-10 h-10 ml-1 rounded-lg text-[#1769E0] hover:bg-blue-50 dark:hover:bg-zinc-700 transition-all shrink-0"
+              title={ui.gps_use_location ?? 'Use current location'}>
+              {gpsLoading
+                ? <Loader2 size={16} className="animate-spin" />
+                : <MapPin size={16} />}
             </button>
+            {/* Text input */}
+            <div className="flex-1 relative">
+              <input
+                type="text"
+                autoComplete="off"
+                value={query}
+                onChange={e => { setQuery(e.target.value); setLocation({}); }}
+                onFocus={() => results.length > 0 && setOpen(true)}
+                placeholder={ui.loc_search_placeholder ?? 'Type a place — Addis Ababa, Bole, Oromia…'}
+                className="w-full bg-transparent text-zinc-900 dark:text-zinc-100 text-sm font-medium placeholder-zinc-400 outline-none py-3 pr-8"
+              />
+              {query && (
+                <button type="button"
+                  onClick={() => { setQuery(''); setLocation({}); setResults([]); setOpen(false); }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600">
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+            {loading && <Loader2 size={12} className="text-zinc-400 animate-spin mr-2 shrink-0" />}
+          </div>
+
+          {/* Confirm button */}
+          <button type="submit" disabled={!hasLocation && !query.trim()}
+            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-black text-sm text-white min-h-[48px] min-w-[120px] transition-all shadow-lg disabled:opacity-50 shrink-0"
+            style={{ background: ACCENT, boxShadow: `0 6px 24px ${ACCENT}55` }}>
+            <ArrowRight size={16} className="shrink-0" />
+            <span className="truncate">{ui.confirm_location ?? 'Next'}</span>
+          </button>
+
+          {/* Search dropdown */}
+          {open && results.length > 0 && (
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto">
+              {results.slice(0, 7).map((node, i) => {
+                const name = locale === 'am' ? (node.name_am || node.name_en)
+                  : locale === 'or' ? (node.name_om || node.name_en)
+                  : locale === 'ti' ? (node.name_ti || node.name_en)
+                  : node.name_en;
+                const path = (node.breadcrumbs ?? [])
+                  .filter((b: any) => b.location_type !== 'country')
+                  .map((b: any) => b.name).join(' › ');
+                return (
+                  <button key={node.id ?? i} type="button" onClick={() => applyNode(node)}
+                    className="w-full text-left px-4 py-2.5 hover:bg-blue-50 dark:hover:bg-zinc-800 transition-colors border-b border-zinc-100 dark:border-zinc-800 last:border-0 flex items-center gap-2 min-h-[44px]">
+                    <MapPin size={12} className="text-[#1769E0] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">{name}</p>
+                      <p className="text-[10px] text-zinc-400 truncate">{path}</p>
+                    </div>
+                    <span className="ml-auto text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 shrink-0">
+                      {node.location_type}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
-        </div>
+        </form>
+      )}
 
-        {/* Loading spinner */}
-        {loading && <Loader2 size={12} className="text-zinc-400 animate-spin mr-2 shrink-0" />}
-      </div>
+      {/* ── STEP 2: Intent ── */}
+      {step === 2 && (
+        <div className="flex flex-col gap-2.5">
+          {/* Location confirmed header */}
+          <div className="flex items-center gap-2 justify-between">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 backdrop-blur-sm">
+              <MapPin size={12} className="text-emerald-300 shrink-0" />
+              <span className="text-xs font-bold text-white truncate max-w-[200px] xs:max-w-xs">
+                {inLabel}
+              </span>
+            </div>
+            <button type="button" onClick={() => { setStep(1); setLocation({}); }}
+              className="text-xs text-white/70 hover:text-white flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-white/10">
+              <X size={12} /> {ui.clear_location ?? 'Change'}
+            </button>
+          </div>
 
-      {/* Submit */}
-      <button type="submit"
-        className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-black text-sm text-white min-h-[48px] min-w-[140px] transition-all hover:-translate-y-0.5 shadow-lg active:translate-y-0 shrink-0"
-        style={{ background: ACCENT, boxShadow: `0 6px 24px ${ACCENT}55` }}>
-        <Search size={15} className="shrink-0" />
-        <span className="truncate">{ui.home_discovery_submit ?? 'Show listings'}</span>
-        <ArrowRight size={14} className="shrink-0" />
-      </button>
+          {/* Intent heading */}
+          <p className="text-[11px] font-black uppercase tracking-widest text-white/80">
+            {ui.intent_heading ?? 'What are you looking for?'}
+            {inLabel && (
+              <span className="normal-case font-semibold text-white/60">
+                {' '}{ui.intent_in_location ?? 'in'} {inLabel}
+              </span>
+            )}
+          </p>
 
-      {/* Dropdown results */}
-      {open && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 xs:right-[152px] mt-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto">
-          {results.slice(0, 7).map((node, i) => {
-            const name = locale === 'am' ? (node.name_am || node.name_en)
-              : locale === 'or' ? (node.name_om || node.name_en)
-              : locale === 'ti' ? (node.name_ti || node.name_en)
-              : node.name_en;
-            const path = (node.breadcrumbs ?? [])
-              .filter((b: any) => b.location_type !== 'country')
-              .map((b: any) => b.name).join(' › ');
-            return (
-              <button key={node.id ?? i} type="button" onClick={() => applyNode(node)}
-                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 dark:hover:bg-zinc-800 transition-colors border-b border-zinc-100 dark:border-zinc-800 last:border-0 flex items-center gap-2 min-h-[44px]">
-                <MapPin size={12} className="text-[#1769E0] shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">{name}</p>
-                  <p className="text-[10px] text-zinc-400 truncate">{path}</p>
-                </div>
-                <span className="ml-auto text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 shrink-0">
-                  {node.location_type}
+          {/* Intent grid */}
+          <div className="grid grid-cols-2 xs:grid-cols-4 gap-2">
+            {INTENTS.map(({ value, icon, labelKey }) => (
+              <button key={value} type="button"
+                onClick={() => handleIntentClick(value)}
+                className="flex flex-col xs:flex-row items-center justify-center gap-1.5 px-3 py-3 xs:py-2.5 rounded-xl font-black text-xs text-white transition-all hover:scale-[1.03] active:scale-95 min-h-[52px] xs:min-h-[44px]"
+                style={{
+                  background: value === 'all'
+                    ? 'rgba(255,255,255,0.14)'
+                    : value === 'sale'
+                      ? 'rgba(234,88,12,0.75)'
+                      : value === 'rent'
+                        ? 'rgba(23,105,224,0.75)'
+                        : 'rgba(16,163,106,0.75)',
+                  backdropFilter: 'blur(8px)',
+                  border: '1.5px solid rgba(255,255,255,0.22)',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+                }}>
+                <span className="text-base xs:text-sm leading-none">{icon}</span>
+                <span className="text-center xs:text-left leading-tight">
+                  {ui[labelKey] ?? labelKey}
                 </span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
       )}
 
-      {/* GPS feedback */}
-      {gpsFeedback && (
-        <div className="absolute top-full left-0 mt-1 px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow-md">
-          {gpsFeedback}
-        </div>
-      )}
-    </form>
+    </div>
   );
 }
 
@@ -271,7 +354,7 @@ export function HomeBannerHero() {
   return (
     <div
       className="relative w-full overflow-visible bg-zinc-900"
-      style={{ minHeight: '340px', maxHeight: '580px' }}
+      style={{ minHeight: '400px', maxHeight: '620px' }}
       aria-label={ui.hero_banner_region ?? 'Hero banner'}
     >
       {/* Background */}

@@ -1022,7 +1022,15 @@
     "hiw_step3_title": "ተዛረብ ሰምምዕ ምስ ምግባር",
     "hiw_step3_desc": "ሻጣቲ ቀጥ ብዝበለ ርኸቦ። ናይ ማእከልቲ የለን, ስዉር ክፍሊት የለን。",
     "tier_section_title": "ናይ ሻጥቲ ዕቅዳት",
-    "tier_section_toggle": "ደረጃታት ከመይ ከምዝሰርሑ ርአ"
+    "tier_section_toggle": "ደረጃታት ከመይ ከምዝሰርሑ ርአ",
+    "intent_buy_rent": "ግዛእ / ካርያ",
+    "intent_sell": "ሸጥ / ምክራይ",
+    "intent_service": "ኣገልግሎት ስራሕ",
+    "intent_property": "ንብረት",
+    "intent_browse_all": "ኹሉ ፈልሒ",
+    "intent_heading": "እንታይ ትደሊ?",
+    "intent_in_location": "ኣብ",
+    "confirm_location": "ኣረጋግጽ"
   },
   "errors": {
     "_comment": "ኣጋጣሚታት ዝተኸፋፈሉ ነገራት ንተጠቃምዲ በቋንቋኦም ዝቐርቡ",
