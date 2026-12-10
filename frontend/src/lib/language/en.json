@@ -998,7 +998,22 @@
     "hero_sub": "Buy · Sell · Rent · Services · Jobs · Properties — all in one place.",
     "hero_cta_find": "Find listings near you",
     "hero_cta_sell": "Start listing",
-    "hero_banner_region": "Hero banner"
+    "hero_banner_region": "Hero banner",
+    "gps_detecting": "Detecting location…",
+    "gps_use_location": "📍 Use My Current Location",
+    "gps_no_support": "GPS not supported by this browser.",
+    "gps_needs_https": "GPS requires HTTPS. Please select your location manually.",
+    "gps_permission_denied": "Location permission denied. Please select manually.",
+    "gps_timeout": "Location request timed out. Try again or select manually.",
+    "gps_failed": "Failed to detect location.",
+    "gps_identified": "Location identified.",
+    "gps_coords_saved": "GPS coordinates saved.",
+    "gps_matched": "Matched:",
+    "gps_confidence": "confidence",
+    "loc_search_placeholder": "Type a place name — Addis Ababa, Bole, Oromia…",
+    "loc_search_hint": "Any level works — region, city, subcity, or woreda",
+    "loc_no_results": "No places found. Try another name.",
+    "loc_narrow_down": "Narrow down (optional)"
   },
   "errors": {
     "_comment": "Categorized error messages shown to users in their preferred language",

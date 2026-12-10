@@ -998,7 +998,22 @@
     "hero_sub": "ይግዙ · ይሽጡ · ይከራዩ · አገልግሎቶች · ስራዎች · ቤቶች — ሁሉም በአንድ ቦታ።",
     "hero_cta_find": "አቅራቢያዎን ያግኙ",
     "hero_cta_sell": "ማስዋወቅ ጀምር",
-    "hero_banner_region": "ዋና ምስሎች"
+    "hero_banner_region": "ዋና ምስሎች",
+    "gps_detecting": "ቦታ በመለየት ላይ…",
+    "gps_use_location": "📍 የአሁን ቦታዬን ጠቀም",
+    "gps_no_support": "ይህ ቢሮዘር GPS አይደግፍም።",
+    "gps_needs_https": "GPS HTTPS ይፈልጋል። ቦታዎን ከዚህ በታች ይምረጡ።",
+    "gps_permission_denied": "ፈቃድ ተከልክሏል። ቦታዎን ይምረጡ።",
+    "gps_timeout": "ጊዜ አልፏል። እንደገና ሞክሩ ወይም ይምረጡ።",
+    "gps_failed": "ቦታ ማወቅ አልተቻለም።",
+    "gps_identified": "ቦታ ተለይቷል።",
+    "gps_coords_saved": "የጂፒኤስ መጋጠሚያ ተመዝግቧል።",
+    "gps_matched": "ተገቢ ቦታ:",
+    "gps_confidence": "እርግጠኝነት",
+    "loc_search_placeholder": "ቦታ ስም ጻፍ — አዲስ አበባ, ቦሌ, ኦሮሚያ…",
+    "loc_search_hint": "ማናቸውም ደረጃ ይሠራል — ክልል, ከተማ, ሱብ ሲቲ, ወረዳ",
+    "loc_no_results": "ቦታ አልተገኘም። ሌላ ስም ሞክሩ።",
+    "loc_narrow_down": "ተጨማሪ ዝርዝር (አማራጭ)"
   },
   "errors": {
     "_comment": "የምርጫ የስህተት መልእክቶች በተመረጡት ቋንቋ ይታያሉ",

@@ -998,7 +998,22 @@
     "hero_sub": "Bidi · Gorsi · Kireefadhu · Tajaajila · Hojii · Qabeenya — hundi bakka tokkotti.",
     "hero_cta_find": "Argaatti jiru argadhu",
     "hero_cta_sell": "Galchuu",
-    "hero_banner_region": "Ishaa gurguddoo"
+    "hero_banner_region": "Ishaa gurguddoo",
+    "gps_detecting": "Bakka barbaadaa jira…",
+    "gps_use_location": "📍 Bakka Ani Jirutti Fayyadami",
+    "gps_no_support": "GPS browser kana hin deeggaramu.",
+    "gps_needs_https": "GPS HTTPS barbaada. Bakka kee osoo filattu.",
+    "gps_permission_denied": "Hayyamni didan. Osoo filattu.",
+    "gps_timeout": "Yeroon darbeera. Irra deebi'i ykn osoo filattu.",
+    "gps_failed": "Bakka argachuu dadhabame.",
+    "gps_identified": "Bakka beekame.",
+    "gps_coords_saved": "Wallee GPS galmeeffame.",
+    "gps_matched": "Fuldura:",
+    "gps_confidence": "amantaa",
+    "loc_search_placeholder": "Maqaa bakka galchi — Finfinnee, Boolee, Oromiyaa…",
+    "loc_search_hint": "Sadarkaa kamiyyuu — naannoo, magaalaa, naannoo xiqqaa, aanaa",
+    "loc_no_results": "Bakka hin argamne. Maqaa biraa yaalidhu.",
+    "loc_narrow_down": "Dabalataan filachuu (dirqamaa miti)"
   },
   "errors": {
     "_comment": "Hubbiroo dogoggoraa hojjattootaaf afaan isaanii filatamaan agarsiifamu",

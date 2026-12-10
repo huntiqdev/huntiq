@@ -998,7 +998,22 @@
     "hero_sub": "ግዙእ · ሽውዕ · ኣከራይ · ኣገልግሎት · ስራሕቲ · ኣካላት — ኩሉ ኣብ ሓደ ቦታ።",
     "hero_cta_find": "ኣብ ቅርቢኻ ዝኾኑ ስለስክታት ርአ",
     "hero_cta_sell": "ስፍር",
-    "hero_banner_region": "ዋና ስእሊ"
+    "hero_banner_region": "ዋና ስእሊ",
+    "gps_detecting": "ቦታ ይለየሎ ዘሎ…",
+    "gps_use_location": "📍 ናተይ ሕጂ ዘሎ ቦታ ጠቀም",
+    "gps_no_support": "GPS እዚ ብሮዘር ኣይሰርሕን።",
+    "gps_needs_https": "GPS HTTPS ደሊዩ። ቦታኻ ካብዚ ታሕቲ ምረጽ።",
+    "gps_permission_denied": "ፍቓድ ተኸልከሎ። ቦታኻ ምረጽ።",
+    "gps_timeout": "ጊዜ ሓሊፉ። ደጊምካ ፈትን ወይ ምረጽ።",
+    "gps_failed": "ቦታ ምፍላጥ ኣይተኻእለን።",
+    "gps_identified": "ቦታ ተለልዩ።",
+    "gps_coords_saved": "GPS ናይ ቦታ ሳሕቲ ሓቀኛ ተዓቂቡ።",
+    "gps_matched": "ዝሰማማዕ:",
+    "gps_confidence": "እምነት",
+    "loc_search_placeholder": "ስም ቦታ ጸሓፍ — ኣዲስ ኣበባ, ቦሌ, ኦሮሚያ…",
+    "loc_search_hint": "ዝኾነ ደረጃ ይሰርሕ — ክልል, ከተማ, ንኡስ ከተማ, ወረዳ",
+    "loc_no_results": "ቦታ ኣይተረኽበን። ካልእ ስም ፈትን።",
+    "loc_narrow_down": "ዝያዳ ምርጫ (ወሎሊ)"
   },
   "errors": {
     "_comment": "ኣጋጣሚታት ዝተኸፋፈሉ ነገራት ንተጠቃምዲ በቋንቋኦም ዝቐርቡ",
