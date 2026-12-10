@@ -14,7 +14,7 @@ export function LanguageSelector({
   className = '',
   dropDirection = 'down',
 }: LanguageSelectorProps) {
-  const { locale, setLocale, locales, localeLabels } = useLocaleContext();
+  const { locale, setLocale, locales, localeLabels, t } = useLocaleContext() as any;
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -33,19 +33,10 @@ export function LanguageSelector({
     };
   }, [isOpen]);
 
-  const shortLabels: Record<string, string> = {
-    en: 'EN',
-    am: 'አማ',
-    or: 'ORO',
-    ti: 'ትግ',
-  };
-
-  const fullLabels: Record<string, string> = {
-    en: 'English',
-    am: 'አማርኛ (Amharic)',
-    or: 'Afaan Oromoo',
-    ti: 'ትግርኛ (Tigrinya)',
-  };
+  // i18n-driven labels — single source of truth: src/lib/language/*.json
+  const shortLabel = (l: string) => t?.languages_short?.[l] ?? l.toUpperCase().slice(0, 3);
+  const fullLabel  = (l: string) => localeLabels[l] ?? t?.languages?.[l] ?? l;
+  const changeLanguageLabel = t?.nav?.change_language ?? 'Change Language';
 
   return (
     <div ref={containerRef} className={`relative inline-block text-left ${className}`}>
@@ -54,10 +45,10 @@ export function LanguageSelector({
           type="button"
           onClick={() => setIsOpen(v => !v)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/80 hover:border-[#1769E0] dark:hover:border-[#1769E0] text-zinc-700 dark:text-zinc-200 text-xs font-bold transition-all shadow-sm cursor-pointer"
-          aria-label="Change Language"
+          aria-label={changeLanguageLabel}
         >
           <Globe size={13} className="text-[#1769E0]" />
-          <span>{shortLabels[locale] ?? locale.toUpperCase()}</span>
+          <span>{shortLabel(locale)}</span>
           <ChevronDown size={11} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
         </button>
       ) : variant === 'full' ? (
@@ -65,11 +56,11 @@ export function LanguageSelector({
           type="button"
           onClick={() => setIsOpen(v => !v)}
           className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-800/50 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-bold transition-all cursor-pointer"
-          aria-label="Change Language"
+          aria-label={changeLanguageLabel}
         >
           <div className="flex items-center gap-2">
             <Globe size={14} className="text-[#1769E0]" />
-            <span>{fullLabels[locale] ?? localeLabels[locale] ?? locale.toUpperCase()}</span>
+            <span>{fullLabel(locale)}</span>
           </div>
           <ChevronDown size={12} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
         </button>
@@ -78,10 +69,10 @@ export function LanguageSelector({
           type="button"
           onClick={() => setIsOpen(v => !v)}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-zinc-600 dark:text-zinc-300 hover:text-[#1769E0] dark:hover:text-[#38A5FF] hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold transition-all cursor-pointer border border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
-          aria-label="Change Language"
+          aria-label={changeLanguageLabel}
         >
           <Globe size={13} className="text-[#1769E0]" />
-          <span className="font-extrabold uppercase tracking-wider text-[11px]">{shortLabels[locale] ?? locale.toUpperCase()}</span>
+          <span className="font-extrabold uppercase tracking-wider text-[11px]">{shortLabel(locale)}</span>
           <ChevronDown size={10} className={`transition-transform duration-200 text-zinc-400 ${isOpen ? 'rotate-180' : ''}`} />
         </button>
       )}
@@ -94,7 +85,7 @@ export function LanguageSelector({
         >
           <div className="px-3 py-1.5 border-b border-zinc-100 dark:border-zinc-800/80">
             <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-              Select Language / ቋንቋ
+              {changeLanguageLabel}
             </p>
           </div>
           <div className="py-1">
@@ -116,9 +107,9 @@ export function LanguageSelector({
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[10px] uppercase font-black text-zinc-400">
-                      {shortLabels[l] ?? l.toUpperCase()}
+                      {shortLabel(l)}
                     </span>
-                    <span>{fullLabels[l] ?? localeLabels[l] ?? l.toUpperCase()}</span>
+                    <span>{fullLabel(l)}</span>
                   </div>
                   {active && <Check size={13} className="text-[#1769E0] dark:text-[#38A5FF]" />}
                 </button>

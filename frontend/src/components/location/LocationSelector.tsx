@@ -386,7 +386,7 @@ export function LocationSelector({
       {!hasSelection && (
         <div className="flex flex-col gap-1">
           <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-            {locale === 'am' ? 'ተወዳጅ አካባቢዎች' : locale === 'ti' ? 'ተፈተውቲ ቦታታት' : locale === 'or' ? 'Bakkeewwan Filataman' : 'Popular Hubs'}
+            {t.ui?.popular_hubs ?? 'Popular Hubs'}
           </p>
           <div className="flex flex-wrap gap-1">
             {regions.slice(0, 6).map(r => (

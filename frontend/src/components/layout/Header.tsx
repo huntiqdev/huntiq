@@ -167,13 +167,8 @@ function HelpPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-// ── Short 2-3 char locale labels for compact header display ──────────────────
-const SHORT_LOCALE_LABELS: Record<string, string> = {
-  en: 'LN',
-  am: 'ቋንቋ', // "kuankua" (Amharic)
-  or: 'ORO',
-  ti: 'ትግ',
-};
+// ── Compact locale codes & full labels are loaded from i18n JSON (languages_short / languages).
+//    Never hard-coded: single source of truth is src/lib/language/*.json ─────────
 
 // ── Header ───────────────────────────────────────────────────────────────────
 export function Header() {
@@ -181,6 +176,11 @@ export function Header() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const [langOpen, setLangOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+
+  // i18n-driven compact codes (EN / አማ / ORO / ትግ) — from languages_short in the JSON files
+  const shortLabel = (l: string) =>
+    ((t as any)?.languages_short as Record<string, string>)?.[l] ?? l.toUpperCase().slice(0, 3);
+  const changeLanguageLabel = ((t.nav as any)?.change_language as string) ?? 'Change Language';
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -233,20 +233,23 @@ export function Header() {
             <div className="flex items-center gap-1 shrink-0">
               <UserAccountMenu />
 
-              {/* Language Selector (At most 3 characters, e.g. LN, ቋንቋ, ORO, ትግ) */}
+              {/* Language Selector — compact 2-3 char code from i18n (EN / አማ / ORO / ትግ) */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setLangOpen(v => !v)}
                   className="flex items-center gap-1 text-slate-800 dark:text-slate-100 hover:text-[#1769E0] dark:hover:text-[#38A5FF] font-black uppercase text-[10px] py-1 px-2 rounded-lg bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs cursor-pointer shrink-0 transition-colors"
-                  aria-label="Select language"
+                  aria-label={changeLanguageLabel}
                 >
                   <Globe size={12} className="text-[#1769E0] dark:text-[#38A5FF] shrink-0" />
-                  <span className="font-extrabold">{SHORT_LOCALE_LABELS[locale] || locale.toUpperCase().slice(0, 3)}</span>
+                  <span className="font-extrabold">{shortLabel(locale)}</span>
                   <ChevronDown size={8} className={`transition-transform duration-200 shrink-0 ${langOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {langOpen && (
-                  <div className="absolute right-0 mt-1 w-36 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                  <div className="absolute right-0 mt-1 w-40 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                    <div className="px-3 py-1.5 border-b border-zinc-100 dark:border-zinc-800/80">
+                      <p className="text-[9px] font-black uppercase tracking-widest text-zinc-400">{changeLanguageLabel}</p>
+                    </div>
                     {locales.map((l: string) => (
                       <button
                         key={l}
@@ -255,7 +258,10 @@ export function Header() {
                           locale === l ? 'text-[#1769E0] dark:text-[#38A5FF]' : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        <span>{SHORT_LOCALE_LABELS[l] || l.toUpperCase()} • {localeLabels[l] ?? l}</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="font-mono text-[9px] font-black text-zinc-400 uppercase">{shortLabel(l)}</span>
+                          {localeLabels[l] ?? l}
+                        </span>
                         {locale === l && <span className="w-1.5 h-1.5 rounded-full bg-[#1769E0] inline-block" />}
                       </button>
                     ))}
@@ -298,14 +304,17 @@ export function Header() {
                     type="button"
                     onClick={() => setLangOpen(v => !v)}
                     className="flex items-center gap-1 hover:text-[#1769E0] transition-colors font-bold uppercase tracking-wider text-[10px] py-0.5 px-2 rounded-md bg-white/90 dark:bg-slate-800/90 border border-slate-300/80 dark:border-slate-700/80 shadow-2xs cursor-pointer"
-                    aria-label="Select language"
+                    aria-label={changeLanguageLabel}
                   >
                     <Globe size={11} className="text-[#1769E0]" />
-                    <span>{SHORT_LOCALE_LABELS[locale] || locale.toUpperCase()}</span>
+                    <span>{shortLabel(locale)}</span>
                     <ChevronDown size={9} className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {langOpen && (
-                    <div className="absolute right-0 mt-1 w-36 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                    <div className="absolute right-0 mt-1 w-40 rounded-xl border shadow-2xl z-50 overflow-hidden bg-white dark:bg-[#0E1B33] border-slate-200 dark:border-slate-800">
+                      <div className="px-3 py-1.5 border-b border-zinc-100 dark:border-zinc-800/80">
+                        <p className="text-[9px] font-black uppercase tracking-widest text-zinc-400">{changeLanguageLabel}</p>
+                      </div>
                       {locales.map((l: string) => (
                         <button
                           key={l}
@@ -314,7 +323,10 @@ export function Header() {
                             locale === l ? 'text-[#1769E0] dark:text-[#38A5FF]' : 'text-slate-700 dark:text-slate-300'
                           }`}
                         >
-                          <span>{SHORT_LOCALE_LABELS[l] || l.toUpperCase()} • {localeLabels[l] ?? l}</span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="font-mono text-[9px] font-black text-zinc-400 uppercase">{shortLabel(l)}</span>
+                            {localeLabels[l] ?? l}
+                          </span>
                           {locale === l && <span className="w-1.5 h-1.5 rounded-full bg-[#1769E0] inline-block" />}
                         </button>
                       ))}

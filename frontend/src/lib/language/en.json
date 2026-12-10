@@ -43,10 +43,12 @@
     "venn_legend_rental": "Rental",
     "verified_ethiopian_listings": "Verified Marketplace • 100% Ethiopian Listings",
     "rent": "Rent",
-    "buy_rent": "Buy / Rent"
+    "buy_rent": "Buy / Rent",
+    "change_language": "Change Language"
   },
   "categories": {
-    "all": "All"
+    "all": "All",
+    "synced_banner": "20,500 canonical categories synchronized across English, Amharic, Oromo, and Tigrinya"
   },
   "sellerHelp": {
     "title": "Help Center & Marketplace Guide",
@@ -995,7 +997,8 @@
     "buyer_upgrade_send_instructions": "Transfer ETB {price} to HUNTIQ official account ({phone}) and complete KYC + payment reference below.",
     "buyer_upgrade_submit": "Submit Buyer Upgrade Request",
     "seller_upgrade_header_tpl": "Upgrade to {tier}",
-    "seller_upgrade_send_to_tpl": "Send ETB {price} via {method} to {phone} and submit your receipt reference."
+    "seller_upgrade_send_to_tpl": "Send ETB {price} via {method} to {phone} and submit your receipt reference.",
+    "popular_hubs": "Popular Hubs"
   },
   "errors": {
     "_comment": "Categorized error messages shown to users in their preferred language",
@@ -1602,5 +1605,30 @@
     "browse_marketplace": "Browse Marketplace",
     "page_not_found": "Page Not Found",
     "product_not_found": "Product Not Found"
+  },
+  "languages_short": {
+    "en": "EN",
+    "am": "አማ",
+    "or": "ORO",
+    "ti": "ትግ"
+  },
+  "category_browser": {
+    "title": "Marketplace Taxonomy Explorer (20,500+ Categories)",
+    "search_ph": "Search any category (e.g. Samsung)...",
+    "all_roots": "All Roots",
+    "back": "Back",
+    "searching": "Searching canonical taxonomy...",
+    "found_tpl": "{n} matching categories found",
+    "clear_search": "Clear Search",
+    "view_listings": "View Listings",
+    "no_results": "No matching categories found in canonical taxonomy",
+    "view_all_tpl": "View all in {name}",
+    "view_items": "View Items",
+    "explore": "Explore",
+    "no_subcats": "No further subcategories in this branch",
+    "browse_all": "Browse All Marketplace Listings",
+    "view_all": "View All",
+    "found_in_tpl": "Found in {n}",
+    "subcats_tpl": "Subcategories under {name}"
   }
 }

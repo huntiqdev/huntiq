@@ -43,10 +43,12 @@
     "venn_legend_rental": "ኪራይ",
     "verified_ethiopian_listings": "የተረጋገጠ የገበያ ቦታ • 100% የኢትዮጵያ ዝርዝሮች",
     "rent": "ተከራይ",
-    "buy_rent": "ግዛ / ተከራይ"
+    "buy_rent": "ግዛ / ተከራይ",
+    "change_language": "ቋንቋ ቀይር"
   },
   "categories": {
-    "all": "ሁሉም"
+    "all": "ሁሉም",
+    "synced_banner": "20,500 ዝርዝር ምድቦች በ 4 ቋንቋዎች ተደራጅተዋል"
   },
   "sellerHelp": {
     "title": "የእርዳታ ማዕከል እና የመገበያያ መመሪያ",
@@ -995,7 +997,8 @@
     "buyer_upgrade_send_instructions": "{price} ብር ወደ HUNTIQ ይፋዊ ሂሳብ ({phone}) ያስተላልፉና ከዚህ በታች KYC እና የክፍያ ማጣቀሻ ያስገቡ።",
     "buyer_upgrade_submit": "የገዢ ደረጃ ማሳደጊያ ጥያቄ ያስገቡ",
     "seller_upgrade_header_tpl": "ወደ {tier} ያሳድጉ",
-    "seller_upgrade_send_to_tpl": "{price} ብር በ{method} ወደ {phone} ይላኩ እና የደረሰኝ ማጣቀሻዎን ያስገቡ።"
+    "seller_upgrade_send_to_tpl": "{price} ብር በ{method} ወደ {phone} ይላኩ እና የደረሰኝ ማጣቀሻዎን ያስገቡ።",
+    "popular_hubs": "ተወዳጅ አካባቢዎች"
   },
   "errors": {
     "_comment": "የምርጫ የስህተት መልእክቶች በተመረጡት ቋንቋ ይታያሉ",
@@ -1602,5 +1605,30 @@
     "browse_marketplace": "ገበያውን ያስሱ",
     "page_not_found": "ገጹ አልተገኘም",
     "product_not_found": "ምርቱ አልተገኘም"
+  },
+  "languages_short": {
+    "en": "EN",
+    "am": "አማ",
+    "or": "ORO",
+    "ti": "ትግ"
+  },
+  "category_browser": {
+    "title": "የምድብ አሳሽ (20,500+ ምድቦች)",
+    "search_ph": "ምድብ ፈልግ (ምሳሌ፦ ሳምሰንግ)...",
+    "all_roots": "ዋና ምድቦች",
+    "back": "ተመለስ",
+    "searching": "በመፈለግ ላይ...",
+    "found_tpl": "{n} አይነት ምድብ ተገኝቷል",
+    "clear_search": "ፍለጋ አጽዳ",
+    "view_listings": "ዝርዝሮችን ይመልከቱ",
+    "no_results": "ምንም አይነት ምድብ አልተገኘም",
+    "view_all_tpl": "በዚህ ምድብ ያሉትን ሁሉ ይመልከቱ",
+    "view_items": "ምርቶች",
+    "explore": "ያስሱ",
+    "no_subcats": "በዚህ ቅርንጫፍ ውስጥ ተጨማሪ ንዑስ ምድቦች የሉም",
+    "browse_all": "ሁሉንም ምርቶች ያስሱ",
+    "view_all": "ሁሉንም እይ",
+    "found_in_tpl": "በ{n} ውስጥ ተገኝቷል",
+    "subcats_tpl": "የ{name} ንዑስ ምድቦች"
   }
 }

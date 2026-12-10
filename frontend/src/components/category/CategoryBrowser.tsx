@@ -60,6 +60,13 @@ export function CategoryBrowser({
   standalone = true,
 }: CategoryBrowserProps) {
   const { locale, t } = useLocale();
+  // i18n-driven labels (category_browser section in src/lib/language/*.json)
+  const cb = ((t as any).category_browser ?? {}) as Record<string, string>;
+  const cbt = (key: string, fallback: string, vars?: Record<string, string | number>) => {
+    let s: string = cb[key] ?? fallback;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+    return s;
+  };
   const router = useRouter();
 
   // State
@@ -230,7 +237,7 @@ export function CategoryBrowser({
                 <Compass size={16} />
               </span>
               <h3 className="text-lg sm:text-xl font-black text-zinc-900 dark:text-white tracking-tight">
-                {locale === 'am' ? 'የምድብ አሳሽ (20,500+ ምድቦች)' : 'Marketplace Taxonomy Explorer (20,500+ Categories)'}
+                {cbt('title', 'Marketplace Taxonomy Explorer (20,500+ Categories)')}
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
@@ -247,7 +254,7 @@ export function CategoryBrowser({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={locale === 'am' ? 'ምድብ ፈልግ (ምሳሌ፦ ሳምሰንግ)...' : 'Search any category (e.g. Samsung)...'}
+              placeholder={cbt('search_ph', 'Search any category (e.g. Samsung)...')}
               className="w-full pl-10 pr-9 py-2 text-xs sm:text-sm rounded-2xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#1769E0] dark:text-white transition-all shadow-sm"
             />
             {searchQuery && (
@@ -298,7 +305,7 @@ export function CategoryBrowser({
                 className="text-xs font-bold text-zinc-500 hover:text-[#1769E0] dark:text-zinc-400 dark:hover:text-[#38A5FF] transition-colors flex items-center gap-1 shrink-0"
               >
                 <Grid size={13} />
-                <span>{locale === 'am' ? 'ዋና ምድቦች' : 'All Roots'}</span>
+                <span>{cbt('all_roots', 'All Roots')}</span>
               </button>
 
               {breadcrumbs.map((crumb, idx) => {
@@ -330,7 +337,7 @@ export function CategoryBrowser({
               title="Step Up One Level"
             >
               <ChevronLeft size={14} />
-              <span>{locale === 'am' ? 'ተመለስ' : 'Back'}</span>
+              <span>{cbt('back', 'Back')}</span>
             </button>
           </div>
         )}
@@ -343,13 +350,13 @@ export function CategoryBrowser({
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                {searching ? (locale === 'am' ? 'በመፈለግ ላይ...' : 'Searching canonical taxonomy...') : `${searchResults.length} matching categories found`}
+                {searching ? cbt('searching', 'Searching canonical taxonomy...') : cbt('found_tpl', `${searchResults.length} matching categories found`, { n: searchResults.length })}
               </span>
               <button
                 onClick={() => setSearchQuery('')}
                 className="text-xs font-bold text-[#1769E0] hover:underline"
               >
-                {locale === 'am' ? 'ፍለጋ አጽዳ' : 'Clear Search'}
+                {cbt('clear_search', 'Clear Search')}
               </button>
             </div>
 
@@ -381,7 +388,7 @@ export function CategoryBrowser({
                         )}
                       </div>
                       <div className="mt-3 flex items-center justify-between text-[11px] font-bold text-[#1769E0] group-hover:translate-x-1 transition-transform">
-                        <span>{locale === 'am' ? 'ዝርዝሮችን ይመልከቱ' : 'View Listings'}</span>
+                        <span>{cbt('view_listings', 'View Listings')}</span>
                         <ArrowRight size={12} />
                       </div>
                     </Link>
@@ -392,7 +399,7 @@ export function CategoryBrowser({
               <div className="text-center py-12">
                 <Tag size={32} className="mx-auto text-zinc-300 dark:text-zinc-600 mb-2" />
                 <p className="text-sm font-bold text-zinc-500">
-                  {locale === 'am' ? 'ምንም አይነት ምድብ አልተገኘም' : 'No matching categories found in canonical taxonomy'}
+                  {cbt('no_results', 'No matching categories found in canonical taxonomy')}
                 </p>
               </div>
             ) : null}
@@ -411,13 +418,13 @@ export function CategoryBrowser({
             {activeParent && (
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-[var(--color-border)]">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  {locale === 'am' ? 'የቅርንጫፍ ዝርዝሮች' : `Subcategories under ${getCategoryName(activeParent)}`} ({filteredChildren.length})
+                  {cbt('subcats_tpl', `Subcategories under ${getCategoryName(activeParent)}`, { name: getCategoryName(activeParent) })} ({filteredChildren.length})
                 </span>
                 <Link
                   href={`/products?category_hierarchy_id=${activeParent.id}&cat=${activeParent.slug}`}
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#1769E0] hover:underline"
                 >
-                  <span>{locale === 'am' ? 'በዚህ ምድብ ያሉትን ሁሉ ይመልከቱ' : `View All in ${getCategoryName(activeParent)}`}</span>
+                  <span>{cbt('view_all_tpl', `View All in ${getCategoryName(activeParent)}`)}</span>
                   <ArrowRight size={12} />
                 </Link>
               </div>
@@ -454,7 +461,7 @@ export function CategoryBrowser({
                     </div>
 
                     <div className="mt-3 pt-2 border-t border-zinc-200/40 dark:border-zinc-700/40 flex items-center justify-between text-[11px] font-bold text-zinc-400 group-hover:text-[#1769E0] transition-colors">
-                      <span>{isLeaf ? (locale === 'am' ? 'ምርቶች' : 'View Items') : (locale === 'am' ? 'ያስሱ' : 'Explore')}</span>
+                      <span>{isLeaf ? cbt('view_items', 'View Items') : cbt('explore', 'Explore')}</span>
                       <ChevronRight size={13} className="group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
@@ -467,14 +474,14 @@ export function CategoryBrowser({
           <div className="text-center py-12">
             <FolderOpen size={36} className="mx-auto text-zinc-300 dark:text-zinc-600 mb-2" />
             <p className="text-sm font-bold text-zinc-600 dark:text-zinc-300">
-              {locale === 'am' ? 'በዚህ ቅርንጫፍ ውስጥ ተጨማሪ ንዑስ ምድቦች የሉም' : 'No further subcategories in this branch'}
+              {cbt('no_subcats', 'No further subcategories in this branch')}
             </p>
             {activeParent && (
               <Link
                 href={`/products?category_hierarchy_id=${activeParent.id}&cat=${activeParent.slug}`}
                 className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#1769E0] text-white hover:bg-[#1055BD] transition-all shadow-md shadow-[#1769E0]/20"
               >
-                <span>{locale === 'am' ? 'የተዘረዘሩ እቃዎችን ይመልከቱ' : `View Listings in ${getCategoryName(activeParent)}`}</span>
+                <span>{cbt('view_all_tpl', `View Listings in ${getCategoryName(activeParent)}`)}</span>
                 <ArrowRight size={13} />
               </Link>
             )}
@@ -487,16 +494,15 @@ export function CategoryBrowser({
         <div className="flex items-center gap-2">
           <Sparkles size={14} className="text-amber-500" />
           <span>
-            {locale === 'am'
-              ? '20,500 ዝርዝር ምድቦች በ 4 ቋንቋዎች ተደራጅተዋል'
-              : '20,500 canonical categories synchronized across English, Amharic, Oromo, and Tigrinya'}
+            {(t.categories as any)?.synced_banner
+              ?? '20,500 canonical categories synchronized across 4 languages'}
           </span>
         </div>
         <Link
           href="/products"
           className="font-bold text-[#1769E0] hover:text-[#1055BD] dark:text-[#38A5FF] flex items-center gap-1 transition-colors"
         >
-          <span>{locale === 'am' ? 'ሁሉንም ምርቶች ያስሱ' : 'Browse All Marketplace Listings'}</span>
+          <span>{cbt('browse_all', 'Browse All Marketplace Listings')}</span>
           <ArrowRight size={12} />
         </Link>
       </div>

@@ -43,10 +43,12 @@
     "venn_legend_rental": "Kireeffannaa",
     "verified_ethiopian_listings": "Gabaa Mirkanaa’aa • 100% Tarreewwan Itoophiyaa",
     "rent": "Kireessi",
-    "buy_rent": "Biti / Kireessi"
+    "buy_rent": "Biti / Kireessi",
+    "change_language": "Afaan Jijjiiradhu"
   },
   "categories": {
-    "all": "Hunduu"
+    "all": "Hunduu",
+    "synced_banner": "Dogogga 20,500 gargar baay’ee Afaan 4tti geejjibamee jira"
   },
   "sellerHelp": {
     "title": "Gara Giddugala Gargaarsaa fi Qajeelfama Gabaa",
@@ -995,7 +997,8 @@
     "buyer_upgrade_send_instructions": "Birrii {price} gara herrega HUNTIQ ({phone}) ergiitii KYC fi wabii kaffaltii armaan gadii guuti.",
     "buyer_upgrade_submit": "Gaaffii Guddina Sadarkaa Bitaa Ergi",
     "seller_upgrade_header_tpl": "Gara {tier}tti Guddisi",
-    "seller_upgrade_send_to_tpl": "Birrii {price} {method}n gara {phone} ergiitii wabii nagahee galchi."
+    "seller_upgrade_send_to_tpl": "Birrii {price} {method}n gara {phone} ergiitii wabii nagahee galchi.",
+    "popular_hubs": "Bakkeewwan Filataman"
   },
   "errors": {
     "_comment": "Hubbiroo dogoggoraa hojjattootaaf afaan isaanii filatamaan agarsiifamu",
@@ -1602,5 +1605,30 @@
     "browse_marketplace": "Gabaa Daawwadhaa",
     "page_not_found": "Fuulli Hin Argamne",
     "product_not_found": "Meeshaan Hin Argamne"
+  },
+  "languages_short": {
+    "en": "EN",
+    "am": "አማ",
+    "or": "ORO",
+    "ti": "ትግ"
+  },
+  "category_browser": {
+    "title": "Qorata Gita Gabaa (20,500+)",
+    "search_ph": "Gita barbaadi (fakkeenyaaf: Samsung)...",
+    "all_roots": "Hunda Lammoo",
+    "back": "Deebi’i",
+    "searching": "Barbaadaa jira...",
+    "found_tpl": "Dogogoraa {n} argame",
+    "clear_search": "Barbaacha Haqi",
+    "view_listings": "Tarreeffama Ilaali",
+    "no_results": "Dogogoraa tokko hin argamine",
+    "view_all_tpl": "Hunda kanaatti ilaali",
+    "view_items": "Meeshota Ilaali",
+    "explore": "Qoradhu",
+    "no_subcats": "Gita xiqqoo dabalataa hin jiru",
+    "browse_all": "Hunda Tarreeffama Ilaali",
+    "view_all": "Hunda Ilaali",
+    "found_in_tpl": "Kanaatti argame {n}",
+    "subcats_tpl": "Gita xiqqaa {name} jalatti"
   }
 }

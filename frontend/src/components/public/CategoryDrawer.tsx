@@ -403,7 +403,7 @@ export function CategoryDrawer({ isOpen, onClose }: CategoryDrawerProps) {
                       }
                       className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-black text-[#1769E0] hover:bg-[#EAF3FF] dark:hover:bg-[#1769E0]/20 transition-colors"
                     >
-                      <span>{locale === 'am' ? 'ሁሉንም እይ' : locale === 'or' ? 'Hunda Ilaali' : locale === 'ti' ? 'ንኹሉ ርኣይ' : 'View All'}</span>
+                      <span>{t?.category_browser ? (t.category_browser as any).view_all ?? 'View All' : 'View All'}</span>
                       <ArrowRight size={12} />
                     </button>
                   </div>

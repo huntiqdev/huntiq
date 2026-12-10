@@ -43,10 +43,12 @@
     "venn_legend_rental": "ክራይ",
     "verified_ethiopian_listings": "ዝተረጋገጸ ዕዳጋ • 100% ዝርዝራት ኢትዮጵያ",
     "rent": "ተኻረይ",
-    "buy_rent": "ዓድግ / ተኻረይ"
+    "buy_rent": "ዓድግ / ተኻረይ",
+    "change_language": "ቋንቓ ለውጥ"
   },
   "categories": {
-    "all": "ኩሉ"
+    "all": "ኩሉ",
+    "synced_banner": "20,500 መደባት ብቋንቓታት 4 ተደለዩ"
   },
   "sellerHelp": {
     "title": "ማእከል ሓገዝን መምርሒ ዕዳጋን",
@@ -995,7 +997,8 @@
     "buyer_upgrade_send_instructions": "{price} ብር ናብ ወግዓዊ ሕሳብ HUNTIQ ({phone}) ኣመሓላሊፍኩም ኣብ ታሕቲ KYCን መወከሲ ክፍሊትን ምልኡ።",
     "buyer_upgrade_submit": "ሕቶ ምዕባይ ደረጃ ዓዳጋይ ልኣኽ",
     "seller_upgrade_header_tpl": "ናብ {tier} ኣዕቢ",
-    "seller_upgrade_send_to_tpl": "{price} ብር ብ{method} ናብ {phone} ልኢኽኩም መወከሲ ደረሰኝ ኣእትዉ።"
+    "seller_upgrade_send_to_tpl": "{price} ብር ብ{method} ናብ {phone} ልኢኽኩም መወከሲ ደረሰኝ ኣእትዉ።",
+    "popular_hubs": "ተፈተውቲ ቦታታት"
   },
   "errors": {
     "_comment": "ኣጋጣሚታት ዝተኸፋፈሉ ነገራት ንተጠቃምዲ በቋንቋኦም ዝቐርቡ",
@@ -1602,5 +1605,30 @@
     "browse_marketplace": "ዕዳጋ ርኣዩ",
     "page_not_found": "ገጽ ኣይተረኽበን",
     "product_not_found": "ፍርያት ኣይተረኽበን"
+  },
+  "languages_short": {
+    "en": "EN",
+    "am": "አማ",
+    "or": "ORO",
+    "ti": "ትግ"
+  },
+  "category_browser": {
+    "title": "መርሓብ መደባት (20,500+)",
+    "search_ph": "መደብ ስለሓ (ከምሳል፦ Samsung)...",
+    "all_roots": "መደባት ዓቢይ",
+    "back": "ተመለስ",
+    "searching": "በምድለሕ ውሽን...",
+    "found_tpl": "{n} መደባት ተረኺኦም",
+    "clear_search": "ስለሓ ኣስርሕ",
+    "view_listings": "ዝርዝር ርኣይ",
+    "no_results": "መደብ ከመይም ኣይተረኺአ",
+    "view_all_tpl": "ንኹሉ ኣብዚ መደብ ርኣይ",
+    "view_items": "ኣቕሑት ርኣይ",
+    "explore": "ስለሓ",
+    "no_subcats": "ኣብዚ ቅርንጫፍ መደባት ውሽን የለን",
+    "browse_all": "ኹሉ ኣቕሑት ጠቕም",
+    "view_all": "ንኹሉ ርኣይ",
+    "found_in_tpl": "ኣብ {n} ተረኺኡ",
+    "subcats_tpl": "መደባት ንኣንስቲ ትሕቲ {name}"
   }
 }
