@@ -4,12 +4,11 @@ import Link from 'next/link';
 import {
   ShoppingBag, Store, Shield, Zap, Globe,
   Trophy, Package, ArrowRight,
-  Gift, Users, Wallet, CheckCircle2, ChevronLeft, ChevronRight,
+  Gift, Users, Wallet, CheckCircle2,
 } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { usePaymentSettings } from '@/hooks/usePaymentSettings';
 import { fmtTpl } from '@/lib/i18n';
-import { HomeDiscovery } from '@/components/public/HomeDiscovery';
 
 interface SlideMode {
   key: 'sell' | 'buy';
@@ -35,17 +34,6 @@ const SLIDE_MODES: SlideMode[] = [
     accentBg: '#ea580c',
     accentText: '#ffffff',
     href: '/seller/product/new?type=sale',
-  },
-  {
-    key: 'buy',
-    emoji: '🛍️',
-    mediaSrc: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=85',
-    mediaType: 'image',
-    gradientFrom: '#00091a',
-    gradientTo: '#1e3a5f',
-    accentBg: '#2563eb',
-    accentText: '#ffffff',
-    href: '#home-discovery',
   },
 ];
 
@@ -99,11 +87,6 @@ function HeroSlider() {
       sub: ui.hero_sell_sub ?? 'Sell products or rent properties as a landlord — reach thousands across Ethiopia.',
       btn: nav.venn_sell_btn ?? 'Start Listing →',
     },
-    {
-      title: nav.venn_buy_title ?? 'BUY / RENT',
-      sub: ui.hero_buy_sub ?? 'Find available listings near you. Tell us what you need and where to look.',
-      btn: ui.home_discovery_hero_cta ?? 'Find nearby →',
-    },
   ];
 
   const goTo = useCallback((idx: number) => {
@@ -155,38 +138,19 @@ function HeroSlider() {
 
       <div className="absolute inset-0 z-20 flex flex-col justify-between px-12 py-5 sm:px-16 sm:py-8 lg:px-20 lg:py-12">
         <div className="flex items-center gap-2 flex-wrap">
-          {SLIDE_MODES.map((m, i) => {
-            const label = i === 0 ? (nav.venn_sell_title ?? 'SELL / LANDLORD') : (nav.venn_buy_title ?? 'BUY / RENT');
-            const isActive = i === active;
-            const Tag = m.external ? 'a' : Link;
-            const linkProps = m.external
-              ? { href: m.href, target: '_blank', rel: 'noopener noreferrer' }
-              : { href: m.href };
-            return (
-              <Tag
-                key={m.key}
-                {...(linkProps as any)}
-                onClick={(e: React.MouseEvent) => {
-                  if (!isActive) { e.preventDefault(); goTo(i); }
-                }}
-                className="relative flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-black uppercase tracking-wider transition-all duration-300 select-none cursor-pointer whitespace-nowrap"
-                style={{
-                  background: isActive ? mode.accentBg : 'rgba(255,255,255,0.12)',
-                  color: isActive ? mode.accentText : 'rgba(255,255,255,0.75)',
-                  backdropFilter: 'blur(8px)',
-                  border: isActive ? `2px solid ${mode.accentBg}` : '2px solid rgba(255,255,255,0.18)',
-                  boxShadow: isActive ? `0 4px 20px ${mode.accentBg}55` : 'none',
-                  transform: isActive ? 'scale(1.05)' : 'scale(1)',
-                }}
-              >
-                <span>{SLIDE_MODES[i].emoji}</span>
-                <span>{label}</span>
-                {isActive && (
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-white" />
-                )}
-              </Tag>
-            );
-          })}
+          <span
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-black uppercase tracking-wider select-none whitespace-nowrap"
+            style={{
+              background: mode.accentBg,
+              color: mode.accentText,
+              backdropFilter: 'blur(8px)',
+              border: `2px solid ${mode.accentBg}`,
+              boxShadow: `0 4px 20px ${mode.accentBg}55`,
+            }}
+          >
+            <span>{mode.emoji}</span>
+            <span>{nav.venn_sell_title ?? 'SELL / LANDLORD'}</span>
+          </span>
         </div>
 
         <div className="space-y-2.5 sm:space-y-4 max-w-lg">
@@ -224,42 +188,6 @@ function HeroSlider() {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => goTo((active - 1 + SLIDE_MODES.length) % SLIDE_MODES.length)}
-        className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
-        style={{ background: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.22)' }}
-        aria-label="Previous slide"
-      >
-        <ChevronLeft size={18} className="text-white" />
-      </button>
-      <button
-        type="button"
-        onClick={() => goTo((active + 1) % SLIDE_MODES.length)}
-        className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
-        style={{ background: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.22)' }}
-        aria-label="Next slide"
-      >
-        <ChevronRight size={18} className="text-white" />
-      </button>
-
-      <div className="absolute bottom-4 right-5 z-30 flex items-center gap-1.5">
-        {SLIDE_MODES.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => goTo(i)}
-            className="rounded-full transition-all duration-300 cursor-pointer"
-            style={{
-              width: i === active ? '20px' : '6px',
-              height: '6px',
-              background: i === active ? mode.accentBg : 'rgba(255,255,255,0.4)',
-            }}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
-      </div>
-
       <div className="absolute bottom-0 left-0 right-0 z-30 h-0.5 bg-white/10">
         <div
           key={active}
@@ -284,13 +212,7 @@ export function HomeHero() {
 
   return (
     <div className="relative w-full overflow-hidden">
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        <div id="home-discovery" className="scroll-mt-24">
-          <HomeDiscovery />
-        </div>
-      </div>
-
-      {/* Supporting publisher introduction follows the location-first discovery step. */}
+      {/* Supporting publisher introduction */}
       <section className="w-full">
         <HeroSlider />
       </section>
