@@ -6,7 +6,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import Link from 'next/link';
 import {
   LayoutDashboard, Settings, Users, Package, LogOut, FileText, Activity,
-  BadgeCheck, AlertTriangle, Scale, FolderTree, Tag, Search, MapPin,
+  BadgeCheck, AlertTriangle, Scale, FolderTree, Tag, Search, MapPin, Image as ImageIcon,
   DollarSign, TrendingUp, Crown, ArrowUpCircle, Share2, Store, Receipt, X,
   ShieldAlert, ShieldCheck, Server, CreditCard, Headphones, ChevronDown,
   Folder, FolderOpen, ChevronsUpDown, Filter, KeyRound
@@ -93,6 +93,7 @@ function AdminSidebar({ onClose, className = '' }: AdminSidebarProps) {
         { href: '/admin/attributes', label: 'Attributes',         icon: Tag,        visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('categories') },
         { href: '/admin/locations', label: 'Locations & GPS',     icon: MapPin,     visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('locations') || hasAdminPermission('categories') },
         { href: '/admin/search',    label: 'Search Analytics',    icon: Search,     visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('analytics') },
+        { href: '/admin/banners',  label: 'Hero Banners',        icon: ImageIcon,  visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('banners') },
       ],
     },
     {
