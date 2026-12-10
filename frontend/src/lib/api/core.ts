@@ -12,8 +12,9 @@ export class ApiError extends Error {
 
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
-    // Browser requests stay same-origin so HttpOnly session cookies reach the backend through the BFF.
-    return '/api/backend';
+    // Browser requests use the same-origin /api/* path which next.config.js
+    // rewrites to the backend. HttpOnly cookies are forwarded automatically.
+    return '/api';
   }
 
   const backendBase = process.env.BACKEND_URL || process.env.INTERNAL_API_URL || 'http://127.0.0.1:8080';
