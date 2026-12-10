@@ -1013,7 +1013,16 @@
     "loc_search_placeholder": "Maqaa bakka galchi — Finfinnee, Boolee, Oromiyaa…",
     "loc_search_hint": "Sadarkaa kamiyyuu — naannoo, magaalaa, naannoo xiqqaa, aanaa",
     "loc_no_results": "Bakka hin argamne. Maqaa biraa yaalidhu.",
-    "loc_narrow_down": "Dabalataan filachuu (dirqamaa miti)"
+    "loc_narrow_down": "Dabalataan filachuu (dirqamaa miti)",
+    "how_it_works_title": "Akkamitti hojjata",
+    "hiw_step1_title": "Bakka kee filadhu",
+    "hiw_step1_desc": "Magaalaa, naannoo ykn gosa galchi. GPS bakka kee hatattamaan argata.",
+    "hiw_step2_title": "Tarreeffama ilaaluu",
+    "hiw_step2_desc": "Hunda gurgurtaa, kireessaa ykn tajaajilaa lafa sanaa ilaali — herrega hin barbaachu.",
+    "hiw_step3_title": "Walqunnamuu fi waliigaltee godhuu",
+    "hiw_step3_desc": "Gurguurtota kallattiin quunnamuu. Daldaala gidduu hin jiru, kaffaltii dhoksaa hin jiru.",
+    "tier_section_title": "Karoora Gurgurtaa fi Bittaa",
+    "tier_section_toggle": "Sadarkaaleen akkamitti hojjatan ilaali"
   },
   "errors": {
     "_comment": "Hubbiroo dogoggoraa hojjattootaaf afaan isaanii filatamaan agarsiifamu",

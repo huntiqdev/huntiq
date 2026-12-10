@@ -10,8 +10,7 @@ export function buildDiscoverySearchURL({ query, location, categoryId, listingTy
   const hasHierarchyId = Number.isInteger(hierarchyId) && hierarchyId > 0;
   const hasTextLocation = LOCATION_KEYS.slice(1).some((key) => String(selectedLocation[key] ?? '').trim() !== '');
   const hasLocation = hasHierarchyId || hasTextLocation;
-  if (!hasLocation) throw new Error('Choose a location before searching');
-
+  // No location = browse all (location gate on /products handles the prompt)
   const params = new URLSearchParams();
   if (search && !hasCategory) params.set('search', search);
   if (hasCategory) params.set('category_hierarchy_id', String(category));

@@ -1013,7 +1013,16 @@
     "loc_search_placeholder": "ስም ቦታ ጸሓፍ — ኣዲስ ኣበባ, ቦሌ, ኦሮሚያ…",
     "loc_search_hint": "ዝኾነ ደረጃ ይሰርሕ — ክልል, ከተማ, ንኡስ ከተማ, ወረዳ",
     "loc_no_results": "ቦታ ኣይተረኽበን። ካልእ ስም ፈትን።",
-    "loc_narrow_down": "ዝያዳ ምርጫ (ወሎሊ)"
+    "loc_narrow_down": "ዝያዳ ምርጫ (ወሎሊ)",
+    "how_it_works_title": "ከመይ ይሰርሕ",
+    "hiw_step1_title": "ቦታኻ ምረጽ",
+    "hiw_step1_desc": "ከተማ, ክልል ወይ ንኡስ ከተማ ጸሓፍ። GPS ቦታኻ ሓፍ ኣቢሉ ይቆጻጸር።",
+    "hiw_step2_title": "ዝርዝራት ፈልሒ",
+    "hiw_step2_desc": "ሽያጥ, ምክራይ ወይ ኣገልግሎት ናይ ዝኾነ ቦታ ርኣይ — ምዝንባዕ ኣየድልን።",
+    "hiw_step3_title": "ተዛረብ ሰምምዕ ምስ ምግባር",
+    "hiw_step3_desc": "ሻጣቲ ቀጥ ብዝበለ ርኸቦ። ናይ ማእከልቲ የለን, ስዉር ክፍሊት የለን。",
+    "tier_section_title": "ናይ ሻጥቲ ዕቅዳት",
+    "tier_section_toggle": "ደረጃታት ከመይ ከምዝሰርሑ ርአ"
   },
   "errors": {
     "_comment": "ኣጋጣሚታት ዝተኸፋፈሉ ነገራት ንተጠቃምዲ በቋንቋኦም ዝቐርቡ",

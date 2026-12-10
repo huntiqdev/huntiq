@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, MapPin, Search, X } from 'lucide-react';
 import { LocationSelector, type LocationValue } from '@/components/location/LocationSelector';
@@ -68,6 +68,11 @@ export function HomeDiscovery() {
     }
   };
 
+  const handleLocationChange = useCallback((v: LocationValue) => {
+    setLocation(v);
+    setError('');
+  }, []);
+
   return (
     <section className="w-full" aria-label={ui.home_discovery_eyebrow ?? 'Local discovery'}>
       <form onSubmit={submit} className="rounded-2xl border border-blue-200/70 dark:border-blue-900/60 bg-white dark:bg-zinc-900 shadow-md p-4 space-y-3">
@@ -78,7 +83,7 @@ export function HomeDiscovery() {
             <MapPin size={13} /> {ui.home_discovery_location_label ?? 'Where?'}
           </p>
           <LocationSelector
-            onChange={v => { setLocation(v); setError(''); }}
+            onChange={handleLocationChange}
             showPrecise={false}
             showCoords={false}
             enableGpsAutofill

@@ -1013,7 +1013,16 @@
     "loc_search_placeholder": "Type a place name — Addis Ababa, Bole, Oromia…",
     "loc_search_hint": "Any level works — region, city, subcity, or woreda",
     "loc_no_results": "No places found. Try another name.",
-    "loc_narrow_down": "Narrow down (optional)"
+    "loc_narrow_down": "Narrow down (optional)",
+    "how_it_works_title": "How it works",
+    "hiw_step1_title": "Pick your location",
+    "hiw_step1_desc": "Type a city, region, or subcity. GPS detects your location instantly.",
+    "hiw_step2_title": "Browse listings",
+    "hiw_step2_desc": "See everything for sale, rent, or service in that area — no account needed.",
+    "hiw_step3_title": "Contact & deal",
+    "hiw_step3_desc": "Contact sellers directly. No middlemen, no hidden fees.",
+    "tier_section_title": "Seller & Buyer plans",
+    "tier_section_toggle": "See how tiers work"
   },
   "errors": {
     "_comment": "Categorized error messages shown to users in their preferred language",

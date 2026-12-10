@@ -1013,7 +1013,16 @@
     "loc_search_placeholder": "ቦታ ስም ጻፍ — አዲስ አበባ, ቦሌ, ኦሮሚያ…",
     "loc_search_hint": "ማናቸውም ደረጃ ይሠራል — ክልል, ከተማ, ሱብ ሲቲ, ወረዳ",
     "loc_no_results": "ቦታ አልተገኘም። ሌላ ስም ሞክሩ።",
-    "loc_narrow_down": "ተጨማሪ ዝርዝር (አማራጭ)"
+    "loc_narrow_down": "ተጨማሪ ዝርዝር (አማራጭ)",
+    "how_it_works_title": "እንዴት ይሠራል",
+    "hiw_step1_title": "ቦታዎን ይምረጡ",
+    "hiw_step1_desc": "ከተማ, ክልል ወይም ሱብ ሲቲ ይፃፉ። GPS ቦታዎን ወዲያው ያሳያል።",
+    "hiw_step2_title": "ዝርዝሮችን ያስሱ",
+    "hiw_step2_desc": "ሽያጭ, ኪራይ ወይም አገልግሎት ሁሉ ያስሱ — ምዝገባ አያስፈልግም።",
+    "hiw_step3_title": "ተወያዩ እና ስምምነት ያድርጉ",
+    "hiw_step3_desc": "ሻጮችን ቀጥታ ያናግሩ። አስፈላጊ አርባቢ የለም, ምስጢራዊ ክፍያ የለም።",
+    "tier_section_title": "የሻጭ እና ተጠቃሚ ዕቅዶች",
+    "tier_section_toggle": "ምን ዓይነት ደረጃዎች እንዳሉ ይመልከቱ"
   },
   "errors": {
     "_comment": "የምርጫ የስህተት መልእክቶች በተመረጡት ቋንቋ ይታያሉ",
