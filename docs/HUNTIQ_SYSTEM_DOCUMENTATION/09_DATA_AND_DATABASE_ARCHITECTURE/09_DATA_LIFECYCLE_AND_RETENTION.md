@@ -11,10 +11,10 @@
 | Created | `pending` | Seller submits listing |
 | Approved | `approved` | Admin approves |
 | Rejected | `rejected` | Admin rejects |
-| Expired | `expired` | Expiry period elapsed (not automatically set — requires background job) |
+| Expired | `expired` | Expiry job (`backend/internal/worker/expiry_job.go`) transitions approved listings past their expiry window; runs at startup and hourly, and notifies sellers to re-list |
 | Sold | `sold` | Seller marks as sold |
 
-**Limitation:** There is no background job that automatically transitions listings from `approved` to `expired`. Expiry must be handled manually or by a future cron job.
+**Note:** Listing expiry is automated by the worker package's expiry job; it is not a manual or future capability.
 
 ### Order Lifecycle
 
@@ -42,8 +42,9 @@
 | Active | Within expiry window |
 | Used | Marked `used = true` after verification |
 | Expired | Past `expires_at` timestamp |
+| Purged | OTP cleanup job (`backend/internal/worker/otp_cleanup_job.go`, 24-hour ticker) deletes verified/expired or past-expiry rows older than 7 days, and prunes `user_activity` audit rows older than 90 days |
 
-Expired and used OTP codes remain in the database indefinitely (no cleanup job implemented).
+Used and expired OTP codes are therefore retained for a bounded window (7 days) before automatic deletion.
 
 ### Session Lifecycle
 
@@ -61,14 +62,19 @@ Chat messages are never persisted. They exist only in:
 
 There is no database lifecycle for AI chat data.
 
-## Retention Policy (Planned, Not Implemented)
+## Tier Expiry Automation (Worker)
+
+Buyer and seller tier expiry is automated: the expiry job (`backend/internal/worker/expiry_job.go`) resets expired buyer tiers and seller tiers back to `normal`, notifies affected users, and runs at startup plus hourly. Referral commissions move from pending to confirmed automatically via the commission confirmation job (`commission_confirm_job.go`, startup plus hourly, confirming `referral_events` rows past `pending_until`).
+
+## Retention Policy
 
 | Data Type | Recommended Retention | Current State |
 |-----------|----------------------|---------------|
 | Active listings | Indefinite | ✅ Retained |
-| Expired listings | 1 year | ❌ No expiry, indefinite |
-| Used OTP codes | 24 hours | ❌ Indefinite |
-| Orphaned sessions | 90 days | ❌ Indefinite |
+| Expired listings | 1 year | ⚠️ Auto-expired to `expired` status by worker; row deletion not automated |
+| Used OTP codes | 24 hours | ⚠️ Purged after 7 days by OTP cleanup job |
+| User activity audit rows | 90 days | ✅ Enforced by OTP cleanup job's audit prune |
+| Orphaned sessions | 90 days | ❌ No cleanup job — retained indefinitely |
 | Admin logs | 3 years | ✅ Retained |
 | Financial records | 7 years | ✅ Retained |
 | AI chat history | None | ✅ Not stored |

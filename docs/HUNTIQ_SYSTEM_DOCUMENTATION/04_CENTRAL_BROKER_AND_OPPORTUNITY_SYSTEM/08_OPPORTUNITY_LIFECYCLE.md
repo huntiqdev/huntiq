@@ -8,6 +8,22 @@
 
 An "opportunity" in HUNTIQ is any listing-to-lead flow, whether material (physical product, rental) or non-material (job, service, announcement). The lifecycle is consistent across all types with minor variations.
 
+```mermaid
+stateDiagram-v2
+    [*] --> Open : listing reaches ACTIVE (approved)
+    Open --> InProgress : buyer initiates lead<br/>(order_requests status pending)
+    InProgress --> ContactPhase : seller accepts<br/>(contact info released)
+    InProgress --> Rejected : seller declines
+    InProgress --> Open : lead closes — opportunity still open<br/>(auto-expiry window unverified — see note)
+    ContactPhase --> Completed : seller records transaction<br/>(commission trigger fires)
+    Completed --> Closed : listing sold / rented / paused / expired
+    Rejected --> Open
+    Open --> Closed : listing expired (worker) or paused
+    Closed --> [*]
+```
+
+Evidence note (status vocabulary): the persisted status field is `order_requests.status varchar(20)` with handler-driven transitions (`pending` default; accepted/declined/completed/cancelled per the order endpoints). The colloquial lifecycle labels above (Open, InProgress, ContactPhase) are documentation-level phase names, not database values. The "48-hour lead auto-expiry" and "commission locked at acceptance" claims in Stage 4 below are **unverified against source** — commission timing is applied at transaction-record time by trigger logic (migrations 037/060), and no expiry timer column was found on `order_requests`.
+
 ## Full Lifecycle Stages
 
 ### Stage 1: Opportunity Creation

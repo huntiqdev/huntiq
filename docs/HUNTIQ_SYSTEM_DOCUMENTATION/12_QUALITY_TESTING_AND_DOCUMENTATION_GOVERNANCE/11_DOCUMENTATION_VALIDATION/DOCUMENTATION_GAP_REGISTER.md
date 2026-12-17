@@ -16,8 +16,8 @@ Registers capabilities and operational functions that are **not implemented** in
 | G-04 | Deployment automation (CD, orchestration, blue/green) | Releases are manual platform deployments; rollback is redeploy/restore | Pillar 11 deployment docs |
 | G-05 | Vulnerability scanning/Dependabot | CVE exposure of dependencies unknown between reviews | Pillar 08/12 security testing |
 | G-06 | AI engine restart watchdog | Engine crash disables AI until full process restart | Pillar 07/11 |
-| G-07 | OTP/session expiry cleanup jobs | Tables accumulate expired/used rows indefinitely | Pillar 09 lifecycle doc |
-| G-08 | Listing auto-expiry background job | Approved listings never auto-transition to expired | Pillar 09 |
+| G-07 | Session/search-analytics cleanup jobs | Only four worker jobs ship (expiry, unverified-user cleanup, OTP+activity cleanup, commission confirmation); orphaned sessions and search aggregation lack scheduled jobs | Pillar 09/10 worker documents |
+| G-08 | Expired-listing row deletion | Expiry job transitions status and notifies, but rows past expiry are not deleted (retention beyond status change is manual) | Pillar 09 lifecycle doc |
 | G-09 | Redis-backed limiter state for multi-instance | Horizontal scaling would multiply effective rate limits | Pillar 11 capacity doc |
 | G-10 | Object storage for uploads | Instance-local disk blocks elastic scaling and separate backup need | Pillar 11 storage doc |
 | G-11 | Chapa/CBE live integrations | Only Telebirr (demo) available; multi-gateway payments unavailable | Pillar 05/06 |

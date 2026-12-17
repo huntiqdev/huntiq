@@ -6,6 +6,29 @@
 
 The AI system uses a dual-process architecture. The Go backend starts and supervises a long-running Python subprocess on first use. The Python process runs a local HTTP server on a randomly assigned port (port `0` = OS-assigned). The Go layer communicates with it over loopback HTTP using a session-scoped random auth token.
 
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant H as AIHandler (Go/Fiber)
+    participant S as AIService.ProcessQuestion
+    participant P as Python engine /classify → /chat
+    participant DB as PostgreSQL (tools)
+    participant G as Gemini API
+    B->>H: POST /api/ai/chat (message, language, history)
+    H->>S: ProcessQuestion()
+    S->>P: classify (local, zero Gemini calls)
+    alt out-of-domain / privacy / social fast path
+        S-->>B: instant reply · tokens_used=0
+    else allowed marketplace path
+        S->>DB: product search (≤6 cards) + trend summary
+        S->>P: chat with listings + trend context
+        P->>G: generate reply (model per GEMINI_MODEL)
+        G-->>P: reply + token metadata
+        P-->>S: ChatResponse
+        S-->>B: reply + listings + scoped browse URL + latency_ms
+    end
+```
+
 ```
 Browser / Frontend
        │

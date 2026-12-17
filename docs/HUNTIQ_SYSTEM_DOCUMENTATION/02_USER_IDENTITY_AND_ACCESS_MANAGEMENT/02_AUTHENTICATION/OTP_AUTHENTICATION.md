@@ -17,6 +17,23 @@ Normal SMS OTP cannot be used for National ID purposes and vice versa.
 Error returned: `OTP_SYSTEM_MISMATCH`.
 
 ## OTP Lifecycle
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as AuthHandler/AuthService
+    participant D as otp_codes (AES-256)
+    participant G as Gateway (otp_gateway: log/sms/email)
+    C->>A: POST /api/auth/otp/send (phone, purpose)
+    A->>A: CheckOTPLimit(phone) → blocked_phones gate
+    A->>D: store encrypted 6-digit code + expiry
+    A->>G: deliver code
+    C->>A: POST /api/auth/otp/verify (code)
+    A->>D: decrypt → constant-time compare → mark used
+    A-->>C: otp_verified=true → JWT/session issued
+    Note over D: OTP cleanup worker purges verified/expired rows older than 7 days
+```
+
 1. Generated: `crypto/rand` → 6 digits
 2. Stored: AES-256-GCM encrypted (or HMAC-SHA256 for NID)
 3. Delivered: via gateway (log/sms/email from `otp_gateway` DB setting)

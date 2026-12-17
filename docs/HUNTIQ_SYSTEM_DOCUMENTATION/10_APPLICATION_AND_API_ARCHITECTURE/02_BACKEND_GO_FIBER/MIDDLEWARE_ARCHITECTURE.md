@@ -6,6 +6,19 @@
 
 The global middleware stack applied to all `/api` routes in registration order:
 
+```mermaid
+flowchart TD
+  IN["Incoming /api request"]
+  A1["1 OptionalAuth — decode JWT if present"]
+  A2["2 RequireNoMaintenance — 503 when maintenance on<br/>(webhook/callback paths exempt)"]
+  A3["3 EthiopiaGeoAccess — 403 non-ET IPs when enabled<br/>(webhook/callback paths exempt)"]
+  A4["4 CSRFProtect — double-submit cookie/header<br/>(webhooks + AI endpoints exempt)"]
+  RL["Route-level limiters (auth 10 · OTP 10 · search 60 · AI 30 /min; upload 20/h; referral 3/min)"]
+  RG["Route gates (RequireRole · RequirePermission · RequireSellerTier · platform-owner/admin)"]
+  H["Handler"]
+  IN --> A1 --> A2 --> A3 --> A4 --> RL --> RG --> H
+```
+
 ```go
 api := app.Group("/api")
 api.Use(d.MW.OptionalAuth)              // 1. JWT decode (non-blocking)

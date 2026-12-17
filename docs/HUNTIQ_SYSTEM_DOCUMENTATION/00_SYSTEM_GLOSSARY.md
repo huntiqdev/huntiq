@@ -12,7 +12,7 @@ This glossary defines terms used across all HUNTIQ documentation pillars. Terms 
 
 **Access Token** — Short-lived JWT (15-minute TTL) issued at login or refresh. Signed with `JWT_SECRET`. Carried in the `Authorization: Bearer` header on all authenticated API calls.
 
-**Admin Sub-Role** — One of 32 fine-grained permission roles assigned within the admin system. Each sub-role belongs to one of 6 admin portals. Defined in `backend/internal/models/admin.go`.
+**Admin Enterprise Role** — One of 30 fine-grained enterprise role constants defined in `backend/internal/models/passkey.go`, grouped into 6 departments (Executive & Strategic Governance; Cybersecurity/SOC/Trust & Safety; Banking/Treasury/Tax; VIP Concierge & Growth; Marketplace Operations & KYC; Catalog/Taxonomy/Logistics/Support). The constants block also defines a `moderator` alias for `content_moderator` and legacy `super`/`normal` values. Portal membership is carried per-admin via the `Portal` field on the admin hierarchy models.
 
 **Attribute** — A typed key-value descriptor attached to a listing (e.g., brand, color, weight). Attributes are category-specific and stored in the `attributes` and `listing_attributes` tables. See `backend/internal/handler/attribute_handler.go`.
 
@@ -159,3 +159,9 @@ This glossary defines terms used across all HUNTIQ documentation pillars. Terms 
 **Wallet** — An internal balance account per user. Can receive credits from referrals or partial refunds. Managed by `backend/internal/handler/wallet_handler.go`.
 
 **Woreda** — An administrative division of Ethiopia, below Zone level. Part of the 4-level hierarchy: Region → Zone → Woreda → Kebele. All 417 location nodes are structured in this hierarchy.
+
+## B
+**Background Worker** — One of four recurring jobs in `backend/internal/worker/`, started at boot from `cmd/api/main.go` behind a shared wait group and request-scoped context: the expiry job (expires listings and buyer/seller tiers, 1-hour ticker), unverified-user cleanup (6-hour ticker), OTP cleanup, and commission confirmation (1-hour ticker). Each run is recorded in the `job_execution_log` table via the package's shared job logger.
+
+## E
+**EmailSender** — The OTP email delivery interface declared in `backend/internal/service/auth_service.go` (`SendOTP(to, code, purpose string) error`), injected via `AuthService.WithEmailSender`. No provider implementation (SendGrid/SES/SMTP) is injected in the current deployment; when the `otp_gateway` platform setting selects email without an injected sender, OTP codes are written to server logs only.

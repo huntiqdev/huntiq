@@ -20,7 +20,23 @@ The server issues:
 - **Access token:** JWT, 15-minute TTL, returned in response body
 - **Refresh token:** Opaque random string, 7-day TTL, set as httpOnly cookie
 
-The refresh token hash is stored in the `refresh_tokens` table with: `user_id`, `token_hash`, `expires_at`, `created_at`, `ip_address`.
+The refresh token hash is stored in the `user_refresh_tokens` table (see `internal/repository/session_repo.go`) with: `user_id`, `token_hash`, `expires_at`, `created_at`, `ip_address`.
+
+## Session State Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> Authenticated : login or OTP verify
+    Authenticated --> Active : access token issued (15-min TTL)
+    Active --> Active : refresh rotation (7-day refresh TTL)
+    Active --> Revoked : logout / logout-all / password change / suspension
+    Active --> Expired : refresh TTL elapsed without renewal
+    Revoked --> [*]
+    Expired --> [*]
+    Expired --> Authenticated : full re-login
+```
+
+Text labels: **green**-track states are valid sessions; revocation and expiry terminate refresh capability immediately or at TTL respectively.
 
 ## Active Session
 
@@ -58,7 +74,7 @@ There is no mechanism for a user to view active sessions across devices or selec
 
 Admin sessions have additional properties:
 - Server-side session record in `admin_sessions` table
-- Inactivity timeout (default 2 hours) — any admin API activity resets the timer
-- Hard TTL (default 8 hours regardless of activity)
+- Inactivity timeout: 30 minutes for normal consoles; 15 minutes for the executive portal or `platform_owner` role (`internal/service/admin_auth_service.go`)
+- Hard absolute lifetime: 12 hours for normal consoles; 4 hours for executive/platform-owner sessions
 - One concurrent session per admin account
 - Explicit session record visible in the admin security portal

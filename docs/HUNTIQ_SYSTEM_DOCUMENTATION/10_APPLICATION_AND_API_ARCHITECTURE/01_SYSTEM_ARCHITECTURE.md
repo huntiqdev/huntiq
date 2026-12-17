@@ -4,31 +4,30 @@
 
 ## High-Level Architecture
 
-```
-┌────────────────────────────────────────────────────────┐
-│                   User / Browser                       │
-└───────────────────────┬────────────────────────────────┘
-                        │ HTTPS
-                        ▼
-┌────────────────────────────────────────────────────────┐
-│          Cloudflare CDN / Reverse Proxy                │
-│                (TLS Termination)                       │
-└──────┬──────────────────────────────┬──────────────────┘
-       │ /api/*                       │ /*
-       ▼                              ▼
-┌──────────────┐              ┌───────────────────┐
-│  Go Backend  │              │  Next.js Frontend │
-│  Fiber v2    │              │  Next.js 16.4.6   │
-│  Port 8080   │              │  Port 3000        │
-└──────┬───────┘              └──────┬────────────┘
-       │                             │ API calls via /api rewrite
-       │◄────────────────────────────┘
-       │
-       ├── PostgreSQL (pgx v5)
-       ├── Redis (optional, go-redis v9)
-       └── Python AI Engine (loopback HTTP)
-               │
-               └── Google Gemini API (HTTPS)
+```mermaid
+flowchart TB
+  U["👤 Users / Browser"]
+  subgraph EDGE["Reverse Proxy / CDN — TLS termination (grey: infrastructure)"]
+    PX["Cloudflare / Nginx"]
+  end
+  subgraph CORE["HUNTIQ Application Core (blue: implemented)"]
+    FE["Next.js 16.4.6 Frontend<br/>App Router · port 3000 · loopback"]
+    API["Go 1.26 + Fiber v2 API<br/>~394 routes · port 8080"]
+    AI["Python AI Engine<br/>stdlib-only · loopback + internal token"]
+  end
+  subgraph DATA["Data & External Services"]
+    PG[("PostgreSQL<br/>61 tables · 65 migrations")]
+    RD[("Redis — optional<br/>empty REDIS_ADDR disables cache")]
+    GM["Google Gemini API<br/>HTTPS · GEMINI_API_KEY"]
+  end
+  U -->|HTTPS| PX
+  PX -->|"/* pages"| FE
+  PX -->|"/api/* JSON"| API
+  FE -.->|"/api rewrite proxy"| API
+  API --> PG
+  API --> RD
+  API -->|loopback HTTP + X-Internal-Token| AI
+  AI --> GM
 ```
 
 ## Request Routing

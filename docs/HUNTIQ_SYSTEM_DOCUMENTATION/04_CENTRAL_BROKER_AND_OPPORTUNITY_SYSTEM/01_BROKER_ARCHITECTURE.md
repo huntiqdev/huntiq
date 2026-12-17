@@ -10,18 +10,37 @@ HUNTIQ's broker architecture is based on the principle of **controlled introduct
 
 This is not a passive information relay — the broker layer actively validates leads, enforces rate limits, checks fraud signals, and records every connection attempt for attribution and commission purposes.
 
+```mermaid
+flowchart LR
+  B["Buyer (verified phone)"] --> REQ["Connection request<br/>POST /api/orders (publicLimiter)"]
+  REQ --> RULES["Broker rules engine<br/>verified buyer · listing ACTIVE · no duplicate pending lead<br/>daily lead limit · no fraud flags · seller not suspended"]
+  RULES -->|pass| REC["order_requests row (status pending)<br/>buyer contact payload withheld"]
+  RULES -->|fail| REJ["Rejected — buyer notified"]
+  REC --> NOTIF["Seller notified"]
+  NOTIF --> ACC["Seller accepts<br/>PUT /api/seller/orders/:id"]
+  NOTIF --> DEC["Seller declines"]
+  ACC --> CONTACT["Contact information released<br/>(controlled introduction)"]
+  ACC --> TX["Transaction recorded<br/>POST /api/transactions → commission trigger"]
+  TX --> COMP["Completion recorded<br/>listing may become sold/rented"]
+  DEC --> OPEN["Opportunity remains open to other buyers"]
+```
+
 ## Core Components
 
-### Lead Record
-The fundamental unit of broker interaction. Created when a buyer initiates a connection request against a listing. Contains:
-- `lead_id` — unique identifier
-- `buyer_id` — the requesting user
-- `seller_id` — the listing's owner
-- `listing_id` — the listing being inquired about
-- `status` — pending/accepted/rejected/completed/expired/disputed
-- `created_at`, `responded_at`, `completed_at`
-- `commission_rate` — rate locked at lead creation time
-- `buyer_message` — optional initial message from the buyer
+### Lead/Connection Record (persisted shape: `order_requests`)
+
+The fundamental unit of broker interaction. Created when a buyer initiates a connection request against a listing. **Storage note (verified):** there is no separate `leads` table; the persisted record is an `order_requests` row with these columns (`backend/internal/database/migrations/022_order_requests.sql`):
+
+- `id` — primary key
+- `product_id`, `seller_id` — listing and listing owner (NOT NULL)
+- `buyer_name`, `buyer_phone`, `buyer_email`, `buyer_message`, `message` — buyer-side contact payload held by the broker layer until seller acceptance
+- `offer_price` — optional buyer offer
+- `status` — `varchar(20)`, default `pending`, NOT NULL (handler-driven transitions)
+- `seller_note`, `buyer_tier_at_order` — seller response and tier snapshot
+- `created_at`, `updated_at`
+- Indexes: `buyer_phone`; `product_id`; `(seller_id, status)`
+
+Unverified legacy vocabulary (kept flagged, not asserted as schema): earlier drafts described `lead_id`, `responded_at`, `completed_at`, per-lead `commission_rate`, and `expired`/`disputed` status values; no such columns or status CHECK set were found in migrations. Commission rate is applied at transaction-record time by trigger logic (default `0.05`, sourced from `platform_settings`) — see migrations `037_core_functions_and_triggers.sql` and `060_solid_polymorphic_schema_consolidation.sql`, and Pillar 05 commission documents.
 
 ### Buyer Handler
 `backend/internal/handler/buyer_handler.go` handles the buyer-side of lead creation and tracking.

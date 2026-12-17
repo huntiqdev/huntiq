@@ -78,3 +78,23 @@ Service: `backend/internal/service/category_hierarchy_service.go`
 Repository: `backend/internal/repository/category_hierarchy_repo.go`  
 Frontend component: `frontend/src/components/category/CategoryTreeSelector.tsx`  
 Frontend breadcrumbs: `frontend/src/components/category/CategoryBreadcrumbs.tsx`
+
+## Taxonomy Structure Diagram
+
+```mermaid
+flowchart TD
+  ROOT["Taxonomy root<br/>(7 classification systems)"]
+  ROOT --> SP["SYS_PROD — physical products<br/>(families: electronics, vehicles, agriculture, …)"]
+  ROOT --> SS["SYS_SRV — services<br/>(families incl. professional services)"]
+  ROOT --> SE["SYS_EMP — employment"]
+  ROOT --> SG["SYS_GIG — gigs"]
+  ROOT --> SM["SYS_MED — health/medical"]
+  ROOT --> SO["SYS_OPP — opportunities/tenders"]
+  ROOT --> SR["SYS_PRM — premium/announcements"]
+  SP --> F1["family → nested category children<br/>(JSON family files under categories/classification-systems/SYS_*/families)"]
+  F1 --> LEAF["leaf categories<br/>(single-word names; slugs unique)"]
+  LEAF --> CE["canonical entity linkage<br/>(cross-category discovery, migration 055)"]
+  LEAF --> AL["aliases + 4-language names<br/>(name_en/am/ti/or; category_aliases)"]
+```
+
+Storage anchors preserved: family files live under `backend/internal/database/loccatdata/categories/classification-systems/SYS_*/families/` with per-system `system.json` and a shared `manifest.json`; seed loading supports both the current `SYS_*` folder names and full-word fallback names (`backend/internal/database/seed.go`).

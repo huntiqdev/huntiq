@@ -2,6 +2,50 @@
 
 **Source:** `backend/cmd/api/routes.go`, `backend/internal/middleware/`, `backend/ai/policy.json`
 
+## Trust-Boundary Map
+
+```mermaid
+flowchart LR
+  subgraph INTERNET["Trust Zone 0 — Internet (grey: untrusted)"]
+    U["Anonymous visitor"]
+    AT["Authenticated marketplace user"]
+    AD["Admin (passkey + permission gates)"]
+    PP["Payment providers (Telebirr webhook; Chapa/CBE stubs)"]
+    NID["NIDP / Fayda callback (provider currently unavailable)"]
+  end
+  subgraph EDGEZ["Trust Zone 1 — Edge (amber: infrastructure controls)"]
+    PX["Reverse proxy / CDN — TLS, security headers"]
+    GEO["Ethiopia geo-block (optional)"]
+    CSRF["CSRF double-submit"]
+    RL["Rate limiters (auth/OTP/search/AI/upload/referral)"]
+  end
+  subgraph APPZ["Trust Zone 2 — Go application (blue: core)"]
+    MW["Auth middleware → role/permission/tier gates"]
+    SVC["Services (bcrypt, AES OTP, payment state machines)"]
+    WRK["Worker jobs (expiry, cleanup, commissions)"]
+  end
+  subgraph PRIV["Trust Zone 3 — Private data & engines (green: implemented; red: risk-marked)"]
+    PG[("PostgreSQL")]
+    RD[("Redis (optional)")]
+    AI["Python AI engine — loopback + internal token (purple: AI)"]
+  end
+  EXT["Google Gemini API (grey: external)"]
+  U --> PX --> MW
+  AT --> PX
+  AD --> PX
+  PP -->|"webhook paths exempt from CSRF/geo"| SVC
+  NID -->|"identity callback exempt"| SVC
+  MW --> RL --> SVC
+  SVC --> PG
+  SVC --> RD
+  SVC --> WRK --> PG
+  SVC --> AI --> EXT
+  classDef risk stroke:#b91c1c,stroke-width:2px
+  class PP,NID risk
+```
+
+Risk-marked (red-outlined) nodes are externally initiated inbound paths whose only controls are signature/state validation — matching threats T-06 (payment fraud) and the NIDP-unavailable posture recorded below.
+
 ## Threat Model Scope
 
 This threat model covers the HUNTIQ backend API, admin portal, and AI subsystem. Frontend threats (XSS, CSP) are documented in `05_APPLICATION_AND_API_SECURITY/`.

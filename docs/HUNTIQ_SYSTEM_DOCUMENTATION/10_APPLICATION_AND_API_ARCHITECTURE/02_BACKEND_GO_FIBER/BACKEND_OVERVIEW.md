@@ -63,9 +63,19 @@ backend/
 
 ## Layer Architecture
 
-```
-Request → Middleware → Handler → Service → Repository → Database
-                              ↘ AI Service → Python AI → Gemini
+```mermaid
+flowchart LR
+  REQ["HTTP Request"]
+  MW["Middleware Chain<br/>(OptionalAuth → maintenance → geo-block → CSRF → limiters)"]
+  H["Handler<br/>parse + validate"]
+  SVC["Service<br/>business logic"]
+  REPO["Repository<br/>handwritten SQL (pgx)"]
+  DB[("PostgreSQL")]
+  AISVC["AIService"]
+  PY["Python AI Engine"]
+  GEM["Gemini API"]
+  REQ --> MW --> H --> SVC --> REPO --> DB
+  SVC -.-> AISVC --> PY --> GEM
 ```
 
 | Layer | Responsibility |

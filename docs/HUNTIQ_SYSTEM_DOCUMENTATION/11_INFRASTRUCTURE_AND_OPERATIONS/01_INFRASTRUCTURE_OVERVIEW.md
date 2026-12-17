@@ -4,6 +4,32 @@
 
 ## Component Topology
 
+```mermaid
+flowchart TB
+  NET["Internet"]
+  subgraph HOSTAPP["Application host / container"]
+    PX["Reverse proxy (TLS termination)"]
+    FE["Next.js server<br/>loopback :3000"]
+    API["Go API (Fiber)<br/>loopback :8080"]
+    PY["Python AI engine<br/>loopback ephemeral port<br/>+ X-Internal-Token"]
+    WRK["Worker jobs<br/>expiry / cleanup / OTP / commissions"]
+  end
+  PG[("PostgreSQL :5432 (private)")]
+  RD[("Redis :6379 (optional, private)")]
+  GEM["Google Gemini API (external HTTPS)"]
+  TB["Telebirr gateway (external; demo posture)"]
+  NET --> PX
+  PX --> FE
+  PX --> API
+  API --> PG
+  API --> RD
+  API --> PY
+  PY --> GEM
+  API --> TB
+  WRK --> PG
+  API --> WRK
+```
+
 ```
 Internet
    │

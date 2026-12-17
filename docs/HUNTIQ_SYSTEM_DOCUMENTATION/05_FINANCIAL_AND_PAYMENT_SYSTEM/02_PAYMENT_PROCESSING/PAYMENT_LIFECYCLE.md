@@ -6,13 +6,23 @@
 
 ## Payment States
 
+```mermaid
+stateDiagram-v2
+    [*] --> INITIATED : checkout creates transaction row
+    INITIATED --> PENDING : request sent to provider
+    PENDING --> CONFIRMED : verified success callback
+    PENDING --> FAILED : failure callback or 15-min timeout
+    FAILED --> RETRIED : user retries (new transaction record)
+    FAILED --> ABANDONED : no retry
+    CONFIRMED --> SETTLED : provider funds cleared (T+0 demo / T+1–T+2 production)
+    CONFIRMED --> REFUND_REQUESTED : admin-approved refund
+    REFUND_REQUESTED --> REFUND_PROCESSED : refund completed (wallet or provider)
+    SETTLED --> [*]
+    ABANDONED --> [*]
+    REFUND_PROCESSED --> [*]
 ```
-INITIATED → PENDING (awaiting provider) → CONFIRMED → SETTLED
-                     ↓
-                  FAILED → RETRIED or ABANDONED
-                                              ↓
-                                    REFUND_REQUESTED → REFUND_PROCESSED
-```
+
+Status vocabulary note: the payment-service states above (`initiated`, `pending`, `confirmed`, `failed`, `refund_requested`, `refund_processed`) are the transaction-service lifecycle states; the PostgreSQL `transaction_status` ENUM (`pending`/`completed`/`cancelled`) covers the broker transaction record separately (see `TRANSACTION_STATUS.md`).
 
 ## State Descriptions
 

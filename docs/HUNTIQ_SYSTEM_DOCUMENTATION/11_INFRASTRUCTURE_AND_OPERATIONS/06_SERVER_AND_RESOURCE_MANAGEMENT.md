@@ -40,4 +40,4 @@ The supervisor's lifecycle controls: start with 10s port-discovery budget and 3s
 | No Python engine restart loop | AI endpoints fail until full process restart after an engine crash |
 | Single API instance assumed for rate limit keys | Multi-instance deployments need shared state (Redis-backed limiter storage) to preserve limits |
 | No explicit CPU/memory limits in code | Container-level limits must be enforced at deployment |
-| No background job scheduler | Retention/expiry cleanup jobs documented as not implemented (see Pillar 09 lifecycle doc) |
+| No scheduled job scheduler beyond the worker package | Session cleanup and search-analytics aggregation jobs are not yet implemented in `internal/worker/` |

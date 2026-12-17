@@ -59,6 +59,8 @@ The 30 enterprise admin roles (documented in Pillar 02) are assigned through the
 
 ### order_status
 
+Persisted type note (verified): `order_requests.status` is a `varchar(20)` column with default `pending` (migration `022_order_requests.sql`), transitioned by handler logic; the `order_status` ENUM below documents the canonical value vocabulary used by handlers and the API layer.
+
 | Value | Meaning |
 |-------|---------|
 | `pending` | Order placed; awaiting seller response |

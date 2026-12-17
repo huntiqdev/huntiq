@@ -16,6 +16,30 @@ This makes classification deterministic, fast (sub-millisecond for most paths), 
 
 ## Classification Pipeline
 
+```mermaid
+flowchart TD
+  M["Input message"] --> L["Language detection<br/>(Ge'ez ti vs am · Latin Amharic/Tigrinya · Oromo · default en)"]
+  L --> F["Fast pattern matching"]
+  F --> J["RE_JAILBREAK → reject (credential_theft_or_jailbreak)"]
+  F --> P["RE_USER_PRIVACY → USER_PRIVACY_PROTECTION advisory"]
+  F --> SOC["Greeting / compliment / appreciation / acknowledgement / capability / goodbye → instant replies"]
+  F --> DOM["Domain restriction"]
+  DOM --> R1["RE_PURE_SCIENCE / RE_PURE_MATH / RE_GENERIC_CODING / RE_GENERIC_TRIVIA → reject"]
+  R1 -.->|"marketplace-math exception (commission, discount, m²…)"| ALLOW["Allowed"]
+  DOM --> SIG["Marketplace signal scoring (100+ keywords, 4 languages)"]
+  SIG --> CTX["Contextual intent analysis (policy: no keyword whitelist)"]
+  CTX --> AMB["Ambiguous → local clarification"]
+  CTX --> ALLOW
+  ALLOW --> EX["Parameter extraction (search term · min/max price · listing type · condition)"]
+  EX --> PATHS{"Path assignment"}
+  PATHS -->|"search/filters present"| PS["PATH_SEARCH → DB product search"]
+  PATHS -->|"advice only"| PA["PATH_ADVISORY"]
+  PATHS -->|"social fast path"| PI["PATH_INSTANT (zero Gemini calls)"]
+  J --> REJ["PATH_REJECTED (zero Gemini calls)"]
+```
+
+Textual flow (preserved):
+
 ```
 Input message
       │
