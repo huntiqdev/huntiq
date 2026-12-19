@@ -20,7 +20,10 @@ export interface PaymentOrder {
   status: 'CREATED' | 'PENDING' | 'PROCESSING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'EXPIRED';
   payer_phone?: string;
   provider_tx_id?: string;
+  simulator_tx_id?: string;
+  simulator_display_reference?: string;
   checkout_url?: string;
+  verification_metadata?: Record<string, unknown>;
   is_demo: boolean;
   otp_verified: boolean;
   failure_reason?: string;

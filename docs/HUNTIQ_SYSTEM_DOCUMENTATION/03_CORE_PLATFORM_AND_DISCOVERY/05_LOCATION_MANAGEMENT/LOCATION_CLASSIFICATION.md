@@ -1,52 +1,27 @@
-# Location Classification
+# Location Assignment and Display
 
-**Document ID:** 03/05/LOCATION_CLASSIFICATION  
+**Document ID:** DOC-03-05-LOCATION-CLASSIFICATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** Product/location services and repositories; migrations 068–070; frontend `LocationSelector`
 
-## How Listings Are Tagged with Locations
+## Assigning a location to a listing
 
-Every listing requires a `location_id` reference to a node in the 417-node Ethiopia location hierarchy. This enables location-based filtering and browse.
+Product records can carry a canonical `location_hierarchy_id` and/or a legacy `location_id`. These are separate references. The current listing selector is city-first and submits the canonical integer hierarchy ID; legacy region/zone/subcity/woreda values remain available for compatibility. Optional locality text and GPS coordinates are separate listing fields.
 
-## Location Selection in Listing Creation
+The backend validates canonical offering locations as active, non-deprecated supported hierarchy nodes. A supplied latitude and longitude must be paired and within global numeric ranges. The product path does not verify that coordinates are inside Ethiopia or inside the selected location boundary.
 
-The listing creation form presents a hierarchical location selector:
-1. User selects a Region (or City Administration)
-2. Zone options appear for the selected region
-3. Woreda options appear for the selected zone
-4. Kebele options appear if available for the selected woreda
+## Reverse geocoding
 
-The user can stop at any level (not all listings need kebele-level precision). A seller in Addis Ababa might specify "Bole Sub-City" (zone level) rather than a specific kebele.
+`POST /api/locations/reverse-geocode` first matches coordinates against the canonical hierarchy's stored bounding boxes/centroids and uses confidence thresholds. If the local match is absent or low-confidence, the service may request a reverse-geocode result from OpenStreetMap Nominatim. It may return a partial local match if the external fallback does not produce a result. Provider access and data coverage are not guaranteed.
 
-## GPS Coordinates (Optional)
+This endpoint returns a suggestion; product create/update validates the selected hierarchy ID separately. Reverse geocoding does not automatically assign a listing location.
 
-In addition to the administrative location hierarchy, listings can optionally include GPS coordinates (`gps_lat`, `gps_lon`). These are used for:
-- Precise map marker display on listing detail pages
-- More accurate proximity filtering (actual coordinates rather than bounding box center)
+## Display and privacy
 
-GPS input uses the browser's geolocation API or manual entry.
+Product queries can derive city labels from the canonical hierarchy when the legacy location join is absent. Public product responses redact exact coordinates and precise locality fields under the current privacy path. Check current API response code before relying on older display examples.
 
-## Reverse Geocoding
+## Remaining limits
 
-When a user provides GPS coordinates, the system can determine the administrative location using local reverse geocoding:
-
-1. The GPS coordinates are tested against stored bounding boxes in the locations table
-2. The smallest bounding box that contains the coordinates identifies the most precise location node
-3. The administrative hierarchy (kebele → woreda → zone → region) is derived from the matched node
-
-This reverse geocoding is entirely local — no external geocoding API is called. This keeps the feature functional even without internet access to external services.
-
-**Handler:** `backend/internal/handler/location_handler.go`
-
-## Location Display
-
-When displaying a listing's location:
-- The system shows the location path from the most specific level to region: "Bole Kebele 03, Bole Sub-City, Addis Ababa"
-- The language is selected based on the user's preference
-- For search results, only the zone/woreda level is shown to avoid cluttering the listing card
-
-## Multiple Locations per Listing
-
-**Status:** NOT_IMPLEMENTED — Listings have a single primary location. A service provider who operates across multiple zones cannot currently tag multiple locations without creating multiple listings.
-
-Future enhancement: allow up to 3 location tags per listing for service providers with broad coverage areas.
+Each product has one primary hierarchy location. Multi-city/service-area coverage, remote/national location policy, city-bounds coordinate checks, and account-profile city selection are not implemented. Live hierarchy data and migration application are unverified. See [location validation](LOCATION_VALIDATION.md), [location search](LOCATION_SEARCH.md), and [city-first audit](CITY_FIRST_LOCATION_AUDIT_AND_IMPLEMENTATION.md).

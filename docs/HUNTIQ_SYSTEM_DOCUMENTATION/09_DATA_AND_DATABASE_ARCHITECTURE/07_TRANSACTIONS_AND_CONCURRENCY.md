@@ -46,9 +46,9 @@ The `used` column is set atomically with `UPDATE ... SET used = true WHERE id = 
 
 If two admins simultaneously approve or reject the same product, the last write wins. There is no optimistic locking (no version column). This is an accepted limitation for the current scale.
 
-## Trigger-Based Consistency (20 Triggers)
+## Trigger-Based Consistency
 
-Migration `037_core_functions_and_triggers.sql` defines 20 triggers for:
+Migration `037_core_functions_and_triggers.sql` defines baseline triggers for the following operations; later migrations add additional triggers and safeguards:
 
 | Trigger Type | Purpose |
 |-------------|---------|
@@ -73,3 +73,6 @@ There is no distributed locking or pessimistic locking for high-contention resou
 - Concurrent listing fee verification for the same listing could double-verify
 
 These edge cases are handled by UNIQUE constraints at the database level rather than application-level locks.
+
+
+The trigger set is not represented by a current live count in this document. Approval and payment verification event protections are added in migrations 073, 074, and 076. The current trigger state in a deployed database is `UNVERIFIED` until queried and tested there.

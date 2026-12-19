@@ -205,6 +205,105 @@ func (h *PaymentHandler) GetOrder(c *fiber.Ctx) error {
 	return response.OK(c, order)
 }
 
+// SubmitPaymentReference records an unverified user claim for later finance review.
+func (h *PaymentHandler) SubmitPaymentReference(c *fiber.Ctx) error {
+	userID, ok := c.Locals("userID").(int)
+	if !ok || userID <= 0 {
+		return response.Unauthorized(c, "authentication required")
+	}
+	var req struct {
+		Reference string `json:"reference"`
+	}
+	if err := c.BodyParser(&req); err != nil {
+		return response.BadRequest(c, "invalid payment reference payload")
+	}
+	correlationID, _ := c.Locals("requestID").(string)
+	item, err := h.paymentService.SubmitPaymentReference(c.Context(), userID, c.Params("orderId"), req.Reference, correlationID)
+	if err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{
+		"case":   item,
+		"notice": "Reference received for investigation. A submitted reference is a claim only and does not confirm payment or activate membership.",
+	})
+}
+
+func (h *PaymentHandler) GetMyPaymentVerificationCase(c *fiber.Ctx) error {
+	userID, ok := c.Locals("userID").(int)
+	if !ok || userID <= 0 {
+		return response.Unauthorized(c, "authentication required")
+	}
+	item, err := h.paymentService.GetPaymentVerificationCase(c.Context(), userID, c.Params("orderId"))
+	if err != nil || item == nil {
+		return response.NotFound(c, "payment verification case not found")
+	}
+	return response.OK(c, fiber.Map{"case": item, "notice": "A submitted reference is not proof of payment."})
+}
+
+func (h *PaymentHandler) AdminListPaymentVerificationCases(c *fiber.Ctx) error {
+	items, err := h.paymentService.ListPaymentVerificationCases(c.Context(), c.Query("status"), c.QueryInt("limit", 50))
+	if err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{"cases": items})
+}
+
+func (h *PaymentHandler) AdminRecordPaymentVerificationEvidence(c *fiber.Ctx) error {
+	adminID, ok := c.Locals("userID").(int)
+	if !ok || adminID <= 0 {
+		return response.Unauthorized(c, "administrator authentication required")
+	}
+	caseID, err := strconv.ParseInt(c.Params("caseID"), 10, 64)
+	if err != nil || caseID <= 0 {
+		return response.BadRequest(c, "invalid payment verification case ID")
+	}
+	var req struct {
+		Source                string  `json:"source"`
+		EvidenceReference     string  `json:"evidence_reference"`
+		VerifiedAmount        float64 `json:"verified_amount"`
+		VerifiedCurrency      string  `json:"verified_currency"`
+		ProviderTransactionID string  `json:"provider_transaction_id"`
+		Notes                 string  `json:"notes"`
+	}
+	if err := c.BodyParser(&req); err != nil {
+		return response.BadRequest(c, "invalid finance evidence payload")
+	}
+	correlationID, _ := c.Locals("requestID").(string)
+	if err := h.paymentService.RecordPaymentVerificationEvidence(
+		c.Context(), caseID, adminID, req.Source, req.EvidenceReference,
+		req.VerifiedAmount, req.VerifiedCurrency, req.ProviderTransactionID, req.Notes, correlationID,
+	); err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{"case_id": caseID, "status": "evidence_recorded", "notice": "A different authorized finance administrator must review this evidence before payment can be verified."})
+}
+
+func (h *PaymentHandler) AdminDecidePaymentVerificationCase(c *fiber.Ctx) error {
+	adminID, ok := c.Locals("userID").(int)
+	if !ok || adminID <= 0 {
+		return response.Unauthorized(c, "administrator authentication required")
+	}
+	caseID, err := strconv.ParseInt(c.Params("caseID"), 10, 64)
+	if err != nil || caseID <= 0 {
+		return response.BadRequest(c, "invalid payment verification case ID")
+	}
+	var req struct {
+		Decision string `json:"decision"`
+		Reason   string `json:"reason"`
+	}
+	if err := c.BodyParser(&req); err != nil {
+		return response.BadRequest(c, "invalid finance decision payload")
+	}
+	correlationID, _ := c.Locals("requestID").(string)
+	if err := h.paymentService.DecidePaymentVerificationCase(c.Context(), caseID, adminID, req.Decision, req.Reason, correlationID); err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	if h.memSvc != nil && strings.EqualFold(strings.TrimSpace(req.Decision), "verify") {
+		h.memSvc.InvalidateEntitlementCache()
+	}
+	return response.OK(c, fiber.Map{"case_id": caseID, "status": strings.ToLower(strings.TrimSpace(req.Decision))})
+}
+
 // VerifyOrder triggers verification of payment with the provider.
 // POST /api/payments/verify/:orderId
 func (h *PaymentHandler) VerifyOrder(c *fiber.Ctx) error {
@@ -409,6 +508,47 @@ func (h *PaymentHandler) AdminGetOrderDetail(c *fiber.Ctx) error {
 	return response.OK(c, order)
 }
 
+// AdminListDevelopmentPayments returns simulator history for configured test accounts only.
+func (h *PaymentHandler) AdminListDevelopmentPayments(c *fiber.Ctx) error {
+	orders, total, err := h.paymentService.ListDevelopmentPaymentOrders(
+		c.Context(), c.Query("search"), c.Query("status"), c.QueryInt("limit", 50),
+	)
+	if err != nil {
+		return response.Forbidden(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "payments": orders, "total": total})
+}
+
+// AdminDecideDevelopmentPayment is permission-protected and records the test
+// decision and membership activation atomically in the repository.
+func (h *PaymentHandler) AdminDecideDevelopmentPayment(c *fiber.Ctx) error {
+	adminID, ok := c.Locals("userID").(int)
+	if !ok || adminID <= 0 {
+		return response.Unauthorized(c, "administrator authentication required")
+	}
+	var req struct {
+		Action           string `json:"action"`
+		Reason           string `json:"reason"`
+		DisplayReference string `json:"display_reference,omitempty"`
+	}
+	if err := c.BodyParser(&req); err != nil {
+		return response.BadRequest(c, "invalid simulator decision payload")
+	}
+	correlationID, _ := c.Locals("requestID").(string)
+	if correlationID == "" {
+		return response.InternalError(c, errors.New("request correlation ID is missing"))
+	}
+	if err := h.paymentService.DecideDevelopmentPayment(
+		c.Context(), c.Params("orderID"), adminID, req.Action, req.Reason, req.DisplayReference, correlationID,
+	); err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	if h.memSvc != nil && strings.EqualFold(strings.TrimSpace(req.Action), "approve") {
+		h.memSvc.InvalidateEntitlementCache()
+	}
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "order_id": c.Params("orderID"), "decision": strings.ToLower(strings.TrimSpace(req.Action))})
+}
+
 // AdminGetProviders returns provider setups and active operating mode.
 // GET /api/admin/payments/providers
 func (h *PaymentHandler) AdminGetProviders(c *fiber.Ctx) error {
@@ -501,25 +641,5 @@ func (h *PaymentHandler) AdminSwitchOperatingMode(c *fiber.Ctx) error {
 	return response.OK(c, fiber.Map{
 		"message":        fmt.Sprintf("Payment operating mode successfully set to %s", req.Mode),
 		"operating_mode": req.Mode,
-	})
-}
-
-// AdminTestOTP provides an authenticated endpoint for dev testing OTP codes.
-// GET /api/admin/sms/test-otp (Admin only, requires otp_logs permission)
-func (h *PaymentHandler) AdminTestOTP(c *fiber.Ctx) error {
-	phone := c.Query("phone")
-	if phone == "" {
-		return response.BadRequest(c, "phone query parameter is required")
-	}
-
-	normalized, err := service.NormalizeEthiopianPhone(phone)
-	if err != nil {
-		return response.BadRequest(c, err.Error())
-	}
-
-	// Query latest unused OTP code for phone
-	return response.OK(c, fiber.Map{
-		"phone":   normalized,
-		"message": "OTP lookup available via /api/admin/otp-logs with proper decrypt permissions",
 	})
 }

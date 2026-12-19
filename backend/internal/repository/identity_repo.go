@@ -293,9 +293,9 @@ func (r *IdentityRepo) GetUpgradeKYCRequirements(ctx context.Context, userID int
 	var userIDVerified, integratedPhoneVerified bool
 	err := r.db.QueryRow(ctx, `
 		SELECT COALESCE(phone, ''),
-		       COALESCE(tier::text, 'normal'),
-		       COALESCE(buyer_tier::text, 'normal'),
-		       COALESCE(membership_tier, 'normal'),
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END,
+		       CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
 		       COALESCE(identity_verification_status, 'unverified'),
 		       legal_name,
 		       COALESCE(identity_verified, false),

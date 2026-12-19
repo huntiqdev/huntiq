@@ -3,12 +3,14 @@ package handlers
 import (
 	"fmt"
 	"github.com/gofiber/fiber/v2"
+	"github.com/your-org/used-tools-marketplace/internal/middleware"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 	"github.com/your-org/used-tools-marketplace/internal/repository"
 	"github.com/your-org/used-tools-marketplace/internal/service"
 	"github.com/your-org/used-tools-marketplace/pkg/response"
 	"github.com/your-org/used-tools-marketplace/pkg/validations"
 	"strings"
+	"time"
 )
 
 type AdminHandler struct {
@@ -74,7 +76,7 @@ func (h *AdminHandler) ChangePassword(c *fiber.Ctx) error {
 
 // GET /api/admin/products/pending
 func (h *AdminHandler) ListPending(c *fiber.Ctx) error {
-	products, err := h.svc.ListPending(c.Context())
+	products, err := h.svc.ListPendingScoped(c.Context(), middleware.AdminScopeFromContext(c))
 	if err != nil {
 		return response.InternalError(c, err)
 	}
@@ -95,9 +97,9 @@ func (h *AdminHandler) ListAllProducts(c *fiber.Ctx) error {
 		if !validStatuses[status] {
 			return response.BadRequest(c, "invalid status — must be pending, approved, rejected, sold, or expired")
 		}
-		products, total, err = h.svc.ListProductsByStatus(c.Context(), status, page, limit)
+		products, total, err = h.svc.ListProductsByStatusScoped(c.Context(), status, page, limit, middleware.AdminScopeFromContext(c))
 	} else {
-		products, total, err = h.svc.ListAllProducts(c.Context(), page, limit)
+		products, total, err = h.svc.ListAllProductsScoped(c.Context(), page, limit, middleware.AdminScopeFromContext(c))
 	}
 	if err != nil {
 		return response.InternalError(c, err)
@@ -125,7 +127,7 @@ func (h *AdminHandler) ReviewProduct(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return response.BadRequest(c, "invalid request body")
 	}
-	if err := h.svc.ReviewProduct(c.Context(), productID, adminID, body.Status, body.Notes); err != nil {
+	if err := h.svc.ReviewProductScoped(c.Context(), productID, adminID, body.Status, body.Notes, middleware.AdminScopeFromContext(c)); err != nil {
 		return response.BadRequest(c, err.Error())
 	}
 	action := "approve"
@@ -152,7 +154,7 @@ func (h *AdminHandler) DeleteProduct(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	if err := h.svc.DeleteProductByAdmin(c.Context(), id, adminID); err != nil {
+	if err := h.svc.DeleteProductByAdminScoped(c.Context(), id, adminID, middleware.AdminScopeFromContext(c)); err != nil {
 		return response.InternalError(c, err)
 	}
 	h.svc.InsertAdminLog(c.Context(), models.AdminLog{
@@ -174,7 +176,7 @@ func (h *AdminHandler) ListSellers(c *fiber.Ctx) error {
 	if strategy == "" {
 		strategy = strings.TrimSpace(c.Query("preference"))
 	}
-	sellers, total, err := h.svc.ListSellersFiltered(c.Context(), page, limit, search, status, tier, strategy)
+	sellers, total, err := h.svc.ListSellersFilteredScoped(c.Context(), page, limit, search, status, tier, strategy, middleware.AdminScopeFromContext(c))
 	if err != nil {
 		return response.InternalError(c, err)
 	}
@@ -210,6 +212,9 @@ func (h *AdminHandler) SetSellerActive(c *fiber.Ctx) error {
 	// Reason is required when deactivating
 	if !body.Active && strings.TrimSpace(body.Reason) == "" {
 		return response.BadRequest(c, "reason is required when deactivating a seller")
+	}
+	if !middleware.AdminScopeFromContext(c).IsNational(time.Now()) {
+		return response.Forbidden(c, "seller account status changes require national scope")
 	}
 	if err := h.svc.SetSellerActive(c.Context(), id, body.Active, strings.TrimSpace(body.Reason)); err != nil {
 		return response.BadRequest(c, err.Error())

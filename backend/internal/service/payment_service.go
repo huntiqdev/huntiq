@@ -16,11 +16,14 @@ import (
 )
 
 type PaymentService struct {
-	paymentRepo *repository.PaymentRepo
-	userRepo    *repository.UserRepo
-	identitySvc *IdentityService
-	smsManager  *SMSManager
-	baseURL     string
+	paymentRepo                 *repository.PaymentRepo
+	userRepo                    *repository.UserRepo
+	identitySvc                 *IdentityService
+	smsManager                  *SMSManager
+	baseURL                     string
+	developmentMode             bool
+	developmentSimulatorEnabled bool
+	developmentTestAccountIDs   map[int]struct{}
 }
 
 func NewPaymentService(
@@ -43,6 +46,85 @@ func NewPaymentService(
 func (s *PaymentService) WithIdentityService(identitySvc *IdentityService) *PaymentService {
 	s.identitySvc = identitySvc
 	return s
+}
+
+func (s *PaymentService) WithDevelopmentSimulator(devMode, enabled bool, testAccountIDs []int) *PaymentService {
+	ids := make(map[int]struct{}, len(testAccountIDs))
+	for _, id := range testAccountIDs {
+		if id > 0 {
+			ids[id] = struct{}{}
+		}
+	}
+	s.developmentMode = devMode
+	s.developmentSimulatorEnabled = enabled && devMode && len(ids) > 0
+	s.developmentTestAccountIDs = ids
+	return s
+}
+
+func (s *PaymentService) developmentSimulatorReady(ctx context.Context) error {
+	if !s.developmentMode || !s.developmentSimulatorEnabled || len(s.developmentTestAccountIDs) == 0 {
+		return errors.New("development payment simulator is disabled")
+	}
+	isolated, err := s.paymentRepo.IsDevelopmentDatabase(ctx)
+	if err != nil {
+		return err
+	}
+	if !isolated {
+		return errors.New("development payment simulator requires an isolated database")
+	}
+	mode, err := s.paymentRepo.GetGlobalOperatingMode(ctx)
+	if err != nil {
+		return err
+	}
+	if mode != "demo" {
+		return errors.New("development payment simulator is disabled in production mode")
+	}
+	return nil
+}
+
+func (s *PaymentService) ListDevelopmentPaymentOrders(ctx context.Context, search, status string, limit int) ([]models.PaymentOrder, int, error) {
+	if err := s.developmentSimulatorReady(ctx); err != nil {
+		return nil, 0, err
+	}
+	ids := make([]int, 0, len(s.developmentTestAccountIDs))
+	for id := range s.developmentTestAccountIDs {
+		ids = append(ids, id)
+	}
+	return s.paymentRepo.ListDevelopmentPaymentOrders(ctx, ids, search, status, limit)
+}
+
+func (s *PaymentService) DecideDevelopmentPayment(ctx context.Context, orderID string, actorAdminID int, action, reason, displayReference, correlationID string) error {
+	if err := s.developmentSimulatorReady(ctx); err != nil {
+		return err
+	}
+	ids := make([]int, 0, len(s.developmentTestAccountIDs))
+	for id := range s.developmentTestAccountIDs {
+		ids = append(ids, id)
+	}
+	return s.paymentRepo.DecideDevelopmentPayment(ctx, orderID, ids, actorAdminID, action, reason, displayReference, correlationID)
+}
+
+func (s *PaymentService) SubmitPaymentReference(ctx context.Context, userID int, orderID, reference, correlationID string) (*models.PaymentVerificationCase, error) {
+	return s.paymentRepo.SubmitPaymentReference(ctx, userID, orderID, reference, correlationID)
+}
+
+func (s *PaymentService) GetPaymentVerificationCase(ctx context.Context, userID int, orderID string) (*models.PaymentVerificationCase, error) {
+	return s.paymentRepo.GetPaymentVerificationCase(ctx, userID, orderID)
+}
+
+func (s *PaymentService) ListPaymentVerificationCases(ctx context.Context, status string, limit int) ([]models.PaymentVerificationCase, error) {
+	return s.paymentRepo.ListPaymentVerificationCases(ctx, status, limit)
+}
+
+func (s *PaymentService) RecordPaymentVerificationEvidence(
+	ctx context.Context, caseID int64, adminID int, source, evidenceReference string,
+	verifiedAmount float64, verifiedCurrency, providerTransactionID, notes, correlationID string,
+) error {
+	return s.paymentRepo.RecordPaymentVerificationEvidence(ctx, caseID, adminID, source, evidenceReference, verifiedAmount, verifiedCurrency, providerTransactionID, notes, correlationID)
+}
+
+func (s *PaymentService) DecidePaymentVerificationCase(ctx context.Context, caseID int64, adminID int, decision, reason, correlationID string) error {
+	return s.paymentRepo.DecidePaymentVerificationCase(ctx, caseID, adminID, decision, reason, correlationID)
 }
 
 func (s *PaymentService) GetUpgradeRequirements(ctx context.Context, userID int, track, targetTier string) (*models.UpgradeKYCRequirements, error) {
@@ -99,6 +181,9 @@ func (s *PaymentService) resolveAdapter(ctx context.Context, providerCode string
 			IsProd:      isProd,
 		}), nil
 
+	case "cbe":
+		return payment.NewCBEAdapter(), nil
+
 	default:
 		return nil, fmt.Errorf("unsupported payment provider: %s", providerCode)
 	}
@@ -117,16 +202,17 @@ func (s *PaymentService) InitiateUpgradePayment(
 ) (*models.PaymentOrder, error) {
 	globalMode, err := s.paymentRepo.GetGlobalOperatingMode(ctx)
 	if err != nil {
-		globalMode = "demo"
+		return nil, fmt.Errorf("failed to determine payment operating mode: %w", err)
 	}
 	isProd := globalMode == "production"
 
-	// Reject demo_mock provider and default to telebirr
+	// Membership upgrades use the membership transaction coordinator, which
+	// persists the upgrade and its linked payment order atomically.
+	if providerCode == "demo_mock" {
+		return nil, errors.New("development simulator requests must use the membership upgrade workflow")
+	}
 	if providerCode == "" {
 		providerCode = "telebirr"
-	}
-	if providerCode == "demo_mock" {
-		return nil, errors.New("demo_mock payment simulation is disabled — select telebirr or ethio_telecom")
 	}
 
 	prices, err := s.paymentRepo.GetTierPricing(ctx)
@@ -137,10 +223,6 @@ func (s *PaymentService) InitiateUpgradePayment(
 	targetTierClean := strings.ToLower(strings.TrimSpace(targetTier))
 	if targetTierClean != "gold" && targetTierClean != "premium" && targetTierClean != "ultra" {
 		return nil, errors.New("target tier must be 'gold', 'premium', or 'ultra'")
-	}
-
-	if providerCode == "demo_mock" {
-		return nil, errors.New("fabricated demo_mock payment approvals are disabled — choose telebirr or ethio_telecom")
 	}
 
 	// Enforce strict progressive hierarchy NORMAL -> GOLD -> PREMIUM -> ULTRA (never skip tiers).
@@ -249,8 +331,12 @@ func (s *PaymentService) InitiateUpgradePayment(
 	}
 
 	order.Status = models.PaymentStatusPending
-	order.CheckoutURL = &initResult.CheckoutURL
-	order.ProviderTxID = &initResult.ProviderTxID
+	if strings.TrimSpace(initResult.CheckoutURL) != "" {
+		order.CheckoutURL = &initResult.CheckoutURL
+	}
+	if strings.TrimSpace(initResult.ProviderTxID) != "" {
+		order.ProviderTxID = &initResult.ProviderTxID
+	}
 	meta := initResult.ExtraData
 	if meta == nil {
 		meta = make(map[string]interface{})
@@ -283,20 +369,15 @@ func (s *PaymentService) InitiateListingFeePayment(
 ) (*models.PaymentOrder, error) {
 	globalMode, err := s.paymentRepo.GetGlobalOperatingMode(ctx)
 	if err != nil {
-		globalMode = "demo"
+		return nil, fmt.Errorf("failed to determine payment operating mode: %w", err)
 	}
 	isProd := globalMode == "production"
 
 	if providerCode == "" {
-		if isProd {
-			providerCode = "telebirr"
-		} else {
-			providerCode = "demo_mock"
-		}
+		providerCode = "telebirr"
 	}
-
-	if isProd && providerCode == "demo_mock" {
-		return nil, errors.New("demo_mock provider is forbidden in production mode")
+	if providerCode == "demo_mock" {
+		return nil, errors.New("development payment simulator only supports allowlisted membership upgrades")
 	}
 
 	prices, err := s.paymentRepo.GetTierPricing(ctx)
@@ -367,20 +448,15 @@ func (s *PaymentService) InitiateReuploadFeePayment(
 ) (*models.PaymentOrder, error) {
 	globalMode, err := s.paymentRepo.GetGlobalOperatingMode(ctx)
 	if err != nil {
-		globalMode = "demo"
+		return nil, fmt.Errorf("failed to determine payment operating mode: %w", err)
 	}
 	isProd := globalMode == "production"
 
 	if providerCode == "" {
-		if isProd {
-			providerCode = "telebirr"
-		} else {
-			providerCode = "demo_mock"
-		}
+		providerCode = "telebirr"
 	}
-
-	if isProd && providerCode == "demo_mock" {
-		return nil, errors.New("demo_mock provider is forbidden in production mode")
+	if providerCode == "demo_mock" {
+		return nil, errors.New("development payment simulator only supports allowlisted membership upgrades")
 	}
 
 	prices, err := s.paymentRepo.GetTierPricing(ctx)
@@ -455,6 +531,17 @@ func validateProviderPayment(expectedAmount float64, expectedCurrency string, re
 }
 
 func (s *PaymentService) fulfillVerifiedOrder(ctx context.Context, order *models.PaymentOrder) error {
+	if order.Provider == "demo_mock" && order.FulfillmentStatus != "completed" {
+		if order.Environment != models.PaymentEnvDemo || !order.IsDemo || order.VerificationSource == nil || *order.VerificationSource != "development_simulator" || order.SimulatorTxID == nil || !s.developmentMode || !s.developmentSimulatorEnabled {
+			return errors.New("simulated payments may only be fulfilled inside the isolated simulator decision transaction")
+		}
+		if _, allowed := s.developmentTestAccountIDs[order.UserID]; !allowed {
+			return errors.New("simulated payment account is not allowlisted")
+		}
+		if err := s.developmentSimulatorReady(ctx); err != nil {
+			return err
+		}
+	}
 	if order.FulfillmentStatus == "completed" {
 		return nil
 	}
@@ -580,16 +667,16 @@ func (s *PaymentService) VerifyAndActivatePayment(ctx context.Context, orderID s
 		); err != nil {
 			return nil, fmt.Errorf("failed to update payment status: %w", err)
 		}
-	current, getErr := s.paymentRepo.GetOrderByOrderID(ctx, order.OrderID)
-	if getErr == nil {
-		if current.Status == models.PaymentStatusSuccessful {
-			if err := s.fulfillVerifiedOrder(ctx, current); err != nil {
-				return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+		current, getErr := s.paymentRepo.GetOrderByOrderID(ctx, order.OrderID)
+		if getErr == nil {
+			if current.Status == models.PaymentStatusSuccessful {
+				if err := s.fulfillVerifiedOrder(ctx, current); err != nil {
+					return nil, fmt.Errorf("payment is verified but fulfillment is pending: %w", err)
+				}
 			}
+			return current, nil
 		}
-		return current, nil
-	}
-	return order, nil
+		return order, nil
 	}
 
 	return order, nil
@@ -605,7 +692,10 @@ func (s *PaymentService) HandleWebhook(ctx context.Context, providerCode string,
 	if providerCode == "demo_mock" {
 		return nil, errors.New("demo_mock webhook processing is disabled")
 	}
-	globalMode, _ := s.paymentRepo.GetGlobalOperatingMode(ctx)
+	globalMode, err := s.paymentRepo.GetGlobalOperatingMode(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to determine payment operating mode: %w", err)
+	}
 	isProd := globalMode == "production"
 
 	adapter, err := s.resolveAdapter(ctx, providerCode, isProd)

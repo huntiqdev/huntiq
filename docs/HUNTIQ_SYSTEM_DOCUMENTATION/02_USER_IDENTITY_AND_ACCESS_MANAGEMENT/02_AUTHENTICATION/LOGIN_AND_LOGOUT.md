@@ -1,50 +1,30 @@
-# DOC-02-02-02 | Login and Logout
-**Document ID:** DOC-02-02-02 | **Pillar:** 02 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/internal/service/auth_service.go`, `backend/internal/service/session_service.go`
+# Login and Logout
 
-## Marketplace Login (Phone + PIN)
-```
-POST /api/auth/login  or  /api/seller/login  or  /api/buyer/login
-  1. Find user by phone (or email for admin)
-  2. CheckPassword(hash, PIN)
-  3. Check is_active && !is_banned
-  4. If OTP required globally and !otp_verified → reject
-  5. GenerateJWTWithProfile() → 15-min access token
-  6. CreateSession() → refresh token + CSRF token
-  7. SetAuthCookies() → 3 HttpOnly cookies + 1 JS-readable CSRF
-```
+**Document ID:** DOC-02-02-02  
+**Pillar:** 02 — User Identity and Access Management  
+**Status:** PARTIALLY_IMPLEMENTED; marketplace and administrator routes exist. External OTP delivery and production operation are unverified.
 
-## OTP Login (Phone + OTP)
-```
-POST /api/auth/otp/login
-  1. VerifyOTP(phone, code, "login")
-  2. GetByPhoneAndRole()
-  3. SetOTPVerifiedForRole()
-  4. GenerateJWTWithProfile()
-```
+## Marketplace Login
 
-## Admin Login
-```
-POST /api/admin/login  (Step 1: email+PIN)
-  → Dev mode: direct JWT + session
-  → Production: sends email OTP
+`POST /api/auth/login` runs unified phone/email login. If the account is inactive or credentials are invalid, login is rejected. If OTP is required and the account is not verified, the handler returns an OTP-pending response. On success the handler creates a session and sets the access, refresh, and CSRF cookies.
 
-POST /api/admin/login/verify  (Step 2: OTP)
-  → VerifyEmailOTP() → CreateAdminSession() → GenerateAdminJWT()
-```
+`POST /api/auth/otp/login` verifies a login-purpose phone OTP for the requested buyer/seller role and creates the same session cookies. `POST /api/auth/otp/verify` only verifies the OTP and account phone; it does not itself issue a session.
 
-## Logout
-```
-POST /api/auth/logout         → RevokeSession(refreshToken, "logout")
-POST /api/auth/logout-all     → RevokeAllUserSessions(userID, "logout_all")
-```
+## Administrator Login
 
-Logout clears all 5 cookies: huntiq_session, hm_token, huntiq_refresh, huntiq_csrf, hm_admin_session.
+`POST /api/admin/login` accepts email and password. The service permits email-OTP bootstrap only when the administrator has no usable passkey. After bootstrap, a usable passkey is required and the administrator uses the WebAuthn routes under `/api/admin/passkeys/login/*` or `/api/admin/auth/passkey/login/*`. Email delivery is not verified in this repository review.
 
-## Token Refresh
-```
-POST /api/auth/refresh
-  → RotateSession(rawRefreshToken) 
-  → New access + refresh + CSRF tokens
-  → 10s grace window for concurrent tabs
-```
+## Session Refresh and Logout
+
+- `POST /api/auth/refresh` rotates the refresh token and issues new access/CSRF values. Reuse detection returns an unauthorized response and clears cookies.
+- `POST /api/auth/logout` revokes all sessions for an authenticated user; if no authenticated user is present but a refresh cookie is supplied, it revokes that token. It clears the auth cookies.
+- `POST /api/auth/logout-all` requires authentication, revokes the account's sessions, and clears cookies.
+- `POST /api/admin/logout` uses the administrator session path.
+
+## Source Anchors
+
+- Route registration: `backend/cmd/api/routes.go`
+- Marketplace login, OTP, refresh, and logout handlers: `backend/internal/handler/auth_handler.go`
+- Credential and OTP policy: `backend/internal/service/auth_service.go`
+- Refresh/session operations and cookie attributes: `backend/internal/service/session_service.go`
+- Admin passkey login and session setup: `backend/internal/handler/admin_auth_handler.go`, `backend/internal/service/admin_auth_service.go`

@@ -1,48 +1,19 @@
-# Server-Side Rendering
+# Server-Side Rendering and Client Components
 
-**Source:** `frontend/src/app/layout.tsx`, `frontend/package.json`, `frontend/src/app/page.tsx`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED with mixed App Router rendering; a route-by-route rendering matrix is not maintained.  
+**Sources:** `frontend/src/app/layout.tsx`, page files, client directives, `frontend/src/components/layout/ClientShell.tsx`
 
-## Rendering Strategy
+## Rendering Model
 
-HUNTIQ's frontend is a Next.js App Router application. Pages default to **server-side rendering (SSR)** — server components render on the Node.js server, then hydrate in the browser. Interactive components declare `'use client'` and render in the browser after hydration.
+Next.js App Router components are server components by default unless a file declares `'use client'` or imports a client boundary. The root `layout.tsx` is a server component and composes client providers and the client shell. Interactive pages/components use browser state, event handlers, and client-side API calls where required. Some routes can render server-side content; rendering is not uniform across the app.
 
-## Component Split
+## Data and Proxy Calls
 
-| Component Type | Rendering | Usage |
-|----------------|-----------|-------|
-| Server components (default) | Node.js server | Static page shells, metadata, SEO tags |
-| Client components (`'use client'`) | Browser after hydration | Forms, interactive widgets, AI chat, location selector |
+The shared API client uses `/api` in the browser and configured backend URLs for server-side calls. Next.js rewrites or deployment proxy configuration route requests to the Go API. Many data-heavy views fetch from client components; inspect each page before claiming server-side data loading, caching, static generation, or SEO behavior.
 
-Data-fetching in client components happens in the browser via `fetch('/api/...')` through the Next.js rewrite proxy, not via server-side data loading functions.
+## Boundaries and Metadata
 
-## Root Layout
+Root and global error boundaries and root metadata are present. Product detail is an async server page with its own not-found boundary. This does not establish that all routes have per-page metadata or that the deployment uses a particular rendering/cache mode.
 
-`frontend/src/app/layout.tsx` defines the HTML document structure, applies the language provider (reading the persisted locale), and mounts the shared Header/Footer layout used by all routes.
-
-## Error and Not-Found Boundaries
-
-The app defines both segment-level and global error boundaries:
-
-| File | Purpose |
-|------|---------|
-| `app/error.tsx` | Root segment error boundary (renders fallback UI for render failures) |
-| `app/global-error.tsx` | Fatal boundary covering the `<html>` shell itself |
-| `app/not-found.tsx` | 404 page for unmatched routes |
-
-## Metadata and SEO
-
-Next.js metadata API usage in server components provides per-route titles and descriptions. Product detail pages rely on this for search engine indexing. `app/robots.ts` defines crawler rules.
-
-## Maintenance Page
-
-`app/maintenance/page.tsx` renders the user-facing maintenance notice when the Go backend reports maintenance mode. The API returns 503 and the frontend routes users to this page.
-
-## What Is Not Used
-
-| Feature | Status |
-|---------|--------|
-| Static export (`output: 'export'`) | Not used — SSR runtime required |
-| Incremental Static Regeneration (ISR) | Not configured |
-| Server Actions (form mutations) | Not used — all mutations go through the Go REST API |
-| Route handlers with business logic | Not used — Next.js API routes only proxy to Go |
-| Middleware-based edge auth | Not used — auth guards are in layouts/pages |
+No static-export mode or general route-by-route ISR/SSR policy was established in the reviewed configuration. Verify the build output and deployment runtime before making a delivery-mode claim.

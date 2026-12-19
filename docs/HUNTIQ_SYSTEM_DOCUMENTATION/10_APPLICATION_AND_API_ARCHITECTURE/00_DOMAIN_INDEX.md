@@ -9,7 +9,7 @@ HUNTIQ is a monorepo containing two applications:
 1. **Backend** — Go 1.26 + Fiber v2 REST API (`/backend`)
 2. **Frontend** — Next.js 16.4.6 + React 19 + TypeScript 5.7.2 (`/frontend`)
 
-The backend exposes ~394 HTTP endpoints. The frontend is a Next.js App Router application with ~30 route segments. They communicate via JSON REST API.
+The backend registers Fiber routes in `backend/cmd/api/routes.go` and related route methods. The frontend uses the Next.js App Router. They communicate through JSON API clients and configured rewrites/proxies. Exact route/page inventories are source-derived and change over time.
 
 ## Documents in This Pillar
 
@@ -28,8 +28,8 @@ The backend exposes ~394 HTTP endpoints. The frontend is a Next.js App Router ap
 
 | Metric | Value |
 |--------|-------|
-| Backend routes | ~394 |
-| Backend handlers | 29 handler types |
-| Frontend app route segments | ~30 |
-| Frontend component directories | 13 |
+| Backend routes | Registered across route groups and handler registration methods; no fixed total |
+| Backend handlers | See current `backend/internal/handler/` sources |
+| Frontend app routes | See `frontend/src/app/` |
+| Frontend components | See `frontend/src/components/` |
 | Backend Go packages | `cmd/api`, `internal/{ai,cache,config,database,fpa,handler,middleware,models,repository,service}` |

@@ -111,7 +111,7 @@ For admin accounts (8+ character passwords):
 | JWT signing secret | `JWT_SECRET` | 32 chars | Fatal startup if missing/short |
 | OTP encryption key | `OTP_ENCRYPT_KEY` | Valid base64 → 32 bytes | Fatal startup if invalid |
 | Gemini API key | `GEMINI_API_KEY` | — | Optional — AI disabled if missing |
-| Telebirr app key | `TELEBIRR_APP_KEY` | — | Optional — payment in demo mode |
+| Telebirr app key | `TELEBIRR_APP_KEY` | — | Optional configuration only; the current Telebirr adapter fails closed and does not support live payment |
 | NIDP client secret | `NIDP_CLIENT_SECRET` | — | Optional — Fayda unavailable |
 
 **Current risk:** Secrets stored in `.env` file in development. No secrets vault or rotation mechanism exists.

@@ -2,54 +2,26 @@
 
 **Document ID:** 03/03/TAXONOMY_ADMINISTRATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; category administration routes exist, while workflow coverage and deployed taxonomy quality are unverified.
 
-## Admin Access
+## Access and Operations
 
-Taxonomy administration requires the **hierarchy sub-role** in the admin portal. The admin frontend page at `frontend/src/app/admin/categories/page.tsx` provides the management UI.
+Category administration is registered under /api/admin/category-hierarchy and protected by the categories permission. Current handler operations include listing, category creation/update, status changes, display-order changes, deletion, statistics, and alias management. Exact route shapes and validation are defined in backend/cmd/api/routes.go and backend/internal/handler/category_handler.go.
 
-## Available Admin Operations
+The admin categories page is frontend/src/app/admin/categories/page.tsx. Page presence alone does not prove every control succeeds against a deployed database.
 
-| Operation | Description | Impact |
-|---|---|---|
-| Create category | Add a new node to the taxonomy | Immediate; cache invalidated |
-| Edit category name | Update multilingual names | Immediate |
-| Edit synonyms | Update search aliases | Search reindex triggered |
-| Move category | Change parent node | May affect materialized paths |
-| Deactivate category | Hide from listing creation | Does not affect existing listings |
-| Reactivate category | Re-enable a deactivated category | Immediate |
-| Create redirect | Map old category to new after a move | Immediate |
+## Taxonomy Safety
 
-## Category Moving
+New listings cannot use an inactive, archived, non-leaf, or taxonomy-review category. Deletion is allowed only when repository checks find no children or products referencing that category; referenced categories should generally be deactivated to preserve history. Schema constraints can impose further restrictions.
 
-Moving a category to a different parent is a sensitive operation:
-1. Admin selects the category to move and the new parent.
-2. The service recalculates the materialized path for the moved node and all its descendants.
-3. If the new parent belongs to a different system_code: the move is rejected (cross-system moves are not allowed — a category cannot change its classification system).
-4. Active listings in the moved category retain their `category_id` (which is stable), so they are unaffected.
-5. Cache is invalidated.
+The source does not support the former claims of a special hierarchy sub-role, automatic search reindexing, a category-move workflow, or a guaranteed category redirect process. Alias and redirect capabilities have separate schema/API boundaries and should be documented against their own handlers.
 
-## Audit Trail
+## Audit and Cache
 
-All taxonomy changes are logged in the admin audit table:
-- Admin ID who made the change
-- Operation type (create/edit/move/deactivate)
-- Before and after state (for edits)
-- Timestamp
+Category write paths invalidate category caches where the handlers/repository perform those writes. Handler logging is wired through an optional admin logger; this page does not claim an exhaustive before/after taxonomy audit trail for every operation.
 
-## Taxonomy Review Process
+## Operational Boundary
 
-The taxonomy should be reviewed periodically (e.g., annually) by the admin team to:
-- Identify categories with zero or very few listings (candidates for deactivation)
-- Identify missing categories based on search queries that don't match existing categories
-- Review multilingual name quality
-- Align with any changes in Ethiopian economic classification standards
+The source tree contains taxonomy seed files and migrations, but no live category count, localization-completeness report, or production data-quality result was inspected.
 
-## Taxonomy Analytics
-
-Admin analytics show:
-- Listing count per category (top 100 and bottom 100)
-- Search term frequencies that matched/didn't match categories (future feature)
-- Category tree heatmap showing usage concentration
-
-This data drives taxonomy improvement decisions.
+Source anchors: backend/cmd/api/routes.go, backend/internal/handler/category_handler.go, backend/internal/service/category_hierarchy_service.go, backend/internal/repository/category_hierarchy_repo.go, and frontend/src/app/admin/categories/page.tsx.

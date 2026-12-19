@@ -132,33 +132,6 @@ type OTPFilter struct {
 	Offset    int
 }
 
-// OTPLogFilter for admin OTP log queries
-type OTPLogFilter struct {
-	Phone        string
-	Email        string
-	UserType     string
-	Status       string
-	ShowPlainOTP bool
-	Page         int
-	Limit        int
-}
-
-// OTPLogEntry represents an OTP log entry for admin panel
-type OTPLogEntry struct {
-	ID            int
-	Phone         string
-	Email         string
-	Purpose       string
-	UserType      string
-	Used          bool
-	Attempts      int
-	ExpiresAt     time.Time
-	CreatedAt     time.Time
-	Status        string
-	EncryptedCode string
-	PlainOTP      string
-}
-
 // AdminReferralRow represents referral data in admin list
 type AdminReferralRow struct {
 	InvitedUserID    int

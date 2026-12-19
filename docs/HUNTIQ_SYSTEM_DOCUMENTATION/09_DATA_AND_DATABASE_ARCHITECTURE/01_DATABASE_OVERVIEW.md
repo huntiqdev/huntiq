@@ -42,6 +42,8 @@ Installed in `001_schema.sql`:
 
 ## Schema Architecture
 
+The table groupings below are representative, not an exhaustive or live table-count assertion. The current checked-in schema reference covers migrations 001–077; applied state must be checked in the target database.
+
 The schema is organized into functional domains:
 
 | Domain | Tables |

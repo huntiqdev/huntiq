@@ -1,69 +1,25 @@
 # Financial Architecture
-
-**Document ID:** 05/01_FINANCIAL_ARCHITECTURE  
 **Pillar:** 05 — Financial and Payment System  
-**Status:** IMPLEMENTED
+**Source:** payment/FPA services, migrations, and provider adapters.  
 
-## Overview
+**Review date:** 2026-12-18  
+**Implementation status:** `PARTIALLY_IMPLEMENTED`
 
-HUNTIQ's financial system manages three money flows:
-1. **Inward:** Users paying HUNTIQ (subscriptions, listing fees)
-2. **Internal:** Commission accounting (what HUNTIQ earns from leads)
-3. **Outward:** Payouts to sellers (future feature; not currently implemented)
+## Current scope
 
-Currently, all inward payments go through Telebirr in demo mode. Real money movement is not active in the current deployment.
+HUNTIQ stores membership/listing-fee payment orders, referral and wallet records, marketplace transaction declarations, refund cases, and financial planning records. These are separate workflows and do not collectively establish a full ledger, escrow, checkout, settlement, or seller payout service.
 
-## Financial Components
+| Domain | Current state |
+|---|---|
+| Membership/listing charges | Server-side order and pricing code exists. Development simulator is test-only; Telebirr/CBE production adapters fail closed. |
+| Marketplace transactions | Enquiry/order and seller-declared completion records do not independently verify buyer payment. |
+| Referral/wallet | Internal records and workflows exist; production payout and settlement are not verified. |
+| Refunds | Admin review/approval records exist; updating a refund record does not prove provider money movement. |
+| Financial planning | FPA records and projections are separate from settled cash. Forecasts must be labeled as forecasts. |
+| Audit | Several finance/admin records retain actors, reasons, and decisions; coverage is not uniform across every financial mutation. |
 
-### Payment Handler
-`backend/internal/handler/payment_handler.go` — coordinates payment initiation requests.
+## Trust boundary
 
-### Telebirr Handler
-`backend/internal/handler/telebirr_handler.go` — specific Telebirr integration: initiates payments and processes callbacks.
+A payment order is HUNTIQ's request record. A submitted transaction reference is a claim. Provider evidence and a server-authorized decision are needed before paid entitlements may be activated. No production provider credentials or successful settlement were verified in this audit.
 
-### Transaction Handler
-`backend/internal/handler/transaction_handler.go` — creates and manages transaction records.
-
-### Wallet Handler
-`backend/internal/handler/wallet_handler.go` — manages internal user wallet balances.
-
-### FP&A Engine
-`backend/internal/fpa/` — financial planning and analysis. Not a payment processor; a reporting and forecasting layer.
-
-### Admin Financial Handler
-`backend/internal/handler/admin_financial_handler.go` — financial management actions available to admin users.
-
-### Admin Finance Handler
-`backend/internal/handler/admin_finance_handler.go` — finance portal operations (transaction queries, refund management).
-
-## Currency
-
-All transactions are in **Ethiopian Birr (ETB)**. No multi-currency support. This simplifies payment processing and aligns with the Ethiopian market focus.
-
-## Financial Data Storage
-
-Key financial tables:
-- `transactions` — all payment events
-- `commissions` or commission columns on lead records — commission attribution
-- `memberships` or `subscriptions` — subscription records
-- `wallets` or `wallet_balances` — internal credit accounts
-- `refunds` — refund records
-
-## Separation of Financial Concerns
-
-The financial system is intentionally separated from the marketplace (listing/lead) system:
-- A transaction record is created when payment is initiated
-- The transaction is confirmed when the payment provider callback arrives
-- The business action (membership upgrade, listing publication) is triggered only after confirmed payment
-- This prevents features from being activated without payment
-
-## Audit Trail
-
-All financial events (payment initiated, confirmed, failed, refunded, commission applied) are logged with:
-- Timestamps
-- Actor identity (user, admin, or system)
-- Amount and currency
-- Transaction reference IDs
-- Payment provider reference
-
-This audit trail is immutable and queryable by admin finance and governance sub-roles.
+See [payment lifecycle](02_PAYMENT_PROCESSING/PAYMENT_LIFECYCLE.md), [payment verification](02_PAYMENT_PROCESSING/PAYMENT_VERIFICATION.md), and the [implementation status register](../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

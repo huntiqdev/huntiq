@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"strconv"
 	"strings"
@@ -60,14 +61,37 @@ func (s *ProductService) isAllowedImageURL(u string) bool {
 }
 
 type ProductService struct {
-	repo             *repository.ProductRepo
-	catRepo          *repository.CategoryRepo
-	catHierarchyRepo *repository.CategoryHierarchyRepo
-	locRepo          *repository.LocationRepo
-	userRepo         *repository.UserRepo
-	attrRepo         *repository.AttributeRepo
-	entitlementSvc   *EntitlementService
-	backendBase      string // base URL of this server, used to validate /uploads/ image URLs
+	repo                  *repository.ProductRepo
+	catRepo               *repository.CategoryRepo
+	catHierarchyRepo      *repository.CategoryHierarchyRepo
+	locRepo               *repository.LocationRepo
+	locationHierarchyRepo interface {
+		ValidateOfferingLocation(context.Context, int) error
+	}
+	userRepo       *repository.UserRepo
+	attrRepo       *repository.AttributeRepo
+	entitlementSvc *EntitlementService
+	backendBase    string // base URL of this server, used to validate /uploads/ image URLs
+}
+
+func (s *ProductService) WithLocationHierarchyRepo(repo interface {
+	ValidateOfferingLocation(context.Context, int) error
+}) *ProductService {
+	s.locationHierarchyRepo = repo
+	return s
+}
+
+func validateCoordinatePair(latitude, longitude *float64) error {
+	if (latitude == nil) != (longitude == nil) {
+		return errors.New("latitude and longitude must be supplied together")
+	}
+	if latitude != nil && (math.IsNaN(*latitude) || math.IsInf(*latitude, 0) || *latitude < -90 || *latitude > 90) {
+		return errors.New("latitude must be between -90 and 90 degrees")
+	}
+	if longitude != nil && (math.IsNaN(*longitude) || math.IsInf(*longitude, 0) || *longitude < -180 || *longitude > 180) {
+		return errors.New("longitude must be between -180 and 180 degrees")
+	}
+	return nil
 }
 
 func NewProductService(repo repository.ProductRepository, catRepo repository.CategoryRepository, locRepo repository.LocationRepository, userRepo repository.UserRepository) *ProductService {
@@ -308,15 +332,8 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 	}
 
 	// ── GPS Coordinate Bounds Validation ──
-	if req.Latitude != nil {
-		if *req.Latitude < -90.0 || *req.Latitude > 90.0 {
-			return nil, errors.New("latitude must be between -90 and 90 degrees")
-		}
-	}
-	if req.Longitude != nil {
-		if *req.Longitude < -180.0 || *req.Longitude > 180.0 {
-			return nil, errors.New("longitude must be between -180 and 180 degrees")
-		}
+	if err := validateCoordinatePair(req.Latitude, req.Longitude); err != nil {
+		return nil, err
 	}
 
 	// ── Rental-specific validation & price synchronization ──
@@ -391,11 +408,20 @@ func (s *ProductService) CreateForSeller(ctx context.Context, sellerID int, req 
 			return nil, errors.New("invalid image URL: only uploaded or CDN images are allowed")
 		}
 	}
-	if req.Region == "" && req.LocationID == nil {
+	if req.Region == "" && req.LocationID == nil && req.LocationHierarchyID == nil {
 		return nil, errors.New("location (region) is required")
 	}
-	// Resolve location_id from hierarchy if not provided directly
-	if req.LocationID == nil && req.Region != "" {
+	if req.LocationHierarchyID != nil {
+		if s.locationHierarchyRepo == nil {
+			return nil, errors.New("canonical location validation is unavailable")
+		}
+		if err := s.locationHierarchyRepo.ValidateOfferingLocation(ctx, *req.LocationHierarchyID); err != nil {
+			return nil, fmt.Errorf("invalid offering location: %w", err)
+		}
+	}
+	// Retain the legacy resolver for older clients, but do not require or fabricate
+	// a legacy location row when the canonical hierarchy ID is supplied.
+	if req.LocationID == nil && req.LocationHierarchyID == nil && req.Region != "" {
 		id, err := s.locRepo.ResolveID(ctx, req.Region, req.Zone, req.Subcity, req.Woreda)
 		if err != nil {
 			return nil, errors.New("invalid location: " + err.Error())
@@ -857,6 +883,12 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 		existing.LocationID = req.LocationID
 	}
 	if req.LocationHierarchyID != nil {
+		if s.locationHierarchyRepo == nil {
+			return errors.New("canonical location validation is unavailable")
+		}
+		if err := s.locationHierarchyRepo.ValidateOfferingLocation(ctx, *req.LocationHierarchyID); err != nil {
+			return fmt.Errorf("invalid offering location: %w", err)
+		}
 		existing.LocationHierarchyID = req.LocationHierarchyID
 	}
 	if req.Kebele != nil {
@@ -876,6 +908,9 @@ func (s *ProductService) UpdateForSeller(ctx context.Context, productID, sellerI
 			return errors.New("longitude must be between -180 and 180 degrees")
 		}
 		existing.Longitude = req.Longitude
+	}
+	if err := validateCoordinatePair(existing.Latitude, existing.Longitude); err != nil {
+		return err
 	}
 	// Rental fields — only update if listing_type is 'rent'
 	if existing.ListingType == "rent" {
@@ -1035,12 +1070,14 @@ func (s *ProductService) GetByIDAndSeller(ctx context.Context, id, sellerID int)
 
 func (s *ProductService) SetAvailabilityStatus(ctx context.Context, id, sellerID int, status string) error {
 	allowed := map[string]bool{
-		"available": true,
-		"temporarily_unavailable": true,
-		"withdrawn": true,
+		"available":                   true,
+		"temporarily_unavailable":     true,
+		"withdrawn":                   true,
 		"owner_confirmed_unavailable": true,
 	}
-	if !allowed[status] { return errors.New("invalid availability_status") }
+	if !allowed[status] {
+		return errors.New("invalid availability_status")
+	}
 	return s.repo.SetAvailabilityStatus(ctx, id, sellerID, status)
 }
 

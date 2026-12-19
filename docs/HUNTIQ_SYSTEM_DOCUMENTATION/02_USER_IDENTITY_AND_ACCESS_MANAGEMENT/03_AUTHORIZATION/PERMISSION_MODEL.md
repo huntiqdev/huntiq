@@ -2,65 +2,46 @@
 
 **Document ID:** 02/03/PERMISSION_MODEL  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; route and handler checks are present, but authorization is not expressed as one uniform policy for every resource.
 
-## Model Design
+## Request Authorization
 
-HUNTIQ's permission model combines JWT-embedded claims (for fast middleware decisions) with server-side enforcement (for admin and sensitive operations). The model follows a least-privilege principle: users and admins can only perform actions explicitly permitted by their role and status.
+Authorization is enforced at multiple points rather than through one universal ordered checklist:
 
-## Permission Resolution Order
-
-For every API request, the system evaluates permissions in this order:
-
-1. **TLS/CORS check:** Is the request from an allowed origin?
-2. **Authentication check:** Is there a valid JWT?
-3. **Account status check:** Is the account active (not suspended/blocked)?
-4. **Role check:** Does the token's `role` claim match what this endpoint requires?
-5. **Sub-role check (admin only):** Does the admin have the specific sub-role for this action?
-6. **Ownership check (resource-level):** Is this resource owned by the authenticated user?
-7. **Tier/quota check:** Does the user's tier allow this action (listing quota, lead rate limit)?
-
-If any check fails, the request is rejected with the appropriate HTTP status code.
-
-## Permission Definitions
-
-### Marketplace Endpoints
-
-| Permission Class | Required State |
+| Layer | Current behavior |
 |---|---|
-| Public browse/search | None (unauthenticated allowed) |
-| View listing detail | None |
-| Create listing | Verified user, within tier quota |
-| Edit own listing | Verified user, listing owner |
-| Delete own listing | Verified user, listing owner |
-| Initiate lead | Verified user, not rate-limited |
-| View own leads | Verified user |
-| Update own profile | Verified user |
-| Upgrade membership | Verified user |
+| Authentication | Protected routes require a valid marketplace or admin session/token. |
+| Account state | Middleware checks active user state; admin requests also require a current active admin user and server-side admin session. |
+| Marketplace role/capability | Marketplace routes commonly require a non-admin account or a capability/role claim. Some compatibility paths allow all non-admin accounts for marketplace roles. |
+| Admin permission | Admin route handlers use `RequirePermission` or `RequireAnyPermission` for named keys. |
+| Admin role and portal | Selected routes add explicit administrator-role and portal checks. |
+| Geographic scope | The admin route group loads the current scope; regional administrators are allowed only on handlers designated as geographically scoped. |
+| Resource ownership | Ownership and membership checks live in individual handlers/services/repositories where implemented; they are not implied by authentication alone. |
+| Tier and business rules | Services enforce entitlement, status, and quota conditions on relevant workflows. |
 
-### Admin Endpoints
+## Administrator Permissions
 
-Admin endpoints require:
-1. Valid admin JWT (`role == "admin"`)
-2. Active server-side admin session record
-3. Matching sub-role in the endpoint's required sub-role list
+`admin_role` is stored on the shared `users` record. Role defaults are defined in `backend/internal/models/user.go`; explicit rows in `admin_permissions` override those defaults, including an explicit disabled value. Routes declare required permission keys in `backend/cmd/api/routes.go`. Selected sensitive actions use additional role checks, reauthentication, or the central approval workflow.
 
-### Super Admin Endpoints
+The set of permission keys is maintained in `models.AllAdminPermissions`; this document does not duplicate the changing full list. A user interface permission or portal visibility alone does not prove backend access control. The registered route and its handler/service checks are authoritative.
 
-A small set of endpoints (admin user creation, system configuration) require the super-admin flag in addition to the admin role.
+## Marketplace Permissions and Limits
 
-## Implicit Permissions vs. Explicit Denials
+Public listing and category reads are available through public routes. Creation and seller updates use seller routes and service validation. Buyer, seller, renter, and landlord labels should not be read as independent roles with uniform enforcement: the middleware contains compatibility behavior for marketplace accounts, while ownership, listing state, verification, and membership checks are applied by specific workflows.
 
-The model uses **default-deny**: endpoints are protected unless explicitly marked public. The middleware denies any authenticated request that lacks the required role or sub-role.
+The implementation does not establish one platform-wide CRUD matrix for every resource. Check the specific route and service before documenting access to a protected object. See [resource access rules](RESOURCE_ACCESS_RULES.md) and the [API endpoint register](../../10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/ENDPOINT_REGISTER.md).
 
-There is no explicit "deny" rule layer — denied access is the absence of an allow rule. This simplifies the permission configuration but means missing allow rules can accidentally block legitimate access.
+## Security Limitations
 
-## Permission Escalation Prevention
+- A permission assigned in the database is only effective where the route or handler checks it.
+- Geographic filtering is enabled for a selected route allowlist; other routes fail closed for regional administrators.
+- Audit logging is implemented for selected operations, but complete coverage is not established.
+- Live production role assignments, permission rows, and deployment configuration have not been queried as part of this source review.
 
-- Marketplace users cannot access any admin endpoint, regardless of JWT manipulation, because admin endpoints check for `role == "admin"` and a server-side session.
-- Admin users cannot access endpoints requiring a sub-role they do not hold.
-- Sub-role assignments can only be made by a super admin or portal admin, not by the sub-role holder themselves.
+## Source Anchors
 
-## Configuration
-
-Endpoint permission requirements are declared in the route configuration (`backend/cmd/api/routes.go`) using middleware chains. Each route specifies the required role and sub-role(s) as middleware parameters.
+- Route requirements: `backend/cmd/api/routes.go`
+- Permission middleware: `backend/internal/middleware/middleware.go`
+- Role defaults and permission keys: `backend/internal/models/user.go`
+- Effective permission resolution: `backend/internal/repository/admin_governance_repo.go`
+- Marketplace product routes and service checks: `backend/internal/handler/product_handler.go`, `backend/internal/service/product_service.go`

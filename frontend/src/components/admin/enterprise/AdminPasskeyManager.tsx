@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { isWebAuthnSupported, isPlatformAuthenticatorAvailable, performPasskeyRegistration } from '@/lib/webauthn';
+import { isWebAuthnSupported, performPasskeyRegistration } from '@/lib/webauthn';
 import { Spinner } from '@/components/ui/Spinner';
 import {
   Fingerprint,
@@ -20,15 +21,15 @@ import {
 } from 'lucide-react';
 
 export function AdminPasskeyManager() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, logout, requiresPasskeyEnrollment } = useAuth();
   const [authenticators, setAuthenticators] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
   const [friendlyName, setFriendlyName] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(requiresPasskeyEnrollment);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [platformAvail, setPlatformAvail] = useState<boolean | null>(null);
 
   const loadAuthenticators = useCallback(async () => {
     if (!user?.token) return;
@@ -39,7 +40,7 @@ export function AdminPasskeyManager() {
       setAuthenticators(res?.authenticators || []);
     } catch (err: any) {
       console.error('Failed to load authenticators:', err);
-      // Non-fatal if no passkeys yet
+      setError(err?.message || 'Could not load registered passkeys. Retry after checking your connection.');
     } finally {
       setLoading(false);
     }
@@ -47,9 +48,6 @@ export function AdminPasskeyManager() {
 
   useEffect(() => {
     loadAuthenticators();
-    if (typeof window !== 'undefined') {
-      isPlatformAuthenticatorAvailable().then((avail) => setPlatformAvail(avail));
-    }
   }, [loadAuthenticators]);
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -86,6 +84,13 @@ export function AdminPasskeyManager() {
 
       if (!verifyRes || !verifyRes.success) {
         throw new Error(verifyRes?.message || 'Failed to verify passkey registration.');
+      }
+
+      if (verifyRes.requires_reauthentication) {
+        setSuccess('Passkey registered. Sign in again with it to access HUNTIQ administration.');
+        await logout();
+        router.replace('/staff/login?passkey=enrolled');
+        return;
       }
 
       setSuccess('Passkey registered successfully! You can now use your biometric sensor or security key to log in.');
@@ -125,9 +130,13 @@ export function AdminPasskeyManager() {
               <ShieldCheck size={14} />
               <span>Phishing-Resistant FIDO2 / WebAuthn</span>
             </div>
-            <h2 className="text-xl lg:text-2xl font-black text-white">Registered Passkeys & Authenticators</h2>
+          <h2 className="text-xl lg:text-2xl font-black text-white">
+            {requiresPasskeyEnrollment ? 'Set up your administrator passkey' : 'Registered Passkeys & Authenticators'}
+          </h2>
             <p className="text-zinc-400 text-xs max-w-xl">
-              Biometric sensors (Touch ID, Windows Hello, Face ID) and external security keys (YubiKey) provide cryptographic user verification without storing passwords or biometric data.
+              {requiresPasskeyEnrollment
+                ? 'This restricted setup session cannot open the admin workspace. Register a passkey, then sign in again with it.'
+                : 'Biometric sensors (Touch ID, Windows Hello, Face ID) and external security keys provide cryptographic user verification without storing passwords or biometric data.'}
             </p>
           </div>
 

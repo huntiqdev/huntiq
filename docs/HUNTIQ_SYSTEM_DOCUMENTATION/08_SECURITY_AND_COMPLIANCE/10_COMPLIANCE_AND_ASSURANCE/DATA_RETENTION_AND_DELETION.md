@@ -1,53 +1,17 @@
 # Data Retention and Deletion
 
-**Source:** `backend/internal/database/migrations/`, `backend/ai/policy.json`
+**Pillar:** 08 — Security and Compliance  
+**Status:** PARTIALLY_IMPLEMENTED — selected cleanup jobs exist; no complete platform retention schedule or self-service account-erasure flow was found.  
+**Sources:** `backend/internal/worker/otp_cleanup_job.go`, `cleanup_job.go`, `backend/internal/repository/otp_dual_repo.go`, session repositories
 
-## Current Retention State
+## Implemented cleanup
 
-No formal data retention policy is implemented in the codebase. Data is retained indefinitely in the PostgreSQL database unless manually deleted by an admin. There are no automated cleanup jobs, TTL settings, or scheduled deletion tasks documented in the repository.
+The OTP cleanup worker waits 10 minutes after startup, then runs daily. It deletes verified/expired or expired-by-time OTP rows older than seven days, and locked rows older than 24 hours. It also deletes `user_activity` audit-log rows older than 90 days. These are code-level schedules; successful production execution is unverified.
 
-## Data That Is Not Persisted
+The unverified-user cleanup worker also exists. Its eligibility and deletion behavior are defined by the database function and worker; this should not be generalized as complete account deletion.
 
-| Data | Policy |
-|------|--------|
-| AI chat messages | Never stored. In-memory only during the HTTP request lifecycle. `retain_permanent_chat_transcripts: false` |
-| Conversation history | Stored client-side only (browser session memory). Lost on page close. |
-| AI search results | Not cached in DB. Each AI request queries the database fresh. |
+## Other data
 
-## OTP Code Lifecycle
+No complete retention schedule for marketplace listings, abuse reports, financial records, identity records, or administrator audit records was found. The AI Go path does not persist conversation transcripts, but the client supplies request history and frontend/provider retention is outside this finding.
 
-OTP codes are:
-1. Generated and AES-256-GCM encrypted
-2. Stored in `otp_codes` table with an expiry timestamp
-3. Marked as used after verification
-4. Expired codes should be cleaned up — no automated cleanup job is currently implemented
-
-**Risk:** OTP codes accumulate in the `otp_codes` table indefinitely. A cleanup job should run nightly to delete expired codes.
-
-## Session Lifecycle
-
-User sessions (`user_sessions` table) and admin sessions (`admin_sessions` table):
-- Created on login
-- Deleted on logout (`POST /api/auth/logout`)
-- All sessions deleted on logout-all (`POST /api/auth/logout-all`)
-- No automatic expiry cleanup for sessions that were never explicitly logged out
-
-**Risk:** Orphaned sessions accumulate for users who close their browser without logging out.
-
-## Recommended Retention Schedules
-
-| Data Type | Recommended Retention |
-|-----------|----------------------|
-| OTP codes (expired/used) | Delete after 24 hours |
-| User sessions (expired) | Delete after 90 days |
-| Abuse reports (resolved) | Retain 2 years for legal purposes |
-| Admin logs | Retain 3 years |
-| Financial records | Retain 7 years (accounting requirement) |
-| Product listings (deleted) | Retain 1 year (dispute resolution) |
-| Verification documents | Retain 5 years (KYC requirement) |
-
-These are recommendations only. No automated retention implementation exists.
-
-## Right to Deletion
-
-There is no implemented "delete my account" API endpoint. If a user requests deletion of their data, it must be performed manually by an admin via direct database operations. This is a gap for GDPR-equivalent compliance requirements.
+The self-service account-erasure flow was not found in the reviewed routes/services. Do not infer that records are retained indefinitely or that an admin direct-database procedure is an approved deletion process.

@@ -1,34 +1,25 @@
 # Document Ownership and Review
 
-**Source:** documentation standards (`08_DOCUMENTATION_STANDARDS.md`); governance model of this documentation set
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
+**Status:** GOVERNANCE_GUIDANCE — no named document owners or automated semantic review process were identified in the repository.  
+**Sources:** documentation tree, `08_DOCUMENTATION_STANDARDS.md`, `11_DOCUMENTATION_VALIDATION/validate_docs.py`
 
-## Ownership Model
+## Suggested Ownership by Change Surface
 
-The documentation set is repository-owned: there is no separate editorial board or named individual owners per document. Ownership is defined by **surface accountability** — each document is owned by whatever change touches the platform surface it describes. Concretely:
+Assign review when a code/configuration change touches the area documented below. This is a proposed repository practice, not an existing named ownership roster.
 
-| Documentation Surface | Accountable Change Type (De Facto Owner) |
-|----------------------|-------------------------------------------|
-| Pillar 01–04 business/commerce docs | Any change to tiers, listing rules, broker/order flows, ULTRA/organization capabilities |
-| Pillar 05 finance/payment docs | Payment/fee/commission/wallet/FPA code or credential-surface changes |
-| Pillar 06 communication/integration docs | Notification or provider integration changes |
-| Pillar 07 AI docs | Any change to `backend/ai/*` or `internal/ai/*` |
-| Pillar 08 security docs | Middleware, auth, passkey, schema-security, or config-validation changes |
-| Pillar 09 data architecture docs | Any migration addition/renumber or repository query-pattern change |
-| Pillar 10 application/API docs | Route additions/removals/gate changes; frontend structure changes; dependency version bumps |
-| Pillar 11 infrastructure docs | Dockerfile/Makefile/CI/config-env changes affecting operations |
-| Pillar 12 registers and audit docs | Any of the above — registers must move in lockstep (this is the cross-cutting ownership rule) |
+| Change surface | Documentation to review |
+|---|---|
+| Business rules and user workflows | Pillars 01–06 and functional requirements/registers. |
+| AI/model/provider behavior | Pillar 07, configuration and AI policy registers. |
+| Authentication, authorization, privacy and security | Pillar 08 and related API/frontend pages. |
+| Migrations and repository behavior | Pillar 09, schema catalogs, migration/database registers. |
+| Routes, handlers, UI and dependencies | Pillar 10, endpoint/technology/API registers. |
+| Docker, CI, configuration and operations | Pillar 11 and environment/parameter registers. |
+| Test evidence and documentation governance | Pillar 12, audit reports, contradiction and gap registers. |
 
-## Review Cadence
+## Review Evidence
 
-| Review | Trigger | Scope |
-|--------|---------|-------|
-| Change-coupled review | Every merged change touching an accountable surface | Affected pillar documents + owning registers + changelog entry |
-| Structural validation | Every change touching `docs/` | Run `validate_docs.py`; zero empty files required |
-| Cross-document consistency review | Quarterly or after any pillar-wide rewrite | Contradiction/coverage/duplication registers refreshed |
-| Full audit refresh | Major release milestones | Final-audit reports (completeness, parameter count/coverage, technology coverage, traceability, undocumented/unverified features) re-baselined |
+For material implementation claims, reviewers should record the checked source/test/environment and distinguish code inspection from an executed test or production verification. Run the documentation validator after structural/link changes. Its pass does not replace technical review, browser testing, or deployment verification.
 
-## Escalation and Resolution Rules
-
-1. Source code is authoritative: when a document and code disagree, code wins, the document is corrected, and the contradiction register gains an entry (existing precedent: C-01).
-2. Defects must never be silently documented away: platform defects are recorded as defects with their consequences, and their removal requires code change plus register updates in one atomic documentation change.
-3. Absence claims (no WebSocket/LinkedIn/email, stub statuses, deleted tests) must be re-verified whenever dependency manifests or route files change, since a new dependency can invalidate an absence statement.
+No enforced quarterly cadence, review owner, or release approval gate for semantic documentation was found. Teams adopting those controls should record actual owners and completed review dates rather than treating this guidance as evidence that the process ran.

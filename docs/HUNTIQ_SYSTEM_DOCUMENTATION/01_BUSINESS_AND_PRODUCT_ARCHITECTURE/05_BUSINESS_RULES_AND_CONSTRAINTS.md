@@ -1,37 +1,35 @@
-# DOC-01-05 | Business Rules and Constraints
-**Document ID:** DOC-01-05 | **Pillar:** 01 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/pkg/validations/`, `backend/pkg/constants/fees.go`
+# Business Rules and Constraints
 
-## Phone Rules
-- Ethiopian Ethio Telecom only (09xxxxxxxxx / +2519xxxxxxxxx)
-- Safaricom (07xxx) permanently rejected
-- Bogus/sequential phones rejected
-- One phone = one master account (single account policy)
+**Document ID:** DOC-01-05  
+**Review date:** 2026-12-18  
+**Authority:** Business rules and business meaning. Implementation status is verified separately in the [implementation status register](../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).
 
-## Password Rules (6-digit PIN)
-- Exactly 6 numeric digits
-- No phone substring (forward or reversed)
-- No consecutive ascending/descending
-- No digit repeated >2 times
-- At least 3 distinct digits
+## Core rules
 
-## Listing Rules
-- Minimum 2 images required
-- Min 2, max by tier (normal=2, gold=7, premium=20, ultra=35)
-- Title max 200 chars, description max 5000 chars
-- Must have region or location_hierarchy_id
-- Fee must be paid before admin approval
-- Admin review required before going live
+| Rule | Rule and business reason | Actor / trigger / conditions | Result and exceptions | Implementation evidence and status |
+|---|---|---|---|---|
+| BR-01 — Broker enquiry is not a transaction | HUNTIQ connects parties and records expressions of interest. A listing enquiry/order request must not be represented as a completed sale, lease, or payment. | Buyer/renter submits interest; owner reviews and updates request state. | Creates an enquiry record and workflow history. A party's `completed` declaration is not independent settlement proof. | `order_requests`, buyer/seller handlers, migration 022, transaction handler. `PARTIALLY_IMPLEMENTED`; provider transaction evidence is absent. |
+| BR-02 — Sell, Rent, Announce are discovery flows | The listing's type and classification determine how it is presented and filtered. | Seller, landlord, service provider, employer, or announcer creates a listing and satisfies validation/moderation rules. | Creates a listing; it does not execute checkout, lease signing, hiring, or service fulfillment. | Product/category handlers, classification and product schemas. `PARTIALLY_IMPLEMENTED`; specialized downstream fulfillment varies. |
+| BR-03 — Publish only eligible listings | Listing ownership, required fields, allowed category attributes, moderation state, location, and any required fee gate determine visibility. | Listing submission or admin review. | Valid submissions are stored; pending/rejected/expired states remain governed by server-side listing status. Explicit admin review or fee exception may be required. | Product/seller/admin handlers; migrations 027, 041, 051 and later taxonomy/location changes. `PARTIALLY_IMPLEMENTED`; live configuration and migration state unverified. |
+| BR-04 — Membership entitlement follows authoritative state | Normal is the base tier; Gold, Premium, and Ultra add capabilities only when server-side membership state permits them. | User requests upgrade; eligibility, role, sequential tier rules, identity requirements, authoritative pricing, and payment/approval are checked. | Entitlement changes only after valid completion. No tier follows from a client claim or internal reference. | Membership/identity/payment services; migrations 011, 052, 053, 058. `PARTIALLY_IMPLEMENTED`; genuine paid activation is blocked pending provider verification. |
+| BR-05 — Listing fees and membership charges are distinct obligations | A listing fee is not a buyer payment for goods. A membership payment is not a listing transaction. | User initiates a chargeable operation using server-side price and currency. | Creates a payment order and relevant business record. No live payment provider currently proves settlement. | Payment service, payment tables, migrations 046, 058, 074–076. Production payment `BLOCKED`. |
+| BR-06 — User-entered payment reference is a claim | A reference entered by a user helps staff investigate a payment. It is not payment evidence by itself. | User submits reference; separate staff review and independent evidence required. | Claim remains pending until a permitted verification decision. It must not automatically activate entitlement. | Payment verification case services and migration 076. `PARTIALLY_IMPLEMENTED`; evidence is reviewed outside provider integration. |
+| BR-07 — Development payment is test-only | Simulator decisions are for isolated test identities and must never represent production settlement. | Development mode, simulator enabled, isolated test database/allowlist, authorized admin permission, and test account required. | Records a clearly test-only decision; no real funds move and no user-supplied reference proves payment. | Demo adapter, simulator services, migration 074, conditional admin routes. `IMPLEMENTED` within code-level isolation; environment isolation still requires deployment verification. |
+| BR-08 — Contact access follows owner privacy settings | Public listing data must not reveal a private phone number without the configured owner choice or an approved, valid request. | Owner sets preference; requester is authenticated and requests access; owner decides. | Contact request may be approved/denied and expires according to stored policy. No full messaging service is implied. | Contact privacy service and migration 067. `PARTIALLY_IMPLEMENTED`; DB application and browser workflow unverified. |
+| BR-09 — City-first location assignment | City is the primary operational selection; finer geographic data is optional and must correspond to known hierarchy values. | Listing create/edit or discovery query. | Stores normalized location references; missing coordinates do not authorize fabricated precision. | Location services and migrations 020, 069, 070; city-first audit. `PARTIALLY_IMPLEMENTED`; seed/live coverage needs validation. |
+| BR-10 — Taxonomy classifies, it does not prove quality | Category, scheme, alias, and attribute records guide classification and discovery. A category does not prove identity, certification, quality, or provider integration. | User selects or resolves a classification; privileged staff manage taxonomy. | Listing references canonical data. Invalid or stale mappings require resolution/redirect handling. | Classification services and migrations 042–064. `PARTIALLY_IMPLEMENTED`; production seed completeness not verified. |
+| BR-11 — Referrals need server-side attribution | Referral credit must be tied to server-recorded attribution and configured eligibility, with self/duplicate referral protection. | Referrer/share activity, new account, and qualifying event. | Only a qualifying event earns configured credit. An account or link click alone does not prove a commission. | Referral services and migration 028; payment/accounting migrations. `PARTIALLY_IMPLEMENTED`; concurrency and payout evidence remain unverified. |
+| BR-12 — Admin authority has distinct dimensions | Portal is a UI workspace; role is a job classification; permission authorizes an action; scope limits data geography; task assignment allocates work; approval is a decision record. | Admin request is authenticated and checked by server middleware/handler. High-risk action may require distinct approvals. | Deny by default when permission/scope/policy is missing or expired. Approval does not replace permission or scope. | Admin middleware/services and migrations 044, 066–073. `PARTIALLY_IMPLEMENTED`; broad task assignment and operation-level approval coverage are missing. |
+| BR-13 — One central physical office assumption | City-based staff scope is virtual operational assignment, not a regional office hierarchy. Addis Ababa is the sole assumed central physical office unless an approved business decision changes this. | Admin scope assignment or operational planning. | Scope filters data and work assignment only; it must not imply a physical branch. | Business assumption plus admin location assignment migration 070. `UNVERIFIED` as an approved operational policy; no production staff assignments inspected. |
+| BR-14 — Moderation decisions are attributable | Decisions affecting publication, account restrictions, identity, or finance require an authorized actor and an auditable record where the operation is implemented. | Staff reviews a relevant case with action-specific permission. | Decision updates only the supported state and records actor/reason. Exceptions are limited to documented recovery and policy flows. | Admin and audit services; migrations 032, 073, 076. `PARTIALLY_IMPLEMENTED`; audit coverage is not uniform across all actions. |
+| BR-15 — Expiry and notification are separate | A listing/challenge may expire by stored deadline; notification delivery is best effort unless provider evidence and retry policy establish otherwise. | Scheduled job or request processing reaches an expiry condition. | State is updated by the expiry logic; a notification record or provider attempt does not prove receipt. | Worker package and notification/SMS services. `PARTIALLY_IMPLEMENTED`; production scheduling and delivery not verified. |
+| BR-16 — Financial records do not imply escrow | Finance, wallet, forecast, refund, or transaction records are internal records. HUNTIQ is not a custodian or escrow provider unless a verified external settlement flow is introduced and approved. | Finance or user operation writes a supported record. | Record indicates only the stored state and its source. No seller payout or buyer protection is implied. | FPA and payment repositories; no verified escrow or production payout adapter. `NOT_IMPLEMENTED` for escrow/settlement. |
 
-## Tier Access Rules
-- Gold product → buyer must be Gold or above to place order
-- Premium product → buyer must be Premium or above
-- Access tier stored on listing (`access_tier` column)
+## Exceptions and failure handling
 
-## Referral Rules
-- Normal-tier buyers: zero commission (anti-abuse)
-- Holding period before withdrawal eligibility
-- Min withdrawal: 500 ETB, Max: 100,000 ETB
+- If provider mode/configuration cannot be resolved safely, production payment must fail closed; a simulated decision cannot substitute for payment proof.
+- If a location, category, permission, scope, or approval policy is unknown, do not infer a valid value or broaden access.
+- When delivery fails, keep the business state distinguishable from delivery status and allow only the documented retry or recovery path.
+- A manual finance decision must include the reviewer, reason, evidence source/reference, and applicable approval record; a user-provided value alone is not verification.
 
-## Listing Duration Options
-[2, 7, 30, 180, 365] days (from `pkg/constants/fees.go` → `ListingDurations`)
+See the [functional requirements](04_BUSINESS_REQUIREMENTS.md) for traceable requirement IDs and the [business workflows](09_BUSINESS_WORKFLOWS.md) for user-level sequences.

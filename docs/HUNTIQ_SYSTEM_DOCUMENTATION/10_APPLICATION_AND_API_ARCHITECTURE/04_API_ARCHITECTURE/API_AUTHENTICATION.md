@@ -37,7 +37,7 @@ The global `OptionalAuth` middleware decodes the token when present and stores `
 
 ## OTP Security
 
-OTP codes are AES-256-GCM encrypted at rest (`OTP_ENCRYPT_KEY`), expiry-bound, single-use, and phone-blocking applies after repeated failures (migration `045`). Dev-only endpoints (`/api/dev/otp*`) can inspect/unblock/decrypt OTPs and exist only when `APP_ENV=development`.
+OTP implementations differ by flow: normal SMS OTPs use purpose-bound hashes in `DualOTPRepo`; National ID OTPs use separate provider-bound sessions; password recovery uses `verification_sessions`; and admin email OTP still has a legacy repository path. Expiry and attempt controls are implemented per path. The former public `/api/dev/otp*` inspection routes are removed. A separate development console exists under authenticated admin routes only when both `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true` are set, and it also checks permission, test-account allowlisting, and database isolation.
 
 ## Authorization Layers
 

@@ -1,57 +1,28 @@
-# Fayda Integration
+# Fayda / National ID Provider Integration
 
 **Document ID:** 02/04/FAYDA_INTEGRATION  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** UNAVAILABLE
+**Status:** PARTIALLY_IMPLEMENTED; PROVIDER OPERATION UNVERIFIED
 
-## What Is Fayda
+## Current implementation
 
-Fayda is Ethiopia's National ID system (also known as NIDP — National Identification and Documentation Programme). It provides digital identity services for Ethiopian citizens, including identity verification APIs that third-party platforms can use for KYC (Know Your Customer) purposes.
+The authenticated `POST /api/identity/verify` endpoint accepts a 12-digit FIN and explicit consent. It rejects a manually supplied legal name. The current NIDP path creates a short-lived verification session and calls an `OfficialEthiopianNIDPAdapter`; absent configuration, it records an unavailable session without approving the user.
 
-## Integration Design
+The adapter reads `NIDP_ENABLED`, `NIDP_ENDPOINT`, `NIDP_CLIENT_ID`, `NIDP_CLIENT_SECRET`, `NIDP_WEBHOOK_SECRET`, and `NIDP_TIMEOUT_SEC`. When enabled and configured, its code posts an initiation request to the endpoint's `/verify/initiate` path. A provider callback is accepted at `POST /api/identity/callback` only with a valid HMAC signature. A verified provider result must then prove the provider-registered phone by OTP; a mismatch starts the two-phone reconciliation flow described in [Phone Identity Matching](PHONE_IDENTITY_MATCHING.md).
 
-HUNTIQ has designed and partially implemented an integration with Fayda. The integration point exists in the codebase at `backend/internal/handler/identity_handler.go`.
+## Limits of the evidence
 
-The intended flow is:
+The repository contains an adapter and callback workflow, but source code alone does not establish that HUNTIQ has authorized production credentials, provider network access, a verified provider contract, or a successful live Fayda transaction. The adapter's external request and response shape is implementation code, not evidence of production approval. Treat provider availability and production operation as **UNVERIFIED** until deployment configuration and an authorized end-to-end transaction are confirmed.
 
-1. User navigates to identity verification in their account settings.
-2. User enters their Fayda National ID number.
-3. HUNTIQ backend sends a verification request to the Fayda API with the national ID number and the user's registered phone number.
-4. Fayda confirms (or denies) that the national ID number matches a verified Ethiopian citizen record.
-5. If confirmed: the user's account is marked as `nationally_verified`, unlocking higher trust features.
-6. If denied: the user's account retains phone-only verification status.
+A legacy `IdentityService` Fayda provider also exists, but its default provider returns an unavailable/pending error rather than completing a real verification. Do not use the legacy design as proof that the current NIDP route is live.
 
-## Current Status
+## Verification evidence in source
 
-**UNAVAILABLE** — The Fayda/NIDP external API is not currently accessible from the HUNTIQ backend environment. This may be due to:
-- API not being publicly available yet
-- Credential/authorization requirements that have not been fulfilled
-- Geographic or network restrictions
+- Routes: `backend/cmd/api/routes.go`
+- Handler: `backend/internal/handler/identity_handler.go`
+- NIDP adapter, session and callback workflow: `backend/internal/service/nidp_service.go`
+- Legacy Fayda provider: `backend/internal/service/fayda_service.go`
+- Runtime variable names and defaults: `backend/internal/config/config.go`
+- Identity and phone reconciliation persistence: migrations `053_master_account_membership_national_id_and_ultra.sql` and `060_solid_polymorphic_schema_consolidation.sql`
 
-The integration code exists but is dormant. The UI may show an "Identity Verification" option that is disabled or returns a "Service temporarily unavailable" message.
-
-## Impact of Unavailability
-
-Without Fayda verification:
-- Users are verified only by phone OTP (one-factor identity: possession of a SIM)
-- No national ID cross-check is performed
-- Trust signals are weaker for high-value transactions
-- Users flagged for identity disputes cannot be resolved through automated ID checking
-
-## Activation Requirements
-
-To activate the Fayda integration when the service becomes available:
-
-1. Obtain API credentials from NIDP Ethiopia
-2. Set the following environment variables:
-   - `FAYDA_API_URL` — The Fayda API base URL
-   - `FAYDA_API_KEY` — The API authentication credential
-   - `FAYDA_ENABLED` — Set to `true` to activate the integration
-3. Test in a sandbox environment before enabling in production
-4. Enable the UI flow for "National ID Verification" in account settings
-
-## Related Documents
-
-- `NATIONAL_ID_VERIFICATION.md` — Requirements for the KYC flow
-- `PHONE_IDENTITY_MATCHING.md` — How phone numbers are matched to identity records
-- `VERIFICATION_LIFECYCLE.md` — States of a user's verification journey
+No `FAYDA_API_URL`, `FAYDA_API_KEY`, or `FAYDA_ENABLED` variables are defined by the inspected configuration. Runtime deployment values and provider connectivity have not been checked.

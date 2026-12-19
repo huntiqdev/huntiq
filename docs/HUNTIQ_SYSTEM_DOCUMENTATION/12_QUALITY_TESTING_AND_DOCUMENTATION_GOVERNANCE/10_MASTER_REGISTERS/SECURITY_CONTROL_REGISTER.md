@@ -1,40 +1,25 @@
 # Security Control Register
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
 
-**Source:** Pillar 08 documents; route gates in `backend/cmd/api/routes.go`; config validations in `backend/internal/config/config.go`
+**Review date:** 2026-12-19  
+**Sources:** Security audit, current middleware/routes, services, migrations, and available tests.
 
-## Control Register
+| Control | Required | Implemented in source | Verified | Remaining gap |
+|---|---|---|---|---|
+| Single active session | All protected account requests check one authoritative session and revoke previous session | Session service, middleware, migration 068 | Source/unit-test coverage; no deployed PostgreSQL verification | Test live rollout and concurrent devices. |
+| Password and token security | Adaptive hashes, signed/expiring access tokens, revocable refresh sessions, key hygiene | Auth service, JWT/crypto configuration, session tables | Source and available tests; deployment secrets not reviewed | Verify key storage/rotation, TTLs, cookies, recovery. |
+| Admin passkey | WebAuthn challenge validation and privileged-session gate | Admin auth service/middleware; migrations 007/072 | Unit/source tests; no browser ceremony | Test enrollment, recovery, supported browsers, database rollout. |
+| OTP security | Purpose binding, expiry, attempt limits, single use, no production value disclosure | Dual and legacy OTP code, migration 045, dev-only console | Partial unit tests; delivery/end-to-end coverage unverified | Reconcile legacy paths; test replay and provider delivery. |
+| RBAC and least privilege | Server-side permission checks; deny missing/unknown grants | Admin middleware/services and route gates | Unit/source tests; full PostgreSQL role matrix unverified | Test every admin route and handler with real migrated schema. |
+| Geographic scope | Scope each regional query/mutation and fail closed elsewhere | Scope service/middleware; migrations 066/070 | Limited unit/source evidence; DB query behavior unverified | Expand scoped handlers only with SQL tests. |
+| Separation of duties | Different authorized admins approve high-risk operations; target operation consumes approval | Approval records/migration 073; refund handler consumes matching record | Source/unit tests; database concurrency/remaining actions unverified | Wire each policy to a transactional domain handler. |
+| CSRF/CORS/headers | Restrict cross-origin state changes and browser origins | Fiber middleware/config | Source review; deployed proxy behavior unverified | Verify production origin, proxy, cookie, and callback settings. |
+| Input/XSS/API | Validate inputs, encode output, authenticate protected routes, bound abuse | DTO/handler validation, React rendering, middleware/rate limiters | Source review and selected tests | Endpoint-wide negative and browser tests not available. |
+| File access | Validate upload and enforce ownership/access policy | Upload handlers/validators | Source review only | Verify storage ACL, malware scan, retention, signed access, and production config. |
+| Financial integrity | Server pricing, verified evidence, idempotent transitions, audit | Payment service, pending provider adapters, simulator/exception workflows, migrations 074–076 | Unit/source tests; no production provider test | Keep real payments blocked until official provider integration and reconciliation pass. |
+| Auditability | Attribute privileged actions and preserve approval/evidence history | Admin logs and append-only DB triggers in migrations 073/076 | Source review; trigger execution and uniform coverage unverified | Test triggers and audit completeness in PostgreSQL. |
+| Privacy and retention | Minimize public data and define retention/deletion | Contact privacy code/migration 067; file/OTP controls | Partial source tests; live/browser behavior unverified | Complete data inventory, deletion lifecycle, retention, and public response tests. |
+| Incident response | Detect, contain, preserve evidence, recover, review | Procedure documents and selected security logs | No operational exercise/deployed alerts verified | Assign owners, run incident exercises, verify alert pipeline. |
+| Dependency/vulnerability review | Track and remediate vulnerable dependencies | Dependency manifests | No automated scanning result was verified for this audit | Add/verify supply-chain scan and update policy. |
 
-| # | Control | Type | Implementation Anchor | Status |
-|---|---------|------|----------------------|--------|
-| SC-01 | JWT authentication with ≥32-char secret | Preventive/technical | `JWT_SECRET` fatal validation; auth middleware | ✅ |
-| SC-02 | OTP encryption at rest (AES-256-GCM) and single-use semantics | Preventive | `OTP_ENCRYPT_KEY`; otp schema | ✅ |
-| SC-03 | OTP phone blocking after repeated failures | Preventive | Migration 045 | ✅ |
-| SC-04 | CSRF double-submit protection with secure cookies | Preventive | CSRF middleware + exemptions | ✅ |
-| SC-05 | Strict CORS origin allow-list (dev loopback exception) | Preventive | `IsAllowedOrigin` | ✅ |
-| SC-06 | Admin WebAuthn passkeys with challenge/replay protection | Preventive | WebAuthn lib + passkey tables | ✅ |
-| SC-07 | Admin re-authentication for sensitive operations | Preventive | Reauth endpoints | ✅ |
-| SC-08 | Granular admin permissions; platform-owner/admin exclusives | Preventive | Permission middleware gates | ✅ |
-| SC-09 | Rate limiting across auth/OTP/search/AI/upload/referral families | Preventive | Limiter middleware | ✅ |
-| SC-10 | Parameterized SQL everywhere (pgx placeholders) | Preventive | Repository layer convention | ✅ |
-| SC-11 | AI jailbreak/privacy regex rejection with zero external calls | Preventive | Engine classifier | ✅ |
-| SC-12 | AI engine loopback isolation + per-boot internal token | Preventive | Supervisor | ✅ |
-| SC-13 | AI DB authority (engine never queries SQL) | Preventive | Tools layer + policy | ✅ |
-| SC-14 | Fail-closed startup on missing/invalid secrets | Preventive | config.Load | ✅ |
-| SC-15 | Ethiopia geo-block (optional) with webhook exemptions | Preventive | Geo middleware | ✅ optional |
-| SC-16 | Maintenance mode circuit breaker | Corrective | Maintenance middleware | ✅ |
-| SC-17 | File upload validation (MIME/magic/size/hourly cap) | Preventive | Upload handlers/limiters | ✅ |
-| SC-18 | bcrypt password hashing | Preventive | x/crypto usage | ✅ |
-| SC-19 | Admin action audit logging incl. settings reasons | Detective | admin_logs/settings_change_log | ✅ |
-| SC-20 | Financial audit trail for assumption/scenario changes | Detective | financial_audit_logs | ✅ |
-| SC-21 | Abuse report and account appeal intake | Detective/corrective | reports/appeals endpoints | ✅ |
-| SC-22 | Session revocation (user logout-all; admin targeted) | Corrective | Session endpoints | ✅ |
-| SC-23 | Dev OTP inspection endpoints isolated to development posture | Preventive | Conditional route registration | ✅ |
-| SC-24 | Payment webhook signature/state validation; demo simulation confinement | Preventive | Payment handlers | ✅ |
-| SC-25 | Automated vulnerability scanning (govulncheck/npm audit/Dependabot) | Detective | — | ❌ gap |
-| SC-26 | Security test suites (auth bypass, CSRF negative tests) | Detective | — | ❌ removed with test deletion |
-| SC-27 | Security event logging (auth failures, limit rejects) | Detective | — | ❌ gap |
-| SC-28 | Page-level guards on five admin console pages | Preventive | Layout guards only | ⚠️ defect |
-| SC-29 | Frontend/backend role parity for executive roles | Preventive | Backend gates correct; frontend blocks | ⚠️ defect |
-| SC-30 | Real analytics data for non-analytics dashboard roles | Correctness | Placeholder data served | ⚠️ defect |
-
-Controls marked ❌/⚠️ are registered gaps/defects carried deliberately so audits see the true control surface.
+`Implemented in source` is not equivalent to `Verified`. No production security control is certified by this register. See [Security Audit and Remediation Status](../../08_SECURITY_AND_COMPLIANCE/SECURITY_AUDIT_AND_REMEDIATION_STATUS.md).

@@ -134,25 +134,38 @@ func (r *AdminRepo) ReviewVerificationDocument(ctx context.Context, docID, admin
 		mappedStatus = "verified"
 	}
 
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
 	var sellerID int
-	err := r.db.QueryRow(ctx, //nolint:gosec
+	err = tx.QueryRow(ctx, //nolint:gosec
 		`UPDATE identity_verifications
-		 SET status=$1::identity_verification_status, reviewed_by=$2, verified_at=NOW(), reject_reason=$3, notes=$4, updated_at=NOW()
-		 WHERE id=$5 AND verification_kind='seller_document'
+		 SET status=$1::identity_verification_status, reviewed_by=$2,
+		     verified_at=CASE WHEN $1 = 'verified' THEN NOW() ELSE NULL END,
+		     reject_reason=$3, notes=$4, updated_at=NOW()
+		 WHERE id=$5 AND verification_kind='seller_document' AND status='pending'
 		 RETURNING user_id`,
 		mappedStatus, adminID, reason, notes, docID).Scan(&sellerID)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return fmt.Errorf("document not found")
+			return fmt.Errorf("document not found or already reviewed")
 		}
 		return err
 	}
 
 	if status == "approved" && sellerID > 0 {
-		_, _ = r.db.Exec(ctx, `UPDATE users SET identity_verified=true, updated_at=NOW() WHERE id=$1`, sellerID)
+		userTag, err := tx.Exec(ctx, `UPDATE users SET identity_verified=true, updated_at=NOW() WHERE id=$1`, sellerID)
+		if err != nil {
+			return fmt.Errorf("mark seller identity verified: %w", err)
+		}
+		if userTag.RowsAffected() == 0 {
+			return fmt.Errorf("seller account not found")
+		}
 	}
-
-	return nil
+	return tx.Commit(ctx)
 }
 
 // ── Trust & Safety (Role 21) ──────────────────────────────────────────────────
@@ -425,19 +438,48 @@ func (r *AdminRepo) ReviewRefundRequest(ctx context.Context, refundID, adminID i
 }
 
 // MarkRefundProcessed marks a refund as processed with reference
-func (r *AdminRepo) MarkRefundProcessed(ctx context.Context, refundID int, reference string) error {
-	tag, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE moderation_cases
-		 SET status='processed', payload=jsonb_set(payload, '{refund_reference}', to_jsonb($1::text)), resolved_at=NOW(), updated_at=NOW()
-		 WHERE id=$2 AND case_type='refund_request' AND status='approved'`,
-		reference, refundID)
+func (r *AdminRepo) MarkRefundProcessed(ctx context.Context, refundID int, reference string, approvalID int64, adminID int) error {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var actionKey, targetType, targetID, status string
+	var requiredApprovals, approvalCount int
+	err = tx.QueryRow(ctx, `
+		SELECT action_key, target_type, target_id, status, required_approvals, approval_count
+		FROM admin_approval_requests WHERE id=$1 FOR UPDATE`, approvalID).Scan(
+		&actionKey, &targetType, &targetID, &status, &requiredApprovals, &approvalCount)
+	if err != nil {
+		return fmt.Errorf("approved refund authorization not found")
+	}
+	if actionKey != "finance.refund.execute" || targetType != "refund_request" ||
+		targetID != strconv.Itoa(refundID) || status != "approved" || approvalCount < requiredApprovals {
+		return fmt.Errorf("approval request does not authorize this refund")
+	}
+
+	tag, err := tx.Exec(ctx, `
+		UPDATE moderation_cases
+		SET status='processed',
+		    payload=jsonb_set(COALESCE(payload, '{}'::jsonb), '{refund_reference}', to_jsonb($1::text)),
+		    resolved_at=NOW(), updated_at=NOW()
+		WHERE id=$2 AND case_type='refund_request' AND status='approved'`, reference, refundID)
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
 		return fmt.Errorf("refund request not found or not approved")
 	}
-	return nil
+	if _, err := tx.Exec(ctx, `
+		UPDATE admin_approval_requests
+		SET status='consumed', resolved_at=NOW(),
+		    result=jsonb_build_object('outcome','consumed','executed_by', $2,
+		                             'refund_id', $3, 'provider_reference', $4)
+		WHERE id=$1 AND status='approved'`, approvalID, adminID, refundID, reference); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 // ── Account Appeals (Role 30) ─────────────────────────────────────────────────
@@ -512,49 +554,87 @@ func (r *AdminRepo) ReviewAccountAppeal(ctx context.Context, appealID, adminID i
 	if !approved {
 		status = "rejected"
 	}
-
-	tag, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE moderation_cases
-		 SET status=$1, reviewed_by=$2, reviewed_at=NOW(), decision=$3, action_taken=$4, updated_at=NOW()
-		 WHERE id=$5 AND case_type='account_appeal' AND status IN ('pending', 'under_review')`,
-		status, adminID, decision, actionTaken, appealID)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return err
 	}
-	if tag.RowsAffected() == 0 {
+	defer tx.Rollback(ctx)
+
+	var userID int
+	var appealType string
+	var relatedProductID *int
+	var currentStatus string
+	err = tx.QueryRow(ctx, `
+		SELECT COALESCE(subject_user_id, 0), COALESCE(payload->>'appeal_type',''), product_id, status
+		FROM moderation_cases
+		WHERE id=$1 AND case_type='account_appeal'
+		FOR UPDATE
+	`, appealID).Scan(&userID, &appealType, &relatedProductID, &currentStatus)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("appeal not found")
+		}
+		return err
+	}
+	if currentStatus != "pending" && currentStatus != "under_review" {
 		return fmt.Errorf("appeal not found or already reviewed")
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE moderation_cases
+		SET status=$1, reviewed_by=$2, reviewed_at=NOW(), decision=$3,
+		    action_taken=$4, updated_at=NOW()
+		WHERE id=$5 AND status IN ('pending', 'under_review')
+	`, status, adminID, decision, actionTaken, appealID); err != nil {
+		return err
 	}
 
 	if approved {
-		var userID int
-		var appealType string
-		var relatedProductID *int
-		err := r.db.QueryRow(ctx, `SELECT COALESCE(subject_user_id, 0), COALESCE(payload->>'appeal_type',''), product_id FROM moderation_cases WHERE id=$1 AND case_type='account_appeal'`, appealID).Scan(&userID, &appealType, &relatedProductID)
-		if err == nil {
-			if appealType == "ban" || appealType == "deactivation" || actionTaken == "unban" || actionTaken == "reinstated" {
-				_, _ = r.db.Exec(ctx, `UPDATE users SET is_banned=false, is_active=true, deactivation_reason=NULL, updated_at=NOW() WHERE id=$1`, userID)
-				_, _ = r.db.Exec(ctx, `UPDATE user_capabilities SET status='active' WHERE user_id=$1 AND status IN ('suspended', 'revoked')`, userID)
+		if appealType == "ban" || appealType == "deactivation" || actionTaken == "unban" || actionTaken == "reinstated" {
+			if userID <= 0 {
+				return fmt.Errorf("appeal has no associated account")
 			}
-			if appealType == "listing_rejection" && relatedProductID != nil && *relatedProductID > 0 {
-				_, _ = r.db.Exec(ctx, `UPDATE products SET status='approved', rejection_reason=NULL, updated_at=NOW() WHERE id=$1`, *relatedProductID)
+			userTag, err := tx.Exec(ctx, `UPDATE users SET is_banned=false, is_active=true, deactivation_reason=NULL, updated_at=NOW() WHERE id=$1`, userID)
+			if err != nil {
+				return fmt.Errorf("reinstate appealed account: %w", err)
+			}
+			if userTag.RowsAffected() == 0 {
+				return fmt.Errorf("appealed account not found")
+			}
+			if _, err := tx.Exec(ctx, `UPDATE user_capabilities SET status='active' WHERE user_id=$1 AND status IN ('suspended', 'revoked')`, userID); err != nil {
+				return fmt.Errorf("restore account capabilities: %w", err)
+			}
+		}
+		if appealType == "listing_rejection" && relatedProductID != nil && *relatedProductID > 0 {
+			productTag, err := tx.Exec(ctx, `UPDATE products SET status='approved', rejection_reason=NULL, updated_at=NOW() WHERE id=$1 AND status='rejected'`, *relatedProductID)
+			if err != nil {
+				return fmt.Errorf("restore appealed listing: %w", err)
+			}
+			if productTag.RowsAffected() == 0 {
+				return fmt.Errorf("rejected listing not found")
 			}
 		}
 	}
-
-	return nil
+	return tx.Commit(ctx)
 }
 
 // UpdateAppealStatus changes the status of an appeal (e.g. to under_review)
 func (r *AdminRepo) UpdateAppealStatus(ctx context.Context, appealID int, status string) error {
-	validStatus := map[string]bool{"pending": true, "under_review": true, "approved": true, "rejected": true}
+	validStatus := map[string]bool{"pending": true, "under_review": true}
 	if !validStatus[status] {
 		return fmt.Errorf("invalid status")
 	}
 
-	_, err := r.db.Exec(ctx, //nolint:gosec
-		`UPDATE moderation_cases SET status=$1, updated_at=NOW() WHERE id=$2 AND case_type='account_appeal'`,
+	tag, err := r.db.Exec(ctx, //nolint:gosec
+		`UPDATE moderation_cases SET status=$1, updated_at=NOW()
+		 WHERE id=$2 AND case_type='account_appeal' AND status IN ('pending', 'under_review')`,
 		status, appealID)
-	return err
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("appeal not found or already decided")
+	}
+	return nil
 }
 
 // CreateVerificationDocument allows a seller to submit an identity/business document

@@ -1,62 +1,29 @@
 # API Error Contracts
 
-**Source:** `backend/internal/handler/`, `backend/cmd/api/routes.go`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** PARTIALLY_STANDARDIZED — shared response helpers define an envelope, while handlers also return custom shapes and statuses.  
+**Sources:** `backend/pkg/response/`, `backend/pkg/errors/`, `backend/internal/handler/`, `backend/cmd/api/main.go`
 
-## Error Envelope
+## Response Shape
 
-Every error response uses the same JSON shape:
+Shared response helpers return success data in an envelope such as `{"success":true,"data":...}` and can return `error` plus a machine-readable `code`. Many handlers use these helpers. Other handlers write JSON directly, with route-specific fields such as `error_code`, `status`, or domain data. Do not assume every endpoint has one identical error body or success payload.
 
-```json
-{
-  "success": false,
-  "error": "human-readable message"
-}
-```
+The API error handler logs unhandled Fiber errors and returns the status/error response for that path. Some handlers pass `err.Error()` into a response; callers must not assume all internal details are consistently redacted. Review error mapping at the specific endpoint, especially for database/provider failures.
 
-Successful responses use `"success": true` plus a domain-specific payload (`data`, `product`, `items`, `total`, etc.). The `error` string is always present on failure; nested error objects are not used.
+## Common Statuses
 
-## Status Code Contract
+| Status | Common use | Scope |
+|---|---|---|
+| 400 | Invalid body, field, or requested transition | Handler-specific validation. |
+| 401 | Missing or invalid authentication on protected routes | Route middleware/handler. |
+| 403 | Role, permission, scope, tier, CSRF, or geographic denial | The exact gate depends on the route. |
+| 404 | Missing resource or unmatched route | Not every handler maps absence identically. |
+| 429 | A route-family limiter is exceeded | Limiter response bodies differ by family. |
+| 500 | Unhandled/internal operation failure | Body shape and disclosure depend on the handler. |
+| 503/504 | Dependency unavailable or timed out on selected paths | AI handler maps some Python/provider failures explicitly. |
 
-| Status | Meaning | Typical Producer |
-|--------|---------|------------------|
-| 200 | Success | All handlers |
-| 201 | Resource created | Register/create handlers |
-| 400 | Malformed body or failed validation | BodyParser failures, field checks |
-| 401 | Missing/invalid authentication | `RequireAuth`, handlers reading `userID` locals |
-| 403 | Role/permission/tier denied, or geo-block | `RequireRole`, `RequirePermission`, geo middleware |
-| 404 | Resource not found | Detail endpoints; unmatched routes via Fiber 404 |
-| 429 | Rate limit exceeded | Limiter middleware (messages per limiter family) |
-| 500 | Internal failure | Service/repository errors surfaced by handlers |
-| 503 | Maintenance mode | `RequireNoMaintenance` middleware |
+These are observed patterns, not an exhaustive contract. Treat the endpoint register and handler implementation as authoritative for a particular path.
 
-## Handler Error Pattern
+## AI Error Behavior
 
-Handlers translate service errors to statuses and never leak stack traces or raw SQL errors:
-
-```go
-if err := c.BodyParser(&req); err != nil {
-    return c.Status(400).JSON(fiber.Map{"success": false, "error": "invalid request body"})
-}
-result, err := h.svc.DoSomething(c.Context(), userID, req)
-if err != nil {
-    return c.Status(500).JSON(fiber.Map{"success": false, "error": err.Error()})
-}
-return c.JSON(fiber.Map{"success": true, "data": result})
-```
-
-Repository `pgx.ErrNoRows` is translated by the service/handler pair into 404 responses for detail lookups.
-
-## AI Error Contract
-
-The AI chat endpoint degrades gracefully rather than always returning 5xx:
-
-- Out-of-domain input returns HTTP 200 with `is_out_of_domain: true` and a localized advisory `reply`; `tokens_used` is 0.
-- Privacy-probing input returns HTTP 200 with `path: "PATH_ADVISORY"`.
-- Gemini/Python failure with an available instant reply returns HTTP 200 with `fallback_used: true`.
-- Only engine failure without any fallback, or an empty message (400), yields an error status.
-
-See `07_AI_AND_INTELLIGENCE/02_GEMINI_INTEGRATION/REQUEST_AND_RESPONSE_FLOW.md`.
-
-## Frontend Consumption Contract
-
-The frontend reads `error` from failed responses and displays it (localized where translation keys exist). 401 responses clear auth state and redirect to login; 503 routes users to the maintenance page.
+When the Python AI service is running, locally handled out-of-domain/privacy paths can return an ordinary AI response without calling Gemini. Selected Gemini/model errors can produce fallback replies. If Python is unavailable, the chat handler returns service unavailable; fallback behavior does not make the missing subprocess operational. Translation validation and service errors use their own handler responses.

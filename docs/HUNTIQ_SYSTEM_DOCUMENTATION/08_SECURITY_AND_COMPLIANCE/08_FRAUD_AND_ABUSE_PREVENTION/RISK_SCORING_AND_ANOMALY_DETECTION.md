@@ -37,7 +37,7 @@ The following signals are available to admins through existing endpoints but req
 | Unusual transaction volume | `GET /api/admin/transactions` |
 | Heatmap of listing activity | `GET /api/admin/analytics/heatmap` |
 | Revenue anomalies | `GET /api/admin/profit/weekly` |
-| Login pattern anomalies | Admin logs (migration `006_admin_logs.sql`) |
+| Login pattern anomalies | Admin logs (migration `005_admin_logs.sql`) |
 
 ## Architecture for Future Implementation
 

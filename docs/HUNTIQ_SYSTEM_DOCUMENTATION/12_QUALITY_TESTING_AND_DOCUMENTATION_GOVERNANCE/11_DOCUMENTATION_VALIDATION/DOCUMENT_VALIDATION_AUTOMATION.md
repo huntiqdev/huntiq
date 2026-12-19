@@ -13,10 +13,9 @@ The documentation set ships an automated validator at `validate_docs.py` inside 
 | Check | Failure Condition |
 |-------|-------------------|
 | Structure | Anything other than exactly 12 numbered pillar directories, or any pillar missing `00_DOMAIN_INDEX.md` |
-| Non-empty content | Any `.md` file whose stripped content is under 200 characters |
-| Placeholder detection | Files whose entire body is TODO/FIXME/TBD/PLACEHOLDER markers |
-| Citation header | Any `.md` lacking both a `**Source:**` block and a `**Document ID:**`/`**Pillar:**` registration header in its opening lines |
-| Relative link resolution | Markdown relative links that do not resolve to existing files inside the documentation root (external URLs, mailto, and in-file anchors excluded; link escapes beyond the docs root are reported as warnings) |
+| Non-empty content | Any discovered repository Markdown file whose stripped content is under 200 characters |
+| Documentation metadata | A documentation-tree file with neither a `**Source:**` block nor a `**Document ID:**`/`**Pillar:**` registration header in its opening lines |
+| Relative links and anchors | Markdown relative links that escape the repository or do not resolve to an existing file/heading. Links to source files elsewhere in the repository are allowed. |
 | Mermaid fence syntax | Any mermaid code fence that is unbalanced or whose first line is not a known diagram keyword (flowchart, graph, sequenceDiagram, erDiagram, stateDiagram, classDiagram, journey, gantt, mindmap, timeline, pie) |
 | Status drift | Root master index still marking pillars "In Progress" after documented completion |
 
@@ -50,4 +49,4 @@ python3 docs/HUNTIQ_SYSTEM_DOCUMENTATION/12_QUALITY_TESTING_AND_DOCUMENTATION_GO
 
 ## Diagram Fence Count (Clarified)
 
-The documentation tree contains **19 actual mermaid diagram fences across 15 content documents** (the Pillar 09 ERD document alone holds five). A raw grep for the fence marker returns 20 hits only because this file previously referenced the fence marker textually inside a table cell; that reference is now phrased without literal triple backticks so naive renderers cannot mis-fence it and grep counts equal diagram counts.
+The current repository scan finds **35 Mermaid fences across 19 documentation files**. This includes 14 diagrams in three final-audit/reconnaissance reports; excluding those reports leaves 21 fences across 16 content documents. The Pillar 09 ERD document contains five diagrams. Rendering remains `NOT_VALIDATED`; these counts only describe fenced source blocks.

@@ -1,58 +1,27 @@
-# Account Upgrade
+# Membership Upgrade Workflow
 
-**Document ID:** 02/05/ACCOUNT_UPGRADE  
+**Document ID:** DOC-02-05-ACCOUNT-UPGRADE  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED (Demo Mode payment)
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED`
 
-## Overview
+## Current upgrade flow
 
-Account upgrade changes a user's membership tier from normal to gold, premium, or ultra. The upgrade is processed through a Telebirr payment. The tier takes effect immediately upon payment confirmation.
+Membership plans and entitlements are read from the membership services. An authenticated user can request a progressive tier upgrade through `POST /api/membership/upgrades`; the service validates the requested transition, reads the authoritative plan price, applies any plan identity-verification requirements, and creates upgrade/payment workflow records. Upgrade requests can be listed or cancelled through the corresponding membership routes.
 
-## Upgrade Eligibility
+Payment checkout is a separate workflow. The development simulator is restricted to allowlisted test identities in an isolated development/test database. Telebirr and CBE adapters fail closed pending official provider integration and verification. A payment order, user-entered reference, or admin-entered note is not by itself proof of payment. Paid entitlements require the appropriate verified payment or authorized exception path.
 
-A user can upgrade if:
-- Their account is in `ACTIVE` status
-- Their phone is verified
-- They are not under a fraud investigation hold
-- They do not already hold the target tier or a higher tier
+## Membership rules
 
-## Upgrade Flow
+- Tier transitions follow the configured progressive plan rules; a request that skips a required tier is rejected.
+- Plan price and entitlement limits are read server-side; the client does not choose the authoritative amount.
+- Plans that require national identity verification are gated on the identity state recorded by the backend.
+- Upgrade initiation does not itself activate the target entitlement.
 
-1. User navigates to the membership upgrade page (accessible from profile settings or a CTA in listing creation).
-2. User selects the desired tier (gold/premium/ultra) and subscription duration (monthly/annual).
-3. The frontend displays the price in ETB and a summary of tier benefits.
-4. User confirms the selection. Frontend posts to `POST /api/membership/upgrade`.
-5. Backend creates a pending payment record and generates a Telebirr payment initiation request.
-6. Backend returns a Telebirr payment URL/deeplink to the frontend.
-7. Frontend redirects the user to the Telebirr payment flow (or displays the USSD code in demo mode).
-8. User completes payment in Telebirr.
-9. Telebirr sends a callback to `POST /api/payments/telebirr/callback` on HUNTIQ's backend.
-10. The callback handler (`backend/internal/handler/telebirr_handler.go`) verifies the callback signature.
-11. Payment is confirmed; the user's `membership_tier` is updated to the new tier.
-12. `membership_expires_at` is set to now + subscription duration.
-13. Confirmation SMS is sent to the user.
+## Evidence and limitations
 
-**Current Status:** Telebirr is in DEMO MODE. Payments are simulated; no real money is transferred.
+Implementation is partial. Database rollout, provider payment, full browser journey, and production entitlement activation were not verified in this repository review. The older Telebirr redirect, callback-signature, immediate activation, annual plan, referral-wallet discount, and SMS confirmation steps are not established as the current flow.
 
-## Tier Downgrade Prevention
+Source anchors: `backend/internal/handler/membership_handler.go`, `backend/internal/service/membership_service.go`, `backend/internal/handler/payment_handler.go`, `backend/internal/payment/`, and `backend/cmd/api/routes.go`.
 
-Mid-subscription tier downgrades are not allowed. A user on a premium subscription cannot switch to gold until the premium subscription expires. This is enforced at the upgrade endpoint:
-- If the user's current tier is higher than the requested tier: return `400 Bad Request` with `cannot_downgrade` error.
-
-## Expiry and Lapse
-
-When a subscription expires:
-- `membership_tier` is set back to `normal`
-- Listings that exceed the normal quota are automatically paused (not deleted)
-- The user is notified via SMS 7 days before expiry and again on expiry day
-
-## Referral-Subsidized Upgrades
-
-If the user has referral credits in their wallet:
-- Credits can be applied as a discount on the upgrade payment
-- The balance covered by credits reduces the Telebirr payment amount
-- Wallet balance is deducted at the time of payment confirmation
-
-## Admin-Granted Upgrades
-
-An admin with the finance sub-role can grant a free tier upgrade (e.g., as compensation for a support incident). This creates a membership record without a Telebirr payment.
+See [membership billing](../../05_FINANCIAL_AND_PAYMENT_SYSTEM/03_SUBSCRIPTION_AND_MEMBERSHIP_BILLING.md), [payment verification](../../05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_VERIFICATION.md), and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

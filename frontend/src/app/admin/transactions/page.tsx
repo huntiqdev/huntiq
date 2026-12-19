@@ -80,21 +80,8 @@ function formatDate(iso: string | undefined | null): string {
 }
 
 export default function AdminTransactionsPage() {
-  const {
-    user,
-    isPlatformOwner,
-    isPlatformAdmin,
-    isOperationsAdmin,
-    isSuperAdmin,
-    hasAdminPermission,
-  } = useAuth();
-
-  const canViewTransactions =
-    isPlatformOwner ||
-    isPlatformAdmin ||
-    isOperationsAdmin ||
-    isSuperAdmin ||
-    hasAdminPermission('transactions');
+  const { user, hasAdminPermission } = useAuth();
+  const canViewTransactions = hasAdminPermission('transactions');
 
   // Search & Filter state
   const [searchInput, setSearchInput] = useState('');

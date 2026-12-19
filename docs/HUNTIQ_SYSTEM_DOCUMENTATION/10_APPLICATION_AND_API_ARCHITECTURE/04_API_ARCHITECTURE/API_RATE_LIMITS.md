@@ -1,41 +1,26 @@
 # API Rate Limits
 
-**Source:** `backend/cmd/api/routes.go`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED in route registration; limits are process-local and production behavior depends on client-IP/proxy configuration.  
+**Sources:** `backend/cmd/api/routes.go`, Fiber limiter configuration
 
-## Limiter Inventory
+## Route Limiter Inventory
 
-All limiters are Fiber `limiter` middleware instances keyed per IP unless noted. Limits are enforced before handler execution and return HTTP 429 with a JSON body.
+| Limiter | Limit/window | Key | Registered routes |
+|---|---:|---|---|
+| Public | 10/minute | IP | `POST /api/orders`, `POST /api/contact` |
+| Search | 60/minute | IP | `GET /api/products`, `GET /api/products/search` |
+| Authentication | 10/minute; 120/minute in development | IP | Unified and legacy registration/login/recovery, refresh, selected password changes, and transaction creation. |
+| OTP | 10/minute; 50/minute in development | IP | OTP send/verify, admin login verification, and protected identity OTP/reconciliation verification. |
+| Referral | 3/minute | Authenticated user ID when present, otherwise IP | Seller/buyer referral acceptance. |
+| Contact privacy | 10/minute | Authenticated user ID when present, otherwise IP | Contact phone request, decision, and protected phone read. |
+| Upload | 20/hour | Authenticated user ID when present, otherwise IP | `POST /api/upload/image` and `/api/upload/image-url`. |
+| AI | 30/minute | IP | `POST /api/ai/chat`, `POST /api/ai/translate`. |
 
-| Limiter | Max | Window | Key | Applied To |
-|---------|-----|--------|-----|------------|
-| `publicLimiter` | 10 | 1 minute | IP | `POST /api/orders`, `POST /api/contact` |
-| `searchLimiter` | 60 | 1 minute | IP | `GET /api/products`, `GET /api/products/search` |
-| `authLimiter` | 10 (120 in dev) | 1 minute | IP | All auth login/register/reset endpoints (legacy seller/buyer/admin portals included) |
-| `otpLimiter` | 10 (50 in dev) | 1 minute | IP | OTP send/verify endpoints; admin login verify; identity OTP endpoints |
-| `referralLimiter` | 3 | 1 minute | user ID when authenticated, else IP | `POST /api/{seller,buyer}/referral/accept` |
-| `uploadLimiter` | 20 | 1 hour | user ID when authenticated, else IP | `POST /api/upload/image`, `POST /api/upload/image-url` |
-| `aiLimiter` | 30 | 1 minute | IP | `POST /api/ai/chat`, `POST /api/ai/translate` |
+Limiter responses use HTTP 429 and family-specific JSON messages. `GET /api/ai/health` has no route limiter. Verify the route registration for exceptions; similar paths can have different middleware.
 
-## 429 Response Bodies
+## Storage and Deployment Limits
 
-Each limiter returns `{"success": false, "error": "..."}` with a family-specific message:
+The Fiber limiter instances are constructed without a shared storage backend, so counters are in-process. Configuring Redis for the application cache does not make these counters distributed. Multiple API instances can therefore enforce independent limits. Keys use Fiber's client IP; the effective IP depends on trusted-proxy and deployment configuration, which was not verified here.
 
-| Limiter | Error message |
-|---------|---------------|
-| public / auth | `too many requests — please wait a minute and try again` |
-| search | `search rate limit reached — please slow down` |
-| otp | `too many OTP requests — please wait a minute` |
-| referral | `too many referral code attempts — please wait a minute` |
-| upload | `upload limit reached — max 20 images per hour` |
-| ai | `Too many AI inquiries. Please wait a moment before asking again.` |
-
-## Development vs Production
-
-Only the auth and OTP limiters relax in development (`APP_ENV=development`): auth raises from 10 to 120 per minute and OTP raises from 10 to 50 per minute. This accommodates local automated flows without loosening production limits. All other limiters keep identical values in both modes.
-
-## Notable Design Points
-
-- Anonymous-accessible endpoints (orders, contact, AI chat) remain rate limited by IP, so unauthenticated abuse is still bounded.
-- Upload and referral limiters prefer the authenticated user ID over IP, preventing limit evasion by IP rotation within a session.
-- `GET /api/ai/health` is intentionally unlimited so infrastructure probes are never throttled.
-- Rate limit decisions are enforced in-process by Fiber's limiter middleware (optionally backed by Redis when `REDIS_ADDR` is configured); there is no external API gateway performing throttling.
+Only auth and OTP limits are relaxed by the development-mode branch shown above. These source values do not prove limits configured at an external gateway or proxy.

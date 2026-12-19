@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { validateEthioPhone } from '@/lib/validations/common';
 import { TierUpgradeKYCGate } from '@/components/shared/TierUpgradeKYCGate';
+import { PaymentReferenceSubmission } from '@/components/payment/PaymentReferenceSubmission';
 import { nextProgressiveTier, isValidProgressiveStep } from '@/lib/constants/tiers';
 import { INPUT_CLS_DARK as inputCls } from '@/lib/constants/styles';
 import { useLocale } from '@/hooks/useLocale';
@@ -485,11 +486,21 @@ export function TierUpgradeModal({ currentTier, initialTier, onClose, onSuccess 
               </p>
             )}
 
+            {activeOrder.is_demo && activeOrder.provider === 'demo_mock' && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+                <strong>TEST ONLY — no payment was made.</strong> This request waits for an authorized development administrator decision.
+              </div>
+            )}
+
             {activeOrder.checkout_url && (
               <a href={activeOrder.checkout_url} target="_blank" rel="noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#38A5FF] hover:underline">
                 Open Provider Checkout <ExternalLink size={12} />
               </a>
+            )}
+
+            {activeOrder.order_type === 'tier_upgrade' && !activeOrder.is_demo && activeOrder.provider !== 'demo_mock' && user?.token && (
+              <PaymentReferenceSubmission orderID={activeOrder.order_id} provider={activeOrder.provider} isDemo={activeOrder.is_demo} token={user.token} />
             )}
 
             {error && (
@@ -498,7 +509,7 @@ export function TierUpgradeModal({ currentTier, initialTier, onClose, onSuccess 
 
             <button type="button" onClick={handleVerifyNow} disabled={saving}
               className="w-full py-3 rounded-xl bg-[#1769E0] hover:bg-[#1055BD] text-white text-xs font-black flex items-center justify-center gap-2">
-              <RefreshCw size={13} className={saving ? 'animate-spin' : ''} /> Verify Transaction Status
+              <RefreshCw size={13} className={saving ? 'animate-spin' : ''} /> {activeOrder.provider === 'demo_mock' ? 'Refresh Test Status' : 'Verify Transaction Status'}
             </button>
           </div>
         )}

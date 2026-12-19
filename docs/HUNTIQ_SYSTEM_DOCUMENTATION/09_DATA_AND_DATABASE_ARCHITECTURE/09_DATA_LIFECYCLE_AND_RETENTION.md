@@ -1,80 +1,21 @@
 # Data Lifecycle and Retention
 
-**Source:** `backend/internal/database/migrations/`, `backend/ai/policy.json`
+**Pillar:** 09 — Data and Database Architecture  
+**Status:** PARTIALLY_IMPLEMENTED — selected worker cleanup/expiry jobs exist; no complete platform retention policy is established.  
+**Sources:** `backend/internal/worker/expiry_job.go`, `cleanup_job.go`, `otp_cleanup_job.go`, `commission_confirm_job.go`, session repositories
 
-## Data Lifecycle Stages
+## Listings and enquiries
 
-### Product Listings
+Listings use review statuses `pending`, `approved`, `rejected`, `expired`, and `sold`; availability is a separate field. The expiry job runs on startup and hourly, expires eligible approved listings with a past non-null expiry, and notifies sellers. Order requests are enquiries; they do not prove a completed sale or payment. See the broker domain for enquiry status behavior.
 
-| Stage | Status Value | Trigger |
-|-------|-------------|---------|
-| Created | `pending` | Seller submits listing |
-| Approved | `approved` | Admin approves |
-| Rejected | `rejected` | Admin rejects |
-| Expired | `expired` | Expiry job (`backend/internal/worker/expiry_job.go`) transitions approved listings past their expiry window; runs at startup and hourly, and notifies sellers to re-list |
-| Sold | `sold` | Seller marks as sold |
+## Scheduled cleanup
 
-**Note:** Listing expiry is automated by the worker package's expiry job; it is not a manual or future capability.
+OTP cleanup starts 10 minutes after startup and then runs daily. It deletes verified/expired or past-expiry OTP rows older than seven days, and locked OTP rows older than 24 hours. It also deletes `user_activity` audit rows older than 90 days. Unverified-user cleanup calls the database cleanup function on its own schedule.
 
-### Order Lifecycle
+These are source-level schedules; successful production execution is unverified. Other data retention periods are not established by these jobs.
 
-| Stage | Status | Trigger |
-|-------|--------|---------|
-| Created | `pending` | Buyer places order |
-| Accepted | `accepted` | Seller accepts |
-| Declined | `declined` | Seller declines |
-| Completed | `completed` | Transaction recorded |
-| Cancelled | `cancelled` | Either party cancels |
+## Sessions, transactions, and AI
 
-### Transaction Lifecycle
+Marketplace refresh authority is stored in `user_refresh_tokens`; admin sessions use separate server-side records. Rotation/revocation changes their state; this review found no general session-row purge schedule. Seller-reported transactions are separate from provider payment records and are not proof of settlement.
 
-| Stage | Status | Trigger |
-|-------|--------|---------|
-| Created | `pending` | Seller records transaction |
-| Completed | `completed` | Admin verifies |
-| Cancelled | `cancelled` | Admin or system cancels |
-
-### OTP Code Lifecycle
-
-| Stage | Description |
-|-------|------------|
-| Created | Generated and AES-256 encrypted |
-| Active | Within expiry window |
-| Used | Marked `used = true` after verification |
-| Expired | Past `expires_at` timestamp |
-| Purged | OTP cleanup job (`backend/internal/worker/otp_cleanup_job.go`, 24-hour ticker) deletes verified/expired or past-expiry rows older than 7 days, and prunes `user_activity` audit rows older than 90 days |
-
-Used and expired OTP codes are therefore retained for a bounded window (7 days) before automatic deletion.
-
-### Session Lifecycle
-
-Sessions are created on login and deleted on:
-- Explicit logout (`POST /api/auth/logout`)
-- Logout-all (`POST /api/auth/logout-all`)
-
-No automatic session expiry cleanup is implemented for sessions that were never explicitly logged out.
-
-## AI Chat Data (No Lifecycle)
-
-Chat messages are never persisted. They exist only in:
-1. The HTTP request body (Go process memory, milliseconds)
-2. The browser session's in-memory history array
-
-There is no database lifecycle for AI chat data.
-
-## Tier Expiry Automation (Worker)
-
-Buyer and seller tier expiry is automated: the expiry job (`backend/internal/worker/expiry_job.go`) resets expired buyer tiers and seller tiers back to `normal`, notifies affected users, and runs at startup plus hourly. Referral commissions move from pending to confirmed automatically via the commission confirmation job (`commission_confirm_job.go`, startup plus hourly, confirming `referral_events` rows past `pending_until`).
-
-## Retention Policy
-
-| Data Type | Recommended Retention | Current State |
-|-----------|----------------------|---------------|
-| Active listings | Indefinite | ✅ Retained |
-| Expired listings | 1 year | ⚠️ Auto-expired to `expired` status by worker; row deletion not automated |
-| Used OTP codes | 24 hours | ⚠️ Purged after 7 days by OTP cleanup job |
-| User activity audit rows | 90 days | ✅ Enforced by OTP cleanup job's audit prune |
-| Orphaned sessions | 90 days | ❌ No cleanup job — retained indefinitely |
-| Admin logs | 3 years | ✅ Retained |
-| Financial records | 7 years | ✅ Retained |
-| AI chat history | None | ✅ Not stored |
+The Go AI path does not persist chat transcripts. Clients supply history on requests; frontend and external provider retention are outside this finding. No full account-erasure workflow or comprehensive data-retention schedule was found.

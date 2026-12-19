@@ -1,26 +1,21 @@
-# DOC-02-01-03 | Phone and Email Verification
-**Document ID:** DOC-02-01-03 | **Pillar:** 02 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/internal/service/auth_service.go` → `SendOTP()`, `VerifyOTP()`
+# Phone and Email Verification
+
+**Document ID:** DOC-02-01-03 | **Pillar:** 02 | **Status:** PARTIALLY_IMPLEMENTED | **Reviewed:** 2026-12-19  
+**Source:** `backend/internal/service/auth_service.go`, `backend/internal/service/otp_dual_service.go`, `backend/internal/repository/otp_dual_repo.go`
 
 ## Phone Verification via OTP
-1. OTP auto-sent on registration (unless OTP globally disabled)
-2. `POST /api/auth/otp/send` — resend if needed
-3. `POST /api/auth/otp/verify` — verify code
-4. On success: `users.otp_verified = true`, `users.phone_verified_at = now()`
-5. OTP stored encrypted (AES-256-GCM) in `otp_codes` table
-6. Valid purposes: register, login, reset_password, phone_change, account_security
-7. After 5 failures: phone added to `blocked_phones`
+1. The client starts or resends verification through the authentication flow.
+2. Normal SMS OTP challenges use the injected `DualOTPRepo` in the API process, with purpose-bound hash verification and expiry/attempt limits.
+3. Registration state is updated after successful verification.
+4. National ID OTPs use a separate provider-bound session and cannot be substituted for normal account OTPs.
 
 ## Email Verification
-Email is **optional** for marketplace users. No email verification flow for them.  
-If email omitted: placeholder `{role}_{4randhex}@noemail.local` generated.  
-Admin accounts require email (used for 2FA OTP delivery).
+Email is optional for marketplace users; the current account flow does not provide a marketplace email verification process. Admin email OTP uses a separate legacy repository path.
 
-## OTP Delivery Gateway
-Configured via DB setting `otp_gateway`:
-- `log` (default): OTP code visible in server logs only
-- `sms`: delivered via SMSManager
-- `email`: delivered via EmailSender (if configured)
+## Delivery status
 
-## Dev Mode
-`GET /api/dev/otp?phone=...` — view latest OTP for a phone number (dev only)
+Normal SMS delivery is attempted through the configured SMS manager. The integration does not provide verified end-to-end carrier delivery evidence. Admin email OTP is a separate flow; do not infer its delivery behavior from the normal SMS implementation.
+
+## Development OTP console
+
+The former public `/api/dev/otp` routes are removed. The current console is available only in development when `DEV_OTP_CONSOLE_ENABLED=true`, through authenticated admin routes, with the `development.otp.generate` permission, an allowlisted test account, and an isolated development database.

@@ -1,46 +1,21 @@
 # Code Quality and Standards
 
-**Source:** layering observed across `backend/internal/`, frontend conventions in `frontend/src/`, git hygiene in `.gitignore` files
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
+**Status:** PARTIALLY_ENFORCED — CI runs selected frontend and Go checks; the repository does not define a complete architecture-lint or security-scanning policy.  
+**Sources:** `.github/workflows/webpack.yml`, `backend/internal/`, `frontend/src/`, `backend/internal/database/migrations/`
 
-## Layering Standards (Backend)
+## Backend Structure
 
-The enforced architecture is strictly layered:
+The backend is organized into Fiber routes/handlers, services, repositories, models, middleware, workers, and integrations. A common request path is route and middleware → handler → service → repository → PostgreSQL. Treat this as the prevailing organization, not an invariant: inspect the concrete call path because direct dependencies and special-purpose flows exist.
 
-```
-Middleware → Handler → Service → Repository → PostgreSQL
-                      ↘ AI service → Python engine (loopback only)
-```
+Repositories contain much of the SQL and values are generally passed as query parameters. Dynamic query structure must still be reviewed for allowlisting and safe construction. Migrations are versioned and validated by the CI script; this does not establish that every migration is idempotent or that a deployed database has applied them.
 
-| Rule | Evidence |
-|------|----------|
-| Handlers never contain SQL | SQL lives exclusively in repositories and migration files |
-| Services never touch Fiber contexts | Services accept `context.Context`; HTTP concerns stay in handlers |
-| Repositories never call services | Dependency direction is one-way downward |
-| Dependencies are constructor-injected | Handler structs receive services; services receive repositories; wiring happens once in `cmd/api/main.go` |
-| Requests/responses are typed structs | AI contracts fully typed in `internal/ai/types.go`; handlers parse into request structs |
+## Frontend Structure
 
-## Frontend Standards
+The frontend uses Next.js App Router with TypeScript/TSX, ESLint, and Tailwind. Authentication, locale, and theme contexts provide shared client state; no external state-management library is declared in `package.json`. These choices do not establish that all components follow a uniform pattern or that the UI is fully localized/accessibility-conformant.
 
-| Rule | Evidence |
-|------|----------|
-| TypeScript everywhere under `src/`, verified by `tsc --noEmit` | `npm run typecheck` gate |
-| App Router file conventions (`page/layout/error/not-found`) | Route tree structure |
-| Components grouped by domain into 13 directories | `components/` layout |
-| No state library; local component state only | State management doc |
-| Localization through JSON key files, no hard-coded UI copy | `src/lib/language/{en,am,ti,or}.json`; historical fixes applied precisely because keys were misplaced |
-| Tailwind utility classes instead of bespoke CSS | Styling approach |
-| No raw category identifiers or emoji-guessing logic in components | Replaced during taxonomy hardening sprints (constants module + DB-stored icons) |
+## Enforced CI Checks
 
-## Data and Schema Standards
+The checked-in workflow runs `npm run lint`, `npm run typecheck`, and `npm run build`; it validates migrations, runs `go test ./...`, and builds the API binary. It does not configure a dedicated Go formatter/static-analysis step, dependency vulnerability scan, browser test, or load test. A workflow definition is not evidence of a successful run for a particular revision.
 
-| Rule | Evidence |
-|------|----------|
-| Migrations forward-only, idempotent DDL, additive changes | Migration architecture doc |
-| Parameterized queries only (pgx placeholders) | Injection prevention record |
-| Enums/constraints as backstop for application validation | Data integrity doc |
-| Secrets only via environment; `.env` git-ignored | Config governance |
-
-## Repository Hygiene
-
-- Scratch artifacts, `__pycache__`, tests, and redundant alias data were purged in the cleanup sprint; `.gitignore` excludes env files and build outputs; `go.sum` is committed.
-- Documentation must follow `08_DOCUMENTATION_STANDARDS.md` (source-cited claims, implemented-vs-planned separation).
+When changing cross-layer behavior, preserve parameterized SQL, context cancellation, route-specific authorization, error contracts, migration compatibility, and localized user-facing strings. Verify each property through the relevant code path and tests rather than relying on this page as a blanket guarantee.

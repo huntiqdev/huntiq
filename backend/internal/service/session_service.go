@@ -30,6 +30,8 @@ type SessionRepository interface {
 	RevokeFamily(ctx context.Context, familyID uuid.UUID, reason string) error
 	RevokeByUserID(ctx context.Context, userID int, reason string) error
 	RevokeByTokenHash(ctx context.Context, tokenHash, reason string) error
+	ReplaceActiveSession(ctx context.Context, userID int, sessionIDHash string, expiresAt time.Time, refreshToken *models.UserRefreshToken, keepAdminSessionID *int) error
+	ValidateActiveSession(ctx context.Context, userID int, sessionIDHash string) error
 }
 
 type SessionUserRepository interface {
@@ -37,13 +39,12 @@ type SessionUserRepository interface {
 }
 
 type SessionService struct {
-	repo        SessionRepository
-	userRepo    SessionUserRepository
-	jwtSecret   string
-	devMode     bool
-	accessTTL   time.Duration
-	refreshTTL  time.Duration
-	graceWindow time.Duration
+	repo       SessionRepository
+	userRepo   SessionUserRepository
+	jwtSecret  string
+	devMode    bool
+	accessTTL  time.Duration
+	refreshTTL time.Duration
 }
 
 func NewSessionService(
@@ -53,13 +54,12 @@ func NewSessionService(
 	devMode bool,
 ) *SessionService {
 	return &SessionService{
-		repo:        repo,
-		userRepo:    userRepo,
-		jwtSecret:   jwtSecret,
-		devMode:     devMode,
-		accessTTL:   15 * time.Minute,
-		refreshTTL:  7 * 24 * time.Hour,
-		graceWindow: 10 * time.Second,
+		repo:       repo,
+		userRepo:   userRepo,
+		jwtSecret:  jwtSecret,
+		devMode:    devMode,
+		accessTTL:  15 * time.Minute,
+		refreshTTL: 7 * 24 * time.Hour,
 	}
 }
 
@@ -111,23 +111,13 @@ func (s *SessionService) CreateSession(
 	user *models.User,
 	ipAddress, userAgent string,
 ) (accessToken string, refreshToken string, csrfToken string, err error) {
-	// 1. Generate 15-minute access token
-	accessToken, err = security.GenerateJWTWithProfile(
-		user.ID,
-		user.Name,
-		user.Phone,
-		user.Role,
-		user.AdminRole,
-		user.BuyerTier,
-		user.SellerPreference,
-		user.Capabilities,
-		s.jwtSecret,
-	)
+	rawSessionID, err := GenerateRandomSecret(32)
 	if err != nil {
 		return "", "", "", err
 	}
+	sessionIDHash := HashToken(rawSessionID)
 
-	// 2. Generate cryptographically random refresh token
+	// Generate a cryptographically random refresh token.
 	rawRefreshToken, err := GenerateRandomSecret(32)
 	if err != nil {
 		return "", "", "", err
@@ -139,24 +129,50 @@ func (s *SessionService) CreateSession(
 		return "", "", "", err
 	}
 
-	// 4. Store refresh token family in database
 	familyID := uuid.New()
 	tokenRecord := &models.UserRefreshToken{
-		ID:        uuid.New(),
-		UserID:    user.ID,
-		FamilyID:  familyID,
-		TokenHash: HashToken(rawRefreshToken),
-		IsRevoked: false,
-		ExpiresAt: time.Now().Add(s.refreshTTL),
-		UserAgent: userAgent,
-		IPAddress: ipAddress,
+		ID:                uuid.New(),
+		UserID:            user.ID,
+		FamilyID:          familyID,
+		TokenHash:         HashToken(rawRefreshToken),
+		AuthSessionIDHash: sessionIDHash,
+		IsRevoked:         false,
+		ExpiresAt:         time.Now().Add(s.refreshTTL),
+		UserAgent:         userAgent,
+		IPAddress:         ipAddress,
+	}
+	accessToken, err = security.GenerateJWTWithProfileAndSession(
+		user.ID, user.Name, user.Phone, user.Role, user.AdminRole, user.BuyerTier,
+		user.SellerPreference, user.Capabilities, sessionIDHash, s.jwtSecret,
+	)
+	if err != nil {
+		return "", "", "", err
 	}
 
-	if err := s.repo.CreateRefreshToken(ctx, tokenRecord); err != nil {
+	if err := s.repo.ReplaceActiveSession(ctx, user.ID, sessionIDHash, tokenRecord.ExpiresAt, tokenRecord, nil); err != nil {
 		return "", "", "", err
 	}
 
 	return accessToken, rawRefreshToken, csrfToken, nil
+}
+
+func (s *SessionService) CreateAdminAuthSession(ctx context.Context, userID int, expiresAt time.Time, adminSessionID int) (string, error) {
+	rawSessionID, err := GenerateRandomSecret(32)
+	if err != nil {
+		return "", err
+	}
+	sessionIDHash := HashToken(rawSessionID)
+	if err := s.repo.ReplaceActiveSession(ctx, userID, sessionIDHash, expiresAt, nil, &adminSessionID); err != nil {
+		return "", err
+	}
+	return sessionIDHash, nil
+}
+
+func (s *SessionService) ValidateActiveSession(ctx context.Context, userID int, sessionIDHash string) error {
+	if userID <= 0 || len(sessionIDHash) != 64 {
+		return ErrInvalidRefreshToken
+	}
+	return s.repo.ValidateActiveSession(ctx, userID, sessionIDHash)
 }
 
 // RotateSession atomically rotates an existing refresh token with reuse detection
@@ -174,31 +190,14 @@ func (s *SessionService) RotateSession(
 	if err != nil {
 		return "", "", "", ErrInvalidRefreshToken
 	}
+	if token.AuthSessionIDHash == "" || s.repo.ValidateActiveSession(ctx, token.UserID, token.AuthSessionIDHash) != nil {
+		return "", "", "", ErrInvalidRefreshToken
+	}
 
 	// 1. Check Replay / Reuse Detection
 	if token.IsRevoked {
-		// Concurrency grace check: if token was rotated within the last 10 seconds,
-		// allow legitimate concurrent requests (e.g. 2 browser tabs refreshing at the exact same moment)
-		if token.RevocationReason == "rotated" && token.RevokedAt != nil && time.Since(*token.RevokedAt) < s.graceWindow {
-			log.Printf("[AUTH_CONCURRENCY] Concurrent refresh within %s grace window for user %d", s.graceWindow, token.UserID)
-			// Fetch user and issue fresh access token for the sibling tab
-			u, uErr := s.userRepo.GetByID(ctx, token.UserID)
-			if uErr != nil || !u.IsActive {
-				return "", "", "", ErrUserInactive
-			}
-			newAccess, aErr := security.GenerateJWTWithProfile(
-				u.ID, u.Name, u.Phone, u.Role, u.AdminRole, u.BuyerTier, u.SellerPreference, u.Capabilities, s.jwtSecret,
-			)
-			if aErr != nil {
-				return "", "", "", aErr
-			}
-			newCSRF, _ := GenerateCSRFToken()
-			// Return same refresh token within grace period
-			return newAccess, rawRefreshToken, newCSRF, nil
-		}
 
-		// OUTSIDE grace window: Severe security violation — reuse of consumed token!
-		log.Printf("[SECURITY_ALERT] Refresh token reuse detected for user %d, family %s! Revoking all sessions in family.", token.UserID, token.FamilyID)
+		log.Printf("[SECURITY_ALERT] Refresh token reuse detected for user %d, family %s", token.UserID, token.FamilyID)
 		_ = s.repo.RevokeFamily(ctx, token.FamilyID, "reuse_detected")
 		return "", "", "", ErrRefreshTokenReused
 	}
@@ -225,8 +224,8 @@ func (s *SessionService) RotateSession(
 	if err != nil {
 		return "", "", "", err
 	}
-	newAccessToken, err = security.GenerateJWTWithProfile(
-		user.ID, user.Name, user.Phone, user.Role, user.AdminRole, user.BuyerTier, user.SellerPreference, user.Capabilities, s.jwtSecret,
+	newAccessToken, err = security.GenerateJWTWithProfileAndSession(
+		user.ID, user.Name, user.Phone, user.Role, user.AdminRole, user.BuyerTier, user.SellerPreference, user.Capabilities, token.AuthSessionIDHash, s.jwtSecret,
 	)
 	if err != nil {
 		return "", "", "", err
@@ -234,15 +233,16 @@ func (s *SessionService) RotateSession(
 
 	// 5. Atomically rotate the token in the database
 	newTokenRecord := &models.UserRefreshToken{
-		ID:              uuid.New(),
-		UserID:          user.ID,
-		FamilyID:        token.FamilyID, // Keep same family lineage
-		TokenHash:       HashToken(newRawRefreshToken),
-		ParentTokenHash: token.TokenHash,
-		IsRevoked:       false,
-		ExpiresAt:       time.Now().Add(s.refreshTTL),
-		UserAgent:       userAgent,
-		IPAddress:       ipAddress,
+		ID:                uuid.New(),
+		UserID:            user.ID,
+		FamilyID:          token.FamilyID, // Keep same family lineage
+		TokenHash:         HashToken(newRawRefreshToken),
+		AuthSessionIDHash: token.AuthSessionIDHash,
+		ParentTokenHash:   token.TokenHash,
+		IsRevoked:         false,
+		ExpiresAt:         token.ExpiresAt,
+		UserAgent:         userAgent,
+		IPAddress:         ipAddress,
 	}
 
 	if err := s.repo.RotateRefreshToken(ctx, token.ID, newTokenRecord); err != nil {
@@ -263,6 +263,16 @@ func (s *SessionService) RevokeSession(ctx context.Context, rawRefreshToken stri
 // RevokeAllUserSessions revokes all active sessions for a user (e.g. global logout, password change, suspension)
 func (s *SessionService) RevokeAllUserSessions(ctx context.Context, userID int, reason string) error {
 	return s.repo.RevokeByUserID(ctx, userID, reason)
+}
+
+func (s *SessionService) UpdatePasswordAndRevokeAll(ctx context.Context, userID int, passwordHash, reason string) error {
+	updater, ok := s.repo.(interface {
+		UpdatePasswordAndRevokeAll(context.Context, int, string, string) error
+	})
+	if !ok {
+		return errors.New("atomic password and session revocation is not configured")
+	}
+	return updater.UpdatePasswordAndRevokeAll(ctx, userID, passwordHash, reason)
 }
 
 // SetAuthCookies writes hardened, secure cookies to the Fiber response

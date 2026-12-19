@@ -118,9 +118,9 @@ export const authApi = {
     fetchAPI<{ message: string }>('/buyer/reset-password', { method: 'POST', body: JSON.stringify({ phone, code, new_password }) }),
 
   adminLogin: (data: { email: string; password: string; portal?: string }) =>
-    fetchAPI<{ email?: string; token?: string; session_token?: string; is_super: boolean; message: string }>('/admin/login', { method: 'POST', body: JSON.stringify(data) }),
+    fetchAPI<{ email?: string; token?: string; is_super: boolean; message: string }>('/admin/login', { method: 'POST', body: JSON.stringify(data) }),
   adminLoginVerifyOTP: (data: { email: string; code: string }) =>
-    fetchAPI<{ token: string; session_token?: string }>('/admin/login/verify', { method: 'POST', body: JSON.stringify(data) }),
+    fetchAPI<{ token: string; requires_passkey_enrollment: boolean }>('/admin/login/verify', { method: 'POST', body: JSON.stringify(data) }),
   adminForgotPassword: (email: string) =>
     fetchAPI<{ message: string }>('/admin/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
   adminResetPassword: (email: string, code: string, new_password: string) =>
@@ -140,8 +140,8 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  adminPasskeyLoginVerify: (data: { challenge_id: string; response: any }) =>
-    fetchAPI<{ token: string; session_token: string; role: string; redirect_url: string; user: any }>('/admin/auth/passkey/login/verify', {
+  adminPasskeyLoginVerify: (data: { challenge_id: string; portal: string; response: any }) =>
+    fetchAPI<{ token: string; role: string; redirect_url: string; user: any }>('/admin/auth/passkey/login/verify', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
@@ -152,7 +152,7 @@ export const authApi = {
       headers: authHeaders(token),
     }),
   adminPasskeyRegisterVerify: (token: string, challengeId: string, friendlyName: string, response: any) =>
-    fetchAPI<{ success: boolean; credential_id: number; message: string }>('/admin/auth/passkey/register/verify', {
+    fetchAPI<{ success: boolean; credential_id: number; message: string; requires_reauthentication?: boolean }>('/admin/auth/passkey/register/verify', {
       method: 'POST',
       body: JSON.stringify({ challenge_id: challengeId, friendly_name: friendlyName, response }),
       headers: authHeaders(token),

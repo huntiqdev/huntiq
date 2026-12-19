@@ -34,8 +34,8 @@ HUNTIQ uses no ORM. All queries are handwritten SQL using pgx's parameterized qu
 | Trigram indexes (`pg_trgm`) | Similarity search on names and titles |
 | Recursive CTEs | Category ancestor/descendant queries |
 | PL/pgSQL functions | 4 search and query understanding functions |
-| Triggers | 20 triggers for audit logging and data consistency |
-| Views | 22 views for aggregated data access |
+| Triggers | SQL trigger definitions are distributed across migrations; current live count is not verified |
+| Views | View definitions are distributed across migrations; current live count is not verified |
 | `ltree` | Location and category hierarchical path queries |
 | `uuid-ossp` | UUID generation for session and referral tokens |
 | `unaccent` | Accent-insensitive search (Amharic Latin transliterations) |
@@ -49,8 +49,8 @@ HUNTIQ uses no ORM. All queries are handwritten SQL using pgx's parameterized qu
 | Migration runner | Custom Go code (`migrate.go`) |
 | Migration format | Plain SQL files |
 | Migration tracking | `schema_migrations` table |
-| Migration ordering | Numeric prefix (001–065) |
-| Migration execution | Sequential, transactional |
+| Migration ordering | Checked-in numeric prefix 001–077 |
+| Migration execution | Sequential; most files use transactions, while recognized non-transactional operations use a separate path |
 
 ## Redis (Optional Cache)
 

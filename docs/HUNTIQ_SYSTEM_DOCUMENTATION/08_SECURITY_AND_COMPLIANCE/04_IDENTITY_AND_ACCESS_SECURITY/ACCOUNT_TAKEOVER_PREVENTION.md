@@ -34,11 +34,10 @@ Rejects phone numbers that are obviously synthetic or attacker-controlled:
 
 **File:** `backend/pkg/validations/otp_limiter.go`
 
-- `CheckOTPLimit(ctx, db, phone)` counts recent attempts per phone within a window
-- After excessive failures: phone permanently added to `blocked_phones` table
-- `RecordOTPAttempt(ctx, db, phone, success)` — called after every OTP attempt
-- **Admin unblock:** `UnblockPhone(ctx, db, phone)` for support team
-- **Dev unblock:** `GET /api/dev/otp/unblock` (dev mode only)
+- Normal `DualOTPRepo` verification locks an individual challenge after five failed attempts for 30 minutes. It also rejects phone numbers already marked blocked.
+- The legacy `UserRepo.generateOTP` path can add a number to `blocked_phones` after five lifetime OTP requests; this global block is separate from the per-challenge lock.
+- `UserRepo.UnblockPhone` exists as a repository operation, but the former public `GET /api/dev/otp/unblock` route is removed and no current HTTP unblock route was found.
+- The separate development OTP console requires explicit development enablement, admin authentication and permission, an allowlisted test account, and an isolated development database.
 
 ---
 

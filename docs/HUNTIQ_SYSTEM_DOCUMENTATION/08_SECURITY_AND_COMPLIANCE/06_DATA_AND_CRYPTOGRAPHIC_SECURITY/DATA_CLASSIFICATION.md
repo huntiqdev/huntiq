@@ -30,7 +30,7 @@ Data visible only to the authenticated owner and authorized admins.
 | Order history | `order_requests` table | RequireAuth + owner check |
 | Wallet balance and ledger | `financial_actuals` / wallet tables | RequireAuth + owner check |
 | Referral earnings | `referral_tables` | RequireAuth + owner check |
-| OTP codes | `otp_codes` table (AES-256 encrypted) | Service layer only |
+| OTP challenges | Normal SMS hashes and legacy OTP fields in `otp_codes`; password-recovery and National ID sessions are stored separately | Purpose-specific verification services; do not treat all OTP values as decryptable |
 
 ### Level 3: Business-Sensitive Data
 

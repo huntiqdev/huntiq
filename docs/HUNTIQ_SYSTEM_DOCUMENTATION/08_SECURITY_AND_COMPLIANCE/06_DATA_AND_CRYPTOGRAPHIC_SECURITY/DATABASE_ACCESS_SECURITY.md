@@ -1,72 +1,21 @@
 # Database Access Security
 
-**Source:** `backend/internal/config/config.go`, `backend/internal/database/db.go`, `backend/go.mod`
+**Pillar:** 08 — Security and Compliance  
+**Status:** PARTIALLY_IMPLEMENTED — application connection and parameter binding are present; deployment and least-privilege state are unverified.  
+**Sources:** `backend/internal/config/config.go`, `backend/internal/database/db.go`, `backend/internal/repository/`
 
-## Connection Security
+## Connection and pool
 
-**Driver:** `github.com/jackc/pgx/v5` v5.12.0 with `pgxpool` connection pooling.
+`Config.DSN()` uses `DATABASE_URL` when supplied; otherwise it builds a DSN from database fields including `DB_SSLMODE`. The field-based `DB_SSLMODE` default is `disable`, so encrypted database transport must be confirmed from the actual connection string and deployment. Pool defaults are up to 25 connections and a minimum of 5, with 30-minute max lifetime and 5-minute idle time. Test configuration uses smaller pool values.
 
-**SSL Mode:** Configured via `DB_SSLMODE` environment variable, defaulting to `disable`. For production, this should be set to `require` or `verify-full` with a CA certificate.
+## Access controls
 
-```go
-DBSSLMode: getEnv("DB_SSLMODE", "disable"),
-```
+The Go application connects using configured database credentials. The reviewed migration tree contains no PostgreSQL row-level security policies; application authorization is therefore a critical boundary for user-scoped access. Live DB roles and grants were not inspected.
 
-**Connection String Construction:**
-```go
-func (c *Config) DSN() string {
-    if url := os.Getenv("DATABASE_URL"); url != "" {
-        return url  // Platform-provided connection string (Render, Nhost, etc.)
-    }
-    return fmt.Sprintf(
-        "host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
-        c.DBHost, c.DBPort, c.DBUser, c.DBPassword, c.DBName, c.DBSSLMode,
-    )
-}
-```
+Repositories use pgx query APIs with bound parameters in reviewed paths. This is not a claim that every SQL construction site across the repository has been independently audited.
 
-## Connection Pool Configuration
+## Redis and AI process
 
-| Parameter | Config Var | Default |
-|-----------|-----------|---------|
-| Max connections | `DB_MAX_CONNS` | 25 |
-| Min connections | `DB_MIN_CONNS` | 5 |
+`cache.New` uses Redis when `REDIS_ADDR` is configured and reachable; otherwise it falls back to an in-memory cache. The application injects this cache into selected product/category handlers. No Redis-backed rate limiter or session authority was established in the reviewed path. Live Redis configuration and access controls were not inspected.
 
-The pool maintains between 5 and 25 connections. This prevents connection exhaustion on high load while keeping minimum connections ready.
-
-## Application-Level Access Control
-
-The application uses a single PostgreSQL user (`DB_USER`) for all operations. There is no row-level security (RLS) or separate DB roles per application user. Access control is enforced entirely at the Go application layer.
-
-**Implication:** If the Go application is compromised, the attacker has the same database access level as the application user. This is a known architectural tradeoff.
-
-## Parameterized Queries
-
-All database operations use pgx's parameterized query API:
-```go
-rows, err := pool.Query(ctx, "SELECT ... WHERE id = $1", userID)
-```
-
-This prevents SQL injection at the driver level by using the PostgreSQL extended query protocol, which separates query text from parameter values.
-
-## Redis Access Security
-
-Redis is optional (empty `REDIS_ADDR` disables it). When configured:
-
-```go
-RedisAddr:     getEnv("REDIS_ADDR", ""),
-RedisPassword: getEnv("REDIS_PASSWORD", ""),
-RedisDB:       getEnvInt("REDIS_DB", 0),
-```
-
-Redis is used for session caching and rate limiting state. The password is optional (empty = no auth) but should be set in production.
-
-## AI Engine Database Isolation
-
-The Python AI subprocess has **no direct database access**. It communicates exclusively with the Go service layer via loopback HTTP. The Go service layer performs all database queries on behalf of the AI and returns only the minimal data needed (up to 6 `ListingCard` objects):
-
-```json
-"security_policy": {
-    "never_connect_direct_to_sql": true
-}
-```
+The Python AI process does not connect to PostgreSQL. It is launched with the parent process environment and receives the internal token and optional Gemini key; OS-level separation should not be described as withholding inherited environment variables.

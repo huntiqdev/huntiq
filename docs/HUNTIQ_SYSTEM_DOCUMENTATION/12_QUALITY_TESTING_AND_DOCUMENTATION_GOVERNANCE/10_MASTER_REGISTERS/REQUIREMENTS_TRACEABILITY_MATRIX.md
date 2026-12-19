@@ -1,35 +1,34 @@
 # Requirements Traceability Matrix
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
 
-**Source:** pillar documents and master registers in this documentation set
+**Review date:** 2026-12-19  
+**Authority:** Functional and non-functional requirement details reside in Pillar 01; this matrix links requirements to source and verification limits.
 
-## Matrix Purpose
+| Requirement range | Capability | Source anchors | Status/verification |
+|---|---|---|---|
+| FR-AUTH-001–002 | Account, recovery, OTP, sessions | Auth/OTP/SMS/session services; migrations 023/045/068 | Partial; provider delivery and DB rollout unverified. |
+| FR-PROFILE-001 | Profile and contact settings | Membership/contact privacy handlers; migration 067 | Partial; browser/DB behavior unverified. |
+| FR-MEM-001 | Tiers and entitlements | Membership/identity/payment services; migrations 011/052/053/058 | Partial; genuine payment activation blocked. |
+| FR-LIST-001–003 | Sale, rent, services, jobs, announcements | Product/seller/classification handlers; listing schemas | Partial; specialized fulfillment not implied. |
+| FR-BROKER-001 | Buyer/renter enquiries | Buyer/seller handlers; migration 022 | Partial; enquiry does not prove completed transaction. |
+| FR-SEARCH-001 | Search and filtering | Product/category/location handlers; search migrations | Partial; relevance/performance unmeasured. |
+| FR-TAX-001 | Category hierarchy and classification | Classification/category handlers; migrations 042–064 | Partial; live seed completeness unverified. |
+| FR-LOC-001 | City-first location | Location services; migrations 020/069/070 | Partial; data and migration rollout unverified. |
+| FR-CONTACT-001 | Privacy-aware contact request | Contact privacy handler/service; migration 067 | Partial; live migration/browser test absent. |
+| FR-MEDIA-001 | Upload and listing media | Upload handler, validation, frontend uploader | Partial; durable production storage/security unverified. |
+| FR-NOTIFY-001 | In-app and outbound notifications | Notification/SMS services; migration 021 | Partial; persisted records do not prove delivery. |
+| FR-REF-001 | Referrals and rewards | Referral/wallet services; migration 028 | Partial; concurrency and payout unverified. |
+| FR-PAY-001 | Membership/listing payment | Payment service/adapters; migrations 046/074–076 | Simulator implemented for test only; real providers blocked. |
+| FR-FIN-001 | Finance/refund/transaction records | FPA/admin/payment services; migrations 016/029/033/073/076 | Partial; not a ledger/escrow/provider refund system. |
+| FR-AI-001 | Assistant/classification/translation | `internal/ai`, `backend/ai`, AI handler | Partial; runtime credentials and evaluation unverified. |
+| FR-INT-001 | LinkedIn login/import | Route and client inventory | Not implemented. |
+| FR-ADMIN-001 | Admin portals, permissions, scopes, approvals | Admin services/middleware; migrations 044/066–073 | Partial; production rollout and broad scope/approval coverage unverified. |
+| FR-MOD-001 / FR-SUPPORT-001 | Moderation, appeals, customer support | Admin and buyer handlers; migrations 002/003/032 | Partial; complete case/ticketing workflows absent. |
+| FR-REPORT-001 | Admin and finance reporting | Admin analytics/FPA services | Partial; live-data correctness not comprehensively verified. |
+| FR-INT-002 | External provider management | Config and provider services/adapters | Partial/blocked by provider; see integration register. |
+| NFR-SEC-01–07 | Security and privacy controls | Middleware, services, migrations, security control register | Source evidence varies; no production control is marked verified. |
+| NFR-PERF-01–03 / NFR-SCALE-01 | Performance and scalability | Index migrations and application code | No approved numeric targets or load-test result found. |
+| NFR-REL-01–03 | Reliability, recovery, observability | Provider/worker/database code and operational docs | Backup restore and deployed alert/recovery behavior unverified. |
+| NFR-USE-01–02 / NFR-MAINT-01 / NFR-COMP-01 | Usability, localization, maintainability, compatibility | Frontend, tests, dependency manifests | Partial; accessibility/browser coverage incomplete. |
 
-HUNTIQ was built incrementally through sprint work rather than from a formal requirements specification. This matrix therefore traces each documented platform requirement (capability claim) to its implementing evidence and its verification record, so any statement in this documentation can be followed to code and to the quality pillar's verification posture.
-
-## Traceability Matrix
-
-| Requirement (Capability) | Implementation Evidence | Verification Record |
-|--------------------------|------------------------|---------------------|
-| Users register/authenticate via phone OTP and passwords | Auth endpoints in API register; `otp_codes` schema; auth services | Route review + browser smoke (login journeys) — Pillar 12 |
-| Sessions revocable (single/all; admin targeted) | Logout endpoints; session tables | Route review — Pillar 02/08 |
-| Admin portal secured by WebAuthn passkeys + permission gates | Passkey routes; admin permission middleware; passkey tables | Route review; portal inventory (incl. dead `/admin/security-login`) — Pillar 02/08 |
-| Sellers create listings; admin approves before publication | Product routes; moderation endpoints; product status enum | Business rule BR-01; browser smoke of wizard — Pillar 03/12 |
-| Listings require fee payment verified by admin | Fee endpoints + fee-payment admin routes | BR-02 — Pillar 05 |
-| Catalog supports sale and rent with rental units | Listing enums + rental duration enum | Schema register — Pillar 09 |
-| Category taxonomy: multilingual names, aliases, redirects, canonical cross-category entities | Category tables + migrations 012/014/015/055 | Taxonomy restructure reconciliation counts — Pillar 03 |
-| Location discovery via GPS and hierarchy search | Location routes incl. search-hierarchy and reverse-geocode | GPS defect found and fixed (`cc6d14b`) — Pillar 03/12 |
-| Buyers place orders; sellers accept/decline; transactions recorded and admin-verified | Order/transaction routes + status enums | State-machine contract in endpoint register — Pillar 04 |
-| Tier upgrades are paid and tracked (NORMAL→GOLD→PREMIUM); ULTRA as workspace enterprise tier | Membership/payment/ULTRA routes + tables | BR-03/BR-11; Pillar 05 |
-| Payments via Telebirr (demo posture) with fail-closed credentials | Telebirr/payment routes and config | BR-08 — Pillar 05 |
-| Wallet and referral commissions with withdrawal requests | Wallet/referral routes + tables | BR-06 — Pillar 05 |
-| Financial planning (scenarios, assumptions, actuals, tax rules, audit) | FPA routes + financial tables | Pillar 05 finance docs |
-| AI assistant restricted to marketplace domains in four languages, grounded by DB listings | AI routes; policy.json; engine classifier | Prompt-level behavioral checks — Pillar 07/12 |
-| AI protects user privacy and blocks jailbreaks | Privacy/jailbreak regex + intent paths | Pillar 07 governance docs |
-| Platform maintenance mode preserves webhook paths | Maintenance middleware exemptions | BR-18 — Pillar 08/11 |
-| Rate limiting on all sensitive request families | Limiter definitions | Manual flooding checks — Pillar 08 |
-| Config fails securely on missing secrets | config.Load fatal validations | Startup behavior observation — Pillar 08/10 |
-| Schema evolves via recorded sequential migrations | Migration runner + manifest | 79→65 consolidation reconciliation — Pillar 09 |
-
-## Coverage of Verification Types
-
-Build/type gates cover every row structurally; automated behavioral verification for all rows is absent until test restoration (see `01_QUALITY_ASSURANCE_STRATEGY.md`), which is why the verification column cites route review, reconciliation counts, and recorded smoke checks as the present evidence class.
+See [Functional Requirements](../../01_BUSINESS_AND_PRODUCT_ARCHITECTURE/04_BUSINESS_REQUIREMENTS.md), [NFR Specification](../../01_BUSINESS_AND_PRODUCT_ARCHITECTURE/13_NON_FUNCTIONAL_REQUIREMENTS.md), and [Implementation Status Register](IMPLEMENTATION_STATUS_REGISTER.md).

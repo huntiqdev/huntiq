@@ -1,33 +1,30 @@
 # External Integration Register
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
 
-**Source:** `backend/internal/config/config.go`, `backend/cmd/api/routes.go`, `backend/ai/script.py`
+**Review date:** 2026-12-19  
+**Sources:** `backend/internal/config/config.go`, provider services/adapters, `backend/cmd/api/routes.go`, and `backend/ai/script.py`.
 
-## Integration Register
+| Integration | Source evidence | Current status | Verified behavior and limits |
+|---|---|---|---|
+| Google Gemini | Python AI engine and Go supervisor; `GEMINI_API_KEY`, `GEMINI_MODEL` | `PARTIALLY_IMPLEMENTED` | Outbound integration code exists. Runtime key, availability, response quality, and production operation were not verified. |
+| Telebirr | `TelebirrAdapter`, legacy service/handler, provider configuration | `BLOCKED` | Current adapters fail closed. No official merchant integration, signature/query verification, or real settlement verified. |
+| CBE | `CBEAdapter` | `BLOCKED` | Adapter reports integration pending; no working CBE payment route/merchant integration verified. A middleware exemption is not an endpoint. |
+| Chapa | Middleware exemption name only; no supported adapter verified | `NOT_IMPLEMENTED` | No live client or verified callback integration. Exemption path does not prove a route is registered. |
+| AfroMessage SMS | `AfroMessageProvider` in `sms_service.go`; config fields and migration 075 | `PARTIALLY_IMPLEMENTED` | Adapter issues outbound requests when selected/configured. Provider credentials, account, connectivity, delivery, and production use were not verified. |
+| Ethio Telecom SMS | `EthioTelecomProvider` | `BLOCKED` | Provider boundary returns an integration-pending error. |
+| Fayda/NIDP | Identity services, handlers, callback path and config | `PARTIALLY_IMPLEMENTED` | Provider-facing code exists; official access, callback authenticity, and end-to-end production verification are unverified. |
+| LinkedIn OAuth/profile import | No provider route/client flow found | `NOT_IMPLEMENTED` | Social/profile data fields do not establish OAuth or import support. |
+| Email delivery | `EmailSender` interface exists | `NOT_IMPLEMENTED` | No email provider implementation/injection was verified. |
+| WebSocket messaging | No route/library or end-to-end messaging path found | `NOT_IMPLEMENTED` | In-app notification records are not real-time chat. |
+| PostgreSQL | pgx pool and migration runner | `IMPLEMENTED` as repository dependency | Live database reachability/schema state were not inspected. |
+| Redis | go-redis dependency and optional cache integration | `PARTIALLY_IMPLEMENTED` | Optional behavior exists in code; production cache service/metrics were not verified. |
+| DNS/CNAME for Ultra domains | Ultra domain service and config | `PARTIALLY_IMPLEMENTED` | Source workflow exists; DNS control and end-to-end domain ownership were not verified. |
+| Reverse proxy/CDN | Deployment configuration references | `UNVERIFIED` | No production proxy, TLS certificate, or CDN configuration was inspected. |
 
-| # | Integration | Direction(s) | Credential Source | Implementation Status |
-|---|-------------|--------------|-------------------|-----------------------|
-| 1 | Google Gemini API | Outbound (Python engine → Gemini REST) | `GEMINI_API_KEY`, `GEMINI_MODEL` | ✅ Implemented (stdlib HTTP, no SDK) |
-| 2 | Telebirr payment gateway | Outbound order creation + inbound webhook (`/api/telebirr/webhook`, `/api/payments/webhook/:provider`) | `TELEBIRR_APP_ID/APP_KEY/SHORT_CODE/API_ENDPOINT` | ✅ Implemented; operating mode `demo`; fails closed without credentials |
-| 3 | Chapa payments | Inbound webhook path `/api/chapa/webhook` | Provider signatures | ⚠️ Stub only — no live client |
-| 4 | CBE (Commercial Bank of Ethiopia) | Inbound webhook path `/api/cbe/webhook` | Provider signatures | ⚠️ Stub only — no live client |
-| 5 | NIDP / Fayda eKYC | Outbound verification + callback `/api/identity/callback` | `NIDP_CLIENT_ID/CLIENT_SECRET/WEBHOOK_SECRET`, timeout 15s | ⚠️ Adapter implemented; `NIDP_ENABLED=false`, provider mode `unavailable` |
-| 6 | ULTRA customer domains | Outbound DNS/CNAME verification toward `ULTRA_BASE_CNAME` | DNS | ✅ Implemented as part of ULTRA domain verify flow |
-| 7 | PostgreSQL | Outbound pooled TCP | `DB_*` or `DATABASE_URL` | ✅ Required core |
-| 8 | Redis | Outbound optional | `REDIS_ADDR` et al. | ✅ Optional |
-| 9 | Reverse proxy / CDN (TLS) | Inbound | Infrastructure | ✅ Deployment-level dependency |
+## Callback and exception paths
 
-## Confirmed Absent Integrations
+`backend/cmd/api/routes.go` registers `/api/payments/webhook/:provider` and `/api/telebirr/webhook`. Middleware may exempt additional path strings for CSRF or geographic blocking, including names that have no corresponding registered route. Exemption does not authenticate a provider or validate a callback. Current Telebirr/CBE services fail closed. The identity callback is a separate flow and must be assessed against its own provider contract.
 
-| Capability | Evidence |
-|-----------|----------|
-| WebSocket server | No websocket routes/libraries anywhere in the manifests or route file |
-| LinkedIn OAuth | No LinkedIn client code or routes exist |
-| Email/SMTP delivery provider | Interface-only: `EmailSender` interface and `otp_gateway` setting exist (`internal/service/auth_service.go`); no SendGrid/SES/SMTP implementation injected — OTP codes fall back to server logs | ⚠️ adapter present, provider absent — delivery gap, not interface gap |
+## Maintenance
 
-## Webhook Exemption Surface
-
-All provider callback paths are exempt from geo-block and CSRF (they cannot present browser credentials): telebirr/chapa/cbe/payments webhooks, `/api/webhooks`, `/api/identity/callback`.
-
-## Register Maintenance Rule
-
-Any new provider integration must record direction, credential source, implementation status (implemented/stub/absent), and webhook exemptions here and in the Pillar 06 integration documents within the same change.
+When a provider changes, update the source-backed status, supported direction, configuration source, registered paths, security contract, and test evidence. Never infer a live integration from configuration fields, route exemptions, mock adapters, or a provider name.

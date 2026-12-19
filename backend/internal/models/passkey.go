@@ -13,11 +13,11 @@ const (
 	RoleHRDirector           = "hr_director"
 
 	// Department 2: Cybersecurity, SOC & Trust & Safety
-	RoleCISO               = "ciso"
-	RoleSecurityAdmin      = "security_admin"
-	RoleSOCAnalyst         = "soc_analyst"
-	RoleFraudInvestigator  = "fraud_investigator"
-	RoleComplianceAuditor  = "compliance_auditor"
+	RoleCISO              = "ciso"
+	RoleSecurityAdmin     = "security_admin"
+	RoleSOCAnalyst        = "soc_analyst"
+	RoleFraudInvestigator = "fraud_investigator"
+	RoleComplianceAuditor = "compliance_auditor"
 
 	// Department 3: Banking, Treasury, Tax & Financial Operations
 	RoleFinanceDirector     = "finance_director"
@@ -27,27 +27,27 @@ const (
 	RoleFinanceSupportAgent = "finance_support_agent"
 
 	// Department 4: VIP Concierge, Premium & Growth Services
-	RoleVIPAccountDirector = "vip_account_director"
-	RoleGoldConcierge      = "gold_concierge"
-	RolePremiumConcierge   = "premium_concierge"
-	RoleReferralDirector   = "referral_director"
+	RoleVIPAccountDirector  = "vip_account_director"
+	RoleGoldConcierge       = "gold_concierge"
+	RolePremiumConcierge    = "premium_concierge"
+	RoleReferralDirector    = "referral_director"
 	RoleRetentionSpecialist = "retention_specialist"
 
 	// Department 5: Marketplace Operations & KYC Verification
-	RoleOperationsAdmin        = "operations_admin"
-	RoleKYCVerificationOfficer = "kyc_verification_officer"
+	RoleOperationsAdmin          = "operations_admin"
+	RoleKYCVerificationOfficer   = "kyc_verification_officer"
 	RoleProductInspectionOfficer = "product_inspection_officer"
-	RoleDisputeRefundOfficer   = "dispute_refund_officer"
-	RoleAppealsOfficer         = "appeals_officer"
+	RoleDisputeRefundOfficer     = "dispute_refund_officer"
+	RoleAppealsOfficer           = "appeals_officer"
 
 	// Department 6: Catalog, Taxonomy, Logistics & Support
-	RolePlatformAdmin        = "platform_admin"
-	RoleTaxonomyArchitect    = "taxonomy_architect"
+	RolePlatformAdmin         = "platform_admin"
+	RoleTaxonomyArchitect     = "taxonomy_architect"
 	RoleGISLocationSpecialist = "gis_location_specialist"
-	RoleContentModerator     = "content_moderator"
-	RoleModerator            = "moderator" // alias for content_moderator
-	RoleCustomerSupportLead  = "customer_support_lead"
-	RoleSupportAgent         = "support_agent"
+	RoleContentModerator      = "content_moderator"
+	RoleModerator             = "moderator" // alias for content_moderator
+	RoleCustomerSupportLead   = "customer_support_lead"
+	RoleSupportAgent          = "support_agent"
 
 	// Legacy backward-compatibility constants
 	LegacyRoleSuper  = "super"
@@ -90,20 +90,23 @@ type AuthChallenge struct {
 
 // AdminSession represents an active server-tracked administrative session
 type AdminSession struct {
-	ID                 int        `json:"id"`
-	SessionTokenHash   string     `json:"-"`
-	UserID             int        `json:"user_id"`
-	Portal             string     `json:"portal"`
-	Role               string     `json:"role"`
-	DeviceID           string     `json:"device_id,omitempty"`
-	IPAddress          string     `json:"ip_address"`
-	UserAgent          string     `json:"user_agent"`
-	LastActiveAt       time.Time  `json:"last_active_at"`
-	IdleTimeoutSeconds int        `json:"idle_timeout_seconds"`
-	AbsoluteExpiresAt  time.Time  `json:"absolute_expires_at"`
-	RevokedAt          *time.Time `json:"revoked_at,omitempty"`
-	RevocationReason   string     `json:"revocation_reason,omitempty"`
-	CreatedAt          time.Time  `json:"created_at"`
+	ID                   int        `json:"id"`
+	SessionTokenHash     string     `json:"-"`
+	AuthSessionID        string     `json:"-"`
+	AuthSessionIDHash    string     `json:"-"`
+	AuthenticationMethod string     `json:"authentication_method"`
+	UserID               int        `json:"user_id"`
+	Portal               string     `json:"portal"`
+	Role                 string     `json:"role"`
+	DeviceID             string     `json:"device_id,omitempty"`
+	IPAddress            string     `json:"ip_address"`
+	UserAgent            string     `json:"user_agent"`
+	LastActiveAt         time.Time  `json:"last_active_at"`
+	IdleTimeoutSeconds   int        `json:"idle_timeout_seconds"`
+	AbsoluteExpiresAt    time.Time  `json:"absolute_expires_at"`
+	RevokedAt            *time.Time `json:"revoked_at,omitempty"`
+	RevocationReason     string     `json:"revocation_reason,omitempty"`
+	CreatedAt            time.Time  `json:"created_at"`
 }
 
 // AdminDeviceRegistration tracks authorized hardware computers/workstations per administrator

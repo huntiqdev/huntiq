@@ -9,8 +9,8 @@ function fmt(n: any) { return n != null ? `ETB ${Number(n).toLocaleString()}` : 
 function fmtNum(n: any) { return n != null ? Number(n).toLocaleString() : '—'; }
 
 export default function AdminProfitPage() {
-  const { user, isSuperAdmin, isPlatformOwner, isPlatformAdmin, hasAdminPermission } = useAuth();
-  const canViewProfit = isSuperAdmin || isPlatformOwner || isPlatformAdmin || hasAdminPermission('profit');
+  const { user, hasAdminPermission } = useAuth();
+  const canViewProfit = hasAdminPermission('profit');
   const [summary, setSummary] = useState<any>(null);
   const [byTier, setByTier] = useState<any[]>([]);
   const [monthly, setMonthly] = useState<any[]>([]);
@@ -36,7 +36,7 @@ export default function AdminProfitPage() {
   if (!canViewProfit) return (
     <div className="flex flex-col items-center justify-center h-64 gap-3 text-zinc-500">
       <DollarSign size={32} className="opacity-20" />
-      <p>Finance authorization required (Platform Owner, Platform Administrator, or profit permission)</p>
+      <p>The profit reporting permission is required.</p>
     </div>
   );
 

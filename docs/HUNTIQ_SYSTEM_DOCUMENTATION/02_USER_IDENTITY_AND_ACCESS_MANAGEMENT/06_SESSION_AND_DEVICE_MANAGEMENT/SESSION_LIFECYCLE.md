@@ -2,79 +2,48 @@
 
 **Document ID:** 02/06/SESSION_LIFECYCLE  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Implementation status:** Code updated; PostgreSQL migration/integration verification pending
 
-## Session Model
+## Shared session authority
 
-HUNTIQ uses a **stateless session model** for marketplace users. The session state lives entirely in the JWT access token and the refresh token stored in an httpOnly cookie. No server-side session record is maintained for marketplace users.
+Regular and administrator/staff authentication share PostgreSQL `user_auth_sessions`, keyed by `user_id`. The row contains one active session hash, generation, creation/update timestamps, and absolute expiry. A 32-byte cryptographically random session ID is SHA-256 hashed for storage and bound into the signed JWT as `auth_session_id`. The JWT is rejected unless the corresponding account/session hash is active and unexpired in PostgreSQL. Account activity is checked in the same authority query.
 
-For admin users, a **hybrid model** is used: the JWT carries claims, but a server-side session record is also maintained for immediate revocation capability.
+Regular refresh credentials are opaque 32-byte random values; only their SHA-256 hashes are stored. Each refresh row binds to the active session hash and family. Admins retain the existing `admin_sessions` row, including idle and absolute expiration, and are additionally bound to the shared authority. Admin raw session secrets are no longer included in JWT claims or login JSON responses.
 
-## Session Start
+## Login and replacement
 
-A session begins when:
-1. User logs in successfully (`POST /api/auth/login`)
-2. User completes OTP-based authentication
-
-The server issues:
-- **Access token:** JWT, 15-minute TTL, returned in response body
-- **Refresh token:** Opaque random string, 7-day TTL, set as httpOnly cookie
-
-The refresh token hash is stored in the `user_refresh_tokens` table (see `internal/repository/session_repo.go`) with: `user_id`, `token_hash`, `expires_at`, `created_at`, `ip_address`.
-
-## Session State Diagram
+A successful password, OTP, admin password/OTP, or passkey login creates a fresh session identifier. PostgreSQL serializes replacement on the user row. The transaction updates the active session pointer and revokes older regular refresh-token rows and admin session rows. Login credential creation/replacement fails closed; old regular JWTs and refresh tokens without a valid matching session are rejected.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Authenticated : login or OTP verify
-    Authenticated --> Active : access token issued (15-min TTL)
-    Active --> Active : refresh rotation (7-day refresh TTL)
-    Active --> Revoked : logout / logout-all / password change / suspension
-    Active --> Expired : refresh TTL elapsed without renewal
+    [*] --> Prepared: authentication succeeded
+    Prepared --> Active: PostgreSQL replacement transaction commits
+    Prepared --> Failed: credential or database operation fails
+    Active --> Replaced: later successful login commits
+    Active --> Revoked: logout, security change, disable, replay response
+    Active --> Expired: session absolute expiry
+    Replaced --> [*]: old access and refresh rejected
     Revoked --> [*]
     Expired --> [*]
-    Expired --> Authenticated : full re-login
 ```
 
-Text labels: **green**-track states are valid sessions; revocation and expiry terminate refresh capability immediately or at TTL respectively.
+## Lifetimes and refresh
 
-## Active Session
-
-During an active session:
-- The client sends the access token in `Authorization: Bearer` headers
-- When the access token expires (after 15 minutes), the client uses the refresh token to obtain a new access token
-- Each refresh rotates the refresh token (old one is invalidated, new one is issued)
-- Sessions can persist for up to 7 days without re-authentication, as long as the user is active enough to trigger refresh cycles
-
-## Session Expiry
-
-| Condition | Behavior |
+| Credential/control | Current setting/behavior |
 |---|---|
-| Access token TTL elapsed (15 min) | Client must use refresh token to get a new access token |
-| Refresh token TTL elapsed (7 days) | User must fully re-authenticate (login again) |
-| Refresh token not used for 7 days | Same as above — TTL is absolute, not sliding |
-| User explicitly logs out | Refresh token deleted; next access token use will be the last |
+| Access JWT | 15 minutes; session hash validated on every protected request |
+| Regular refresh token | 7 days; opaque 256-bit value; SHA-256 hash stored; bound to session hash |
+| Regular session absolute expiry | 7 days from login; rotation cannot extend active session past that expiry |
+| Admin session | Existing idle timeout: 30 minutes normally / 15 minutes executive; absolute lifetime: 12 / 4 hours |
+| Refresh replay | Consumed token is rejected; replay revokes the matching active session/family |
+| Database/session validation failure | Fail closed; do not authorize from JWT signature alone |
 
-## Session Termination
+Refresh rotation is transactional. The refresh operation locks and verifies the active-session row while consuming the parent and inserting its child, so a concurrent login replacement cannot be undone by an old refresh. The former 10-second grace that returned a consumed parent token has been removed. Clients should serialize refresh calls; a duplicate concurrent refresh may fail rather than receive a reused credential.
 
-A session ends when:
-- The user logs out (refresh token deleted)
-- The refresh token TTL expires without renewal
-- An admin revokes the session (refresh token deleted by admin action)
-- The user changes their password (all refresh tokens revoked)
-- The account is suspended (all refresh tokens revoked)
+## Termination and immediate rejection
 
-## Session Persistence Across Devices
+Logout, logout-all, password change/reset, account security revocation, and account disable paths use the shared revocation authority. New login invalidates all prior platform sessions. A validly signed JWT with a replaced/revoked session hash is rejected. Offline clients cannot renew an obsolete refresh credential after reconnecting. No WebSocket/push logout channel is currently implemented; server-side rejection is independent of it.
 
-Because the refresh token is stored in a httpOnly cookie, sessions are device-specific. A login on a mobile browser does not carry over to a desktop browser.
+## Rollout and validation status
 
-There is no mechanism for a user to view active sessions across devices or selectively log out a specific device. This is a gap addressed by `DEVICE_MANAGEMENT.md`.
-
-## Admin Session Lifecycle
-
-Admin sessions have additional properties:
-- Server-side session record in `admin_sessions` table
-- Inactivity timeout: 30 minutes for normal consoles; 15 minutes for the executive portal or `platform_owner` role (`internal/service/admin_auth_service.go`)
-- Hard absolute lifetime: 12 hours for normal consoles; 4 hours for executive/platform-owner sessions
-- One concurrent session per admin account
-- Explicit session record visible in the admin security portal
+Apply `068_global_active_sessions.sql` before the updated application. Existing credentials without a session binding are deliberately not trusted; deployment requires users to sign in again. Service-level in-memory tests have been added for login replacement, old access/refresh rejection, concurrent logins, and failed replacement rollback. They have not yet been executed in this session. PostgreSQL integration, web browser, cross-device, mobile-client, and load/performance verification remain outstanding.

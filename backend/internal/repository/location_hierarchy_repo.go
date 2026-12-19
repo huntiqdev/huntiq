@@ -2,10 +2,12 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/your-org/used-tools-marketplace/internal/models"
 )
@@ -45,47 +47,98 @@ func (r *LocationHierarchyRepo) GetByID(ctx context.Context, id int, lang string
 		return nil, err
 	}
 
-	breadcrumbs, err := r.GetBreadcrumbs(ctx, id, lang)
-	if err == nil {
-		loc.Breadcrumbs = breadcrumbs
+	if err := r.attachBreadcrumbs(ctx, &loc, lang); err != nil {
+		return nil, err
 	}
 
 	return &loc, nil
 }
 
+func (r *LocationHierarchyRepo) attachBreadcrumbs(ctx context.Context, loc *models.LocationHierarchy, lang string) error {
+	breadcrumbs, err := r.GetBreadcrumbs(ctx, loc.ID, lang)
+	if err != nil {
+		return fmt.Errorf("load location breadcrumbs for %d: %w", loc.ID, err)
+	}
+	loc.Breadcrumbs = breadcrumbs
+	return nil
+}
+
+func (r *LocationHierarchyRepo) ValidateOfferingLocation(ctx context.Context, id int) error {
+	if id <= 0 {
+		return fmt.Errorf("location ID must be positive")
+	}
+	var locationType string
+	var active, deprecated bool
+	err := r.db.QueryRow(ctx, `
+		SELECT location_type, is_active, is_deprecated
+		FROM location_hierarchy WHERE id = $1
+	`, id).Scan(&locationType, &active, &deprecated)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("location does not exist")
+		}
+		return fmt.Errorf("validate offering location: %w", err)
+	}
+	if !active || deprecated {
+		return fmt.Errorf("location is inactive or deprecated")
+	}
+	switch locationType {
+	case "region", "zone", "city", "subcity", "woreda", "kebele":
+		return nil
+	default:
+		return fmt.Errorf("location type %q cannot be used for an offering", locationType)
+	}
+}
+
 // GetBreadcrumbs returns the full hierarchy path from country root to this location
 func (r *LocationHierarchyRepo) GetBreadcrumbs(ctx context.Context, locationID int, lang string) ([]models.LocationBreadcrumb, error) {
-	nameCol := "name_en"
+	paths, err := r.getBreadcrumbsForLocations(ctx, []int{locationID}, lang)
+	if err != nil {
+		return nil, err
+	}
+	return paths[locationID], nil
+}
+
+func (r *LocationHierarchyRepo) getBreadcrumbsForLocations(ctx context.Context, locationIDs []int, lang string) (map[int][]models.LocationBreadcrumb, error) {
+	paths := make(map[int][]models.LocationBreadcrumb, len(locationIDs))
+	if len(locationIDs) == 0 {
+		return paths, nil
+	}
+	nameCol := "h.name_en"
 	switch lang {
 	case "am":
-		nameCol = "COALESCE(NULLIF(name_am, ''), name_en)"
+		nameCol = "COALESCE(NULLIF(h.name_am, ''), h.name_en)"
 	case "om", "or":
-		nameCol = "COALESCE(NULLIF(name_om, ''), name_en)"
+		nameCol = "COALESCE(NULLIF(h.name_om, ''), h.name_en)"
 	case "ti":
-		nameCol = "COALESCE(NULLIF(name_ti, ''), name_en)"
+		nameCol = "COALESCE(NULLIF(h.name_ti, ''), h.name_en)"
 	}
 
 	query := fmt.Sprintf(`
-		SELECT id, %s AS name, slug, level, location_type
-		FROM get_location_ancestors($1)
-		ORDER BY level ASC`, nameCol)
+		SELECT selected.root_id, a.id, %s AS name, h.slug, a.level, a.location_type
+		FROM unnest($1::integer[]) AS selected(root_id)
+		CROSS JOIN LATERAL get_location_ancestors(selected.root_id) a
+		JOIN location_hierarchy h ON h.id = a.id
+		ORDER BY selected.root_id, a.level ASC`, nameCol)
 
-	rows, err := r.db.Query(ctx, query, locationID)
+	rows, err := r.db.Query(ctx, query, locationIDs)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var breadcrumbs []models.LocationBreadcrumb
 	for rows.Next() {
+		var rootID int
 		var bc models.LocationBreadcrumb
-		if err := rows.Scan(&bc.ID, &bc.Name, &bc.Slug, &bc.Level, &bc.LocationType); err != nil {
+		if err := rows.Scan(&rootID, &bc.ID, &bc.Name, &bc.Slug, &bc.Level, &bc.LocationType); err != nil {
 			return nil, err
 		}
-		breadcrumbs = append(breadcrumbs, bc)
+		paths[rootID] = append(paths[rootID], bc)
 	}
-
-	return breadcrumbs, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return paths, nil
 }
 
 // ListChildren returns direct child locations under a given parent ID (or roots if parentID is nil)
@@ -333,6 +386,7 @@ func (r *LocationHierarchyRepo) SearchLocations(ctx context.Context, q string, l
 	defer rows.Close()
 
 	var results []models.LocationHierarchy
+	ids := make([]int, 0, limit)
 	for rows.Next() {
 		var loc models.LocationHierarchy
 		var score float64
@@ -347,12 +401,88 @@ func (r *LocationHierarchyRepo) SearchLocations(ctx context.Context, q string, l
 		); err != nil {
 			return nil, err
 		}
-		breadcrumbs, _ := r.GetBreadcrumbs(ctx, loc.ID, lang)
-		loc.Breadcrumbs = breadcrumbs
 		results = append(results, loc)
+		ids = append(ids, loc.ID)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	paths, err := r.getBreadcrumbsForLocations(ctx, ids, lang)
+	if err != nil {
+		return nil, err
+	}
+	for i := range results {
+		results[i].Breadcrumbs = paths[results[i].ID]
+	}
+	return results, nil
+}
 
-	return results, rows.Err()
+// SearchCities searches active canonical city nodes only. An empty query returns
+// a bounded default list for quick-pick UX; the database remains the source of truth.
+func (r *LocationHierarchyRepo) SearchCities(ctx context.Context, q, lang string, limit int) ([]models.LocationHierarchy, error) {
+	if limit <= 0 || limit > 50 {
+		limit = 12
+	}
+	cleanQ := strings.TrimSpace(q)
+	likePattern := "%" + escapeLike(cleanQ) + "%"
+	query := `
+		SELECT id, parent_id, location_type,
+		       COALESCE(name_en, ''), COALESCE(name_am, ''), COALESCE(name_om, ''), COALESCE(name_ti, ''),
+		       COALESCE(slug, ''), COALESCE(admin_code, ''), level, COALESCE(path, ''), display_order,
+		       is_active, is_leaf, is_deprecated, replaced_by_id,
+	       latitude, longitude, min_lat, max_lat, min_lng, max_lng,
+		       COALESCE(aliases, '{}'), COALESCE(source, ''), COALESCE(verification_status, ''),
+		       created_at, updated_at
+		FROM location_hierarchy
+		WHERE is_active = TRUE AND is_deprecated = FALSE AND location_type = 'city'
+		  AND ($1 = '' OR name_en ILIKE $2 OR name_am ILIKE $2 OR name_om ILIKE $2 OR name_ti ILIKE $2
+		       OR admin_code ILIKE $2 OR array_to_string(aliases, ' ') ILIKE $2
+		       OR similarity(LOWER(name_en), LOWER($1)) > 0.2
+		       OR similarity(LOWER(COALESCE(name_am, '')), LOWER($1)) > 0.2
+		       OR similarity(LOWER(COALESCE(name_om, '')), LOWER($1)) > 0.2
+		       OR similarity(LOWER(COALESCE(name_ti, '')), LOWER($1)) > 0.2)
+		ORDER BY CASE WHEN $1 = '' THEN 0 ELSE GREATEST(
+		       similarity(LOWER(name_en), LOWER($1)),
+		       similarity(LOWER(COALESCE(name_am, '')), LOWER($1)),
+		       similarity(LOWER(COALESCE(name_om, '')), LOWER($1)),
+		       similarity(LOWER(COALESCE(name_ti, '')), LOWER($1))) END DESC,
+		       display_order ASC, name_en ASC
+		LIMIT $3`
+	rows, err := r.db.Query(ctx, query, cleanQ, likePattern, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	results := make([]models.LocationHierarchy, 0, limit)
+	ids := make([]int, 0, limit)
+	for rows.Next() {
+		var loc models.LocationHierarchy
+		if err := rows.Scan(
+			&loc.ID, &loc.ParentID, &loc.LocationType,
+			&loc.NameEn, &loc.NameAm, &loc.NameOm, &loc.NameTi,
+			&loc.Slug, &loc.AdminCode, &loc.Level, &loc.Path, &loc.DisplayOrder,
+			&loc.IsActive, &loc.IsLeaf, &loc.IsDeprecated, &loc.ReplacedByID,
+			&loc.Latitude, &loc.Longitude, &loc.MinLat, &loc.MaxLat, &loc.MinLng, &loc.MaxLng,
+			&loc.Aliases, &loc.Source, &loc.VerificationStatus, &loc.CreatedAt, &loc.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		results = append(results, loc)
+		ids = append(ids, loc.ID)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	paths, err := r.getBreadcrumbsForLocations(ctx, ids, lang)
+	if err != nil {
+		return nil, err
+	}
+	for i := range results {
+		results[i].Breadcrumbs = paths[results[i].ID]
+	}
+	return results, nil
 }
 
 // ListLocations retrieves paginated location records with filtering for the admin management console

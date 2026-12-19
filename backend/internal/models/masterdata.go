@@ -132,6 +132,5 @@ type MasterDataStatus struct {
 	CategoriesCount int       `json:"categories_count"`
 	ActiveLocations int       `json:"active_locations"`
 	ActiveCats      int       `json:"active_categories"`
-	LastImportAt    time.Time `json:"last_import_at"`
 	SupportedLangs  []string  `json:"supported_languages"`
 }

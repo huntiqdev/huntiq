@@ -244,7 +244,7 @@ function AuthContent() {
       try {
         localStorage.setItem('huntiq_last_phone', pr.normalized);
       } catch { }
-      await login(res.token, undefined, res.user);
+      await login(res.token, res.user);
       await handlePostAuth(res.user);
     } catch (err: any) {
       const msg: string = err?.message ?? '';
@@ -307,12 +307,12 @@ function AuthContent() {
       // If OTP disabled globally
       if (regRes?.otp_required === false) {
         if (regRes?.token && regRes?.user) {
-          await login(regRes.token, undefined, regRes.user);
+          await login(regRes.token, regRes.user);
           await handlePostAuth(regRes.user);
           return;
         }
         const loginRes = await api.unifiedLogin({ phone: pr.normalized, password: regForm.password });
-        await login(loginRes.token, undefined, loginRes.user);
+        await login(loginRes.token, loginRes.user);
         await handlePostAuth(loginRes.user);
         return;
       }
@@ -357,7 +357,7 @@ function AuthContent() {
       try {
         localStorage.setItem('huntiq_last_phone', regPhone);
       } catch { }
-      await login(res.token, undefined, res.user);
+      await login(res.token, res.user);
       await handlePostAuth(res.user);
     } catch (err: any) {
       if (err?.message?.startsWith('otp_pending:')) {
@@ -400,18 +400,6 @@ function AuthContent() {
                   className="text-[10px] px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded hover:bg-amber-500/30 font-medium transition-colors"
                 >
                   Fetch Dev OTP
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await fetch(`/api/dev/otp/unblock?phone=${encodeURIComponent(regPhone)}`);
-                      setDevOtp('Phone unblocked (OTP limit reset)');
-                    } catch { }
-                  }}
-                  className="text-[10px] px-2 py-0.5 bg-zinc-800 text-zinc-300 rounded hover:bg-zinc-700 font-medium transition-colors border border-zinc-700"
-                >
-                  Unblock
                 </button>
               </div>
             </div>

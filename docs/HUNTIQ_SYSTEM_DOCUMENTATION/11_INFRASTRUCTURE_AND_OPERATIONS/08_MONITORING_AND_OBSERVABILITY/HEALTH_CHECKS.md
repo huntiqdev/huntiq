@@ -1,36 +1,25 @@
 # Health Checks
 
-**Source:** `backend/cmd/api/routes.go`, `backend/internal/ai/python_process.go`, `backend/internal/ai/service.go`
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — HTTP health handlers exist; dependency/readiness coverage is limited and deployment probe configuration is unverified.  
+**Sources:** `backend/cmd/api/main.go`, `backend/cmd/api/routes.go`, `backend/internal/ai/`, `backend/internal/handler/admin_handler.go`
 
-## Implemented Health Endpoints
+## Public Health Routes
 
-| Endpoint | Auth | Checks | Purpose |
-|----------|------|--------|---------|
-| `GET /api/ai/health` | None, unlimited | Calls `AIService.Health()` → `PythonSupervisor.healthCheck()` → loopback `GET /health` with `X-Internal-Token`; expects HTTP 200 | Liveness of the Go process and the AI engine together |
+| Route | Behavior | Limit |
+|---|---|---|
+| `GET /health` | Returns `{"status":"ok"}` | Static response; does not query dependencies. |
+| `GET /api/health` | Returns `{"status":"ok"}` | Static response; does not query PostgreSQL or workers. |
+| `GET /api/ai/health` | Calls the AI service health check, which probes the local Python HTTP service | Reports the AI dependency only; Python startup can fail while the Go API continues. |
 
-## Startup Health Behavior
+Admin-only system and operations endpoints report application-managed health/job information under route-specific authorization. They are operational views, not unauthenticated load-balancer probes.
 
-- The supervisor probes the AI engine once immediately after port discovery (3-second budget); failure logs `[HUNTIQ AI] Initial health check warning` but does not abort startup.
-- Config validation failures are fatal at boot — the strongest "health" signal is simply that the process stays up.
+## Startup and Runtime Limits
 
-## Admin Health Observability
+Database/config initialization failures can stop startup. Failure to start the Python supervisor is logged as a warning and does not stop the API. The supervisor performs an initial health check; a failed initial probe is logged. No periodic probe/restart loop was found. A later AI failure is surfaced through the AI request/health paths.
 
-| Endpoint | Gate | Purpose |
-|----------|------|---------|
-| `GET /api/admin/system/health` | `RequireAnyPermission("operations", "settings")` | Point-in-time system health report |
-| `POST /api/admin/system/health/repair` | `RequirePlatformAdmin` | Executes the repair action for detected issues |
+The checked-in `/health` handlers do not distinguish liveness from readiness or verify database reachability. Whether an external orchestrator probes them is deployment-specific and unverified.
 
-## Health Signal Limitations
+## Verification Needed
 
-| Gap | Effect |
-|-----|--------|
-| No `/api/health` general endpoint (DB/proxy reachability) | Load balancers can only probe the AI health path or a static route |
-| Health checks do not test PostgreSQL connectivity explicitly | DB outage surfaces as request errors, not probe failure |
-| No periodic internal probing of the AI engine | A crashed engine is discovered only when a chat request fails |
-| Health results are not retained or trended | No historical availability record |
-
-## Recommended Probes (Not Implemented)
-
-1. General `GET /api/health` performing a `SELECT 1` against pgxpool plus AI engine check.
-2. Reverse-proxy-level probes using that endpoint for readiness.
-3. Periodic in-process AI ping (e.g., every 60s) logging failures to application logs.
+Confirm the production probe path and expected failure behavior. If readiness must include PostgreSQL, AI, or workers, implement and test those checks explicitly; do not infer dependency health from the static response.

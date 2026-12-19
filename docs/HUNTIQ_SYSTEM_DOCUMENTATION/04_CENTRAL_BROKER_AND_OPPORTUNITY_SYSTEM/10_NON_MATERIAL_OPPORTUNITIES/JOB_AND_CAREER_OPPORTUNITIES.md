@@ -1,58 +1,23 @@
-# Job and Career Opportunities
+# Job and Career Listings
 
 **Document ID:** 04/10/JOB_AND_CAREER_OPPORTUNITIES  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED
 
-## Classification
+## Current listing model
 
-Job opportunities are listed under **SYS_EMP** (Employment classification system). This covers full-time, part-time, contract, temporary, and internship positions.
+Employment categories are represented in HUNTIQ's classification data and use the shared product/listing model. Job-related fields such as profession, employment type, experience, skills, salary range, deadline, and application method may be represented as listing attributes where configured for a category.
 
-## Employer (Poster) Side
+Job seekers can browse and search these listings using the common listing discovery flow. The available connection path is the generic listing enquiry at POST /api/orders, creating an order_requests record. It is not a dedicated job-application system.
 
-An employer creates a job listing with:
-- Job title
-- Company name (or entity if operating under a business entity)
-- Location (can be remote, Addis Ababa, or any location node)
-- Employment type: full-time, part-time, contract, internship
-- Salary range (or "negotiable")
-- Required experience (years)
-- Required education level
-- Required skills (from a skills taxonomy or free text)
-- Job description (responsibilities, benefits)
-- Application deadline
-- Contact instructions
+## Limits
 
-## Job Seeker (Buyer) Side
+The inspected code does not establish a CV or reusable professional-profile attachment, interview scheduling, employer applicant-management workflow, or an on-platform hiring outcome. The generic enquiry status records communication states; accepting an enquiry does not represent an interview or hire.
 
-Job seekers browse SYS_EMP listings through the standard search interface, filtered by:
-- Job category (industry)
-- Location
-- Employment type
-- Salary range
-- Experience required
+No SYS_EMP-specific commission or accepted-lead fee rule was found. Seller-reported transaction agreements are a separate unverified workflow and do not calculate broker fees. LinkedIn login and professional matching are not implemented; see [LinkedIn Login](../../06_COMMUNICATION_AND_EXTERNAL_INTEGRATIONS/04_EXTERNAL_SERVICE_INTEGRATIONS/LINKEDIN_LOGIN.md) and [Professional Profiles](../../02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/07_ORGANIZATION_AND_PROFESSIONAL_ACCOUNTS/PROFESSIONAL_PROFILES.md).
 
-When a job seeker finds a suitable listing, they initiate a broker connection. The connection leads to the employer receiving the job seeker's contact and professional profile.
+## Implementation references
 
-## Connection Flow for Jobs
-
-1. Job seeker initiates lead with an optional cover letter message
-2. Employer reviews the job seeker's platform profile
-3. Employer accepts (initiates interview process) or rejects
-4. On acceptance: employer receives job seeker's contact; job seeker receives employer's contact
-5. Interview and hiring process happens off-platform
-
-## Commission for Employment
-
-**Commission model for SYS_EMP:** Typically lower than product commissions. Options:
-- Per-connection fee: flat fee per accepted lead
-- Percentage of first month's salary: standard recruitment fee model
-- Subscription-based access: employers with premium accounts pay subscription, reducing per-connection cost
-
-**Current implementation:** Subject to the configured commission rate in admin settings for SYS_EMP.
-
-## LinkedIn Integration for Jobs
-
-**Status:** NOT_IMPLEMENTED — LinkedIn OAuth and professional profile import would significantly enhance the job market use case. When implemented, job seekers could import their work history and skills from LinkedIn, and employers could verify professional credentials.
-
-See `06_COMMUNICATION_AND_EXTERNAL_INTEGRATIONS/04_EXTERNAL_SERVICE_INTEGRATIONS/LINKEDIN_LOGIN.md` for the future design.
+- Shared listing and classification behavior: backend/internal/service/product_service.go
+- Configured category attributes: classification data and attribute repositories
+- Generic enquiry workflow: backend/internal/service/seller_service.go, backend/internal/repository/seller_repo.go

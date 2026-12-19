@@ -22,8 +22,8 @@ const EMPTY_FORM = {
 };
 
 export default function AttributesAdminPage() {
-  const { user, isSuperAdmin, isPlatformOwner, isPlatformAdmin, hasAdminPermission } = useAuth();
-  const canManage = isSuperAdmin || isPlatformOwner || isPlatformAdmin || hasAdminPermission('categories');
+  const { user, hasAdminPermission } = useAuth();
+  const canManage = hasAdminPermission('categories');
   const [attributes, setAttributes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);

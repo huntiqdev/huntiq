@@ -19,7 +19,6 @@
 --          UPDATE statements to preview counts without applying).
 -- ============================================================================
 
-BEGIN;
 
 -- ============================================================================
 -- PART 1: Report current state (dry-run view)
@@ -139,4 +138,3 @@ BEGIN
     RAISE NOTICE 'Listings still on inactive categories: % (should be 0)', v_remaining_bad;
 END $$;
 
-COMMIT;

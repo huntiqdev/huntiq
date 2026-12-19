@@ -7,13 +7,14 @@ import { RotateCcw, Eye, RefreshCw, CheckCircle, XCircle, DollarSign } from 'luc
 const STATUS_TABS = ['pending', 'approved', 'rejected', 'processed'];
 
 export default function RefundsPage() {
-  const { user } = useAuth();
+  const { user, hasAdminPermission } = useAuth();
   const [refunds, setRefunds] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState('pending');
   const [selected, setSelected] = useState<any | null>(null);
   const [notes, setNotes] = useState('');
   const [reference, setReference] = useState('');
+  const [approvalId, setApprovalId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -47,12 +48,14 @@ export default function RefundsPage() {
   const handleMarkProcessed = async () => {
     if (!selected || !user?.token) return;
     if (!reference.trim()) { setError('Payment reference is required to mark as processed.'); return; }
+    if (!/^\d+$/.test(approvalId) || Number(approvalId) <= 0) { setError('An approved two-person authorization ID is required.'); return; }
     setSubmitting(true);
     setError('');
     try {
-      await api.adminMarkRefundProcessed(selected.id, reference.trim(), user.token);
+      await api.adminMarkRefundProcessed(selected.id, reference.trim(), Number(approvalId), user.token);
       setSelected(null);
       setReference('');
+      setApprovalId('');
       fetchRefunds();
     } catch (err: any) {
       setError(err?.message ?? 'Action failed.');
@@ -194,7 +197,7 @@ export default function RefundsPage() {
               )}
 
               {/* Show reference input only when marking as processed */}
-              {selected.status === 'approved' ? (
+              {selected.status === 'approved' && hasAdminPermission('finance.refunds.execute') ? (
                 <div>
                   <label className="block text-xs font-bold text-zinc-400 uppercase mb-2">Payment Reference *</label>
                   <input
@@ -204,7 +207,20 @@ export default function RefundsPage() {
                     className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500/50"
                   />
                   <p className="text-xs text-zinc-500 mt-1">Required to confirm the refund was paid</p>
+                  <label className="mt-4 block text-xs font-bold uppercase text-zinc-400" htmlFor="refund-approval-id">Approved authorization ID *</label>
+                  <input
+                    id="refund-approval-id"
+                    required
+                    inputMode="numeric"
+                    value={approvalId}
+                    onChange={e => setApprovalId(e.target.value)}
+                    placeholder="ID from High-risk approvals"
+                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-orange-500/50 focus:outline-none"
+                  />
+                  <p className="mt-1 text-xs text-zinc-500">The server verifies its action, target refund, two approvals, and unused status in the same transaction.</p>
                 </div>
+              ) : selected.status === 'approved' ? (
+                <p className="rounded-xl border border-zinc-700 bg-zinc-800 p-4 text-sm text-zinc-300">Refund execution is limited to authorized Finance staff. A two-person approval record is required before the processing reference can be recorded.</p>
               ) : (
                 <div>
                   <label className="block text-xs font-bold text-zinc-400 uppercase mb-2">Reason / Notes</label>
@@ -221,7 +237,7 @@ export default function RefundsPage() {
               {error && <p className="text-red-400 text-sm bg-red-900/20 border border-red-500/30 rounded-xl px-3 py-2">{error}</p>}
 
               <div className="flex gap-3 pt-2">
-                {selected.status === 'approved' ? (
+                {selected.status === 'approved' && hasAdminPermission('finance.refunds.execute') ? (
                   <button
                     onClick={handleMarkProcessed}
                     disabled={submitting}
@@ -229,6 +245,8 @@ export default function RefundsPage() {
                   >
                     <CheckCircle className="w-4 h-4" /> {submitting ? 'Processing…' : 'Mark Processed'}
                   </button>
+                ) : selected.status === 'approved' ? (
+                  <button onClick={() => setSelected(null)} className="flex-1 rounded-xl border border-zinc-700 py-3 text-sm font-bold text-zinc-300">Close</button>
                 ) : (
                   <>
                     <button

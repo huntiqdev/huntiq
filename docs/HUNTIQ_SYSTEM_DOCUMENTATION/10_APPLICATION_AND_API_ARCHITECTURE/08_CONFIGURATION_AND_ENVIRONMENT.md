@@ -36,7 +36,8 @@
 | Variable | Default |
 |----------|---------|
 | `APP_PORT` | 8080 |
-| `APP_ENV` | unset (production posture); `development` enables dev OTP endpoints and relaxed auth/OTP limits |
+| `APP_ENV` | unset (production posture); `development` enables development behavior and relaxed auth/OTP limits; the OTP console also requires `DEV_OTP_CONSOLE_ENABLED=true` |
+| `DEV_OTP_CONSOLE_ENABLED` | false; route registration requires `APP_ENV=development`, and service use additionally requires allowlisted test accounts and an isolated database |
 | `ENABLE_ETHIOPIA_GEOBLOCK` | false |
 
 ### Storage
@@ -44,7 +45,7 @@
 | Variable | Default |
 |----------|---------|
 | `UPLOAD_DIR` | `./uploads` |
-| `MAX_UPLOAD_MB` | 20 |
+| `MAX_UPLOAD_MB` | 20 (parsed by config but not passed to the upload handler; route uses a hard-coded 20 MB limit) |
 
 ### Redis (optional)
 
@@ -62,7 +63,7 @@
 | `TELEBIRR_NOTIFY_URL` | `APP_BASE_URL + /api/payments/webhook/telebirr` |
 | `TELEBIRR_RETURN_URL` | `FRONTEND_URL + /payment/callback` |
 
-Additional payment operating-mode keys (including `payment_operating_mode=demo`) are stored in `platform_settings`, not environment variables.
+Payment operating-mode keys are stored in `platform_settings`, not environment variables. A simulator is available only in isolated development when `PAYMENT_SIMULATOR_ENABLED=true`; the demo mode setting does not establish a live provider integration or successful payment processing.
 
 ### National ID (NIDP/Fayda)
 
@@ -89,4 +90,4 @@ Additional payment operating-mode keys (including `payment_operating_mode=demo`)
 - Missing/weak secrets: process refuses to start (`log.Fatal`).
 - Payment credentials absent: Telebirr flows fail closed rather than simulating success.
 - `DB_SSLMODE=disable` is the shipped default: production deployments must raise it.
-- `APP_ENV=development` prints an explicit startup warning because it enables `/api/dev/otp*` endpoints and lowers two rate limiters.
+- `APP_ENV=development` prints a startup warning and changes development behavior. It does not by itself register the development OTP console; that also requires `DEV_OTP_CONSOLE_ENABLED=true` and runtime isolation checks.

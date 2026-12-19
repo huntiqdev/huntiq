@@ -1,5 +1,5 @@
 # DOC-06-01-01 | Messaging Architecture
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED (real-time) | **Reviewed:** 2026-12-10
+**Pillar:** 06 | **Status:** NOT_IMPLEMENTED (real-time) | **Reviewed:** 2026-12-17
 
 ## Current State
 HUNTIQ has NO real-time messaging or chat system. No WebSocket implementation was found.
@@ -8,7 +8,7 @@ HUNTIQ has NO real-time messaging or chat system. No WebSocket implementation wa
 Contact is facilitated through the **order request system**:
 - Buyer clicks contact on a listing → creates `order_request` with message
 - Seller sees order requests in dashboard
-- Seller's phone number revealed in listing (direct call/WhatsApp outside HUNTIQ)
+- Seller phone disclosure on listing detail follows owner-controlled privacy settings: private by default, explicitly public, or released through an approved phone-access request
 - Order status updates trigger notifications
 
 ## Order Request as Messaging

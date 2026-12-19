@@ -12,8 +12,8 @@ A release candidate must satisfy all of the following, each of which is executab
 | 2 | Frontend typechecks | `npm run typecheck` exits clean |
 | 3 | Frontend lints | `npm run lint` exits clean |
 | 4 | Frontend builds | `npm run build` (CI webpack workflow mirrors this) succeeds |
-| 5 | Migration manifest integrity | Migration files are sequential and `schema_migrations` state matches the release head (65 versions at documentation time) |
-| 6 | Production posture safe | `APP_ENV` is not `development` (dev OTP endpoints must not exist); CSRF Secure cookie posture enabled |
+| 5 | Migration manifest integrity | Repository migration files are sequential and the target database's `schema_migrations` state is verified against the release head |
+| 6 | Production posture safe | `APP_ENV` is not `development`; development OTP/payment simulator routes are not registered; CSRF Secure cookie posture enabled |
 | 7 | Secrets hygiene | No `.env`/secrets in the commit; required env vars documented for the tier |
 | 8 | Config fail-secure holds | Startup with tier secrets present boots past `config.Load()` validations |
 

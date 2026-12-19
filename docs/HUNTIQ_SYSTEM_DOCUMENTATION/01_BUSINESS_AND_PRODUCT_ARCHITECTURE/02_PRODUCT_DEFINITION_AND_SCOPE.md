@@ -1,39 +1,44 @@
-# DOC-01-02 | Product Definition and Scope
+# Product Definition and Scope
 
-**Document ID:** DOC-01-02 | **Pillar:** 01 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/internal/models/product.go`, `backend/cmd/api/routes.go`
+**Document ID:** DOC-01-02  
+**Pillar:** 01 — Business and Product Architecture  
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** `backend/internal/models/product.go`, product/category services, frontend listing forms, and the implementation status register
 
-## Listing Types
+## Current product surface
 
-| Type | DB Value | Classification Systems | Description |
-|------|----------|----------------------|-------------|
-| Sale | `sale` | SYS_PROD (14 families) | Physical or digital goods for sale |
-| Rent | `rent` | SYS_PRM (property) | Properties, vehicles, equipment for rent |
-| Announce | `announce` | SYS_SRV, SYS_EMP, SYS_GIG, SYS_MED, SYS_OPP | Services, jobs, gigs, tenders, health, opportunities |
+HUNTIQ provides classified listings and discovery for items offered for sale or rent and for announcements such as services, jobs, and other opportunities. These listing types share the product/listing data model and feed shared discovery and enquiry paths.
 
-All three types share the same `products` table (68 columns).
+| Listing type | Current value | Scope |
+|---|---|---|
+| Sale | `sale` | Listing creation, moderation, discovery, and buyer enquiry. Goods checkout, delivery, and seller settlement are not provided. |
+| Rent | `rent` | Listing fields and discovery for rental offers, with a shared enquiry path. Lease execution, rent collection, and tenant workflows are not established. |
+| Announce | `announce` | Shared listing/discovery path for service, employment, gig, health, tender, and other classification systems. Category data does not provide hiring or service fulfillment by itself. |
 
-## Product Statuses
-`pending` → `approved` → `expired` or `sold` or `rejected`
+Classification and listing attributes are data-driven and continue to evolve. See [category and taxonomy](../03_CORE_PLATFORM_AND_DISCOVERY/03_CATEGORY_AND_TAXONOMY/TAXONOMY_ARCHITECTURE.md) for the current systems and families.
 
-## Product Conditions (Sale only)
-`new`, `like_new`, `good`, `fair`, `poor`
+## Listing state
 
-## In Scope
-- Physical goods listing and discovery
-- Rental property and equipment listing
-- Service announcements
-- Job and employment opportunities
-- Freelance/gig work listings
-- Healthcare service listings
-- Business opportunities and tenders
-- Geographic search (location-first)
-- 4-language support
-- Tier-based access control
+Listings are created pending moderation and can be approved or rejected by authorized administrators. The schema contains additional states such as `expired` and `sold`, but the seller agreement-report path does not transition a listing to sold. The complete allowed state transitions depend on the operation; do not infer a full sale lifecycle from the stored vocabulary.
 
-## Out of Scope (Not Implemented)
-- Goods payment processing (only membership/fee payments via Telebirr)
-- Delivery coordination
-- Escrow services
-- Real-time messaging between parties
-- Review and rating submission
+Sale conditions include values such as `new`, `like_new`, `good`, `fair`, and `poor`. Rental price, duration, unit, availability, and related fields are listing details, not a lease record.
+
+## Implemented and partial capabilities
+
+- Listing creation, editing, moderation, public discovery, search, location filters, and category classification are present, with rollout and end-to-end gaps recorded in the [implementation status register](../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).
+- Membership tiers affect selected seller limits and route eligibility. Paid activation depends on verified payment or a documented authorized decision; provider status is described in [payment integrations](../05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_PROVIDER_INTEGRATIONS.md).
+- English, Amharic, Oromo, and Tigrinya localization infrastructure exists; complete translated coverage is not guaranteed for every page or data record.
+- Seller/renter interest is recorded through shared order-request paths. Specialized rental, hiring, and service workflows are not established.
+
+## Not established as current product capabilities
+
+- Buyer checkout or escrow for goods.
+- Delivery coordination and verified fulfillment.
+- Lease signing, deposit collection, recurring rent, or move-in management.
+- Job applications, hiring decisions, gig contracts, milestones, or service fulfillment.
+- Live Telebirr or CBE payment processing, production settlement, or seller payout.
+- General realtime user messaging.
+- A complete automated listing-quality or fraud-scoring system.
+
+See the [central broker business model](03_CENTRAL_BROKER_BUSINESS_MODEL.md), [business rules](05_BUSINESS_RULES_AND_CONSTRAINTS.md), and [sell/rent workflows](../03_CORE_PLATFORM_AND_DISCOVERY/02_SELL_RENT_AND_ANNOUNCEMENTS/SELL_WORKFLOWS.md).

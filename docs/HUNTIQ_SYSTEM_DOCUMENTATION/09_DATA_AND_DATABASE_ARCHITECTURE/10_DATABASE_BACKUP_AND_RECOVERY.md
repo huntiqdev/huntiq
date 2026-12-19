@@ -58,7 +58,7 @@ pg_restore --table=products -d DB_NAME backup.dump
 
 ## Migration Replay for Schema Recovery
 
-If the data is lost but the schema state is known, the 65 migrations can be replayed:
+If the data is lost but the schema state is known, the checked-in migration sequence (currently 001–077) can be assessed for schema recovery only after the target schema and data restore plan are confirmed:
 
 ```bash
 # This recreates the schema from scratch
@@ -67,3 +67,6 @@ go run backend/cmd/api/main.go  # triggers migrate.go on startup
 ```
 
 This is useful for setting up a new environment or recovering schema after catastrophic failure. It does not recover data.
+
+
+**Verification limit (2026-12-18):** No production backup, restore, or recovery exercise was inspected. This document describes required procedures, not evidence that backups run or recover successfully. Migration files alone do not recover application data.

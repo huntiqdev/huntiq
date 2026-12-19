@@ -10,7 +10,7 @@ type Product struct {
 	Title               string                 `json:"title"`
 	Price               float64                `json:"price"`
 	Description         string                 `json:"description"`
-	CategoryID          *int                   `json:"category_id"`            // legacy; kept for backward-compat reads only — do NOT write in new code
+	CategoryID          *int                   `json:"category_id"`                     // legacy; kept for backward-compat reads only — do NOT write in new code
 	CategoryHierarchyID *int                   `json:"category_hierarchy_id,omitempty"` // authoritative category FK
 	ConceptID           *int                   `json:"concept_id,omitempty"`
 	PlacementID         *int                   `json:"placement_id,omitempty"`
@@ -19,15 +19,15 @@ type Product struct {
 	AttributesJSON      map[string]interface{} `json:"attributes_map,omitempty"`
 	Subcategory         string                 `json:"subcategory,omitempty"` // deprecated free-text; do NOT write in new code
 	Item                string                 `json:"item,omitempty"`        // deprecated free-text; do NOT write in new code
-	Condition           string     `json:"condition"`
-	Status              string     `json:"status"`
-	AvailabilityStatus  string     `json:"availability_status"`
-	AdminNotes          string     `json:"admin_notes,omitempty"`
-	ReviewedBy          *int       `json:"reviewed_by,omitempty"`
-	ReviewedAt          *time.Time `json:"reviewed_at,omitempty"`
-	CreatedAt           time.Time  `json:"created_at"`
-	UpdatedAt           time.Time  `json:"updated_at"`
-	ExpiresAt           *time.Time `json:"expires_at,omitempty"`
+	Condition           string                 `json:"condition"`
+	Status              string                 `json:"status"`
+	AvailabilityStatus  string                 `json:"availability_status"`
+	AdminNotes          string                 `json:"admin_notes,omitempty"`
+	ReviewedBy          *int                   `json:"reviewed_by,omitempty"`
+	ReviewedAt          *time.Time             `json:"reviewed_at,omitempty"`
+	CreatedAt           time.Time              `json:"created_at"`
+	UpdatedAt           time.Time              `json:"updated_at"`
+	ExpiresAt           *time.Time             `json:"expires_at,omitempty"`
 
 	// Precise location (optional)
 	Kebele       string   `json:"kebele,omitempty"`
@@ -49,13 +49,14 @@ type Product struct {
 	FeePaymentPending      bool     `json:"fee_payment_pending"` // seller submitted claim, awaiting admin verification
 
 	// Joined fields
-	Images      []ProductImage     `json:"images,omitempty"`
-	Category    *Category          `json:"category,omitempty"`
-	Location    *Location          `json:"location,omitempty"`
-	SellerTier  string             `json:"seller_tier,omitempty"` // normal | gold | premium
-	SellerName  string             `json:"seller_name,omitempty"`
-	SellerPhone string             `json:"seller_phone,omitempty"`
-	Attributes  []ProductAttribute `json:"attributes,omitempty"`
+	Images                []ProductImage     `json:"images,omitempty"`
+	Category              *Category          `json:"category,omitempty"`
+	Location              *Location          `json:"location,omitempty"`
+	SellerTier            string             `json:"seller_tier,omitempty"` // normal | gold | premium
+	SellerName            string             `json:"seller_name,omitempty"`
+	SellerPhone           string             `json:"seller_phone,omitempty"`
+	SellerPhoneVisibility string             `json:"seller_phone_visibility,omitempty"`
+	Attributes            []ProductAttribute `json:"attributes,omitempty"`
 
 	// Tier access control
 	RequiredBuyerTier    string `json:"required_buyer_tier,omitempty"`
@@ -66,9 +67,9 @@ type Product struct {
 	SoldAt *time.Time `json:"sold_at,omitempty"`
 
 	// Brokerage & Publisher Transparency
-	PublisherRole               string `json:"publisher_role"` // owner, authorized_seller, broker_agent, representative, government_officer
-	OrganizationID              *int   `json:"organization_id,omitempty"`
-	BrokerageDisclosureAgreed   bool   `json:"brokerage_disclosure_agreed"`
+	PublisherRole             string `json:"publisher_role"` // owner, authorized_seller, broker_agent, representative, government_officer
+	OrganizationID            *int   `json:"organization_id,omitempty"`
+	BrokerageDisclosureAgreed bool   `json:"brokerage_disclosure_agreed"`
 
 	// Gold & Premium Merchant Features
 	CustomURL   *string                `json:"custom_url,omitempty"`

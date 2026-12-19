@@ -21,12 +21,12 @@
 | Secret | Env Var | Consequence if missing |
 |--------|---------|----------------------|
 | Gemini API key | `GEMINI_API_KEY` | AI disabled |
-| Telebirr app key | `TELEBIRR_APP_KEY` | Payment in demo mode |
+| Telebirr app key | `TELEBIRR_APP_KEY` | Optional configuration only; the current Telebirr adapter fails closed and does not support live payment |
 | NIDP client secret | `NIDP_CLIENT_SECRET` | Fayda KYC unavailable |
 | Redis password | `REDIS_PASSWORD` | Cache unauthenticated (if Redis used) |
 
 ## Current Storage Method
-Secrets stored in `backend/.env` file (gitignored). No secrets vault or rotation mechanism exists.
+The application reads secrets from process environment; local development may load ignored dotenv files. No external secrets manager or automated secret-rotation workflow was verified in the repository.
 
 ## Production Requirements (NOT_IMPLEMENTED)
 - Secrets vault (HashiCorp Vault or cloud KMS) — **P0 before production**

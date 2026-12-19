@@ -2,12 +2,16 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/your-org/used-tools-marketplace/internal/models"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/your-org/used-tools-marketplace/internal/models"
 )
 
 func NewAdminRepo(db *pgxpool.Pool) *AdminRepo { return &AdminRepo{db} }
@@ -418,11 +422,52 @@ func (r *AdminRepo) attachImages(ctx context.Context, products []models.Product)
 // When an admin explicitly approves a product, if a listing fee was required but not yet marked paid,
 // admin approval automatically marks the fee as verified/waived by admin authorization so listings are not blocked.
 func (r *AdminRepo) ReviewProduct(ctx context.Context, productID, adminID int, status, notes string) error {
+	return r.reviewProduct(ctx, productID, adminID, status, notes, nil)
+}
+
+func (r *AdminRepo) ReviewProductScoped(ctx context.Context, productID, adminID int, status, notes string, scope models.AdminScope) error {
+	return r.reviewProduct(ctx, productID, adminID, status, notes, &scope)
+}
+
+func (r *AdminRepo) reviewProduct(ctx context.Context, productID, adminID int, status, notes string, scope *models.AdminScope) error {
+	if scope != nil && (scope.AdminID <= 0 || scope.AdminID != adminID) {
+		return errors.New("authenticated administrator identity does not match the geographic scope")
+	}
 	var tag interface{ RowsAffected() int64 }
 	var err error
+	var tx pgx.Tx
+	var executor interface {
+		Exec(context.Context, string, ...interface{}) (pgconn.CommandTag, error)
+	}
+	if scope != nil {
+		tx, err = r.db.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback(ctx) //nolint:errcheck
+		var authorizedAdminID int
+		if err := tx.QueryRow(ctx, `
+			SELECT id FROM users
+			WHERE id=$1 AND role='admin' AND is_active=true
+			  AND scope_revoked_at IS NULL
+			  AND (scope_valid_until IS NULL OR scope_valid_until > NOW())
+			FOR SHARE`, scope.AdminID).Scan(&authorizedAdminID); err != nil {
+			return fmt.Errorf("administrator geographic assignment is no longer active: %w", err)
+		}
+		executor = tx
+	} else {
+		executor = r.db
+	}
+	where := `p.id=$4 AND p.status IN ('pending', 'rejected')`
+	args := []interface{}{status, notes, adminID, productID}
+	if scope != nil {
+		predicate, scopeArgs := productScopePredicate(*scope, "p", 5)
+		where += ` AND ` + predicate
+		args = append(args, scopeArgs...)
+	}
 	if status == "approved" {
-		tag, err = r.db.Exec(ctx, `
-			UPDATE products
+		tag, err = executor.Exec(ctx, `
+			UPDATE products p
 			SET status=$1,
 			    admin_notes=$2,
 			    reviewed_by=$3,
@@ -436,14 +481,12 @@ func (r *AdminRepo) ReviewProduct(ctx context.Context, productID, adminID int, s
 			      THEN NOW() + (listing_duration_days || ' days')::interval
 			      ELSE NULL
 			    END
-			WHERE id=$4 AND status IN ('pending', 'rejected')`,
-			status, notes, adminID, productID)
+			WHERE `+where, args...)
 	} else {
-		tag, err = r.db.Exec(ctx, `
-			UPDATE products
+		tag, err = executor.Exec(ctx, `
+			UPDATE products p
 			SET status=$1, admin_notes=$2, reviewed_by=$3, reviewed_at=NOW(), updated_at=NOW()
-			WHERE id=$4 AND status IN ('pending', 'rejected')`,
-			status, notes, adminID, productID)
+			WHERE `+where, args...)
 	}
 	if err != nil {
 		return err
@@ -451,12 +494,17 @@ func (r *AdminRepo) ReviewProduct(ctx context.Context, productID, adminID int, s
 	if tag.RowsAffected() == 0 {
 		return fmt.Errorf("product with id %d not found or is in terminal state ('sold', 'expired')", productID)
 	}
+	if tx != nil {
+		if err := tx.Commit(ctx); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
 // DeleteProduct deletes any listing anytime regardless of status, recording audit trail and enforcing post-delete payment.
 func (r *AdminRepo) DeleteProduct(ctx context.Context, productID int) error {
-	return deleteProductAndLockReupload(ctx, r.db, productID, nil, "admin", nil)
+	return deleteProductAndLockReupload(ctx, r.db, productID, nil, "admin", nil, nil)
 }
 
 // DeleteProductByAdmin deletes a listing on behalf of a specific admin ID, recording audit history & seller re-upload lock.
@@ -465,7 +513,11 @@ func (r *AdminRepo) DeleteProductByAdmin(ctx context.Context, productID, adminID
 	if adminID > 0 {
 		actor = &adminID
 	}
-	return deleteProductAndLockReupload(ctx, r.db, productID, actor, "admin", nil)
+	return deleteProductAndLockReupload(ctx, r.db, productID, actor, "admin", nil, nil)
+}
+
+func (r *AdminRepo) DeleteProductByAdminScoped(ctx context.Context, productID, adminID int, scope models.AdminScope) error {
+	return deleteProductAndLockReupload(ctx, r.db, productID, &adminID, "admin", nil, &scope)
 }
 
 // GetProductSellerID returns the seller_id for a product (used for seller notifications).

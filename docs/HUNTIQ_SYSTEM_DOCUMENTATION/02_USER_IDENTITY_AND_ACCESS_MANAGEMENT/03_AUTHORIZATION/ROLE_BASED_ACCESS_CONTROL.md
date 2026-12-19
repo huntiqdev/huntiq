@@ -1,77 +1,36 @@
-# Role-Based Access Control
+# Role and Permission Based Access Control
 
-**Document ID:** 02/03/ROLE_BASED_ACCESS_CONTROL  
-**Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Source:** `backend/internal/models/user.go`, `backend/internal/models/admin_scope.go`, `backend/internal/middleware/middleware.go`, `backend/cmd/api/routes.go`
 
-## Overview
+**Review date:** 2026-12-19  
+**Status:** Partially implemented; deployment assignments and full route coverage are unverified.
 
-HUNTIQ implements RBAC at two levels:
+## Authorization Model
 
-1. **Marketplace RBAC:** Coarse-grained — all verified marketplace users have the same base permissions; differences are enforced by business rules (tier quotas, verification status) rather than named roles.
-2. **Admin RBAC:** Fine-grained — 32 named sub-roles across 6 portals, each with a specific permission set.
+HUNTIQ has marketplace accounts and privileged administrator accounts. Admin access is evaluated on the server using the authenticated account, current database-backed permissions, and geographic scope where the route requires it. A frontend portal or hidden navigation item is not an authorization boundary.
 
----
+Keep these concepts distinct:
 
-## Marketplace User RBAC
-
-Marketplace users are assigned a single `role` claim of `"user"` in their JWT. All verified users have the same base permission set. Access restrictions within the marketplace are enforced by:
-
-- **Account status:** Suspended users are blocked at the middleware layer
-- **Verification status:** Unverified users cannot create listings or initiate leads
-- **Membership tier:** Tier-based quotas are enforced at the service layer, not through named roles
-- **Ownership:** Users can only edit/delete their own listings
-
-The JWT middleware (`backend/internal/middleware/`) reads the `role` claim. For marketplace users, the middleware primarily checks for a valid token; the application layer handles ownership and tier checks.
-
----
-
-## Admin RBAC
-
-Admin users have a `role` claim of `"admin"` plus a `sub_role` list in their JWT or session record. The sub-role list determines which admin portal endpoints are accessible.
-
-### 6 Admin Portals
-
-| Portal | Purpose |
+| Concept | Meaning |
 |---|---|
-| Operations | Content moderation, listing review, user management |
-| Finance | Transaction management, refunds, commission reconciliation |
-| Governance | Policy, appeals, audit log review |
-| Hierarchy | Category, location, attribute masterdata management |
-| Security | Account suspension, OTP unblocking, fraud investigation |
-| Analytics | Financial dashboards, FP&A views, referral metrics |
+| Portal/workspace | Frontend operational surface; six consoles are documented in the [admin architecture report](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/ADMINISTRATION_ARCHITECTURE_IMPLEMENTATION_REPORT.md). Finance also has a dedicated workspace. |
+| Role | Account classification used by authentication and admin governance. |
+| Permission | Server-checked capability such as `products`, `categories`, `finance`, or `admin.approvals.decide`. |
+| Scope | Geographic records the administrator may access; active city/location assignments are persisted separately. |
+| Task | Work item or assignment; a general centralized task/SLA engine is not implemented. |
+| Approval | Separate request/decision record used by selected high-risk workflows; coverage is partial. |
 
-### Sub-Role Permission Enforcement
+## Enforcement Evidence
 
-Each admin API endpoint is annotated with the required sub-role(s). The admin middleware checks the requesting admin's sub-role list against the endpoint's required roles before forwarding the request.
+- Canonical permission keys and default permissions are in `backend/internal/models/user.go` (`AllAdminPermissions`, `DefaultAdminPermissions`).
+- Route groups apply permission middleware in `backend/cmd/api/routes.go`; middleware resolves effective permission through current server-side authority in `backend/internal/middleware/middleware.go`.
+- Geographic scope is represented by `backend/internal/models/admin_scope.go` and location assignment repositories/services, with migrations 066 and 070.
+- The middleware and model test files cover selected authorization cases. They do not prove every route or production assignment is correct.
 
-If the sub-role is missing: the middleware returns `403 Forbidden` with a `insufficient_permissions` error code.
+## Limits and Operating Rules
 
-Handlers: `admin_operations_handler.go`, `admin_finance_handler.go`, `admin_governance_handler.go`, `admin_hierarchy_handler.go`, `admin_sub_security_handler.go`
-
-### Sub-Role Examples
-
-**Operations portal sub-roles:**
-- `ops:listing:review` — can view and moderate listings in review queue
-- `ops:listing:delete` — can delete listings
-- `ops:user:review` — can view user profiles for moderation
-
-**Finance portal sub-roles:**
-- `fin:transaction:view` — read-only access to transaction records
-- `fin:refund:approve` — can approve refunds
-- `fin:commission:view` — can view commission reports
-
-**Security portal sub-roles:**
-- `sec:account:suspend` — can suspend user accounts
-- `sec:otp:unblock` — can unblock phone numbers
-- `sec:session:revoke` — can revoke user sessions
-
-The full list of 32 sub-roles is defined in `backend/internal/models/admin.go` or equivalent.
-
----
-
-## Role Assignment
-
-- Marketplace user role is assigned automatically at registration.
-- Admin sub-roles are assigned by a super admin or portal admin through the admin management portal.
-- Sub-role changes take effect immediately on the server-side session; the admin must refresh their session to see updated permissions in the JWT claims.
+- New-admin defaults omit sensitive financial and audit permissions; effective grants must be reviewed and minimized.
+- Scope must be enforced in backend queries and writes, not inferred from a selected portal or frontend filter.
+- Permission changes and high-risk operations require audit evidence; approval controls are only wired into selected workflows.
+- Do not publish an account roster or assert that a particular administrator is active without authorized live-database verification.
+- Refer to the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md) for current gaps.

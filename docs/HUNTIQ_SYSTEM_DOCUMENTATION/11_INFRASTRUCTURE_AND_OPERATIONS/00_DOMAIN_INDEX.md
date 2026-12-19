@@ -1,29 +1,23 @@
-# Pillar 11 — Infrastructure and Operations: Domain Index
+# Pillar 11 — Infrastructure and Operations
 
-**Source:** `backend/Dockerfile`, `backend/Makefile`, `backend/.air.toml`, `.github/workflows/webpack.yml`, `backend/internal/config/config.go`
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_DOCUMENTED — repository configuration is described; production topology, runtime composition, and operational controls remain unverified.  
+**Sources:** `backend/Dockerfile`, `backend/Makefile`, `backend/.air.toml`, `.github/workflows/webpack.yml`, `backend/internal/config/config.go`
 
-## Overview
+## Scope
 
-HUNTIQ runs as two long-lived application processes (Go API, Next.js frontend) backed by PostgreSQL, optional Redis, and a supervised Python AI subprocess. TLS terminates at a reverse proxy/CDN in front of both applications.
+This pillar describes development and deployment configuration, network/cache/storage boundaries, process and resource management, monitoring, backups, capacity, and operational procedures. Its pages distinguish checked-in source from live deployment evidence.
 
-## Documents in This Pillar
+| Topic | Primary page |
+|---|---|
+| Infrastructure/environment model | `01_INFRASTRUCTURE_OVERVIEW.md`, `02_ENVIRONMENT_ARCHITECTURE.md` |
+| Local development and deployment | `03_LOCAL_DEVELOPMENT_ENVIRONMENT.md`, `04_DEPLOYMENT_ARCHITECTURE/` |
+| Network, resources, cache and storage | `05_NETWORK_AND_CONNECTIVITY.md`–`07_CACHING_AND_STORAGE.md` |
+| Monitoring and recovery | `08_MONITORING_AND_OBSERVABILITY/`, `09_BACKUP_AND_DISASTER_RECOVERY.md` |
+| Capacity and operational procedures | `10_SCALABILITY_AND_CAPACITY_PLANNING.md`, `11_OPERATIONAL_RUNBOOKS.md` |
 
-| File | Description |
-|------|-------------|
-| `01_INFRASTRUCTURE_OVERVIEW.md` | Physical/logical topology of all runtime components |
-| `02_ENVIRONMENT_ARCHITECTURE.md` | Development vs production environment separation |
-| `03_LOCAL_DEVELOPMENT_ENVIRONMENT.md` | Dev loop: Air, dev scripts, seed/admin CLIs |
-| `04_DEPLOYMENT_ARCHITECTURE/` | Build/release, workflows, environment config, rollback |
-| `05_NETWORK_AND_CONNECTIVITY.md` | Ports, proxies, DNS, geo-block |
-| `06_SERVER_AND_RESOURCE_MANAGEMENT.md` | Process supervision and resource budgets |
-| `07_CACHING_AND_STORAGE.md` | Redis cache and upload storage |
-| `08_MONITORING_AND_OBSERVABILITY/` | Health checks, logging, metrics, alerting, tracing |
-| `09_BACKUP_AND_DISASTER_RECOVERY.md` | Backup and DR posture |
-| `10_SCALABILITY_AND_CAPACITY_PLANNING.md` | Scaling limits and growth path |
-| `11_OPERATIONAL_RUNBOOKS.md` | Procedure index for common operations |
+## Current Evidence Boundary
 
-## Honest Posture
+The repository contains a Go API Docker build, a Next.js frontend, PostgreSQL migrations, optional Redis caching, and code that attempts to launch a Python AI subprocess. The checked-in final backend image omits Python and AI assets, so the AI process is not available from that image as written. API `/health` is static; AI health is a separate dependency probe. CI defines lint/typecheck/build, migration validation, Go tests, and API build steps.
 
-Implemented and verified infrastructure: local development workflow, migration runner, seed/admin CLIs, Docker build spec, health endpoint for AI, config fail-secure startup, loopback-isolated AI subprocess, and rate-limited single-process API.
-
-Not implemented (documented as gaps, not as features): metrics/tracing/alerting pipelines, automated backup/restore, automated rollback, autoscaling, and orchestration manifests.
+TLS termination, reverse proxies, deployed process count, Redis use, backup/restore, external alarms, production migration state, and live provider access are deployment facts and remain unverified without environment evidence. Do not infer them from the presence of config fields or deployment templates.

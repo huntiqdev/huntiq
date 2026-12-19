@@ -148,6 +148,7 @@ DECLARE
     v_prof_id INT; v_emp_id INT; v_exp_id INT; v_sal_id INT; v_srv_mode_id INT; v_app_id INT;
     v_cat INT;
 BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
     SELECT id INTO v_brand_id FROM attribute_definitions WHERE slug = 'brand';
     SELECT id INTO v_model_id FROM attribute_definitions WHERE slug = 'model';
     SELECT id INTO v_color_id FROM attribute_definitions WHERE slug = 'color';
@@ -330,73 +331,89 @@ BEGIN
         is_required = EXCLUDED.is_required,
         is_inherited = EXCLUDED.is_inherited,
         display_order = EXCLUDED.display_order;
+    END IF;
 END $$;
 
 -- 4. Unify Canonical Entities & 4-Language Aliases (English, Amharic, Oromo, Tigrinya + Typos)
-INSERT INTO canonical_entities (
-    canonical_name_en, canonical_name_am, canonical_name_om, canonical_name_ti,
-    canonical_slug, entity_nature, entity_type,
-    short_definition_en, short_definition_am, short_definition_om, short_definition_ti,
-    primary_category_id, status
-) VALUES
-(
-    'Desktop & Gaming PC', 'ዴስክቶፕ እና ጌሚንግ ፒሲ', 'Kompitaara Minjaalaa fi Geemiingii', 'ዴስክቶፕ ከምኡውን ጌሚንግ ፒሲ',
-    'desktop-gaming-pc', 'MATERIAL', 'PRODUCT',
-    'Desktop workstation and high-performance gaming computer', 'ለስራ እና ለጌም የሚያገለግል ዴስክቶፕ ኮምፒውተር',
-    'Kompitaara hojii fi geemiingii cimina qabu', 'ንስራሕን ጌምን ዝውዕል ዴስክቶፕ ኮምፒተር',
-    1392, 'ACTIVE'
-),
-(
-    'Sofa & Living Room Couch', 'ሶፋ እና የመቀመጫ እቃ', 'Sofaa fi Teessoo Manaa', 'ሶፋ ገዛ',
-    'sofa-couch', 'MATERIAL', 'PRODUCT',
-    'Living room sofa, L-shape couch, and upholstered seating', 'የሳሎን ሶፋ እና የቤት መቀመጫ እቃዎች',
-    'Sofaa kutaa taa''umsaa fi teessoo manaa', 'ናይ ሳሎን ሶፋን መንበርን',
-    2063, 'ACTIVE'
-),
-(
-    'Footwear & Shoes', 'ጫማዎች እና ስኒከር', 'Kophee fi Sa''anii', 'ሳእኒን ስኒከርን',
-    'footwear-shoes', 'MATERIAL', 'PRODUCT',
-    'Leather shoes, sneakers, running shoes, and boots', 'የቆዳ ጫማዎች፣ ስኒከር እና የስፖርት ጫማዎች',
-    'Kophee gogaa, ispoortii fi kan yeroo hunda', 'ናይ ቆርበት ሳእንን ስኒከርን',
-    29, 'ACTIVE'
-),
-(
-    'Books & Literature', 'መጽሐፍት እና የትምህርት ጽሑፎች', 'Kitaabota fi Barnoota', 'መጻሕፍትን መጽናዕትን',
-    'books-literature', 'MATERIAL', 'PRODUCT',
-    'Printed books, university textbooks, novels, and dictionaries', 'መጽሐፍት፣ የትምህርት መጽሐፎች እና መዝገበ ቃላት',
-    'Kitaabota barnootaa, seenaa fi asoosamaa', 'መጻሕፍቲ ትምህርትን ልቢ-ወለድን',
-    766, 'ACTIVE'
-)
-ON CONFLICT (canonical_slug) DO UPDATE SET
-    primary_category_id = EXCLUDED.primary_category_id,
-    canonical_name_ti = EXCLUDED.canonical_name_ti;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM canonical_entities) THEN
+    INSERT INTO canonical_entities (
+        canonical_name_en, canonical_name_am, canonical_name_om, canonical_name_ti,
+        canonical_slug, entity_nature, entity_type,
+        short_definition_en, short_definition_am, short_definition_om, short_definition_ti,
+        primary_category_id, status
+    ) VALUES
+    (
+        'Desktop & Gaming PC', 'ዴስክቶፕ እና ጌሚንግ ፒሲ', 'Kompitaara Minjaalaa fi Geemiingii', 'ዴስክቶፕ ከምኡውን ጌሚንግ ፒሲ',
+        'desktop-gaming-pc', 'MATERIAL', 'PRODUCT',
+        'Desktop workstation and high-performance gaming computer', 'ለስራ እና ለጌም የሚያገለግል ዴስክቶፕ ኮምፒውተር',
+        'Kompitaara hojii fi geemiingii cimina qabu', 'ንስራሕን ጌምን ዝውዕል ዴስክቶፕ ኮምፒተር',
+        1392, 'ACTIVE'
+    ),
+    (
+        'Sofa & Living Room Couch', 'ሶፋ እና የመቀመጫ እቃ', 'Sofaa fi Teessoo Manaa', 'ሶፋ ገዛ',
+        'sofa-couch', 'MATERIAL', 'PRODUCT',
+        'Living room sofa, L-shape couch, and upholstered seating', 'የሳሎን ሶፋ እና የቤት መቀመጫ እቃዎች',
+        'Sofaa kutaa taa''umsaa fi teessoo manaa', 'ናይ ሳሎን ሶፋን መንበርን',
+        2063, 'ACTIVE'
+    ),
+    (
+        'Footwear & Shoes', 'ጫማዎች እና ስኒከር', 'Kophee fi Sa''anii', 'ሳእኒን ስኒከርን',
+        'footwear-shoes', 'MATERIAL', 'PRODUCT',
+        'Leather shoes, sneakers, running shoes, and boots', 'የቆዳ ጫማዎች፣ ስኒከር እና የስፖርት ጫማዎች',
+        'Kophee gogaa, ispoortii fi kan yeroo hunda', 'ናይ ቆርበት ሳእንን ስኒከርን',
+        29, 'ACTIVE'
+    ),
+    (
+        'Books & Literature', 'መጽሐፍት እና የትምህርት ጽሑፎች', 'Kitaabota fi Barnoota', 'መጻሕፍትን መጽናዕትን',
+        'books-literature', 'MATERIAL', 'PRODUCT',
+        'Printed books, university textbooks, novels, and dictionaries', 'መጽሐፍት፣ የትምህርት መጽሐፎች እና መዝገበ ቃላት',
+        'Kitaabota barnootaa, seenaa fi asoosamaa', 'መጻሕፍቲ ትምህርትን ልቢ-ወለድን',
+        766, 'ACTIVE'
+    )
+    ON CONFLICT (canonical_slug) DO UPDATE SET
+        primary_category_id = EXCLUDED.primary_category_id,
+        canonical_name_ti = EXCLUDED.canonical_name_ti;
+    END IF;
+    END IF;
+END $$;
 
 -- Ensure Canonical Entity #1 (Smartphone / Mobile Phone) unifies EN/AM/OM/TI aliases consistently
-INSERT INTO entity_aliases (entity_id, alias_text, normalized_alias, language, alias_type, confidence_score) VALUES
-    (1, 'Phone', 'phone', 'en', 'COMMON_NAME', 1.00),
-    (1, 'Phones', 'phones', 'en', 'COMMON_NAME', 1.00),
-    (1, 'Mobile Phone', 'mobile phone', 'en', 'EXACT_SYNONYM', 1.00),
-    (1, 'Cellphone', 'cellphone', 'en', 'EXACT_SYNONYM', 0.98),
-    (1, 'ስልክ', 'ስልክ', 'am', 'EXACT_SYNONYM', 1.00),
-    (1, 'ቴሌፎን', 'ቴሌፎን', 'am', 'COMMON_NAME', 0.98),
-    (1, 'ሞባይል', 'ሞባይል', 'am', 'COMMON_NAME', 0.98),
-    (1, 'Bilbila', 'bilbila', 'om', 'EXACT_SYNONYM', 1.00),
-    (1, 'Bilbila Harkaa', 'bilbila harkaa', 'om', 'COMMON_NAME', 0.98),
-    (1, 'ስልኪ', 'ስልኪ', 'ti', 'EXACT_SYNONYM', 1.00),
-    (1, 'ተንቀሳቓሲ ስልኪ', 'ተንቀሳቓሲ ስልኪ', 'ti', 'COMMON_NAME', 0.98),
-    (1, 'Fone', 'fone', 'en', 'PHONETIC', 0.85),
-    (1, 'Smartpone', 'smartpone', 'en', 'TYPO_CORRECTION', 0.90),
-    (1, 'Slk', 'slk', 'am', 'TRANSLITERATION', 0.90),
-    (1, 'Silk', 'silk', 'am', 'TRANSLITERATION', 0.88)
-ON CONFLICT (entity_id, normalized_alias, language) DO UPDATE SET
-    confidence_score = GREATEST(entity_aliases.confidence_score, EXCLUDED.confidence_score),
-    alias_type = EXCLUDED.alias_type;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM canonical_entities) THEN
+    INSERT INTO entity_aliases (entity_id, alias_text, normalized_alias, language, alias_type, confidence_score) VALUES
+        (1, 'Phone', 'phone', 'en', 'COMMON_NAME', 1.00),
+        (1, 'Phones', 'phones', 'en', 'COMMON_NAME', 1.00),
+        (1, 'Mobile Phone', 'mobile phone', 'en', 'EXACT_SYNONYM', 1.00),
+        (1, 'Cellphone', 'cellphone', 'en', 'EXACT_SYNONYM', 0.98),
+        (1, 'ስልክ', 'ስልክ', 'am', 'EXACT_SYNONYM', 1.00),
+        (1, 'ቴሌፎን', 'ቴሌፎን', 'am', 'COMMON_NAME', 0.98),
+        (1, 'ሞባይል', 'ሞባይል', 'am', 'COMMON_NAME', 0.98),
+        (1, 'Bilbila', 'bilbila', 'om', 'EXACT_SYNONYM', 1.00),
+        (1, 'Bilbila Harkaa', 'bilbila harkaa', 'om', 'COMMON_NAME', 0.98),
+        (1, 'ስልኪ', 'ስልኪ', 'ti', 'EXACT_SYNONYM', 1.00),
+        (1, 'ተንቀሳቓሲ ስልኪ', 'ተንቀሳቓሲ ስልኪ', 'ti', 'COMMON_NAME', 0.98),
+        (1, 'Fone', 'fone', 'en', 'PHONETIC', 0.85),
+        (1, 'Smartpone', 'smartpone', 'en', 'TYPO_CORRECTION', 0.90),
+        (1, 'Slk', 'slk', 'am', 'TRANSLITERATION', 0.90),
+        (1, 'Silk', 'silk', 'am', 'TRANSLITERATION', 0.88)
+    ON CONFLICT (entity_id, normalized_alias, language) DO UPDATE SET
+        confidence_score = GREATEST(entity_aliases.confidence_score, EXCLUDED.confidence_score),
+        alias_type = EXCLUDED.alias_type;
+    END IF;
+    END IF;
+END $$;
 
 -- Ensure Key Canonical Entities have full 4-language + typo aliases (Camera, Laptop, Car, Drill, Apartment, Sofa, Shoes, Books, Gaming PC)
 DO $$
 DECLARE
     v_pc_id INT; v_sofa_id INT; v_shoe_id INT; v_book_id INT;
 BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
     SELECT id INTO v_pc_id FROM canonical_entities WHERE canonical_slug = 'desktop-gaming-pc';
     SELECT id INTO v_sofa_id FROM canonical_entities WHERE canonical_slug = 'sofa-couch';
     SELECT id INTO v_shoe_id FROM canonical_entities WHERE canonical_slug = 'footwear-shoes';
@@ -451,30 +468,45 @@ BEGIN
             (v_book_id, 'መጽሓፍ', 'መጽሓፍ', 'ti', 'EXACT_SYNONYM', 1.00)
         ON CONFLICT (entity_id, normalized_alias, language) DO NOTHING;
     END IF;
+    END IF;
 END $$;
 
 -- Add 4-language aliases directly onto category_aliases for smartphones (1425), desktop-pcs (1392), sofas (2063), shoes (29), books (766), cameras (12), laptops (3529), cars (14)
-INSERT INTO category_aliases (category_id, alias, language) VALUES
-    (1425, 'phone', 'en'), (1425, 'ስልክ', 'am'), (1425, 'bilbila', 'om'), (1425, 'ስልኪ', 'ti'), (1425, 'ቴሌፎን', 'ti'),
-    (1392, 'gaming pc', 'en'), (1392, 'gaming computer', 'en'), (1392, 'ጌሚንግ ፒሲ', 'am'),
-    (2063, 'sofa', 'en'), (2063, 'couch', 'en'), (2063, 'ሶፋ', 'am'), (2063, 'sofaa', 'om'),
-    (29, 'shoes', 'en'), (29, 'sneakers', 'en'), (29, 'ጫማ', 'am'), (29, 'kophee', 'om'), (29, 'ሳእኒ', 'ti'),
-    (766, 'book', 'en'), (766, 'books', 'en'), (766, 'መጽሐፍ', 'am'), (766, 'kitaaba', 'om'), (766, 'መጽሓፍ', 'ti'),
-    (12, 'camera', 'en'), (12, 'ካሜራ', 'am'), (12, 'kaameraa', 'om'), (12, 'ካሜራ', 'ti'),
-    (3529, 'laptop', 'en'), (3529, 'ላፕቶፕ', 'am'), (3529, 'laaptooppii', 'om'), (3529, 'ላፕቶፕ', 'ti'),
-    (14, 'car', 'en'), (14, 'መኪና', 'am'), (14, 'konkolaataa', 'om'), (14, 'መኪና', 'ti'),
-    (20, 'apartment', 'en'), (20, 'አፓርታማ', 'am'), (20, 'appaartaamaa', 'om'), (20, 'ኣፓርታማ', 'ti')
-ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_aliases (category_id, alias, language) VALUES
+        (1425, 'phone', 'en'), (1425, 'ስልክ', 'am'), (1425, 'bilbila', 'om'), (1425, 'ስልኪ', 'ti'), (1425, 'ቴሌፎን', 'ti'),
+        (1392, 'gaming pc', 'en'), (1392, 'gaming computer', 'en'), (1392, 'ጌሚንግ ፒሲ', 'am'),
+        (2063, 'sofa', 'en'), (2063, 'couch', 'en'), (2063, 'ሶፋ', 'am'), (2063, 'sofaa', 'om'),
+        (29, 'shoes', 'en'), (29, 'sneakers', 'en'), (29, 'ጫማ', 'am'), (29, 'kophee', 'om'), (29, 'ሳእኒ', 'ti'),
+        (766, 'book', 'en'), (766, 'books', 'en'), (766, 'መጽሐፍ', 'am'), (766, 'kitaaba', 'om'), (766, 'መጽሓፍ', 'ti'),
+        (12, 'camera', 'en'), (12, 'ካሜራ', 'am'), (12, 'kaameraa', 'om'), (12, 'ካሜራ', 'ti'),
+        (3529, 'laptop', 'en'), (3529, 'ላፕቶፕ', 'am'), (3529, 'laaptooppii', 'om'), (3529, 'ላፕቶፕ', 'ti'),
+        (14, 'car', 'en'), (14, 'መኪና', 'am'), (14, 'konkolaataa', 'om'), (14, 'መኪና', 'ti'),
+        (20, 'apartment', 'en'), (20, 'አፓርታማ', 'am'), (20, 'appaartaamaa', 'om'), (20, 'ኣፓርታማ', 'ti')
+    ON CONFLICT DO NOTHING;
+    END IF;
+    END IF;
+END $$;
 
 -- 5. Sync classification_aliases with category_aliases where missing
-INSERT INTO classification_aliases (concept_id, alias, language)
-SELECT ca.category_id, ca.alias, ca.language
-FROM category_aliases ca
-JOIN classification_concepts cc ON cc.id = ca.category_id
-WHERE NOT EXISTS (
-    SELECT 1 FROM classification_aliases cl WHERE cl.concept_id = ca.category_id AND LOWER(cl.alias) = LOWER(ca.alias)
-)
-ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO classification_aliases (concept_id, alias, language)
+    SELECT ca.category_id, ca.alias, ca.language
+    FROM category_aliases ca
+    JOIN classification_concepts cc ON cc.id = ca.category_id
+    WHERE NOT EXISTS (
+        SELECT 1 FROM classification_aliases cl WHERE cl.concept_id = ca.category_id AND LOWER(cl.alias) = LOWER(ca.alias)
+    )
+    ON CONFLICT DO NOTHING;
+    END IF;
+    END IF;
+END $$;
 
 -- 6. Automatic PostgreSQL Search Indexing Trigger on products (updates search_vector on INSERT / UPDATE)
 CREATE OR REPLACE FUNCTION public.fn_products_update_search_vector()

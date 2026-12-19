@@ -23,10 +23,10 @@ function fmtNum(n: any) {
 }
 
 export default function AdminFinancePage() {
-  const { user, isPlatformOwner, isPlatformAdmin, hasAdminPermission } = useAuth();
+  const { user, hasAdminPermission } = useAuth();
 
-  const isAuthorized = isPlatformOwner || isPlatformAdmin || hasAdminPermission('profit') || hasAdminPermission('finance');
-  const canManageFinance = isPlatformOwner || hasAdminPermission('finance:manage') || hasAdminPermission('finance_manage');
+  const isAuthorized = hasAdminPermission('profit') || hasAdminPermission('finance');
+  const canManageFinance = hasAdminPermission('finance:manage');
 
   const [scenario, setScenario] = useState<'base' | 'conservative' | 'high_growth'>('base');
   const [horizon, setHorizon] = useState<number>(60);
@@ -102,7 +102,7 @@ export default function AdminFinancePage() {
         </div>
         <h2 className="text-lg font-black text-white">Financial Authorization Required</h2>
         <p className="text-xs text-zinc-400 text-center max-w-md">
-          Access to HUNTIQ Financial Planning & Analysis (FP&A) is strictly restricted to Platform Owners and authorized Finance personnel.
+          Access to HUNTIQ Financial Planning & Analysis (FP&A) requires an explicit finance permission.
         </p>
       </div>
     );

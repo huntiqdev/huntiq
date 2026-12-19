@@ -2,37 +2,21 @@
 
 **Document ID:** 04/10/GOVERNMENT_AND_SECTOR_INFORMATION  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; organization verification inputs and announcement listings exist. A dedicated tender, official-information, or government-badge workflow is not established by the inspected source.
 
-## Purpose
+## Organization Registration
 
-HUNTIQ can serve as a channel for distributing government information, public tenders, regulatory updates, and sector-specific data relevant to Ethiopian businesses and citizens. This content is classified under SYS_OPP (Opportunities) or SYS_PRM (Announcements), depending on whether a connection/response is expected.
+The organization API accepts `GOVERNMENT` as an entity type. Registration requires publishing-authority evidence and an institutional email. The record begins in `SUBMITTED` state and can be marked verified or rejected through an admin review route that requires review notes.
 
-## Types of Government and Sector Information
+This is an internal review state. The source does not integrate with a government registry or independently prove that an organization or publication is official. No special official-government badge flow was found in the inspected routes.
 
-### Public Tenders and Procurement
-Government agencies and public enterprises post tender opportunities on HUNTIQ. Businesses interested in bidding initiate a broker connection to receive tender documentation.
+## Announcement Listings
 
-**Commission model:** Flat fee per tender lead (not percentage-based).
+The product model and API support `listing_type = 'announce'`. That type provides a general announcement path. The implementation does not establish automatic tender publication, government-to-business broker connections, a tender-specific lead fee, or an official-sector content channel. Treat those as business proposals requiring an approved workflow.
 
-### Regulatory Updates
-Announcements of new regulations, tax updates, or policy changes relevant to Ethiopian businesses. These may be posted under SYS_PRM with public contact information.
+## Source Anchors
 
-### Investment Opportunities
-Government-led or development-finance-backed investment opportunities for the private sector. Under SYS_OPP with broker-mediated connection to relevant government agency.
-
-### Statistical and Market Data
-Organizations (Ethiopian Revenue and Customs Authority, National Bank of Ethiopia, etc.) may publish summary statistics or reports under SYS_MED.
-
-## Authenticity Requirements
-
-Government and official sector listings carry an elevated risk of impersonation. The platform applies stricter moderation:
-- Government institution listings are flagged for admin review
-- An admin with the hierarchy sub-role can grant an "Official/Government" badge to verified government entity accounts
-- Fake government listings are treated as a severe policy violation
-
-**Current status:** Badge granting is manually administered. No automated verification against Ethiopian government entity databases.
-
-## Anti-Misinformation Policy
-
-Listings that claim to be official government information but contain false or misleading content are prohibited. Users encountering such listings are encouraged to report them. Verified reports result in immediate suspension of the listing and investigation of the posting account.
+- Organization submission and review routes: `backend/cmd/api/routes.go`
+- Government evidence and email requirements: `backend/internal/service/organization_service.go`
+- Review status persistence: `backend/internal/repository/organization_repo.go`
+- Announcement listing type: `backend/internal/models/product.go`, migration `077_three_pillars_enum_usage.sql`

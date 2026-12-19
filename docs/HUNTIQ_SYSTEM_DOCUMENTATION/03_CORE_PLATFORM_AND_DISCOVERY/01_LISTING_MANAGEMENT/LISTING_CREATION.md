@@ -2,71 +2,34 @@
 
 **Document ID:** 03/01/LISTING_CREATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; authenticated create flow exists for sale, rent, and announce listings. Current frontend and production workflow are not end-to-end verified.
 
-## Overview
+## Create Workflow
 
-Listing creation is the primary value-creation action on HUNTIQ. A seller submits a listing that describes their offering, and the platform validates, categorizes, and publishes it for discovery by buyers.
+The seller submits a listing through the authenticated seller API. ProductHandler parses the request and ProductService applies type, price, text, image, location, category, tier, and link checks. The repository inserts a new listing with pending status and stores image URLs separately. Approval is a later administrative action; successful creation does not publish the listing.
 
-## Supported Listing Types
+The create request supports sale, rent, and announce. The seven classification-system codes categorize the taxonomy; they are not seven independent listing types.
 
-Listings are created under one of seven classification systems:
-- **SYS_PROD** — Physical products (buy/sell)
-- **SYS_SRV** — Services
-- **SYS_EMP** — Job postings
-- **SYS_GIG** — Freelance/gig work
-- **SYS_MED** — Media/digital goods
-- **SYS_OPP** — Opportunities and partnerships
-- **SYS_PRM** — Promotional announcements
+## Main Required and Conditional Inputs
 
-## Required Fields
+- Title and description must contain non-whitespace text. Their maximum lengths come from database settings with service-side caps.
+- A selectable canonical category is required. It must be active, not archived, and outside any taxonomy-review subtree.
+- Location is required through canonical/legacy location identifiers or resolvable region text.
+- Sale requires positive price; rent requires rental price, duration value/unit, and available-from date; announce permits zero price.
+- Images are required for sale/rent according to the configured minimum, but not for announce. A seller-tier maximum applies.
 
-All listings require:
-- `title` — string, 5–255 characters
-- `description` — string, 20–5,000 characters
-- `category_id` — must be a valid leaf category from the 20,528-node taxonomy
-- `location_id` — must be a valid node from the 417-location Ethiopia hierarchy
-- `classification_system` — one of the 7 system codes
-- `listing_type` — sell, rent, offer, announce, etc. (varies by system)
+See LISTING_VALIDATION.md for the source-derived create checks. Category-specific attributes are accepted in the request, but this service path does not establish that every category's required attributes are enforced.
 
-Conditional required fields:
-- `price` — required for SYS_PROD and SYS_SRV; optional for SYS_EMP
-- `attributes` — required fields vary by category (e.g., vehicle listings require make/model/year)
+## Limits and Status Boundaries
 
-## Creation Endpoints
+The service checks active-listing entitlement, seller-tier restrictions, duplicate submissions, and external-link rules. It does not require that a listing fee was paid before insertion. Payment, moderation approval, and buyer-visible publication are distinct states and workflows.
 
-**Handler:** `backend/internal/handler/product_handler.go` (SYS_PROD)  
-**Handler:** `backend/internal/handler/seller_handler.go` (general seller operations)  
-**Auth required:** Yes (verified marketplace user)
+No standalone draft-save path or automatic direct-publish path is documented by the source reviewed here. Creation persistence uses pending status.
 
-The listing creation form is at `frontend/src/app/seller/product/new/page.tsx`.
+## Source Anchors
 
-## Quota Check
-
-Before creating a listing, the backend checks:
-1. Is the user's account in `ACTIVE` status?
-2. Has the user verified their phone?
-3. Is the user below their tier's active listing quota?
-
-If quota is exceeded: `400 Bad Request` with `quota_exceeded` error. The user is directed to either deactivate existing listings or upgrade their membership.
-
-## AI Classification Assistance
-
-During creation, the platform invokes the AI classification engine (`backend/internal/handler/classification_engine_handler.go`) to suggest the most appropriate category based on the listing title and description.
-
-The AI suggestion is non-binding — the seller can accept it or choose a different category from the taxonomy browser.
-
-## Image Upload
-
-Up to 10 images can be attached to a listing. Images are uploaded separately via `backend/internal/handler/upload_handler.go` and the resulting URLs are submitted with the listing creation payload.
-
-## Draft vs. Direct Publish
-
-A listing can be saved as a draft (not publicly visible) or submitted directly for publication. If the listing passes all validation and content checks, it is published immediately. If it triggers content policy flags, it enters the admin review queue.
-
-## Post-Creation State
-
-After successful creation, the listing enters one of:
-- `ACTIVE` — immediately searchable
-- `PENDING_REVIEW` — held for admin moderation due to content flag
-- `DRAFT` — saved but not submitted
+- Route and handler: backend/cmd/api/routes.go and backend/internal/handler/product_handler.go
+- Validation and create orchestration: backend/internal/service/product_service.go
+- Persistence: backend/internal/repository/product_repo.go
+- Request contract: backend/pkg/dto/product.go
+- Frontend form: frontend/src/app/seller/product/new/page.tsx

@@ -3,7 +3,6 @@
 -- Sequence Alignment, Foreign Keys & Integrity Guarantees
 -- ============================================================================
 
-BEGIN;
 
 -- Synchronize sequences for seeded auto-increment primary keys
 SELECT setval(pg_get_serial_sequence('category_hierarchy', 'id'), COALESCE(MAX(id), 1)) FROM category_hierarchy;
@@ -332,4 +331,3 @@ CREATE INDEX IF NOT EXISTS idx_recovery_reset_token ON password_recovery_request
 CREATE INDEX IF NOT EXISTS idx_products_publisher_role ON products(publisher_role);
 CREATE INDEX IF NOT EXISTS idx_products_org ON products(organization_id) WHERE organization_id IS NOT NULL;
 
-COMMIT;

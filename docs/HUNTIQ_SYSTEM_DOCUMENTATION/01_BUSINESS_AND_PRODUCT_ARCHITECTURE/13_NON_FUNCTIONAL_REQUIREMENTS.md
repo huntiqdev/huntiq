@@ -1,35 +1,32 @@
-# DOC-01-13 | Non-Functional Requirements
-**Document ID:** DOC-01-13 | **Pillar:** 01 | **Status:** PARTIALLY_IMPLEMENTED | **Reviewed:** 2026-12-10
+# Non-Functional Requirements and Evidence
 
-## Languages
-4 Ethiopian languages: English, Amharic, Afaan Oromoo, Tigrinya  
-Status: ✅ IMPLEMENTED — all UI strings in JSON language files, English fallback
+**Document ID:** DOC-01-13  
+**Review date:** 2026-12-18  
+**Authority:** Quality targets and current evidence. No numeric service-level objective or load-test baseline was found in the repository.
 
-## Performance
-- Settings cache with singleflight (1-min TTL) prevents DB stampede
-- In-memory isActive cache (10k entries, 10s TTL) on every request
-- Full-text search via tsvector + GIN index
-- Trigram fuzzy search (pg_trgm)
-- PostgreSQL connection pool: max 25, min 5
+## Requirements matrix
 
-## Security
-- bcrypt cost 12, AES-256-GCM OTP, JWT HS256
-- Phone bogus detection, OTP rate limiting, phone blocking
-- Status: ✅ IMPLEMENTED for most controls
+| ID / area | Target requirement | Current measured result | Test method and evidence | Remaining gap |
+|---|---|---|---|---|
+| NFR-SEC-01 Authentication and sessions | Hash passwords with a suitable adaptive algorithm; protect tokens; enforce one current session across protected requests; revoke on logout/recovery. | Source has bcrypt, JWT and server-side session authority including migration 068. Production deployment and concurrent-device behavior are not measured here. | Auth/session unit tests; `backend/internal/service/session_service_test.go`, middleware tests, migration 068. | Exercise migrations and simultaneous sessions against PostgreSQL and browser clients; define token and recovery policy baselines. |
+| NFR-SEC-02 Passkeys and privileged access | Admin authentication must resist replay, bind challenge to account/portal, apply least privilege, and deny privileged routes to setup/legacy sessions. | WebAuthn and passkey session gates are present in source; test coverage exists. Browser ceremonies and DB rollout are unverified. | Admin auth service/middleware tests; migrations 007, 072; admin implementation report. | Browser enrollment/recovery and production authenticator inventory. |
+| NFR-SEC-03 OTP and recovery | Challenges must be purpose-bound, short-lived, rate-limited, single-use, protected at rest, and unavailable to production administrators. | Dual OTP code and legacy paths coexist; test OTP console is gated in source. Delivery and all OTP paths have not been verified end to end. | OTP service tests; migration 045; SMS delivery tests. | Consolidate remaining legacy paths; verify provider delivery, expiry, replay, and log privacy in an isolated integration environment. |
+| NFR-SEC-04 Authorization and scope | Enforce RBAC, least privilege, ownership, geographic scope, and high-risk separation on the server. | Permission and scope logic plus approval records exist; geographic allowlist is intentionally limited. | Permission/scope/approval unit tests; migrations 066–073. | PostgreSQL object-level tests for all scoped operations and domain gates for actions beyond refund processing. |
+| NFR-SEC-05 Web/API protections | Validate inputs; use safe SQL; apply CORS/CSRF/security headers, rate limits, and consistent error handling. | Controls exist in middleware/handlers. Uniform route coverage and deployed proxy behavior are not independently assessed. | Route audit, middleware tests, source review. | Complete endpoint-level security tests and production proxy configuration review. |
+| NFR-SEC-06 Privacy and files | Minimize public personal data; authorize file access; avoid sensitive data in logs; define retention and deletion. | Contact phone preferences and audited access requests exist. Complete deletion/retention, durable object storage, and malware scanning are not established. | Contact privacy tests and migrations 067; upload handler review. | Validate every public response and file path; approve retention/deletion and storage controls. |
+| NFR-SEC-07 Financial integrity | Use server-side prices, atomic state changes, idempotency, independent evidence, and auditable approval for high-risk financial actions. | Database-backed orders, verification cases, simulator isolation, and approval workflow exist. No live settlement or provider reconciliation is verified. | Payment/approval tests; migrations 073–076. | Provider signature/query and settlement integration; PostgreSQL concurrency and reconciliation tests. |
+| NFR-PERF-01 API response | Meet approved latency targets for normal and tail requests under representative production load. | No measured latency baseline or approved SLO found. | Add request-level load test using production-like data and deployment topology. | Define target percentiles and workload before claiming performance. |
+| NFR-PERF-02 Query/search efficiency | Use bounded pagination, appropriate indexes, and plans for high-volume search and admin queries. | SQL migrations include indexes; no current production query plan or benchmark was inspected. | EXPLAIN/ANALYZE with representative data; pagination contract tests. | Benchmark common filters and inspect slow-query telemetry. |
+| NFR-PERF-03 Caching and background work | Cache only suitable data; bound worker concurrency; make job effects safe to retry. | Worker jobs and optional Redis dependencies exist. Queueing, cache effectiveness, and production worker capacity are unmeasured. | Worker unit tests and database-backed job tests. | Define retry/idempotency policy and measure throughput. |
+| NFR-SCALE-01 Capacity | Publish capacity only after a defined concurrent-user, read/write, storage, and worker workload passes load tests. | No approved concurrency target or load-test result found. | Load and soak tests with PostgreSQL, media, and external-provider stubs. | Define deployment size, workload model, and acceptance thresholds. |
+| NFR-REL-01 Provider failures | Provider outage must not create false success; retries must be bounded and idempotent. | Payment adapters fail closed; SMS delivery logging/provider code exists. Runtime outage/retry behavior was not tested against providers. | Adapter tests and fault injection. | Provider contract tests, event deduplication, retry/alert policy. |
+| NFR-REL-02 Backup and recovery | Maintain tested backups and documented restoration/recovery objectives. | No verified backup run or restore result was available. | Scheduled backup verification and isolated restore exercise. | Set RPO/RTO and store operational evidence. |
+| NFR-REL-03 Observability | Emit correlated logs and actionable health signals without exposing secrets or personal data. | Application logs/health routes exist; metrics/tracing/alerting pipelines are not verified. | Log inspection and synthetic alert/health tests. | Verify deployed collection, dashboards, alert routing, and retention. |
+| NFR-USE-01 Usability and accessibility | Support mobile layouts, keyboard and screen-reader access, clear errors, and low-bandwidth interaction. | Responsive components and localization data exist; accessibility and low-bandwidth results are not measured. | Automated accessibility scan plus keyboard and device/browser review. | Run and retain results for critical flows. |
+| NFR-USE-02 Localization | Keep supported language copy and user-visible errors consistent across English, Amharic, Oromo, and Tigrinya. | Language dictionaries exist; inline strings and translation completeness remain. | Key coverage audit, language switching, and native-language review. | Measure coverage and validate direction/font rendering for supported devices. |
+| NFR-MAINT-01 Maintainability and testability | Keep domain code modular, dependencies maintained, and critical behavior covered by automated tests. | Go package structure and test files exist. Frontend test inventory is empty; full coverage is not measured. | `go test ./...`, `go vet ./...`, frontend typecheck/lint/build. | Add browser/integration coverage and define dependency review cadence. |
+| NFR-COMP-01 Compatibility and clients | Support documented modern desktop/mobile browsers and maintain stable API contracts for future mobile clients. | Next.js App Router and JSON API exist. Device/browser matrix and formal API versioning evidence were not found. | Browser matrix and API contract tests. | Approve browser support policy and API compatibility/versioning rules. |
 
-## Availability
-- 5 background workers with graceful shutdown (WaitGroup, context cancellation)
-- Automatic migration + seed on startup
-- Status: ⚠️ Single instance — no HA currently
+## Verification policy
 
-## Scalability
-- Stateless JWT architecture (marketplace) allows horizontal scaling
-- Redis cache layer available but optional
-- FP&A module includes 20M DAU capacity planning
-- Status: ⚠️ Not tested under load
-
-## Accessibility
-- Responsive layout (xs:375px through 2xl:1536px breakpoints)
-- Minimum touch targets 44px
-- 4-language support
-- Status: ⚠️ Partially validated
+`NOT MEASURED` is not a passing result. Test coverage is not proof of production operation. Link the exact command, test file, environment limits, and result when a measurement is added. Numeric response-time, throughput, availability, retention, concurrency, or recovery targets require an approved value before they can be treated as requirements.

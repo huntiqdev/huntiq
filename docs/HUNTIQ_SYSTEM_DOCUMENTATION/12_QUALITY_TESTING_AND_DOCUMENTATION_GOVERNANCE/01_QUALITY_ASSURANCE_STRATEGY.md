@@ -1,38 +1,27 @@
 # Quality Assurance Strategy
 
-**Source:** cleanup-sprint history, `frontend/package.json`, `backend/Makefile`, route/rate-limit review of `backend/cmd/api/routes.go`
+**Source:** current Go test inventory, `frontend/package.json`, Go module, documentation validator
+
+**Review date:** 2026-12-19  
+**Current scope:** source review and locally executable repository checks; deployment and provider verification are separate.
 
 ## Current QA Posture
 
-During the master cleanup sprint, the repository's automated tests were deliberately removed: 25 Go test files (including `cmd/api/master_e2e_test.go` and `internal/database/migrate_test.go`), 10 Python tests, and 2 frontend test files were deleted, alongside `scratch/` artifacts and `__pycache__` directories. The retained quality gates are compile/type/build verification plus targeted manual validation.
+The repository contains 18 Go test files across unit and database/repository coverage. Frontend behavioral test/spec files were not found. Some Go integration tests require `TEST_DATABASE_URL`; a successful run without it does not verify database-dependent behavior. Current command outcomes and skips are recorded in [Final Completeness Report](12_FINAL_SYSTEM_AUDIT/FINAL_COMPLETENESS_REPORT.md).
 
-## Retained Automated Gates
+## Quality Gates
 
-| Gate | Command/Location | Scope |
-|------|------------------|-------|
-| Backend compile | `go build` (Makefile targets) | Whole Go module |
-| Frontend types | `npm run typecheck` (`tsc --noEmit`) | All frontend TypeScript |
-| Frontend lint | `npm run lint` (ESLint over `src`) | Frontend source |
-| Frontend build | `npm run build` / CI webpack workflow | Production bundle compile |
-| Config fail-secure startup | `config.Load()` fatal checks | Deployment correctness at boot |
-| Migration integrity | `schema_migrations` recording of all 65 versions | Schema state |
+| Gate | Command or source | What it establishes |
+|---|---|---|
+| Backend behavior | `go test ./...` with isolated test services/configuration | Only assertions in tests that actually ran; database-dependent tests need a test database. |
+| Backend static checks | `go vet ./...` | Vet diagnostics for packages; not runtime correctness. |
+| Frontend types | `npm run typecheck` | TypeScript type-check result. |
+| Frontend lint | `npm run lint` | Lint result for the configured source scope. |
+| Frontend build | `npm run build` | Production compilation/build result, not browser journey behavior. |
+| Documentation | `python3 docs/HUNTIQ_SYSTEM_DOCUMENTATION/12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/11_DOCUMENTATION_VALIDATION/validate_docs.py` | Markdown structure, metadata, links/anchors, and Mermaid fence/header checks. |
 
-## Manual Verification Practice Used During Sprints
+Do not treat an npm test script as coverage when no test files are present. Do not treat migration files as proof the production database has applied them.
 
-| Verification | Method |
-|---------------|--------|
-| API route/auth/permission correctness | Route-table review of `routes.go` (~394 routes) against role/permission gates |
-| Runtime flows (home page, GPS location search, banner/i18n keys, language selector) | Browser-driven smoke checks per fix, committed after observation |
-| Taxonomy restructures (45→14 family merge, node archival) | Count reconciliation (20,528→ smaller active set, zero lost nodes reported) and collision checks |
-| Migration consolidation (79→65) | Live database set to recorded state; startup re-run passing |
-| AI domain behavior | Prompt-level checks for out-of-domain rejection, privacy intents, fallback replies |
+## Release Evidence
 
-## Strategy Principles Going Forward
-
-1. Build/type gates stay mandatory for every commit.
-2. Any restored automated testing should begin with the highest-leverage, lowest-maintenance suites: route auth/permission contract tests and config startup validation.
-3. Registry-driven manual QA: use this pillar's registers (API master register, implementation status) as checklists for release smoke passes.
-
-## Explicit Non-Claims
-
-- No statement in this pillar asserts current unit/integration/E2E coverage; those suites do not exist in the repository at documentation time.
+For each release, record the commit, command, result, environment, and skipped tests. Use an isolated database for integration tests. Provider sandbox/live verification must be recorded separately and must not use real customer transactions as test evidence. Browser coverage should be added for registration, listing, enquiry, membership, and privileged admin workflows.

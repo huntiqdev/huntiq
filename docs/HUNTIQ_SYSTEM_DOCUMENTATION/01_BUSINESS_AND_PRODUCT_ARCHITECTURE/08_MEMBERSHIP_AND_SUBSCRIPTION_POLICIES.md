@@ -1,42 +1,37 @@
-# DOC-01-08 | Membership and Subscription Policies
+# Membership and Subscription Policies
 
-**Document ID:** DOC-01-08 | **Pillar:** 01 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/internal/models/membership.go`, `backend/internal/service/entitlement_service.go`
+**Document ID:** DOC-01-08  
+**Pillar:** 01 — Business and Product Architecture  
+**Status:** PARTIALLY_IMPLEMENTED; plans and entitlement records are configurable. Current database values and payment fulfillment are not verified in production.
 
-## Seller Tiers
+## Plans and Default Values
 
-| Tier | Price (ETB) | Startup Fee | Weekly Fee | Max Images | Max Locations |
-|------|------------|------------|-----------|-----------|--------------|
-| Normal | Free | 2.0% | 0.25% | 2 | 1 |
-| Gold | 500 | 1.5% | 0.15% | 7 | 3 |
-| Premium | 2,000 | 1.2% | 0.10% | 20 | 10 |
-| Ultra | 7,500 | 0.75% | 0.05% | 35 | unlimited |
+The checked-in migrations seed monthly plan-price defaults and tier entitlement defaults. The values below are source defaults, not a claim about live configuration.
 
-## Buyer Tiers
+| Tier | Seller price default (ETB/month) | Buyer price default (ETB/month) | Listing image limit default | Seller listing-fee defaults |
+|---|---:|---:|---:|---|
+| Normal | 0 | 0 | 2 | 2.00% startup, 0.25% weekly |
+| Gold | 500 | 200 | 7 | 1.50% startup, 0.15% weekly |
+| Premium | 2,000 | 500 | 20 | 1.20% startup, 0.10% weekly |
+| Ultra | 7,500 | 7,500 | 35 | 0.75% startup, 0.05% weekly |
 
-| Tier | Price (ETB) | Access |
-|------|-----------|--------|
-| Normal | Free | Public listings only |
-| Gold | 200 | Gold seller listings |
-| Premium | 500 | All listings + specifications |
-| Ultra | 7,500 | Full access + Ultra enterprise |
+Other limits and features, including active listings, additional phones, listing access, and workspace access, are stored as entitlements and may change independently from these defaults.
 
-## Upgrade Requirements
-- **Normal → Gold:** Payment + National ID OTP verification (`fida_otp_required_for_upgrade = true`)
-- **Gold → Premium:** Payment + full KYC (identity_verified)
-- **Any → Ultra:** Payment + full KYC
+## Configuration and Authority
 
-## Entitlement System
-Feature limits and rates stored in `membership_entitlements` table:
-- `bool_value` → feature flags (e.g. `gallery_full_view`)
-- `int_value` → limits (e.g. `max_images = 7`)
-- `numeric_value` → rate values (e.g. `startup_fee = 1.5`)
+Membership plans are stored in membership_plans and feature limits/rates in membership_entitlements. Authorized admin routes can update plan and entitlement data. The entitlement service caches plan data briefly in process memory; an update need not be reflected in every process immediately.
 
-Admin can modify entitlements without code deployment via `/admin/membership/plans`.
+## Upgrade and Fulfillment Boundary
 
-## Tier Expiry
-Both `tier_expires_at` and `buyer_tier_expires_at` fields exist. After expiry, user reverts to normal tier.
+The service calculates upgrade prices from database plan data and creates workflow/payment records. National-ID/OTP requirements are returned through upgrade-requirement logic and can depend on account state and target tier; this page does not assert one permanent rule for each tier transition.
 
-## Runtime Configurability
-All pricing and fee rates configurable via `platform_settings` without deployment:
-`seller_gold_price_etb`, `seller_premium_price_etb`, `buyer_gold_price_etb`, `buyer_premium_price_etb`, etc.
+Tier activation is a business-state change. A payment order, user-entered reference, adapter, or simulator record is not proof of money received. The development simulator is isolated and moves no money. Telebirr/CBE production settlement is not verified; legacy administrative upgrade approval paths also exist.
+
+## Source Anchors
+
+- Price defaults: migrations 046, 053, and 058
+- Entitlement defaults: migration 053
+- Plans and upgrade requirements: backend/internal/service/membership_service.go
+- Entitlement storage/cache: backend/internal/service/entitlement_service.go and backend/internal/repository/entitlement_repo.go
+- Admin plan routes: backend/cmd/api/routes.go
+- Payment status: Pillar 05 payment lifecycle and implementation status register

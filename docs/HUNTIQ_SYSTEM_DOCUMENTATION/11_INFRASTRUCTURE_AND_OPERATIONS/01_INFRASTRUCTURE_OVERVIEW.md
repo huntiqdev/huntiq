@@ -17,7 +17,7 @@ flowchart TB
   PG[("PostgreSQL :5432 (private)")]
   RD[("Redis :6379 (optional, private)")]
   GEM["Google Gemini API (external HTTPS)"]
-  TB["Telebirr gateway (external; demo posture)"]
+  TB["Telebirr adapter (external provider; integration pending, fails closed)"]
   NET --> PX
   PX --> FE
   PX --> API
@@ -25,7 +25,7 @@ flowchart TB
   API --> RD
   API --> PY
   PY --> GEM
-  API --> TB
+  API -. "optional provider call; fails closed pending integration" .-> TB
   WRK --> PG
   API --> WRK
 ```
@@ -59,10 +59,10 @@ Reverse proxy / CDN (TLS termination, HTTP→HTTPS, security headers)
 
 1. `godotenv` loads `.env` (development).
 2. `config.Load()` validates secrets fatally (JWT ≥ 32 chars, base64 OTP key, required URLs, DB credentials).
-3. pgxpool initializes (5–25 connections) and migrations run (`migrate.go`, 65 files tracked by `schema_migrations`).
+3. pgxpool initializes (5–25 connections) and the migration runner applies repository migration files through 077; the target database's applied state must be checked separately.
 4. Repositories, services, and handlers are constructed and injected.
 5. The Python supervisor launches the AI engine, reads `HUNTIQ_AI_PORT=` from stdout within 10 seconds, then probes `/health` (3s budget).
-6. Routes register (~394 endpoints) and Fiber listens on `APP_PORT`.
+6. Routes register from `backend/cmd/api/routes.go` and related methods; Fiber listens on the configured application port.
 
 ## Shutdown Sequence
 

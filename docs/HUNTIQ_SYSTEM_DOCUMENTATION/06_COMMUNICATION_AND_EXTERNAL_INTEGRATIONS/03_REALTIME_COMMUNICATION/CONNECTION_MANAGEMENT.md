@@ -1,13 +1,9 @@
-# DOC-06-03-03 | Connection Management
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# Connection Management
 
-No WebSocket or persistent connection management exists. All connections are HTTP request-response.
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED for persistent client connections in the reviewed source.  
+**Sources:** `backend/cmd/api/routes.go`; backend/frontend source search for WebSocket, SSE, and EventSource implementations
 
-## Future Requirements
-When WebSocket is implemented:
-- Connection authenticated on upgrade (JWT or session cookie)
-- Max connections per user (prevent connection flooding)
-- Idle timeout with ping/pong heartbeat
-- Graceful disconnection on session revocation
-- Connection count monitoring in operations console
-- Redis pub/sub for multi-instance connection routing
+The reviewed application uses request/response HTTP routes for notifications. No WebSocket or server-sent event connection lifecycle, connection registry, heartbeat, per-user connection limit, or disconnection-on-session-revocation mechanism was found.
+
+Future persistent connections would need authentication at connection setup, lifecycle handling on session revocation, and a multi-instance delivery design. These are future considerations, not current capabilities.

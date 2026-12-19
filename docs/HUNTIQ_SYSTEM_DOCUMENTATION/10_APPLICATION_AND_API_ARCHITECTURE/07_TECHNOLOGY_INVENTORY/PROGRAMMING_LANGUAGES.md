@@ -1,23 +1,16 @@
 # Programming Languages
 
-**Source:** `backend/go.mod`, `backend/ai/script.py`, `frontend/package.json`, `backend/internal/database/migrations/`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED in source; deployment availability varies by artifact.  
+**Sources:** `backend/go.mod`, `frontend/package.json`, `backend/ai/script.py`, `backend/internal/database/migrations/`, `.github/workflows/webpack.yml`
 
-## Language Register
+| Language/format | Use | Version evidence |
+|---|---|---|
+| Go | Fiber API, workers, CLI utilities, services and repositories | `backend/go.mod` declares `go 1.26.0`; CI selects Go using this file. The deployed toolchain was not inspected. |
+| TypeScript/JavaScript | Next.js application, React components and build/lint configuration | TypeScript range is declared in `frontend/package.json`; resolved dependencies are locked in `package-lock.json`. |
+| SQL (PostgreSQL) | Versioned schema/data migrations and repository queries | Migration files currently extend through 078. PostgreSQL server version and applied migration state are unverified. |
+| Python | Optional local AI HTTP subprocess | Script is checked in; Python runtime version is not pinned in the backend container because the image does not include Python. |
+| CSS/Tailwind | Frontend styling | Tailwind version range is declared in the frontend manifest. |
+| YAML, Dockerfile, Markdown | CI workflow, container build, and project documentation | Source files define the formats; they do not establish production deployment topology. |
 
-| Language | Runtime/Version | Where Used | Share |
-|----------|----------------|-----------|-------|
-| Go | 1.26 (`go 1.26.0` in go.mod) | Entire backend API: handlers, services, repositories, middleware, CLI tools (`cmd/api`, `cmd/seed`, `cmd/admin-recovery`) | Majority of application code |
-| TypeScript | 5.7.2 | Frontend: all pages, components, libs under `frontend/src/` | Second largest body of code |
-| SQL (PostgreSQL dialect) | PostgreSQL 16-class feature set (ENUMs, ltree, trigram, PL/pgSQL) | 65 migration files + handwritten repository queries | Schema and data access |
-| Python | 3 (stdlib only) | `backend/ai/script.py` — AI engine: classification, language detection, Gemini transport, localized responses | Single-file engine |
-| CSS (Tailwind utility classes) | Tailwind 3.4.19 | Styling across frontend components | Declarative styling |
-| YAML | GitHub Actions syntax | `.github/workflows/webpack.yml` | CI only |
-| Dockerfile syntax | `backend/Dockerfile` | Container build | Build only |
-| Markdown | This documentation set | `docs/HUNTIQ_SYSTEM_DOCUMENTATION/` | Documentation |
-
-## Language Boundary Rules
-
-- Go never embeds Python; it launches `script.py` as a subprocess over loopback HTTP only.
-- Python never imports third-party packages; the AI engine is deliberately stdlib-only to eliminate PyPI supply-chain exposure.
-- SQL lives in repositories (queries) and migration files (DDL); handlers never concatenate SQL.
-- TypeScript never embeds SQL or secrets; all data access flows through the Go API.
+The API launches Python as a subprocess; the subprocess inherits the Go process environment. Most database access is implemented through Go/pgx. Review the specific code path rather than assuming a language boundary enforces secrecy, isolation, or layer separation.

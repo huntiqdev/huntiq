@@ -1,33 +1,26 @@
-# Parameter Hierarchy
+# Parameter Sources and Resolution
 
-**Source:** precedence model documented in `11_INFRASTRUCTURE_AND_OPERATIONS/04_DEPLOYMENT_ARCHITECTURE/ENVIRONMENT_CONFIGURATION.md`
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
+**Status:** PARTIALLY_DOCUMENTED — there is no single global precedence chain; each subsystem resolves its own inputs.  
+**Sources:** `backend/internal/config/config.go`, `backend/cmd/api/`, `backend/internal/repository/settings_cache.go`, `backend/ai/`, migration and seed loaders
 
-## Hierarchy (Highest Authority First)
+## Separate Configuration Surfaces
 
-```
-1. Process environment / .env            (validated fatally at startup)
-2. platform_settings rows               (admin-managed runtime state)
-3. AI policy file (policy.json)         (loaded by engine at subprocess boot)
-4. Seed/master data files               (loccatdata taxonomy + locations)
-5. Code constants                       (limiters, timeouts, context caps)
-6. Database schema value domains         (ENUM/CHECK constraints as final gate)
-```
+| Surface | Typical load/change behavior | Important limit |
+|---|---|---|
+| Process environment | Read during application startup or by an explicit runtime consumer | Defaults and validation vary by setting; a parsed variable may not be wired to the behavior users expect. |
+| Database platform settings | Read by setting-aware handlers/services, sometimes through a cache | Not every setting is read dynamically or affects every process. |
+| AI policy and seed files | Loaded by a specific process/seed path | File values only affect behavior if the consuming code reads and enforces them. |
+| Code constants | Compiled into a binary | Changes require a rebuild/redeploy. |
+| Migration-defined types/constraints | Applied through database migrations | Enforce only in databases where those migrations have run. |
 
-## Resolution Semantics
+These surfaces are not a universal priority list. A business value, security secret, runtime limit, and schema constraint have different consumers and may not override one another.
 
-| Level | Change Requires | Effective |
-|-------|-----------------|-----------|
-| Env vars | Process restart | Immediately at next boot |
-| platform_settings | No restart | Immediate for readers of the setting (maintenance, payment mode, public settings) |
-| policy.json | Go/engine restart | Next engine boot |
-| Seed files | Re-run `cmd/seed` | On re-seed |
-| Code constants | Rebuild + redeploy | With the new binary |
-| Schema constraints | Migration + deploy | With the new schema |
+## Known Wiring Examples
 
-## Boundary Rules
+- `MAX_UPLOAD_MB` is parsed in configuration, while `main.go` constructs the upload handler with a 20 MB constant.
+- `REDIS_ADDR` selects Redis or in-memory cache; the route limiters use their own process-local storage.
+- The Python AI process receives a runtime model argument from Go configuration; the policy file has no model field.
+- Migration files describe intended schema state, not proof of deployment application.
 
-- A value that alters security posture (secrets, origins, SSL mode, geo-block) lives at level 1 by design; it must never be lowered into platform settings.
-- Business-tunable runtime switches (maintenance, payment operating mode) live at level 2 so operations can act without redeploy; every change is captured by `settings_change_log`.
-- AI governance values live at level 3 so model/policy adjustments ship as a versioned artifact with the code that interprets them.
-- Rate limits and timeouts are code constants (level 5) by current design; promoting any of them to configuration is a deliberate change requiring register/history updates, not an incidental edit.
-- Level 6 is not a configuration surface: it is the final validation backstop that rejects values invalid at every higher level.
+Before documenting a setting as effective or administrator-tunable, trace its reader to the behavior and verify reload/restart semantics.

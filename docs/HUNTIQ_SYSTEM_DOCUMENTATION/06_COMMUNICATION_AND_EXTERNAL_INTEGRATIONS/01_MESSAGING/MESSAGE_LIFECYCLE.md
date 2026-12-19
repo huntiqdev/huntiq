@@ -1,21 +1,19 @@
-# DOC-06-01-02 | Message Lifecycle
-**Pillar:** 06 | **Status:** PARTIALLY_IMPLEMENTED | **Reviewed:** 2026-12-10
+# Message Lifecycle
 
-## Current: Order Request Messaging
-```
-Buyer submits order request with message → stored in order_requests.message
-Seller views in dashboard → responds via status update + seller_note
-Buyer sees status change via notifications
-```
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** PARTIALLY_IMPLEMENTED — enquiries and notifications exist; direct messaging is not established.  
+**Sources:** `backend/internal/handler/seller_handler.go`, `backend/internal/repository/seller_repo.go`, `backend/internal/handler/buyer_handler.go`, `backend/cmd/api/routes.go`
 
-## Notification Delivery
-In-app notifications stored in `notifications` table.
-`GET /api/seller/notifications`, `PUT /api/seller/notifications/:id/read`
-`GET /api/buyer/notifications`, `PUT /api/buyer/notifications/:id/read`
+## Enquiry message
 
-## Admin Notifications
-`adminSvc.CreateNotification()` — creates admin-visible notifications for events like withdrawal requests.
+A buyer's order/enquiry request stores the submitted message in `order_requests.message`. A seller can update the request status and add a seller note through the order workflow. The seller repository records the update and creates an in-app notification for the buyer. This is an enquiry workflow; it does not establish a live chat or completed transaction.
 
-## Contact Form
-`POST /api/contact` → creates admin notification + stores as low-priority abuse report for audit trail.
-Name, email, message required.
+Buyer and seller notification APIs list records and mark them read. Admin notification APIs are separately permission-gated. The source does not establish an automatic real-time push channel.
+
+## Support contact form
+
+`POST /api/contact` requires name, email, and message. It attempts to create an admin notification and stores an `abuse_reports` row with low priority and the message/email in its description. The handler ignores errors from both persistence calls, then returns a success response; that response alone does not prove that the notification or report was saved.
+
+## Routes
+
+The registered buyer, seller, and admin notification routes are in `backend/cmd/api/routes.go`. Admin routes require the `notifications` permission. See the API register for the current route catalog.

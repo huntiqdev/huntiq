@@ -1,74 +1,24 @@
 # Frontend Project Structure
 
-**Source:** `frontend/src/`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED — directory map checked against the current `frontend/` tree.  
+**Sources:** `frontend/package.json`, `frontend/next.config.js`, `frontend/src/`, `frontend/vercel.json`
 
-## Directory Tree
-
-```
+```text
 frontend/
-├── package.json
-├── next.config.js (or next.config.ts)
-├── tailwind.config.ts
-├── tsconfig.json
-├── postcss.config.js
-│
+├── package.json / package-lock.json
+├── next.config.js / tsconfig.json / eslint.config.mjs
 └── src/
-    ├── app/                     Next.js App Router
-    │   ├── layout.tsx           Root layout (HTML structure, providers)
-    │   ├── page.tsx             Home page
-    │   ├── globals.css          Global Tailwind CSS
-    │   ├── error.tsx            Root error boundary
-    │   ├── global-error.tsx     Fatal error boundary
-    │   ├── not-found.tsx        404 page
-    │   │
-    │   ├── admin/               Admin portal pages
-    │   ├── auth/                Authentication pages
-    │   ├── buyer/               Buyer dashboard
-    │   ├── seller/              Seller dashboard
-    │   │
-    │   ├── products/            Product listing and detail
-    │   ├── buy/                 Buy landing
-    │   ├── sell/                Sell landing
-    │   ├── rent/                Rent landing
-    │   ├── find/                Discovery/search
-    │   ├── demand/              Demand posting
-    │   │
-    │   ├── moderation-console/  Content moderation
-    │   ├── operations-console/  Operations admin
-    │   ├── platform-console/    Platform management admin
-    │   ├── security-console/    Security admin + passkey login
-    │   ├── executive-console/   Executive reporting
-    │   ├── staff/               Staff management
-    │   │
-    │   ├── contact/             Contact form
-    │   ├── help/                Help center
-    │   ├── privacy/             Privacy policy
-    │   └── maintenance/         Maintenance mode page
-    │
-    └── components/              Reusable React components
-        ├── admin/               Admin-specific components
-        ├── ai/                  AI chat widget
-        ├── auth/                Login, registration forms
-        ├── category/            Category browser, chips
-        ├── errors/              Error state components
-        ├── forms/               Form components (product, profile)
-        ├── layout/              Header, Footer, Sidebar, Nav
-        ├── location/            Location selector, GPS
-        ├── public/              Public page components (home, banners)
-        ├── referral/            Referral program components
-        ├── seller/              Seller dashboard components
-        ├── shared/              Cross-cutting components
-        └── ui/                  Base UI primitives (buttons, inputs, modals)
+    ├── app/          App Router pages, layouts, route handlers and boundaries
+    ├── components/   Domain UI and shared primitives
+    ├── context/      Auth, locale and theme providers
+    ├── hooks/        Shared React hooks, including settings
+    ├── lib/api/      Domain API modules and common fetch wrapper
+    ├── lib/          i18n, config, utilities and application types
+    ├── styles/       Global, token, component and admin stylesheets
+    └── types/        Shared TypeScript declarations
 ```
 
-## Key Files
+Important implementation files include `src/app/layout.tsx` (root metadata/providers), `src/lib/api/core.ts` (fetch, cookie/CSRF and retry behavior), `src/app/api/auth/session/route.ts` (frontend session-cookie handling), `src/app/api/backend/[...path]/route.ts` (backend proxy path), and `next.config.js` (rewrites and image hosts).
 
-| File | Purpose |
-|------|---------|
-| `app/layout.tsx` | Root HTML structure, language detection, auth provider |
-| `app/page.tsx` | Home page with HomeBannerHero and category browse |
-| `components/layout/Header.tsx` | Main navigation with language selector |
-| `components/ai/` | AI chat widget with multilingual support |
-| `components/location/LocationSelector.tsx` | GPS + search-based location picker |
-| `components/category/CategoryBrowser.tsx` | Category drill-down and chip bar |
-| `components/public/HomeBannerHero.tsx` | DB-driven hero banner with 2-step discovery |
+The directory tree is a navigation aid, not an exhaustive route or dependency inventory. Use `rg --files frontend/src` for the current file list; older documentation may refer to removed or renamed components.

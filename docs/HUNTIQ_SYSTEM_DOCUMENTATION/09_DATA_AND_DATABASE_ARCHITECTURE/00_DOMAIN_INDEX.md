@@ -1,38 +1,29 @@
-# Pillar 09 — Data and Database Architecture: Domain Index
+# Pillar 09 — Data and Database Architecture
 
-**Source:** `backend/internal/database/migrations/` (65 files), `backend/internal/database/db.go`, `backend/internal/database/migrate.go`
+**Review date:** 2026-12-18  
+**Source:** Checked-in PostgreSQL migrations, `backend/internal/database/`, and repository configuration.
 
 ## Overview
 
-HUNTIQ uses PostgreSQL as its sole persistent data store. The database schema is managed through 65 ordered migration files. The database contains 61 tables, 22 views, 20 triggers, and several PostgreSQL extensions (pg_trgm, ltree, uuid-ossp, unaccent, btree_gist).
+PostgreSQL is the application's primary persistent data store. SQL migrations 001–077 define the intended checked-in schema and are tracked per database by `schema_migrations`. The live schema and migration ledger were not inspected, so this index does not assert that the full sequence is applied. Optional Redis code is not the source of record.
 
-## Documents in This Pillar
+## Documents
 
-| File | Description |
-|------|-------------|
-| `01_DATABASE_OVERVIEW.md` | Technology choices, extensions, connection config |
-| `02_DATABASE_TECHNOLOGY_INVENTORY.md` | Full tech stack for data layer |
-| `03_SCHEMA_AND_ENTITY_ARCHITECTURE/` | Schema design, table catalog, relationships |
-| `04_DATA_NORMALIZATION.md` | Normalization approach and denormalization decisions |
-| `05_INDEXES_AND_QUERY_OPTIMIZATION.md` | Indexes including trigram, GiST, and B-tree |
-| `06_MIGRATION_ARCHITECTURE.md` | Migration system, ordering, and execution |
-| `07_TRANSACTIONS_AND_CONCURRENCY.md` | Transaction patterns and concurrency controls |
-| `08_DATA_VALIDATION_AND_INTEGRITY.md` | CHECK constraints, FK constraints, enums |
-| `09_DATA_LIFECYCLE_AND_RETENTION.md` | Data lifecycle management |
-| `10_DATABASE_BACKUP_AND_RECOVERY.md` | Backup strategy and recovery procedures |
-| `11_DATABASE_PERFORMANCE.md` | Performance tuning and connection pooling |
-| `12_DATA_DICTIONARY.md` | Enum types and standard data definitions |
+| File | Purpose |
+|---|---|
+| `01_DATABASE_OVERVIEW.md` | Database connection and storage boundary |
+| `02_DATABASE_TECHNOLOGY_INVENTORY.md` | Database technologies and extension evidence |
+| `03_SCHEMA_AND_ENTITY_ARCHITECTURE/` | Schema register, table catalog, relationships, and ERD |
+| `04_DATA_NORMALIZATION.md` | Data modeling decisions and compatibility structures |
+| `05_INDEXES_AND_QUERY_OPTIMIZATION.md` | Checked-in index definitions and query considerations |
+| `06_MIGRATION_ARCHITECTURE.md` | Runner behavior and migration verification |
+| `07_TRANSACTIONS_AND_CONCURRENCY.md` | Transaction and concurrency boundaries |
+| `08_DATA_VALIDATION_AND_INTEGRITY.md` | Constraints and application validation |
+| `09_DATA_LIFECYCLE_AND_RETENTION.md` | Data lifecycle and known retention gaps |
+| `10_DATABASE_BACKUP_AND_RECOVERY.md` | Required backup/recovery evidence and gaps |
+| `11_DATABASE_PERFORMANCE.md` | Pool/query performance requirements; measured results only when available |
+| `12_DATA_DICTIONARY.md` | Types and canonical field terminology |
 
-## Key Facts
+## Evidence boundary
 
-| Metric | Value |
-|--------|-------|
-| Database engine | PostgreSQL |
-| Total migrations | 65 |
-| Application tables | 61 |
-| Views | 22+ |
-| PostgreSQL extensions | 5 (pg_trgm, btree_gist, unaccent, uuid-ossp, ltree) |
-| Connection driver | pgx v5.12.0 |
-| Connection pool | pgxpool |
-| Max connections | 25 (configurable via `DB_MAX_CONNS`) |
-| Min connections | 5 (configurable via `DB_MIN_CONNS`) |
+Migration files document intended schema changes. They do not prove live table counts, seed-data completeness, applied migration state, backup health, or production performance. Use [`COMPLETE_SCHEMA_REGISTER.md`](03_SCHEMA_AND_ENTITY_ARCHITECTURE/COMPLETE_SCHEMA_REGISTER.md) and [`TABLE_CATALOG.md`](03_SCHEMA_AND_ENTITY_ARCHITECTURE/TABLE_CATALOG.md) as source-file references and verify runtime facts against the intended database before operational changes.

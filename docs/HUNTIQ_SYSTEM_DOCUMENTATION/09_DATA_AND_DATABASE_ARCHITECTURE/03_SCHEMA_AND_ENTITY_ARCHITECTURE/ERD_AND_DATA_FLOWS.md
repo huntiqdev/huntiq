@@ -74,7 +74,7 @@ flowchart TD
   U["User initiates upgrade<br/>POST /api/membership/upgrades"] --> UR["upgrade_requests (pending)"]
   UR --> CK["Payment checkout<br/>POST /api/payments/checkout"]
   CK --> PO["Payment order (unified payment tables)"]
-  PO --> PR["Provider payment<br/>(Telebirr implemented — demo posture; Chapa/CBE stubs)"]
+  PO --> PR["Provider payment<br/>(Telebirr/CBE production adapters fail closed; development simulator is separate)"]
   PR --> WH["Webhook received → verified<br/>POST /api/payments/webhook/:provider"]
   WH --> UPD["users.seller_tier / buyer_tier updated<br/>upgrade_requests.status = approved"]
 ```

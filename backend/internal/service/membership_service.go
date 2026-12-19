@@ -19,13 +19,14 @@ import (
 )
 
 type MembershipService struct {
-	repo           *repository.MembershipRepo
+	repo            *repository.MembershipRepo
 	entitlementRepo *repository.EntitlementRepo
-	entitlementSvc *EntitlementService
-	nidpRepo       *repository.NIDPRepo
-	telebirr       *payment.TelebirrAdapter
-	ethioTelecom   *payment.EthioTelecomAdapter
-	cfg            *config.Config
+	entitlementSvc  *EntitlementService
+	nidpRepo        *repository.NIDPRepo
+	telebirr        *payment.TelebirrAdapter
+	ethioTelecom    *payment.EthioTelecomAdapter
+	simulator       *payment.DemoMockAdapter
+	cfg             *config.Config
 }
 
 func NewMembershipService(
@@ -44,6 +45,7 @@ func NewMembershipService(
 		nidpRepo:        nidpRepo,
 		telebirr:        telebirr,
 		ethioTelecom:    ethio,
+		simulator:       payment.NewDemoMockAdapter(""),
 		cfg:             cfg,
 	}
 }
@@ -119,13 +121,31 @@ func (s *MembershipService) InitiateUpgrade(ctx context.Context, req InitiateUpg
 		amount = plan.MonthlyPriceETB
 	}
 
+	simulator, err := s.developmentSimulatorForUser(ctx, req.UserID)
+	if err != nil {
+		return nil, err
+	}
 	provCode := strings.ToLower(strings.TrimSpace(req.ProviderCode))
-	if provCode == "" {
-		provCode = "telebirr"
+	if simulator {
+		// Provider choice is controlled by server configuration for test users.
+		provCode = "demo_mock"
+	} else {
+		if provCode == "" {
+			provCode = "telebirr"
+		}
+		if provCode == "demo_mock" {
+			return nil, apperrors.New(apperrors.ErrPayInvalidMethod, "development payment simulator is disabled for this account", 400)
+		}
+		if provCode != "telebirr" && provCode != "ethio_telecom" && provCode != "cbe" {
+			return nil, apperrors.New(apperrors.ErrPayInvalidMethod, "unsupported payment provider", 400)
+		}
 	}
-	if provCode != "telebirr" && provCode != "ethio_telecom" {
-		return nil, apperrors.New(apperrors.ErrPayInvalidMethod, "only official payment providers (telebirr, ethio_telecom) are supported; demo fabrication is disabled", 400)
+
+	paymentMode, err := s.repo.GetPaymentOperatingMode(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to determine payment operating mode: %w", err)
 	}
+	isProduction := paymentMode == "production"
 
 	providerConfigured := false
 	var checkoutURL, providerTxID, providerMsg string
@@ -143,7 +163,11 @@ func (s *MembershipService) InitiateUpgrade(ctx context.Context, req InitiateUpg
 	ordStatus := models.PaymentStatusPending
 	upgStatus := "awaiting_payment"
 	provStatusLabel := "configured"
-	providerMsg = "Payment order initiated. Complete payment with provider; membership activates strictly after verified provider callback."
+	providerMsg = "Payment order initiated. Membership activates only after authoritative payment verification."
+	if simulator {
+		provStatusLabel = "test_only"
+		providerMsg = "TEST ONLY — no money is moved. This simulated membership request awaits an authorized development administrator decision."
+	}
 
 	strPtrOrNil := func(v string) *string {
 		if strings.TrimSpace(v) == "" {
@@ -157,7 +181,7 @@ func (s *MembershipService) InitiateUpgrade(ctx context.Context, req InitiateUpg
 		OrderID:      orderID,
 		UserID:       req.UserID,
 		Provider:     provCode,
-		Environment:  models.PaymentEnvProduction,
+		Environment:  models.PaymentEnvDemo,
 		OrderType:    "tier_upgrade",
 		TargetTier:   &targetTier,
 		UserRole:     "master",
@@ -167,17 +191,33 @@ func (s *MembershipService) InitiateUpgrade(ctx context.Context, req InitiateUpg
 		Title:        fmt.Sprintf("HUNTIQ %s Membership (%d Days)", strings.ToUpper(targetTier), req.DurationDays),
 		Status:       ordStatus,
 		PayerPhone:   strPtrOrNil(req.PayerPhone),
-		IsDemo:       false,
+		IsDemo:       !isProduction,
 		OTPVerified:  true,
 		VerificationMetadata: map[string]interface{}{
-			"from_tier":        snap.MembershipTier,
-			"target_tier":      targetTier,
-			"idempotency_key":  req.IdempotencyKey,
-			"provider_ready":   providerConfigured,
+			"from_tier":       snap.MembershipTier,
+			"target_tier":     targetTier,
+			"idempotency_key": req.IdempotencyKey,
+			"provider_ready":  providerConfigured,
 		},
 	}
+	if isProduction {
+		ord.Environment = models.PaymentEnvProduction
+	}
+	if simulator {
+		ord.VerificationMetadata["test_only"] = true
+		ord.VerificationMetadata["simulator_notice"] = providerMsg
+	}
 
-	if providerConfigured && provCode == "telebirr" {
+	if simulator {
+		// This adapter creates instructions only; approval remains in the restricted workspace.
+		initRes, initErr := s.simulator.InitiatePayment(ctx, ord)
+		if initErr != nil {
+			return nil, initErr
+		}
+		for key, value := range initRes.ExtraData {
+			ord.VerificationMetadata[key] = value
+		}
+	} else if providerConfigured && provCode == "telebirr" {
 		initRes, initErr := s.telebirr.InitiatePayment(ctx, ord)
 		if initErr != nil || initRes == nil {
 			provStatusLabel = "unavailable"
@@ -249,6 +289,45 @@ func (s *MembershipService) InitiateUpgrade(ctx context.Context, req InitiateUpg
 	}, nil
 }
 
+func (s *MembershipService) developmentSimulatorForUser(ctx context.Context, userID int) (bool, error) {
+	if !developmentSimulatorAccountAllowed(s.cfg, userID) {
+		return false, nil
+	}
+	isolated, err := s.repo.IsDevelopmentDatabase(ctx)
+	if err != nil {
+		return false, err
+	}
+	if !isolated {
+		return false, errors.New("development payment simulator requires an isolated database")
+	}
+	mode, err := s.repo.GetPaymentOperatingMode(ctx)
+	if err != nil {
+		return false, err
+	}
+	if mode != "demo" {
+		return false, errors.New("development payment simulator is disabled in production mode")
+	}
+	return true, nil
+}
+
+func developmentSimulatorAccountAllowed(cfg *config.Config, userID int) bool {
+	if cfg == nil || !cfg.DevMode || !cfg.EnableDevelopmentPaymentSimulator || userID <= 0 {
+		return false
+	}
+	for _, id := range cfg.DevelopmentTestAccountIDs {
+		if id == userID {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *MembershipService) InvalidateEntitlementCache() {
+	if s.entitlementSvc != nil {
+		s.entitlementSvc.InvalidateCache()
+	}
+}
+
 func (s *MembershipService) ProcessPaymentWebhook(ctx context.Context, providerCode string, rawBody []byte, signature string) (*models.MembershipUpgradeTransaction, error) {
 	provCode := strings.ToLower(strings.TrimSpace(providerCode))
 	var wh *payment.WebhookResult
@@ -265,6 +344,8 @@ func (s *MembershipService) ProcessPaymentWebhook(ctx context.Context, providerC
 			return nil, apperrors.NIDPUnavailable("ethio telecom adapter unavailable")
 		}
 		wh, err = s.ethioTelecom.ProcessWebhook(ctx, rawBody, signature)
+	case "cbe":
+		return nil, payment.ErrCBEIntegrationPending
 	default:
 		return nil, errors.New("unsupported payment webhook provider: fabricated demo webhooks rejected")
 	}

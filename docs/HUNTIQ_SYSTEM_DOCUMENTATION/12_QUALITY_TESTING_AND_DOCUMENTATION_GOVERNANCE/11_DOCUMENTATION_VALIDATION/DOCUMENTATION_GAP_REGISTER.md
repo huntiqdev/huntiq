@@ -1,36 +1,26 @@
-# Documentation Gap Register
+# Documentation and Evidence Gap Register
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
+**Source:** current source review, status registers, and unavailable runtime/provider evidence.  
 
-**Source:** platform-level gaps surfaced across all pillars
+**Review date:** 2026-12-19
 
-## Purpose
+| ID | Gap | Current documentation status | Evidence needed to close |
+|---|---|---|---|
+| G-01 | Production database schema and migration state | Marked unverified; migrations 001–077 cataloged from source. | Query target ledger/schema and run a tested migration/restore procedure. |
+| G-02 | Telebirr production payments | Explicitly blocked; adapter fails closed. | Official merchant contract/credentials, provider auth/query/callback, reconciliation, end-to-end test. |
+| G-03 | CBE payments | Explicitly blocked. | Official merchant API contract/credentials and tested adapter. |
+| G-04 | Payment refund execution and settlement reconciliation | Current internal case/approval records documented; external money movement absent. | Provider-supported APIs, event reconciliation, audit and dispute tests. |
+| G-05 | SMS delivery operation | AfroMessage adapter documented as partial. | Merchant account, production secrets, connectivity/delivery evidence, failure/retry workflow. |
+| G-06 | Production administrator identities and permissions | No roster is asserted; former credential note replaced. | Review live identity system with authorized owner; rotate previously exposed credentials. |
+| G-07 | Global session and geographic database enforcement | Source/migrations/test references documented; live state unknown. | PostgreSQL migration and object-scope integration tests. |
+| G-08 | Broad high-risk approvals and task assignment | Refund action has a consuming approval; general task assignment and other consuming operations remain incomplete. | Domain handlers, policy governance UI, assignment/SLA engine and tests. |
+| G-09 | Production media storage and file security | Local handler/validation documented; durable object storage and scanning unverified. | Storage architecture, ACL, malware scan, retention and recovery tests. |
+| G-10 | Account deletion and data retention | Current gaps identified. | Approved policy and tested deletion/retention workflows. |
+| G-11 | Messaging, email, and push delivery | Persisted records/interfaces do not prove delivery; WebSocket/email provider absent. | Implement/verify channel providers, authorization, retry, privacy and delivery status. |
+| G-12 | Load and performance targets | No approved SLO or load result found. | Approved target and production-like benchmark report. |
+| G-13 | Backup and disaster recovery | Procedures documented; no restore evidence available. | Record backup run and successful isolated restore plus RPO/RTO. |
+| G-14 | Monitoring/alerting/tracing | Some health/log code exists; deployed pipelines unverified. | Deployment evidence, alert tests, retention and ownership. |
+| G-15 | Browser, accessibility, localization coverage | Source/UI exists; broad browser/accessibility evidence missing. | Critical journey/browser/device/a11y test reports. |
+| G-16 | LinkedIn integration | Correctly labeled not implemented. | Approved product decision/provider app and end-to-end implementation if required. |
 
-Registers capabilities and operational functions that are **not implemented** in the platform, so readers never mistake silence for absence. Each gap names the consequence and the pillar where it is elaborated.
-
-## Register
-
-| # | Gap | Consequence | Elaborated In |
-|---|-----|-------------|---------------|
-| G-01 | Automated test suites (Go/Python/frontend) removed | No automated behavioral verification; regression protection is build gates + manual smoke | Pillar 12 testing docs |
-| G-02 | Metrics/tracing/alerting pipelines | No latency/error/fallback telemetry; incidents detected manually | Pillar 11 observability docs |
-| G-03 | Backup and restore automation/testing | Data-loss exposure bounded by platform policy only; RTO unproven | Pillar 11 DR doc |
-| G-04 | Deployment automation (CD, orchestration, blue/green) | Releases are manual platform deployments; rollback is redeploy/restore | Pillar 11 deployment docs |
-| G-05 | Vulnerability scanning/Dependabot | CVE exposure of dependencies unknown between reviews | Pillar 08/12 security testing |
-| G-06 | AI engine restart watchdog | Engine crash disables AI until full process restart | Pillar 07/11 |
-| G-07 | Session/search-analytics cleanup jobs | Only four worker jobs ship (expiry, unverified-user cleanup, OTP+activity cleanup, commission confirmation); orphaned sessions and search aggregation lack scheduled jobs | Pillar 09/10 worker documents |
-| G-08 | Expired-listing row deletion | Expiry job transitions status and notifies, but rows past expiry are not deleted (retention beyond status change is manual) | Pillar 09 lifecycle doc |
-| G-09 | Redis-backed limiter state for multi-instance | Horizontal scaling would multiply effective rate limits | Pillar 11 capacity doc |
-| G-10 | Object storage for uploads | Instance-local disk blocks elastic scaling and separate backup need | Pillar 11 storage doc |
-| G-11 | Chapa/CBE live integrations | Only Telebirr (demo) available; multi-gateway payments unavailable | Pillar 05/06 |
-| G-12 | NIDP/Fayda provider activation | National-ID KYC cannot complete despite adapter readiness | Pillar 02/05 |
-| G-13 | Email/OTP delivery provider injection (SMS beyond OTP plumbing) | `EmailSender` interface and `otp_gateway` setting exist without an injected provider; OTP codes fall back to server logs — notification emails and reliable admin email 2FA unavailable until a sender is injected | Pillar 06/08 |
-| G-14 | Data subject export/deletion endpoints | No account data download or delete-account API | Pillar 08 privacy doc |
-| G-15 | Structured security event logging | Auth failures/limit rejects unobservable in logs | Pillar 08 logging doc |
-| G-16 | Accessibility tooling and audits | WCAG conformance unverified | Pillar 12 accessibility testing |
-| G-17 | Page-level guards on five admin console pages | Deep-link access beyond intended guard depth | Pillar 02/08 defect entries |
-| G-18 | Frontend/backend role parity for three executive roles | Entitled roles blocked at frontend | Pillar 02/08 defect entries |
-| G-19 | Real dashboard data for non-analytics admin roles | Placeholder values presented | Pillar 02 defect entry |
-| G-20 | Down migrations/schema reversal | Schema rollback requires backup restore | Pillar 09/11 rollback docs |
-
-## Closure Discipline
-
-Closing a gap requires: implementing the capability, updating the affected pillar documents and registers, appending the changelog entry, and marking the row resolved here with the commit reference.
+Use the status vocabulary in the [reader guide](../../00_DOCUMENTATION_README.md). Gaps are not implied completion commitments.

@@ -2,76 +2,27 @@
 
 **Document ID:** 02/05/USER_PROFILE  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; authenticated buyer and seller profile endpoints exist, but this is not a public-profile or complete preference-management specification.
 
-## Profile Fields
+## Profile Endpoints
 
-A HUNTIQ user profile contains:
+The backend exposes authenticated GET and PUT endpoints at /api/buyer/profile and /api/seller/profile. Both return the current account profile. The buyer update accepts name, email, and avatar_url. The seller update accepts name, business_name, email, avatar_url, and additional_phones. Updates require a non-empty name. A supplied non-empty avatar URL must pass the shared trusted-media/document URL validation.
 
-**Identity fields (set at registration, restricted changes):**
-- `phone` — primary identity; change requires admin assistance
-- `full_name` — real name; displayed on listings and profile
-- `email` — optional; used for notifications
+These handlers deliberately accept an allowlisted body rather than binding an arbitrary user model, so role and tier fields cannot be changed through these profile requests. Seller and buyer update shapes differ.
 
-**Profile fields (user-editable):**
-- `profile_photo` — uploaded image; stored in media storage
-- `bio` — short description (max 500 characters)
-- `location` — the user's primary location (from the 417-node hierarchy)
-- `language_preference` — default language: en, am, or, ti
-- `notification_preferences` — which SMS/email notifications to receive
+## Separate Account Settings
 
-**System fields (not user-editable):**
-- `membership_tier` — normal/gold/premium/ultra
-- `phone_verified` — set by OTP verification
-- `id_verified` — set by Fayda (future)
-- `account_status` — active/suspended/banned
-- `created_at`
+Profile display name, contact privacy preferences, badge visibility, and password changes use separate endpoints and services. They are not additional fields accepted by the profile update handlers. Phone changes, notification preferences, and a user-selected location are not part of the profile update contract documented here.
 
-## Profile View (Public vs. Private)
+The current seller and buyer profile pages provide edit forms for the fields described above and upload an avatar before saving its URL. This source review does not establish a public profile page, a rating/review system, or the older claimed profile fields such as a 500-character bio or user location from the Ethiopia seed hierarchy.
 
-**Public profile** (visible to anyone):
-- Display name
-- Profile photo
-- Bio
-- Location (city/region level — not full address)
-- Membership tier badge
-- Verification badges
-- Active listing count
+## Privacy and Verification Boundary
 
-**Private profile** (visible only to the user and authorized admins):
-- Phone number
-- Email address
-- Full transaction history
-- Lead history
-- Wallet balance
+The profile handlers return the authenticated user's own profile. They do not define a general public-profile response contract. Phone verification, identity verification, membership, and account status are managed by their own workflows; a profile screen or returned summary field is not evidence that verification or payment has occurred.
 
-## Profile Update Flow
+## Source Anchors
 
-**Endpoint:** `PUT /api/user/profile`  
-**Auth required:** Yes (valid access token)
-
-The user submits updated fields. Backend validates:
-- Photo: format (jpg/png/webp), size ≤ 2MB
-- Bio: max 500 characters, no prohibited content
-- Location: must be a valid node_id from the locations table
-- Language: must be one of `en`, `am`, `or`, `ti`
-
-After validation, changes are written to the `users` table.
-
-## Profile Photo Upload
-
-Profile photos are uploaded through the upload handler (`backend/internal/handler/upload_handler.go`). The handler:
-1. Validates file format and size
-2. Generates a unique filename
-3. Stores the file in the configured media storage
-4. Returns the storage URL
-5. The user then submits the URL in the profile update call
-
-## Seller/Provider Public Profile
-
-Users who have created listings have an extended public profile view that includes:
-- Their active listings (paginated)
-- Entity affiliations (business accounts)
-- Ratings and reviews (future feature)
-- Joining date
-- Response rate on leads (future metric)
+- Backend handlers: backend/internal/handler/buyer_handler.go and backend/internal/handler/seller_handler.go
+- Profile service/repository: backend/internal/service/auth_service.go, backend/internal/service/seller_service.go, and backend/internal/repository/user_repo.go
+- Frontend profile forms: frontend/src/app/buyer/profile/page.tsx and frontend/src/app/seller/profile/page.tsx
+- Separate display-name and privacy routes: backend/cmd/api/routes.go

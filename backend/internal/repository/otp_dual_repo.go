@@ -28,8 +28,8 @@ var AllowedNormalSMSPurposes = map[string]bool{
 
 // National ID OTP purposes (completely disjoint from Normal SMS OTP purposes)
 var AllowedNationalIDPurposes = map[string]bool{
-	"national_id_verification":    true,
-	"membership_upgrade_kyc":      true,
+	"national_id_verification":      true,
+	"membership_upgrade_kyc":        true,
 	"phone_reconciliation_provider": true,
 }
 
@@ -40,6 +40,15 @@ type DualOTPRepo struct {
 
 func NewDualOTPRepo(db *pgxpool.Pool, crypto *security.OTPCrypto) *DualOTPRepo {
 	return &DualOTPRepo{db: db, crypto: crypto}
+}
+
+func (r *DualOTPRepo) IsDevelopmentDatabase(ctx context.Context) (bool, error) {
+	var name string
+	if err := r.db.QueryRow(ctx, `SELECT current_database()`).Scan(&name); err != nil {
+		return false, err
+	}
+	name = strings.ToLower(strings.TrimSpace(name))
+	return strings.HasSuffix(name, "_dev") || strings.HasSuffix(name, "_development") || strings.HasSuffix(name, "_test"), nil
 }
 
 func generateNumericOTP() (string, error) {
@@ -264,6 +273,50 @@ func (r *DualOTPRepo) VerifyNormalSMSOTP(ctx context.Context, phone, email, cand
 		return err
 	}
 	return tx.Commit(ctx)
+}
+
+func (r *DualOTPRepo) InvalidateNormalSMSOTP(ctx context.Context, phone, purpose string) error {
+	purpose = strings.ToLower(strings.TrimSpace(purpose))
+	if !AllowedNormalSMSPurposes[purpose] || strings.TrimSpace(phone) == "" {
+		return errors.New("invalid OTP identity or purpose")
+	}
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	_, err := r.db.Exec(ctx, `
+		UPDATE otp_codes
+		SET used = TRUE, status = 'expired'
+		WHERE otp_category = 'normal_sms'
+		  AND purpose = $6
+		  AND used = FALSE
+		  AND (phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%')`,
+		pCanon, pLocal, pBare, raw, digits, purpose)
+	return err
+}
+
+// NormalSMSOTPStatus returns state metadata only; it never reads or returns an OTP value.
+func (r *DualOTPRepo) NormalSMSOTPStatus(ctx context.Context, phone, purpose string) (string, time.Time, error) {
+	purpose = strings.ToLower(strings.TrimSpace(purpose))
+	if !AllowedNormalSMSPurposes[purpose] || strings.TrimSpace(phone) == "" {
+		return "", time.Time{}, errors.New("invalid OTP identity or purpose")
+	}
+	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
+	var status string
+	var expiresAt time.Time
+	if err := r.db.QueryRow(ctx, `
+		SELECT status, expires_at
+		FROM otp_codes
+		WHERE otp_category='normal_sms' AND purpose=$6
+		  AND (phone=$1 OR phone=$2 OR phone=$3 OR phone=$4 OR phone LIKE '%' || $5 || '%')
+		ORDER BY created_at DESC
+		LIMIT 1`, pCanon, pLocal, pBare, raw, digits, purpose).Scan(&status, &expiresAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "missing", time.Time{}, nil
+		}
+		return "", time.Time{}, err
+	}
+	if status == "pending" && time.Now().After(expiresAt) {
+		status = "expired"
+	}
+	return status, expiresAt, nil
 }
 
 // CreateNationalIDOTPSession creates an isolated OTP session bound strictly to the identity provider's registered phone.

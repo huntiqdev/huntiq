@@ -1,49 +1,29 @@
 # Version and Compatibility Matrix
 
-**Source:** `backend/go.mod`, `frontend/package.json`, `backend/internal/config/config.go`, `backend/ai/policy.json`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** PARTIALLY_DOCUMENTED — source-declared versions are listed; installed/deployed compatibility has not been tested here.  
+**Sources:** `backend/go.mod`, `backend/go.sum`, `frontend/package.json`, `frontend/package-lock.json`, `backend/Dockerfile`, CI workflow, Compose configuration
 
-## Platform Version Matrix
+## Source-Declared Versions
 
-| Component | Pinned Version | Compatibility Notes |
-|-----------|---------------|---------------------|
-| Go toolchain | 1.26.0 (`go 1.26.0`) | Module requires Go ≥ 1.26 semantics |
-| Fiber | v2.52.16 | Fiber v2 API surface; middleware (`limiter`) used from v2 line |
-| pgx | v5.12.0 | PostgreSQL wire protocol v3; works with PostgreSQL 12+ |
-| JWT library | v5.3.1 | v5 API (`jwt/v5` import path) |
-| WebAuthn | v0.18.2 | W3C WebAuthn Level 2; requires `fxamacker/cbor/v2` v2.9.4 |
-| go-redis | v9.23.0 | Redis server 6.2+ recommended |
-| Node/npm runtime | Node ≥ 18-class (Next.js 16 requirement) | Dev/prod servers bind `127.0.0.1` |
-| Next.js | ^16.4.6 | App Router; rewrites proxy to Go on port 8080 |
-| React | ^19.3.1 | React 19 line |
-| TypeScript | ^5.7.2 | `tsc --noEmit` passes |
-| Tailwind CSS | ^3.4.19 | v3 config format (`tailwind.config.ts`) — not v4 syntax |
-| PostgreSQL server | 12+ (feature-dependent) | Uses pg_trgm, ltree, uuid-ossp, unaccent, btree_gist extensions; ENUMs and recursive CTEs |
+| Component | Checked-in version evidence | Compatibility evidence |
+|---|---|---|
+| Go | `go.mod` declares `go 1.26.0`; CI selects using the module file | Installed production toolchain was not inspected. |
+| Fiber | `v2.52.16` | Declared dependency only. |
+| pgx | `v5.12.0` | Uses PostgreSQL protocol; live server compatibility is unverified. |
+| JWT/WebAuthn/crypto | `jwt/v5 v5.3.1`, WebAuthn `v0.18.2`, `x/crypto v0.58.0` | Manifest versions only; no compatibility/security scan result recorded. |
+| Next.js/React | `^16.4.6`, `^19.3.1` | Manifest ranges; lockfile contains current resolution. CI uses Node 22; deployed Node version is unverified. |
+| TypeScript/Tailwind | `^5.7.2`, `^3.4.19` | Manifest ranges; lockfile resolution is separate. |
+| PostgreSQL | Compose baseline specifies `postgres:16-alpine` | Migration files request extensions and schema features; production server/version/extension state was not inspected. |
+| Redis | Compose baseline specifies `7.2-alpine`; app cache uses go-redis v9 | Redis is optional for the cache. Rate limits are not Redis-backed. |
+| Python AI | Python standard-library script | Python runtime and files are absent from the checked-in final backend image. |
 
-## Configuration Value Matrix
+## Runtime Configuration Boundaries
 
-| Config | Where Defined | Value |
-|--------|--------------|-------|
-| Gemini model default | `config.go` | `gemini-3.5-flash` |
-| Gemini model documented | `policy.json` | `gemini-1.5-flash` |
-| AI policy version | `policy.json` | `2.0` |
-| Supported AI languages | `policy.json` | `en`, `am`, `ti`, `or` (`om` normalized to `or`) |
-| AI max history turns | `policy.json` | 4 |
-| Python HTTP client timeout | `python_process.go` | 25s per request |
-| Python startup budget | `python_process.go` | 10s (health probe 3s) |
-| App port | `config.go` | 8080 default |
-| DB pool | `config.go` | max 25 / min 5 |
-| Upload limit | `config.go` | 20 MB per file (`MAX_UPLOAD_MB`) |
-| ULTRA CNAME base | `config.go` | `domains.huntiq.et` default |
-| NIDP timeout | `config.go` | 15s default |
+`GEMINI_MODEL` is configured by Go and passed to Python. The AI policy file has a policy version and behavioral declarations, not a runtime model field. The Python client tries its configured model and a bounded candidate list; actual provider support and successful requests are not established.
 
-## Known Drift Items
+The upload handler is constructed with a 20 MB argument in `main.go`; `MAX_UPLOAD_MB` is parsed but is not passed to that constructor. Upload request-count limits are a separate per-user/per-IP limiter setting.
 
-| Item | Drift | Resolution Rule |
-|------|-------|-----------------|
-| Gemini model name | `config.go` default (`gemini-3.5-flash`) vs `policy.json` (`gemini-1.5-flash`) | Runtime value is whatever `GEMINI_MODEL` env sets; both documented defaults are recorded here as the drift register entry |
-| Upload limiter (20/hour) vs `MAX_UPLOAD_MB` (20 MB) | Coincidental equal numbers, unrelated limits | Distinct dimensions: request count vs. per-file size |
+## Compatibility Status
 
-## Frontend↔Backend Contract Compatibility
-
-- Frontend calls `/api/*`; Next.js rewrite proxies to the Go server — backend port changes require only the rewrite target update.
-- Response fields are additive-only across releases (see `API_VERSIONING.md`), keeping older frontend builds functional against newer backends.
+No cross-version compatibility matrix, production image scan, database upgrade matrix, or provider sandbox result is recorded. Do not infer that frontend/backend contracts are additive-only or that Compose versions describe production. Verify exact release artifacts and target infrastructure before making support guarantees.

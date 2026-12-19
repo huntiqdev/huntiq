@@ -24,7 +24,7 @@ backend/
 ├── cmd/
 │   ├── api/
 │   │   ├── main.go           Application entry point
-│   │   └── routes.go         All route registrations (~394 routes, 680 lines)
+│   │   └── routes.go         Route registration entry point (grouped routes and handler registration methods)
 │   ├── admin-recovery/
 │   │   └── main.go           Admin recovery CLI tool
 │   └── seed/
@@ -48,8 +48,8 @@ backend/
     │   ├── migrate.go         Migration runner
     │   ├── seed.go            Data seeding functions
     │   ├── seed_admins.go     Admin account seeding
-    │   ├── migrate_test.go    (deleted)
-    │   └── migrations/        65 SQL migration files (001–065)
+    │   ├── migrate_test.go    Migration-runner test source
+    │   └── migrations/        Numbered SQL migration chain; highest checked-in file is 078
     │       └── loccatdata/    Location and category seed data
     │
     ├── fpa/                   Financial Planning and Analysis

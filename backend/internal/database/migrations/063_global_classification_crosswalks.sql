@@ -1,6 +1,5 @@
 -- Global taxonomy interoperability with an explicit Ethiopia deployment profile.
 -- Internal category IDs stay canonical; external standard codes are many-to-many mappings.
-BEGIN;
 
 ALTER TABLE category_hierarchy
     ADD COLUMN IF NOT EXISTS needs_review boolean NOT NULL DEFAULT false;
@@ -258,4 +257,3 @@ COMMENT ON FUNCTION public.resolve_category_by_alias(text) IS
 
 INSERT INTO schema_migrations (version) VALUES ('077') ON CONFLICT DO NOTHING;
 
-COMMIT;

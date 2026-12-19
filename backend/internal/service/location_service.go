@@ -74,6 +74,13 @@ func (s *LocationService) SearchHierarchy(ctx context.Context, q, lang string) (
 	return s.hierarchyRepo.SearchLocations(ctx, q, lang, 20)
 }
 
+func (s *LocationService) SearchCities(ctx context.Context, q, lang string, limit int) ([]models.LocationHierarchy, error) {
+	if s.hierarchyRepo == nil {
+		return nil, fmt.Errorf("location hierarchy repository not configured")
+	}
+	return s.hierarchyRepo.SearchCities(ctx, q, lang, limit)
+}
+
 // ListLocationsAdmin retrieves paginated locations with filtering for admin management
 func (s *LocationService) ListLocationsAdmin(ctx context.Context, filter models.LocationFilter) ([]models.LocationHierarchy, int, error) {
 	if s.hierarchyRepo == nil {

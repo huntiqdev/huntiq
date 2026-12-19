@@ -40,6 +40,7 @@ type searchLogEvent struct {
 
 type ProductHandler struct {
 	svc                  *service.ProductService
+	contactPrivacy       *service.ContactPrivacyService
 	authSvc              *service.AuthService
 	categoryHierarchySvc *service.CategoryHierarchyService
 	cache                cache.Cache
@@ -50,6 +51,11 @@ type ProductHandler struct {
 
 func NewProductHandler(svc *service.ProductService, authSvc *service.AuthService) *ProductHandler {
 	return &ProductHandler{svc: svc, authSvc: authSvc}
+}
+
+func (h *ProductHandler) WithContactPrivacy(svc *service.ContactPrivacyService) *ProductHandler {
+	h.contactPrivacy = svc
+	return h
 }
 
 // DroppedSearchEvents returns the number of search events dropped due to queue saturation.
@@ -278,6 +284,8 @@ func (h *ProductHandler) List(c *fiber.Ctx) error {
 	isAdmin := role == "admin" || adminRole != ""
 
 	for i := range products {
+		// Discovery never returns exact coordinates. Detail access for the owner is handled separately.
+		redactPublicProduct(&products[i], false)
 		if !isTierAuthorized(userTier, products[i].RequiredBuyerTier, isAdmin) {
 			products[i].SpecificationsLocked = true
 			products[i].Attributes = nil // Strip restricted specifications from search/list results
@@ -356,6 +364,18 @@ func (h *ProductHandler) Get(c *fiber.Ctx) error {
 		if product.ExpiresAt != nil && !product.ExpiresAt.After(timeNow()) {
 			return response.NotFound(c, "product not found")
 		}
+		// Exact location is private by default. Discovery and the normalized area on the listing
+		// remain available; precise location is only returned to its owner or authorized staff.
+		phoneVisible := false
+		if h.contactPrivacy != nil {
+			if prefs, prefErr := h.contactPrivacy.GetPreferences(c.Context(), product.SellerID); prefErr == nil {
+				product.SellerPhoneVisibility = prefs.PhoneVisibility
+				// Public opt-in can be shown on listing detail. Approval-based access
+				// is returned only by the audited contact-request phone endpoint.
+				phoneVisible = prefs.PhoneVisibility == "public"
+			}
+		}
+		redactPublicProduct(product, phoneVisible)
 	}
 
 	// Server-enforced specification locking: unauthorized users receive clean public data without restricted specs
@@ -366,17 +386,28 @@ func (h *ProductHandler) Get(c *fiber.Ctx) error {
 		product.SpecificationsLocked = false
 	}
 
+	// Product details can contain contact data. Keep this response out of shared
+	// browser and intermediary caches so privacy changes take effect immediately.
+	c.Set(fiber.HeaderCacheControl, "private, no-store")
 	return response.OK(c, product)
 }
 
 // PUT /api/seller/products/:id/availability
 func (h *ProductHandler) SetAvailability(c *fiber.Ctx) error {
 	sellerID, err := mustUserID(c)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	productID, err := parseIDParam(c, "id")
-	if err != nil { return err }
-	var body struct { AvailabilityStatus string `json:"availability_status"` }
-	if err := c.BodyParser(&body); err != nil { return response.BadRequest(c, "invalid request body") }
+	if err != nil {
+		return err
+	}
+	var body struct {
+		AvailabilityStatus string `json:"availability_status"`
+	}
+	if err := c.BodyParser(&body); err != nil {
+		return response.BadRequest(c, "invalid request body")
+	}
 	if err := h.svc.SetAvailabilityStatus(c.Context(), productID, sellerID, strings.TrimSpace(body.AvailabilityStatus)); err != nil {
 		return response.BadRequest(c, err.Error())
 	}

@@ -1,46 +1,15 @@
 # Backup and Disaster Recovery
 
-**Source:** `backend/internal/database/migrations/`, `backend/internal/database/loccatdata/`, deployment model
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** UNVERIFIED — production backup and recovery configuration is not present in the checked-in application deployment artifacts.  
+**Sources:** `backend/Dockerfile`, `backend/internal/database/migrate.go`, `backend/internal/database/loccatdata/`, `backend/internal/handler/upload_handler.go`
 
-## Backup Inventory
+## Backup boundary
 
-| Asset | Backup Mechanism | Status |
-|-------|------------------|--------|
-| PostgreSQL data | Platform-level backup (pg_dump/WAL) | ❌ Application provides none; depends on hosting platform |
-| Uploaded files (`UPLOAD_DIR`) | None in application code | ❌ Requires separate file-level backup |
-| Environment/secret set | Deployment platform secret store | ❌ Not mirrored in-repo (correctly — but means loss of platform config loses secrets) |
-| Schema definition | 65 migration files in git | ✅ Fully recoverable from source control |
-| Category/location taxonomy data | Seed data under `internal/database/loccatdata/` | ✅ Recoverable via re-seed |
-| AI policy | `backend/ai/policy.json` in git | ✅ Recoverable |
-| AI chat transcripts | Not stored by policy | N/A — nothing to back up |
+No in-application PostgreSQL backup or restore job was found. The checked-in backend image creates a local uploads directory but does not define a persistent volume or file backup. Database backup, uploaded-image durability, secret backup, encryption, retention, and restore testing depend on deployment configuration and were not verified.
 
-## Schema-Only Recovery Path (Implemented)
+Schema migrations and taxonomy/location seed files are in source control; this does not recover production user, listing, financial, or identity data. The Python AI script and policy are in the repository, but the checked-in backend Docker image does not package them.
 
-If data is lost but code survives, the schema can be rebuilt deterministically: starting the Go process applies any unrecorded migration versions in order, and `cmd/seed` restores taxonomy/location/settings/admin bootstrap rows from the committed seed data. This restores a functional, empty marketplace — not transactional history.
+## Recovery evidence
 
-## Disaster Recovery Targets (Design Baseline)
-
-| Metric | Target (recommended) |
-|--------|---------------------|
-| RPO (max acceptable data loss) | 24 hours |
-| RTO (restoration time) | 4 hours |
-| Backup verification cadence | Monthly restore test |
-
-## DR Procedure Outline (Manual Today)
-
-1. Provision replacement host/containers for Go API, Next.js, PostgreSQL (+ Redis if used).
-2. Restore the latest database backup into the new PostgreSQL instance.
-3. Re-apply environment variables for the tier.
-4. Start the Go process; confirm `schema_migrations` matches the release's migration set (no unapplied versions beyond the release head).
-5. Restore uploads directory contents to the same `UPLOAD_DIR` path.
-6. Repoint DNS/proxy at the new frontend/API hosts.
-7. Smoke-verify `/api/ai/health`, public catalog, and an authenticated login.
-
-## Gap Register
-
-| Gap | Consequence |
-|-----|-------------|
-| No scheduled, verified backups under application control | Data loss bounded only by platform policy |
-| Uploads excluded from DB backups | Product images and KYC documents can be lost while SQL data survives |
-| No restore rehearsal documented | Untested procedures; RTO unverifiable |
-| Forward-only migrations | Schema rollback requires backup restore (see `04_DEPLOYMENT_ARCHITECTURE/ROLLBACK_PROCEDURES.md`) |
+No measured RPO/RTO, production backup schedule, or restore rehearsal is claimed. The prior version's fixed RPO/RTO values and migration count were planning/snapshot statements, not verified current controls. Follow the database migration and deployment runbooks for a proposed recovery sequence, then validate it against the actual hosting provider and artifacts.

@@ -1,22 +1,22 @@
 # Complete Schema Register
 
-**Source:** `backend/internal/database/migrations/001_schema.sql` through `065_broker_identity_availability_financial_integrity.sql`
+**Source:** checked-in `backend/internal/database/migrations/001_schema.sql` through `077_three_pillars_enum_usage.sql`; not a live database inventory.
 
 ## Enumerated Types
 
-Defined in `001_schema.sql`:
+Baseline definitions in `001_schema.sql`; later migrations alter and extend these values:
 
 | Type Name | Values |
 |-----------|-------|
-| `seller_tier` | `normal`, `gold`, `premium` |
-| `buyer_tier` | `normal`, `gold`, `premium` |
+| `seller_tier` | baseline: `normal`, `gold`, `premium`; later migrations add Ultra-related membership state |
+| `buyer_tier` | baseline: `normal`, `gold`, `premium`; later migrations add Ultra-related membership state |
 | `admin_role` | `normal`, `super`, `platform_owner`, `platform_admin`, `security_admin`, `operations_admin`, `moderator`, `support_agent` |
 | `product_condition` | `new`, `like_new`, `good`, `fair`, `poor` |
 | `product_status` | `pending`, `approved`, `rejected`, `expired`, `sold` |
 | `transaction_status` | `pending`, `completed`, `cancelled` |
 | `order_status` | `pending`, `accepted`, `declined`, `completed`, `cancelled` |
 | `admin_action` | `approve`, `reject`, `flag`, `edit`, `delete`, `note`, `activate`, `deactivate`, `tier_change`, `permission_change`, `create`, `setting_change`, `invitation` |
-| `listing_type` | `sale`, `rent` |
+| `listing_type` | `sale`, `rent`, `announce` |
 | `rental_duration_unit` | `hour`, `day`, `week`, `month`, `year` |
 
 Additional types added by later migrations include ULTRA tier types (migration `052`) and membership types (migration `053`).
@@ -25,7 +25,7 @@ Additional types added by later migrations include ULTRA tier types (migration `
 
 | Migration | Description |
 |-----------|------------|
-| 001_schema.sql | Master schema: extensions, enums, all 61 table stubs |
+| 001_schema.sql | Baseline schema, extensions, enums, and initial tables |
 | 002_abuse_reports.sql | Abuse report table attributes |
 | 003_account_appeals.sql | Account appeal table attributes |
 | 004_admin_auth_tables.sql | Admin authentication tables |
@@ -61,7 +61,7 @@ Additional types added by later migrations include ULTRA tier types (migration `
 | 034_user_session_tables.sql | User session / refresh token tables |
 | 035_user_tracking_tables.sql | User activity tracking |
 | 036_users.sql | Master users table with all attributes |
-| 037_core_functions_and_triggers.sql | PL/pgSQL functions and triggers (20 triggers) |
+| 037_core_functions_and_triggers.sql | Baseline PL/pgSQL functions and triggers; later migrations add or change database logic |
 | 038_core_views.sql | 22+ views including categories, analytics |
 | 039_query_understanding_functions.sql | AI-ready text search functions |
 | 040_search_trigram_indexes.sql | pg_trgm indexes for similarity search |
@@ -90,3 +90,20 @@ Additional types added by later migrations include ULTRA tier types (migration `
 | 063_global_classification_crosswalks.sql | Cross-system classification mappings |
 | 064_scoped_leaf_classification.sql | Leaf-level product classification |
 | 065_broker_identity_availability_financial_integrity.sql | Broker financial integrity constraints |
+| 066_admin_scope_validity.sql | Admin scope validity and revocation columns/constraints |
+| 067_contact_privacy_requests.sql | Owner phone-visibility preferences and expiring contact requests |
+| 068_global_active_sessions.sql | Per-account authoritative active-session record and token links |
+| 069_location_coordinate_integrity.sql | Geographic coordinate and location integrity constraints |
+| 070_admin_location_assignments.sql | Time-bounded administrator-to-location assignments and canonical user foreign keys |
+| 071_admin_role_enum_values.sql | Additional named administrator role values |
+| 072_admin_session_authentication_method.sql | Admin session authentication-method state |
+| 073_admin_approval_engine.sql | Approval policies, requests, append-only decisions, and self-approval guard |
+| 074_payment_prompt_b_foundation.sql | Separate simulator and user/provider reference fields; append-only simulator decisions |
+| 075_sms_afromessage_provider.sql | AfroMessage provider configuration/settings changes |
+| 076_payment_exception_workflow.sql | Payment verification cases, manual reference claims, evidence events, and append-only event history |
+| 077_three_pillars_enum_usage.sql | Allows announcement products without price, constrains sale price when supplied, and indexes announcement listing type |
+
+
+## Current schema interpretation
+
+The original table and type entries above are historical migration definitions. Migrations 066–076 add contact privacy, global session authority, administrator location assignments and approvals, isolated payment simulator records, SMS provider configuration, and payment-reference investigation records. Migration 077 adds the announcement listing constraint/index updates described above; it does not introduce a table. Use the source SQL as the canonical definition of columns, foreign keys, check constraints, indexes, and triggers. The repository review did not connect to a database; the actual applied schema remains `UNVERIFIED`. See [`TABLE_CATALOG.md`](TABLE_CATALOG.md) for the newer high-impact tables and their data handling.

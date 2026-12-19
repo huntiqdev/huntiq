@@ -14,6 +14,7 @@ import { SellerTier, getTierThresholds, getTierFeeParams } from '@/lib/constants
 import { ReferralCard } from '@/components/referral/ReferralCard';
 import { CapabilityActivationModal } from '@/components/auth/CapabilityActivationModal';
 import { ImageCropperModal } from '@/components/ui/ImageCropperModal';
+import { ContactPrivacyCard } from '@/components/shared/ContactPrivacyCard';
 import PasswordStrength, { validatePasswordStrength } from '@/components/forms/PasswordStrength';
 
 export default function SellerProfilePage() {
@@ -472,6 +473,8 @@ export default function SellerProfilePage() {
           }}
         />
       )}
+
+      <ContactPrivacyCard />
 
       {/* Referral */}
       <ReferralCard role="seller" />

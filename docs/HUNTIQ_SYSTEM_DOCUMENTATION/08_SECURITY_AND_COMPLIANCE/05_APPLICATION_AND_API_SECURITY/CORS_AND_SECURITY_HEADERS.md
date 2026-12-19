@@ -1,89 +1,23 @@
 # CORS and Security Headers
 
-**Source:** `backend/internal/config/config.go`, `backend/cmd/api/routes.go`, `backend/internal/middleware/`
+**Pillar:** 08 — Security and Compliance  
+**Status:** IMPLEMENTED in application source; production proxy behavior is not verified.  
+**Sources:** `backend/internal/config/config.go`, `backend/cmd/api/main.go`, `backend/cmd/api/routes.go`, `backend/internal/middleware/csrf.go`
 
-## CORS Configuration
+## CORS and origin checks
 
-CORS origin validation is performed by the `IsAllowedOrigin()` method in `config.go`:
+Fiber CORS uses `Config.IsAllowedOrigin`. Production accepts an exact match for `ALLOW_ORIGIN`. Development additionally accepts HTTP localhost or loopback IP origins. CORS allows credentials and the configured API headers/methods in `main.go`.
 
-```go
-func (c *Config) IsAllowedOrigin(origin string) bool {
-    if origin != "" && origin == c.AllowOrigin {
-        return true
-    }
-    if c.DevMode {
-        if u, err := url.Parse(origin); err == nil {
-            if u.Scheme == "http" && h == "localhost" {
-                return true
-            }
-            if ip := net.ParseIP(h); ip != nil && ip.IsLoopback() {
-                return true
-            }
-        }
-    }
-    return false
-}
-```
+The CSRF middleware separately checks an Origin, or a Referer-derived origin, when present on mutating requests. CORS approval alone is not authorization.
 
-**Production behavior:** Only requests with `Origin` matching `ALLOW_ORIGIN` exactly are permitted.
+## CSRF behavior
 
-**Development behavior:** Additionally allows `http://localhost:*` and loopback IP origins.
+`CSRFProtect` applies to the `/api` group. Safe methods may receive a readable `huntiq_csrf` cookie containing a random 16-byte hex token. Cookie-authenticated mutations require the matching `X-CSRF-Token` header. Requests with a Bearer authorization header bypass that requirement unless both CSRF values are supplied and mismatch. Public authentication, contact, and selected routes have explicit bypasses; payment/NIDP callbacks and AI paths are exempt by prefix.
 
-The CORS middleware uses `IsAllowedOrigin` as its origin validation function.
+The admin auth handler also issues a CSRF cookie alongside the HttpOnly admin session cookie. The full exemption and public-auth lists are in `routes.go` and `csrf.go`; this document summarizes rather than duplicates them.
 
-## CSRF Protection
+## Response headers and geographic gate
 
-**Middleware:** `middleware.CSRFProtect()` applied to the `/api` group.
+Backend responses receive `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`. HSTS is added when `DevMode` is false. These are backend response headers; they do not establish the frontend's complete CSP or reverse-proxy configuration.
 
-**Mechanism:** Double-submit cookie pattern:
-- Cookie name: `huntiq_csrf`
-- Header name: `X-CSRF-Token`
-- `Secure` flag: set when `!Config.DevMode`
-
-The middleware validates that the cookie value and the header value match for all state-mutating requests (POST, PUT, DELETE, PATCH).
-
-**CSRF-exempt paths:**
-```go
-ExemptPaths: []string{
-    "/api/chapa/webhook",
-    "/api/telebirr/webhook",
-    "/api/cbe/webhook",
-    "/api/webhooks",
-    "/api/payments/webhook",
-    "/api/identity/callback",
-    "/api/ai/chat",
-    "/api/ai/translate",
-    "/api/ai/health",
-}
-```
-
-Webhook endpoints must be exempt because external payment providers do not send CSRF tokens. AI endpoints are exempt to allow anonymous browser-based requests.
-
-## Security Headers
-
-Security headers are set at the reverse proxy layer (Nginx or Cloudflare). The Go backend does not set security headers directly. Expected headers in production:
-
-| Header | Recommended Value |
-|--------|-----------------|
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
-| `X-Content-Type-Options` | `nosniff` |
-| `X-Frame-Options` | `DENY` |
-| `Content-Security-Policy` | Restricts script sources to same origin + CDN |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | Restricts camera, microphone, etc. |
-
-**Note:** These headers are not set in the Go application code. They must be configured at the infrastructure layer.
-
-## Ethiopia Geo-Block
-
-```go
-api.Use(middleware.EthiopiaGeoAccess(middleware.GeoPolicyConfig{
-    DevMode: d.Config.DevMode,
-    EnabledCheck: func() bool {
-        return d.Config.EnableEthiopiaGeoBlock
-    },
-    ExemptPaths: []string{...webhook paths...},
-}))
-```
-
-When `ENABLE_ETHIOPIA_GEOBLOCK=true`, requests from non-Ethiopian IP addresses are rejected. Payment webhook paths are always exempt (payment providers are not in Ethiopia).
+The API geographic middleware is conditional on `ENABLE_ETHIOPIA_GEOBLOCK`; configured webhook paths are exempt. Actual client-IP/proxy configuration and production behavior require deployment verification.

@@ -120,11 +120,39 @@ export function LocationSelector({
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searchOpen,    setSearchOpen]    = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [cityQuery, setCityQuery] = useState(defaultValue.region ?? '');
+  const [cityResults, setCityResults] = useState<any[]>([]);
+  const [cityLoading, setCityLoading] = useState(false);
+  const [selectedCity, setSelectedCity] = useState<any | null>(null);
+  const [suggestedCities, setSuggestedCities] = useState<any[]>([]);
+
+  useEffect(() => {
+    const query = cityQuery.trim();
+    if (selectedCity || query.length < 2) {
+      setCityResults([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setCityLoading(true);
+      api.searchCities(query, locale, 12, controller.signal)
+        .then(results => setCityResults(results ?? []))
+        .catch(() => { if (!controller.signal.aborted) setCityResults([]); })
+        .finally(() => { if (!controller.signal.aborted) setCityLoading(false); });
+    }, 220);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [cityQuery, locale, selectedCity]);
 
   // ── Load regions on mount ───────────────────────────────────────────────────
   useEffect(() => {
     api.getRegions().then(r => setRegions((r ?? []) as I18nLocation[])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    api.searchCities('', locale, 6)
+      .then(results => setSuggestedCities(results ?? []))
+      .catch(() => setSuggestedCities([]));
+  }, [locale]);
 
   // ── Cascade: zones + subcities when region changes ──────────────────────────
   useEffect(() => {
@@ -223,8 +251,29 @@ export function LocationSelector({
     setRegion(''); setZone(''); setSubcity(''); setWoreda('');
     setKebele(''); setSpecificArea(''); setLat(''); setLng('');
     setHierarchyId(undefined);
+    setCityQuery(''); setSelectedCity(null); setCityResults([]);
     setSearch(''); setSearchResults([]); setSearchOpen(false);
     setGpsFeedback(null);
+  };
+
+  const selectCity = (city: any) => {
+    const displayName = locale === 'am' ? (city.name_am || city.name_en)
+      : locale === 'or' ? (city.name_om || city.name_en)
+      : locale === 'ti' ? (city.name_ti || city.name_en)
+      : city.name_en;
+    setSelectedCity(city);
+    setCityQuery(displayName);
+    setRegion(city.name_en);
+    setZone(''); setSubcity(''); setWoreda(''); setKebele('');
+    setHierarchyId(Number(city.id));
+  };
+
+  const clearCity = () => {
+    setSelectedCity(null);
+    setCityQuery('');
+    setCityResults([]);
+    setRegion(''); setZone(''); setSubcity(''); setWoreda('');
+    setHierarchyId(undefined);
   };
 
   // ── GPS auto-detect ──────────────────────────────────────────────────────────
@@ -257,13 +306,21 @@ export function LocationSelector({
           const m = payload?.matched_location ?? payload;
 
           if (m && (m.region || m.city || m.subcity)) {
-            // city acts as region for Addis Ababa / Dire Dawa
-            setRegion(m.region || m.city || '');
-            setZone(m.zone   || '');
-            setSubcity(m.subcity || '');
-            setWoreda(m.woreda   || '');
-            const lid = Number(m.location_id);
-            if (Number.isInteger(lid) && lid > 0) setHierarchyId(lid);
+            const cityName = m.city || m.name || m.region || '';
+            const cityMatches = cityName ? await api.searchCities(cityName, locale, 10).catch(() => []) : [];
+            const city = cityMatches.find((candidate: any) =>
+              String(candidate.name_en || '').toLocaleLowerCase() === String(cityName).toLocaleLowerCase()
+            ) ?? cityMatches[0];
+            if (city) {
+              selectCity(city);
+            } else {
+              setRegion(m.region || m.city || '');
+              setZone(m.zone || '');
+              setSubcity(m.subcity || '');
+              setWoreda(m.woreda || '');
+              const lid = Number(m.location_id);
+              if (Number.isInteger(lid) && lid > 0) setHierarchyId(lid);
+            }
 
             setGpsFeedback({
               type: 'success',
@@ -310,6 +367,58 @@ export function LocationSelector({
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col gap-2.5">
+
+      {/* City is the primary user-facing location; canonical ID is submitted. */}
+      <div className="relative">
+        <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">
+          {ui.city_label ?? 'City'}
+        </label>
+        <div className="relative">
+          <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+          <input
+            type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={cityResults.length > 0}
+            value={cityQuery}
+            onChange={event => {
+              setCityQuery(event.target.value);
+              if (selectedCity) {
+                setSelectedCity(null);
+                setRegion(''); setZone(''); setSubcity(''); setWoreda(''); setHierarchyId(undefined);
+              }
+            }}
+            placeholder={ui.city_search_placeholder ?? 'Search for a city'}
+            className={`${INP} pl-9 pr-10`}
+          />
+          {cityLoading && <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 animate-spin" />}
+          {cityQuery && !cityLoading && (
+            <button type="button" aria-label={ui.clear_location ?? 'Clear city'} onClick={clearCity}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700">
+              <X size={14} />
+            </button>
+          )}
+        </div>
+        {cityResults.length > 0 && !selectedCity && (
+          <ul role="listbox" className="absolute z-40 w-full mt-1 max-h-56 overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xl">
+            {cityResults.map(city => {
+              const name = locale === 'am' ? (city.name_am || city.name_en)
+                : locale === 'or' ? (city.name_om || city.name_en)
+                : locale === 'ti' ? (city.name_ti || city.name_en)
+                : city.name_en;
+              return <li key={city.id} role="option" aria-selected="false">
+                <button type="button" onClick={() => selectCity(city)} className="w-full min-h-[44px] px-3 py-2 text-left hover:bg-blue-50 dark:hover:bg-blue-950/40">
+                  <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{name}</span>
+                  <span className="block text-[11px] text-zinc-500">{city.name_en}{city.admin_code ? ` · ${city.admin_code}` : ''}</span>
+                </button>
+              </li>;
+            })}
+          </ul>
+        )}
+        {cityQuery.trim().length >= 2 && !cityLoading && !selectedCity && cityResults.length === 0 && (
+          <p className="mt-1 px-1 text-[11px] text-zinc-500">{ui.city_no_results ?? 'No cities found. Try another spelling.'}</p>
+        )}
+      </div>
 
       {/* ── GPS button ── */}
       {enableGpsAutofill && (
@@ -432,28 +541,42 @@ export function LocationSelector({
       )}
 
       {/* ── Popular hubs quick-pick ── */}
-      {!hasSelection && regions.length > 0 && (
+      {!hasSelection && suggestedCities.length > 0 && (
         <div className="flex flex-col gap-1">
           <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-            {ui.popular_hubs ?? 'Popular Hubs'}
+            {ui.city_suggestions ?? 'Suggested cities'}
           </p>
           <div className="flex flex-wrap gap-1">
-            {regions.slice(0, 6).map(r => (
-              <button key={r.en} type="button" onClick={() => applyRegion(r)}
+            {suggestedCities.map(city => {
+              const name = locale === 'am' ? (city.name_am || city.name_en)
+                : locale === 'or' ? (city.name_om || city.name_en)
+                : locale === 'ti' ? (city.name_ti || city.name_en)
+                : city.name_en;
+              return <button key={city.id} type="button" onClick={() => selectCity(city)}
                 className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-[#1769E0]/10 hover:text-[#1769E0] dark:hover:text-[#38A5FF] transition-all border border-zinc-200/60 dark:border-zinc-700/60 min-h-[36px] flex items-center">
-                {locName(r, locale)}
-              </button>
-            ))}
+                {name}
+              </button>;
+            })}
           </div>
         </div>
       )}
 
       {/* ── Optional narrow-down hint + dropdowns ── */}
-      {hasSelection && (
-        <details className="group" open>
+      {hasSelection && selectedCity && (
+        <input
+          type="text"
+          value={specificArea}
+          onChange={event => setSpecificArea(event.target.value)}
+          placeholder={ui.locality_placeholder ?? 'Neighborhood or locality (optional)'}
+          className={INP}
+        />
+      )}
+
+      {hasSelection && !selectedCity && (
+        <details className="group">
           <summary className="text-[10px] font-black uppercase tracking-wider text-zinc-400 cursor-pointer select-none list-none flex items-center gap-1 hover:text-[#1769E0] transition-colors">
             <span className="group-open:rotate-90 inline-block transition-transform">▶</span>
-            {ui.loc_narrow_down ?? 'Narrow down (optional)'}
+            {ui.loc_narrow_down ?? 'Additional area details (optional)'}
           </summary>
           <div className="flex flex-col gap-2 mt-2">
             {/* Region */}

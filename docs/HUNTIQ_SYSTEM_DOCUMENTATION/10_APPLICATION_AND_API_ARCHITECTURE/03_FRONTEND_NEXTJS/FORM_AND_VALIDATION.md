@@ -1,6 +1,6 @@
 # Form and Validation
 
-**Source:** `frontend/src/components/forms/ProductForm.tsx`, `frontend/src/components/forms/PasswordStrength.tsx`, `frontend/src/components/auth/`, `frontend/src/components/location/LocationSelector.tsx`
+**Source:** `frontend/src/components/seller/ProductForm.tsx`, `frontend/src/components/forms/PasswordStrength.tsx`, `frontend/src/components/auth/`, `frontend/src/components/location/LocationSelector.tsx`
 
 ## Form Architecture
 

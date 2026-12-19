@@ -1,72 +1,26 @@
-# Connection Status and Tracking
+# Order Request Status and Tracking
 
-**Document ID:** 04/12_CONNECTION_STATUS_AND_TRACKING  
+**Document ID:** DOC-04-12  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED`
 
-## Status Values
+## Persisted status
 
-| Status | Description | Terminal? |
-|---|---|---|
-| `pending` | Lead created; awaiting seller response | No |
-| `accepted` | Seller accepted; contact exchanged | No |
-| `rejected` | Seller declined the lead | Yes |
-| `expired` | Seller did not respond within timeout | Yes |
-| `completed` | Transaction confirmed by seller | Yes |
-| `disputed` | Under admin review due to complaint | No |
-| `resolved` | Dispute resolved (sub-status: upheld or denied) | Yes |
-| `cancelled` | Buyer withdrew the lead before seller responded | Yes |
+Order requests are stored in `order_requests.status` (`varchar(20)`, default `pending`; migration 022). The current seller service accepts `contacted`, `accepted`, `declined`, `completed`, `closed`, or `cancelled` for seller updates. The buyer order route has a cancellation operation. A status change is workflow state and does not independently establish a completed transaction.
 
-## Status Transitions
+| Value | Current meaning |
+|---|---|
+| `pending` | New enquiry awaiting response |
+| `contacted` | Seller records that contact was made |
+| `accepted` | Seller accepts the enquiry |
+| `declined` | Seller declines the enquiry |
+| `completed` | A party-declared order-request outcome; not verified sale settlement |
+| `closed` | Request closed by seller workflow |
+| `cancelled` | Request cancelled |
 
-```
-pending → accepted → completed
-        → rejected (terminal)
-        → expired (terminal, automated)
-        → cancelled (terminal, buyer action)
+These are values observed in the current service and schema; they do not define a timeout-based state machine. The repository review did not verify a 48-hour expiry, `expired`, `disputed`, or `resolved` order-request state, a `lead_events` history table, or the proposed analytics described in older drafts.
 
-accepted → completed (terminal)
-         → disputed → resolved
-```
+## Separate agreement report status
 
-## Transition Rules
-
-| Transition | Actor | Conditions |
-|---|---|---|
-| pending → accepted | Seller | Listing must be active |
-| pending → rejected | Seller | Any time |
-| pending → expired | System | 48 hours without response |
-| pending → cancelled | Buyer | Before seller responds |
-| accepted → completed | Seller | After off-platform transaction |
-| accepted → disputed | Either party | With dispute reason |
-| disputed → resolved | Admin (governance sub-role) | After investigation |
-
-## Status Tracking for Each Party
-
-**Buyer view:**
-- "Pending" — waiting for seller
-- "Accepted — contact received" — seller accepted; seller's contact shown
-- "Rejected" — seller declined
-- "Expired" — seller did not respond
-- "Completed" — transaction done
-
-**Seller view:**
-- "New request" — pending, action required
-- "Accepted by you" — connection made
-- "Rejected by you" — declined
-- "Completed" — marked done
-
-## Admin Tracking
-
-Admin analytics (`frontend/src/app/admin/operations/page.tsx`) provide:
-- System-wide lead count by status
-- Average response time by seller tier
-- Rejection rate by category
-- Completion rate by seller
-- Dispute rate by category and location
-
-These metrics help identify patterns of abuse and areas where the broker flow needs improvement.
-
-## Lead History
-
-The full history of a lead (every status change with timestamp and actor) is stored in a `lead_events` table or as a JSON log field. This history is accessible by admins and both parties in the lead.
+Seller-reported agreements are stored separately in `transactions` with `tx_scope='reported_agreement'`, `status='pending'`, and `agreement_verification_status='unverified'`. Admin close/cancel updates that record but does not verify a sale or payment. See [opportunity lifecycle](08_OPPORTUNITY_LIFECYCLE.md) and [broker rules](13_BROKER_BUSINESS_RULES.md).

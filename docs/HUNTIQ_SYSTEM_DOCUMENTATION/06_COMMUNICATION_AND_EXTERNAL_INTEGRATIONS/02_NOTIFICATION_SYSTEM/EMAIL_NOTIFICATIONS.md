@@ -1,28 +1,11 @@
-# DOC-06-02-03 | Email Notifications
-**Pillar:** 06 | **Status:** PARTIALLY_IMPLEMENTED | **Reviewed:** 2026-12-10
+# Email Notifications
 
-## Current State
-Email delivery is defined as an interface but no implementation is injected.
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED for provider delivery in the reviewed application wiring.  
+**Sources:** `backend/internal/service/auth_service.go`, `backend/cmd/api/` service construction
 
-```go
-type EmailSender interface {
-    SendOTP(to, code, purpose string) error
-}
-// Injected via authSvc.WithEmailSender(e EmailSender)
-```
+`AuthService` defines an `EmailSender` interface and a `WithEmailSender` injection point. No production email sender was found wired into application initialization. Therefore email delivery is not established merely by setting `otp_gateway=email`.
 
-If `emailSender == nil` and `otp_gateway=email`, the OTP code is logged to server stdout only.
+For phone OTP delivery with the email gateway, the service sends only when it can find the account email and an `EmailSender` is injected; it ignores sender errors. For the admin email OTP path, a provider is called only when injected and the gateway is `email`. In production, fallback logging masks the OTP, so server logs do not provide a usable delivery channel.
 
-## Admin Email (Primary Use Case)
-Admin accounts require email (for 2FA OTP in production).
-If no EmailSender configured: code visible in server logs only — admin may be locked out without server access.
-
-## Production Requirement (P0)
-Inject a real EmailSender before production:
-- SendGrid, AWS SES, SMTP, or similar
-- Must implement `SendOTP(to, code, purpose string) error`
-- Required for admin 2FA in production
-
-## Marketplace Users
-Email is optional for marketplace users. No email verification flow.
-Email placeholder generated if omitted: `{role}_{4randhex}@noemail.local`
+No general marketplace email-notification workflow or email verification flow was found in the reviewed code. Provider configuration and successful delivery remain unverified.

@@ -9,7 +9,7 @@ import {
   BadgeCheck, AlertTriangle, Scale, FolderTree, Tag, Search, MapPin, Image as ImageIcon,
   DollarSign, TrendingUp, Crown, ArrowUpCircle, Share2, Store, Receipt, X,
   ShieldAlert, ShieldCheck, Server, CreditCard, Headphones, ChevronDown,
-  Folder, FolderOpen, ChevronsUpDown, Filter, KeyRound
+  Folder, FolderOpen, ChevronsUpDown, Filter, KeyRound, Fingerprint
 } from 'lucide-react';
 import { AdminHeaderTopBar } from '@/components/admin/enterprise/AdminHeaderTopBar';
 import { MultiStepListingWizard } from '@/components/admin/enterprise/MultiStepListingWizard';
@@ -65,12 +65,12 @@ function AdminSidebar({ onClose, className = '' }: AdminSidebarProps) {
       title: 'ENTERPRISE CONSOLES',
       badge: 'Command',
       links: [
-        { href: '/executive-console', label: 'Executive Cockpit', icon: ShieldAlert, visible: isPlatformOwner || isSuperAdmin },
-        { href: '/security-console', label: 'Security SOC Defense', icon: ShieldCheck, visible: isSecurityAdmin || isPlatformOwner || isSuperAdmin },
-        { href: '/platform-console', label: 'Platform Infrastructure', icon: Server, visible: isPlatformAdmin || isPlatformOwner || isSuperAdmin },
-        { href: '/operations-console', label: 'Operations Command', icon: Activity, visible: isOperationsAdmin || isPlatformOwner || isSuperAdmin },
-        { href: '/moderation-console', label: 'Trust & Moderation', icon: BadgeCheck, visible: isModerator || isOperationsAdmin || isPlatformOwner || isSuperAdmin },
-        { href: '/support-console', label: 'Customer Support', icon: Headphones, visible: isSupportAgent || isPlatformOwner || isSuperAdmin },
+        { href: '/executive-console', label: 'Executive Console', icon: ShieldAlert, visible: hasAdminPermission('analytics') },
+        { href: '/security-console', label: 'Security Console', icon: ShieldCheck, visible: hasAdminPermission('logs') || hasAdminPermission('trust_safety') },
+        { href: '/platform-console', label: 'Platform Console', icon: Server, visible: hasAdminPermission('categories') || hasAdminPermission('locations') || hasAdminPermission('operations') },
+        { href: '/operations-console', label: 'Operations Console', icon: Activity, visible: hasAdminPermission('operations') },
+        { href: '/moderation-console', label: 'Moderation Console', icon: BadgeCheck, visible: hasAdminPermission('pending') || hasAdminPermission('products') || hasAdminPermission('trust_safety') },
+        { href: '/support-console', label: 'Support Console', icon: Headphones, visible: hasAdminPermission('sellers') || hasAdminPermission('appeals') || hasAdminPermission('refunds') },
       ],
     },
     {
@@ -78,60 +78,64 @@ function AdminSidebar({ onClose, className = '' }: AdminSidebarProps) {
       title: 'OPERATIONS & CONTROL',
       links: [
         { href: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, visible: true },
-        { href: '/admin/approvals', label: 'OTP & Payment Approvals', icon: KeyRound, visible: true },
-        { href: '/admin/sellers', label: 'Sellers & Landlords', icon: Store, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('sellers') },
-        { href: '/admin/operations', label: 'Operations Monitor', icon: Activity, visible: isPlatformOwner || isPlatformAdmin || isSecurityAdmin || isOperationsAdmin || hasAdminPermission('operations') },
+        { href: '/admin/approvals', label: 'Approvals', icon: KeyRound, visible: hasAdminPermission('admin.approvals.view') || hasAdminPermission('admin.approvals.request') || hasAdminPermission('products') || hasAdminPermission('transactions') || hasAdminPermission('seller_upgrades') || hasAdminPermission('buyer_upgrades') },
+        { href: '/admin/test-otp', label: 'Test OTP Console', icon: KeyRound, visible: hasAdminPermission('development.otp.generate') },
+        { href: '/admin/test-payments', label: 'Test Payments', icon: CreditCard, visible: hasAdminPermission('development.payment.approve') },
+        { href: '/admin/sellers', label: 'Sellers & Landlords', icon: Store, visible: hasAdminPermission('sellers') },
+        { href: '/admin/operations', label: 'Operations Monitor', icon: Activity, visible: hasAdminPermission('operations') },
       ],
     },
     {
       id: 'catalog',
       title: 'LISTINGS & CATALOG',
       links: [
-        { href: '/admin/products',  label: 'Products & Rentals', icon: Package,   visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || isModerator || hasAdminPermission('pending') || hasAdminPermission('products') },
-        { href: '/admin/classification', label: 'Universal Classification', icon: FolderTree, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('categories') },
-        { href: '/admin/categories',label: 'Legacy Categories', icon: FolderTree, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('categories') },
-        { href: '/admin/attributes', label: 'Attributes',         icon: Tag,        visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('categories') },
-        { href: '/admin/locations', label: 'Locations & GPS',     icon: MapPin,     visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('locations') || hasAdminPermission('categories') },
-        { href: '/admin/search',    label: 'Search Analytics',    icon: Search,     visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('analytics') },
-        { href: '/admin/banners',  label: 'Hero Banners',        icon: ImageIcon,  visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('banners') },
+        { href: '/admin/products',  label: 'Products & Rentals', icon: Package,   visible: hasAdminPermission('pending') || hasAdminPermission('products') },
+        { href: '/admin/classification', label: 'Universal Classification', icon: FolderTree, visible: hasAdminPermission('categories') },
+        { href: '/admin/categories',label: 'Legacy Categories', icon: FolderTree, visible: hasAdminPermission('categories') },
+        { href: '/admin/attributes', label: 'Attributes',         icon: Tag,        visible: hasAdminPermission('categories') },
+        { href: '/admin/locations', label: 'Locations & GPS',     icon: MapPin,     visible: hasAdminPermission('locations') },
+        { href: '/admin/search',    label: 'Search Analytics',    icon: Search,     visible: hasAdminPermission('analytics') },
+        { href: '/admin/banners',  label: 'Hero Banners',        icon: ImageIcon,  visible: hasAdminPermission('banners') },
       ],
     },
     {
       id: 'monetization',
       title: 'MEMBERSHIPS & MONETIZATION',
       links: [
-        { href: '/admin/upgrades', label: 'Tier Upgrades', icon: ArrowUpCircle, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('seller_upgrades') || hasAdminPermission('buyer_upgrades') },
-        { href: '/admin/premium-users', label: 'Premium Subscribers', icon: Crown, visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('premium_users') },
-        { href: '/admin/referrals', label: 'Referral Payouts', icon: Share2, visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('referrals') },
+        { href: '/admin/upgrades', label: 'Tier Upgrades', icon: ArrowUpCircle, visible: hasAdminPermission('seller_upgrades') || hasAdminPermission('buyer_upgrades') },
+        { href: '/admin/payment-exceptions', label: 'Payment Exceptions', icon: ShieldCheck, visible: hasAdminPermission('finance.payment.investigate') || hasAdminPermission('finance.payment.verify') },
+        { href: '/admin/premium-users', label: 'Premium Subscribers', icon: Crown, visible: hasAdminPermission('premium_users') },
+        { href: '/admin/referrals', label: 'Referral Records', icon: Share2, visible: hasAdminPermission('referrals') },
       ],
     },
     {
       id: 'finance',
       title: 'FINANCE & PLANNING',
       links: [
-        { href: '/admin/payments', label: 'Payment Gateway Governance', icon: CreditCard, visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('finance') || hasAdminPermission('transactions') },
-        { href: '/admin/transactions', label: 'Transactions Ledger', icon: Receipt, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('transactions') },
-        { href: '/admin/finance', label: 'Financial Planning & FP&A', icon: TrendingUp, visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('profit') || hasAdminPermission('finance') },
-        { href: '/admin/profit', label: 'Historical Profit Analytics', icon: DollarSign, visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('profit') },
+        { href: '/admin/payments', label: 'Payment Administration', icon: CreditCard, visible: hasAdminPermission('finance') || hasAdminPermission('transactions') },
+        { href: '/admin/transactions', label: 'Transactions', icon: Receipt, visible: hasAdminPermission('transactions') },
+        { href: '/admin/finance', label: 'Finance Workspace', icon: TrendingUp, visible: hasAdminPermission('profit') || hasAdminPermission('finance') },
+        { href: '/admin/profit', label: 'Profit Reports', icon: DollarSign, visible: hasAdminPermission('profit') },
       ],
     },
     {
       id: 'governance',
       title: 'GOVERNANCE & SYSTEM',
       links: [
+        { href: '/admin/passkeys', label: 'Passkeys & Authenticators', icon: Fingerprint, visible: true },
         { href: '/admin/users', label: 'Admin Accounts & Roles', icon: Users, visible: isPlatformOwner || isSuperAdmin || isSecurityAdmin || isOperationsAdmin || isPlatformAdmin },
-        { href: '/admin/settings', label: 'Platform Settings', icon: Settings, visible: isPlatformOwner || isPlatformAdmin || hasAdminPermission('settings') },
-        { href: '/admin/logs', label: 'Security & Audit Logs', icon: FileText, visible: isPlatformOwner || isSecurityAdmin || hasAdminPermission('logs') },
+        { href: '/admin/settings', label: 'Platform Settings', icon: Settings, visible: hasAdminPermission('settings') },
+        { href: '/admin/logs', label: 'Audit Logs', icon: FileText, visible: hasAdminPermission('logs') },
       ],
     },
     {
       id: 'trust',
       title: 'TRUST & COMPLIANCE',
       links: [
-        { href: '/admin/verification', label: 'Provider Verification', icon: BadgeCheck, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('seller_verification') },
-        { href: '/admin/trust-safety', label: 'Trust & Safety', icon: AlertTriangle, visible: isPlatformOwner || isPlatformAdmin || isSecurityAdmin || isOperationsAdmin || isModerator || hasAdminPermission('trust_safety') },
-        { href: '/admin/refunds', label: 'Refund Requests', icon: FileText, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('refunds') },
-        { href: '/admin/appeals', label: 'Account Appeals', icon: Scale, visible: isPlatformOwner || isPlatformAdmin || isOperationsAdmin || hasAdminPermission('appeals') },
+        { href: '/admin/verification', label: 'Provider Verification', icon: BadgeCheck, visible: hasAdminPermission('seller_verification') },
+        { href: '/admin/trust-safety', label: 'Trust & Safety', icon: AlertTriangle, visible: hasAdminPermission('trust_safety') },
+        { href: '/admin/refunds', label: 'Refund Requests', icon: FileText, visible: hasAdminPermission('refunds') },
+        { href: '/admin/appeals', label: 'Account Appeals', icon: Scale, visible: hasAdminPermission('appeals') },
       ],
     },
   ], [isPlatformOwner, isSuperAdmin, isPlatformAdmin, isSecurityAdmin, isOperationsAdmin, isModerator, isSupportAgent, hasAdminPermission]);
@@ -374,7 +378,7 @@ function AdminSidebar({ onClose, className = '' }: AdminSidebarProps) {
 }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isAdmin, requiresPasskeyEnrollment } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [selectedBranch, setSelectedBranch] = useState('all');
@@ -393,8 +397,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!loading && (!user || !isAdmin) && !isLoginPage) {
       router.push(`/staff/login?redirect=${encodeURIComponent(pathname)}`);
+    } else if (!loading && user?.role === 'admin' && requiresPasskeyEnrollment && pathname !== '/admin/passkey-enrollment') {
+      router.replace('/admin/passkey-enrollment');
     }
-  }, [user, loading, isAdmin, isLoginPage, pathname, router]);
+  }, [user, loading, isAdmin, requiresPasskeyEnrollment, isLoginPage, pathname, router]);
 
   if (loading) return <div className="adm-shell h-screen flex items-center justify-center"><Spinner /></div>;
 
@@ -405,6 +411,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   // Must be logged in as admin for all other routes
   if (!user || !isAdmin) return null;
+
+  if (requiresPasskeyEnrollment) {
+    if (pathname !== '/admin/passkey-enrollment') return null;
+    return <main className="adm-shell min-h-screen p-4 sm:p-8">{children}</main>;
+  }
 
   return (
     <div className="adm-shell flex min-h-screen font-sans selection:bg-[#2563EB] selection:text-white">

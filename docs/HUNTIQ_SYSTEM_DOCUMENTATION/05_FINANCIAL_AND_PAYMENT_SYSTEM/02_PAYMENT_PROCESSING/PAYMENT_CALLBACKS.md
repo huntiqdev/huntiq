@@ -1,66 +1,20 @@
-# Payment Callbacks
-
-**Document ID:** 05/02/PAYMENT_CALLBACKS  
+# Payment Callback Handling
 **Pillar:** 05 — Financial and Payment System  
-**Status:** IMPLEMENTED
+**Source:** `backend/cmd/api/routes.go` and payment provider services/adapters.  
 
-## Callback Overview
+**Review date:** 2026-12-18  
+**Implementation status:** `BLOCKED` for production provider callbacks
 
-A payment callback (also called a webhook) is an HTTP POST request sent by the payment provider to HUNTIQ after a payment is completed or failed. It is the primary mechanism by which HUNTIQ learns about payment outcomes.
+## Registered paths
 
-## Telebirr Callback Endpoint
+The API registers `/api/payments/webhook/:provider` and `/api/telebirr/webhook`. Additional provider-named paths may be exempted from CSRF or geographic middleware. A registered or exempt path is not evidence that the provider callback is implemented or authenticated.
 
-**URL:** `POST /api/payments/telebirr/callback`  
-**Handler:** `backend/internal/handler/telebirr_handler.go`
+Current Telebirr and CBE provider services return an integration-pending error. No provider-specific signature, callback retry contract, or successful production callback was verified. Do not assume that a webhook sender retries or that an internal HMAC authenticates a real provider.
 
-This endpoint must be:
-- Publicly accessible (no authentication required — the provider calls it)
-- Highly available (payment outcomes depend on it)
-- Idempotent (safe to call multiple times with the same payload)
-- Fast to respond (return 200 OK quickly; process asynchronously if needed)
+## Required behavior before activation
 
-## Callback Payload
+A production callback handler must authenticate the provider according to its official merchant contract, bind the callback to an existing server-created order, validate expected amount and currency, reject expired or duplicate events, perform an idempotent state transition, and preserve an auditable event. Success must not be inferred from callback payload fields alone. Reconciliation must compare callback outcomes with the provider's server-side status or settlement source.
 
-Telebirr sends a JSON payload with:
-```json
-{
-  "out_trade_no": "HUNTIQ-TXN-UUID",
-  "trade_no": "TELEBIRR-REF-123",
-  "total_amount": "500.00",
-  "trade_status": "TRADE_SUCCESS",
-  "notify_time": "2024-01-15T10:30:00Z",
-  "sign": "HMAC_SHA256_SIGNATURE"
-}
-```
+Development simulator decisions use a separate development route and do not pass through production provider callbacks. They cannot activate production entitlements.
 
-Field `out_trade_no` is the HUNTIQ transaction ID that was sent in the payment initiation request. It is used to look up the corresponding transaction record.
-
-## Callback Verification
-
-Before processing, the callback signature is verified:
-1. Extract the `sign` field from the payload
-2. Compute the expected HMAC-SHA256 signature using the Telebirr shared secret
-3. Compare computed signature to received signature (constant-time comparison to prevent timing attacks)
-4. If signatures match: proceed with processing
-5. If signatures do not match: return `401 Unauthorized`; log the failed verification attempt
-
-## Callback Processing Flow
-
-1. Receive callback
-2. Verify signature
-3. Look up transaction by `out_trade_no`
-4. If transaction not found: return `404 Not Found`
-5. If transaction is already `confirmed` (duplicate callback): return `200 OK` without further action (idempotency)
-6. If `trade_status == "TRADE_SUCCESS"`: mark transaction `confirmed`, trigger business action
-7. If `trade_status == "TRADE_FAIL"`: mark transaction `failed`, notify user
-
-## Callback Failure Recovery
-
-If the callback endpoint is down when Telebirr tries to deliver:
-- Telebirr will retry the callback (frequency depends on their retry policy)
-- HUNTIQ should implement a callback replay mechanism: store all incoming callbacks in a queue; process them in order
-- **Status:** NOT_IMPLEMENTED — Callback replay/retry is not currently implemented. If the callback endpoint is down, the payment may be permanently missed until manually reconciled
-
-## Manual Reconciliation
-
-If callbacks are missed, an admin with the finance sub-role can manually look up Telebirr transaction status using the Telebirr reference number and manually confirm or fail the HUNTIQ transaction record.
+See [payment verification](PAYMENT_VERIFICATION.md), [provider integrations](PAYMENT_PROVIDER_INTEGRATIONS.md), and [`backend/cmd/api/routes.go`](../../../../backend/cmd/api/routes.go).

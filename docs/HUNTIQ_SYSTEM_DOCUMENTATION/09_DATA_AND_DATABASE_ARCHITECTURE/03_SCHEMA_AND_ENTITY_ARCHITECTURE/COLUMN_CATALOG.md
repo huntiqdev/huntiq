@@ -1,79 +1,21 @@
-# Column Catalog
+# Column Catalog — Key Storage Fields
 
-**Source:** `backend/internal/database/migrations/027_products.sql`, `backend/internal/database/migrations/036_users.sql`
+**Pillar:** 09 — Data and Database Architecture  
+**Status:** PARTIALLY_DOCUMENTED — this is a curated field index from checked-in migrations and source, not an exhaustive or live-schema dump.  
+**Sources:** `backend/internal/database/migrations/001_schema.sql`–`078_taxonomy_seed_guard.sql`, `backend/internal/models/`, owning repositories
 
-## Products Table (Core Columns)
+Use the migration that introduces or alters a field as the schema authority. Later migrations may rename, constrain, repurpose, or supplement earlier columns. The deployed PostgreSQL catalog and migration ledger were not queried for this audit.
 
-The `products` table is HUNTIQ's most central table. Its key columns:
+| Entity/table | Key fields and boundary | Notes |
+|---|---|---|
+| `users` | `id`, `phone`, `email`, `role`, membership/identity fields | Phone and role have a compound uniqueness rule in migration 036; do not infer biometric or external identity verification from a local status field. |
+| `products` | `id`, `seller_id`, `status`, `listing_type`, `price`, `is_available`, `category_id`, `category_hierarchy_id`, `location_id`, `location_hierarchy_id` | Legacy category/location references coexist with hierarchy/classification fields. Check migrations and repository queries before treating similarly named IDs as interchangeable. |
+| `transactions` | `id`, `product_id`, `user_id`, `seller_id`, `amount`, `status` | A financial/reporting record is distinct from an order request, listing fee review, or verified external settlement. |
+| `order_requests` | Request, product, buyer, and status fields | Represents buyer enquiry/intent; it is not a completed sale or payment. Confirm exact columns from its owning migration. |
+| `user_refresh_tokens`, `global_active_sessions` | Hashed refresh authority and per-user active-session authority | Marketplace session records are distinct from admin passkey/session records. |
+| `admin_permissions`, `admin_sessions`, `admin_passkeys` | Permission grants, admin session state, and registered credentials | These records serve different authorization/authentication purposes. |
+| `category_hierarchy`, canonical classification/entity tables | Parent/slug/name fields and canonical entity/relationship data | Legacy hierarchy and canonical classification structures coexist; aliases and redirects are separate mappings. |
+| `location_hierarchy` | Parent, location type, names/slugs, active state and coordinates where defined | Location assignment and product location fields use explicit relationships; names or IDs from separate hierarchies are not interchangeable. |
+| `audit_logs` | Domain discriminator, actor/target references, event payload and timestamps | A polymorphic audit table stores selected event families; it is not the sole record for every audit domain. |
 
-| Column | Type | Notes |
-|--------|------|-------|
-| `id` | SERIAL | PK |
-| `seller_id` | INT | FK → users(id) |
-| `category_id` | INT | FK → category_hierarchy(id) |
-| `location_id` | INT | FK → location_hierarchy(id) |
-| `title` | VARCHAR | Required; searchable via tsvector |
-| `description` | TEXT | Optional; included in full-text index |
-| `price` | NUMERIC | In ETB; CHECK >= 0 |
-| `condition` | product_condition ENUM | new, like_new, good, fair, poor |
-| `listing_type` | listing_type ENUM | sale or rent |
-| `status` | product_status ENUM | pending, approved, rejected, expired, sold |
-| `view_count` | INT | Incrementing view counter |
-| `is_negotiable` | BOOLEAN | Price negotiable flag |
-| `is_available` | BOOLEAN | Current availability |
-| `rental_price` | NUMERIC | Price per rental unit (NULL for sale) |
-| `rental_duration_unit` | rental_duration_unit ENUM | For rentals: hour, day, week, month, year |
-| `canonical_entity_id` | INT | FK → canonical entity (migration 055) |
-| `created_at` | TIMESTAMPTZ | Auto-set |
-| `updated_at` | TIMESTAMPTZ | Auto-updated via trigger |
-
-## Users Table (Core Columns)
-
-| Column | Type | Notes |
-|--------|------|-------|
-| `id` | SERIAL | PK |
-| `phone` | VARCHAR | Primary identifier; unique per role |
-| `email` | VARCHAR | Optional; unique where set |
-| `password_hash` | VARCHAR | bcrypt hash |
-| `role` | VARCHAR | 'seller', 'buyer', 'admin' |
-| `first_name` | VARCHAR | Optional |
-| `last_name` | VARCHAR | Optional |
-| `display_name` | VARCHAR | Customizable display name |
-| `seller_tier` | seller_tier ENUM | normal, gold, premium |
-| `buyer_tier` | buyer_tier ENUM | normal, gold, premium |
-| `is_active` | BOOLEAN | Account active status |
-| `is_verified` | BOOLEAN | Identity/KYC verification status |
-| `national_id_verified` | BOOLEAN | Fayda eKYC verification status |
-| `created_at` | TIMESTAMPTZ | Auto-set |
-| `updated_at` | TIMESTAMPTZ | Auto-updated |
-
-## Category Hierarchy Table (Core Columns)
-
-| Column | Type | Notes |
-|--------|------|-------|
-| `id` | SERIAL | PK |
-| `parent_id` | INT | FK → self (NULL = root) |
-| `name_en` | VARCHAR | English name |
-| `name_am` | VARCHAR | Amharic name |
-| `name_ti` | VARCHAR | Tigrinya name |
-| `name_or` | VARCHAR | Afaan Oromo name |
-| `slug` | VARCHAR | URL-safe identifier; unique |
-| `icon` | VARCHAR | Emoji or icon identifier |
-| `level` | INT | Tree depth (0 = root) |
-| `is_active` | BOOLEAN | Whether visible to users |
-| `display_order` | INT | Sort order among siblings |
-| `meta_keywords` | TEXT | SEO keywords |
-
-## Location Hierarchy Table (Core Columns)
-
-| Column | Type | Notes |
-|--------|------|-------|
-| `id` | SERIAL | PK |
-| `parent_id` | INT | FK → self |
-| `name` | VARCHAR | Location name |
-| `slug` | VARCHAR | URL-safe identifier |
-| `type` | VARCHAR | region, zone, woreda, subcity, kebele |
-| `level` | INT | Hierarchy depth |
-| `latitude` | NUMERIC | Optional GPS coordinate |
-| `longitude` | NUMERIC | Optional GPS coordinate |
-| `is_active` | BOOLEAN | Active status |
+This page intentionally omits exhaustive types, defaults, nullability, and enum members. Use migrations and the database validation tooling to establish those details for a specific schema revision.

@@ -1,48 +1,19 @@
 # Frameworks and Libraries
 
-**Source:** `backend/go.mod`, `frontend/package.json`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED in checked-in manifests; resolved runtime versions and deployment packaging are separate concerns.  
+**Sources:** `backend/go.mod`, `frontend/package.json`, `frontend/package-lock.json`, `backend/ai/script.py`
 
-## Backend Frameworks (Go)
+## Backend
 
-| Library | Version | Role |
-|---------|---------|------|
-| `github.com/gofiber/fiber/v2` | v2.52.16 | HTTP framework: routing, middleware, JSON responses |
-| `github.com/jackc/pgx/v5` | v5.12.0 | PostgreSQL driver + connection pooling (`pgxpool`) |
-| `github.com/golang-jwt/jwt/v5` | v5.3.1 | JWT issue/verify for access tokens |
-| `github.com/go-webauthn/webauthn` | v0.18.2 | WebAuthn/FIDO2 passkey authentication (admin portal) |
-| `golang.org/x/crypto` | v0.58.0 | bcrypt password hashing; crypto primitives |
-| `github.com/redis/go-redis/v9` | v9.23.0 | Redis client for optional cache layer |
-| `github.com/joho/godotenv` | v1.5.1 | `.env` loading in development |
-| `github.com/google/uuid` | v1.6.0 | UUID generation |
-| `golang.org/x/sync` | v0.24.0 | Concurrency helpers |
+The Go API uses Fiber v2, pgx v5 for PostgreSQL, `golang-jwt/jwt` for JWT handling, `go-webauthn/webauthn` for passkey flows, `golang.org/x/crypto`, and `go-redis` for the optional cache. The declared module versions are in `backend/go.mod`; `go.sum` records module checksums. SQL access is handwritten through pgx; no ORM dependency is declared.
 
-Notable indirect dependencies pulled by the above: `valyala/fasthttp` v1.51.0 (Fiber's HTTP engine), `fxamacker/cbor/v2` v2.9.4 and `google/go-tpm` v0.9.8 (WebAuthn credential encoding/attestation), `jackc/puddle/v2` v2.2.3 (pgx pool internals).
+## Frontend
 
-## Frontend Frameworks
+The frontend manifest declares Next.js, React/React DOM, TypeScript, Tailwind CSS, PostCSS, Autoprefixer, ESLint, `eslint-config-next`, and lucide-react. Exact declared ranges are in `frontend/package.json`; resolved versions are in the lockfile. The application uses React contexts for shared auth/locale/theme state and does not declare Redux, Zustand, or React Query.
 
-| Library | Version | Role |
-|---------|---------|------|
-| `next` | ^16.4.6 | Application framework (App Router, SSR, rewrites proxy) |
-| `react` / `react-dom` | ^19.3.1 | UI runtime |
-| `lucide-react` | ^1.61.0 | Icon library |
-| `typescript` | ^5.7.2 (dev) | Type system |
-| `tailwindcss` | ^3.4.19 (dev) | Utility CSS framework, with `postcss` ^8.4.49 and `autoprefixer` ^10.4.21 |
-| `eslint` + `eslint-config-next` | ^9.39.5 / ^16.4.6 (dev) | Linting (`npm run lint`) |
+## AI and Runtime Boundary
 
-## Python AI Engine
+`backend/ai/script.py` uses Python standard-library modules and makes model calls through HTTP. No third-party Python package manifest is present. The checked-in final backend container does not include Python or the AI script/policy assets, so the Python implementation is not available from that image without additional deployment packaging.
 
-| Dependency | Version | Role |
-|------------|---------|------|
-| Python standard library only | — | `http.server`, `socketserver`, `urllib.request`, `re`, `json`, `logging`, `argparse`, `threading`, `time` |
-
-No third-party Python packages. The engine's docstring states it "Uses ONLY Python Standard Library (no third-party dependencies)."
-
-## Deliberate Absences
-
-| Commonly Expected Library | Status |
-|--------------------------|--------|
-| ORM (GORM, ent) | Not used — handwritten SQL with pgx |
-| Validation library (go-playground/validator) | Not used — hand-written validation |
-| Frontend state library (Redux/Zustand/React Query) | Not used — local component state |
-| WebSocket library | Not used — no WebSocket feature |
-| Python AI SDK (google-generativeai) | Not used — raw REST via urllib |
+Manifests describe source dependencies only. They do not prove installed runtime versions, vulnerability status, deployment inclusion, or provider connectivity.

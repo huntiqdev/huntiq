@@ -1,68 +1,17 @@
 # Fraud Classification
 
-**Source:** `backend/internal/database/migrations/002_abuse_reports.sql`, `backend/cmd/api/routes.go`
+**Pillar:** 08 — Security and Compliance  
+**Status:** IMPLEMENTED as a descriptive risk taxonomy; automated fraud classification is not established.  
+**Sources:** `backend/internal/handler/buyer_handler.go`, `backend/internal/database/migrations/002_abuse_reports.sql`, admin moderation routes
 
-## Fraud Taxonomy
+This page groups potential risks for review; the categories are not a scoring engine or automatic classifier.
 
-HUNTIQ fraud is classified into five categories based on the attack surface:
+| Risk area | Examples |
+|---|---|
+| Account and identity | Account takeover, OTP abuse, identity misrepresentation |
+| Listings and content | Fake inventory, misleading prices, stolen images, prohibited content |
+| Payments and finance | False payment claims, unverified transaction reports, referral abuse |
+| Broker workflows | Off-platform dealing or collusive activity that cannot be verified from enquiry records alone |
+| Automation | Credential stuffing, scraping, spam, or rate-limit evasion |
 
-### 1. Account and Identity Fraud
-
-Attacks targeting the user registration and authentication system.
-
-| Type | Description |
-|------|------------|
-| Fake account registration | Registering with false identity to bypass trust requirements |
-| Account takeover | Stealing session tokens or OTP codes to hijack accounts |
-| SIM swap | Intercepting OTP codes by taking over the target's phone number |
-| Multi-account abuse | Creating multiple accounts to bypass per-account limits |
-| Identity spoofing | Impersonating verified sellers or organizations |
-
-### 2. Listing and Content Fraud
-
-Attacks targeting the product listing and marketplace content.
-
-| Type | Description |
-|------|------------|
-| Fake listings | Posting non-existent products to collect deposits |
-| Price manipulation | Listing at inflated prices then pressuring for external payment |
-| Category abuse | Miscategorizing items to reach unintended audiences |
-| Image theft | Using other sellers' photos for fraudulent listings |
-| Counterfeit goods | Listing counterfeit items as genuine |
-
-### 3. Payment and Financial Fraud
-
-Attacks targeting the payment and financial systems.
-
-| Type | Description |
-|------|------------|
-| Payment bypass | Manipulating demo payment mode to unlock features |
-| Webhook replay | Replaying legitimate payment webhooks |
-| Chargeback fraud | Initiating chargebacks after receiving goods |
-| Commission evasion | Completing transactions off-platform to avoid fees |
-| Referral abuse | Creating fake referral chains to earn commissions |
-
-### 4. Broker and Commission Fraud
-
-Attacks specific to HUNTIQ's broker model.
-
-| Type | Description |
-|------|------------|
-| Commission bypass | Completing broker transactions off-platform |
-| Fake opportunity creation | Posting fake business opportunities to collect fees |
-| Collusion | Buyer-seller collusion to manipulate broker metrics |
-
-### 5. Bot and Automated Abuse
-
-Attacks using automation to exploit platform limits.
-
-| Type | Description |
-|------|------------|
-| Credential stuffing | Automated login attempts with leaked credentials |
-| Rate limit evasion | Rotating IPs to bypass per-IP rate limits |
-| Scraping | Automated collection of product listings and prices |
-| Fake engagement | Automated view/click inflation |
-
-## Abuse Reporting
-
-Users can report abuse via `POST /api/reports`. Reports are stored in the `abuse_reports` table (migration `002_abuse_reports.sql`) and reviewed by admin staff with the `sellers` permission.
+`POST /api/reports` accepts abuse reports. A report records a claim for review; it is not a finding that fraud occurred. Review permissions and actions are route-specific. The platform's reported order/transaction flows do not establish completed settlement or chargeback data for all cases.

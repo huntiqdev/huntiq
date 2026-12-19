@@ -7,82 +7,33 @@ import (
 
 func (r *AdminRepo) AnalyticsOverview(ctx context.Context) (map[string]interface{}, error) {
 	out := map[string]interface{}{}
-
-	// Total revenue (broker fees from completed transactions)
-	var totalRevenue, totalVolume float64
-	_ = r.db.QueryRow(ctx, `SELECT COALESCE(SUM(broker_fee),0), COALESCE(SUM(amount),0) FROM transactions WHERE status='completed' AND tx_scope='platform'`).Scan(&totalRevenue, &totalVolume) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	out["total_revenue"] = totalRevenue
-	out["total_volume"] = totalVolume
-
-	// Listing fee revenue (verified payments on approved/expired/sold products only)
-	var listingFeeRevenue, totalPlatformProfit float64
-	_ = r.db.QueryRow(ctx, `SELECT COALESCE(SUM(total_fee_amount),0) FROM products WHERE fee_paid=TRUE AND status IN ('approved','expired','sold')`).Scan(&listingFeeRevenue) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	_ = r.db.QueryRow(ctx, `SELECT COALESCE(total_platform_profit,0) FROM admin_profit_summary LIMIT 1`).Scan(&totalPlatformProfit)
-	out["listing_fee_revenue"] = listingFeeRevenue
-	out["net_profit"] = totalPlatformProfit
-
-	// Counts
 	var totalProducts, pendingProducts, approvedProducts, expiredProducts int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*), COUNT(*) FILTER (WHERE status='pending'), COUNT(*) FILTER (WHERE status='approved'), COUNT(*) FILTER (WHERE status='expired') FROM products`).Scan(&totalProducts, &pendingProducts, &approvedProducts, &expiredProducts) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
+	if err := r.db.QueryRow(ctx, `
+		SELECT COUNT(*), COUNT(*) FILTER (WHERE status='pending'),
+		       COUNT(*) FILTER (WHERE status='approved'), COUNT(*) FILTER (WHERE status='expired')
+		FROM products`).Scan(&totalProducts, &pendingProducts, &approvedProducts, &expiredProducts); err != nil {
+		return nil, fmt.Errorf("load analytics listing counts: %w", err)
+	}
+	var totalSellers, activeSellers int
+	if err := r.db.QueryRow(ctx, `
+		SELECT COUNT(*), COUNT(*) FILTER (WHERE is_active=TRUE)
+		FROM users WHERE role='seller'`).Scan(&totalSellers, &activeSellers); err != nil {
+		return nil, fmt.Errorf("load analytics seller counts: %w", err)
+	}
+	var totalBuyers, premiumBuyers int
+	if err := r.db.QueryRow(ctx, `
+		SELECT COUNT(*), COUNT(*) FILTER (WHERE buyer_tier IN ('gold','premium'))
+		FROM users WHERE role != 'admin'`).Scan(&totalBuyers, &premiumBuyers); err != nil {
+		return nil, fmt.Errorf("load analytics buyer counts: %w", err)
+	}
 	out["total_products"] = totalProducts
 	out["pending_products"] = pendingProducts
 	out["approved_products"] = approvedProducts
 	out["expired_products"] = expiredProducts
-
-	// Seller counts by tier
-	if rows, err := r.db.Query(ctx, `SELECT COALESCE(tier::text,'normal'), COUNT(*) FROM users WHERE role='seller' GROUP BY tier`); err == nil { //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		defer rows.Close()
-		tierCounts := map[string]int{}
-		for rows.Next() {
-			var t string
-			var c int
-			if rows.Scan(&t, &c) == nil {
-				tierCounts[t] = c
-			}
-		}
-		out["seller_tiers"] = tierCounts
-	}
-
-	// Buyer counts by tier
-	if brows, err := r.db.Query(ctx, `SELECT COALESCE(buyer_tier::text,'normal'), COUNT(*) FROM users WHERE role != 'admin' GROUP BY buyer_tier`); err == nil { //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		defer brows.Close()
-		btierCounts := map[string]int{}
-		for brows.Next() {
-			var t string
-			var c int
-			if brows.Scan(&t, &c) == nil {
-				btierCounts[t] = c
-			}
-		}
-		out["buyer_tiers"] = btierCounts
-	}
-
-	// Orders by status
-	if orows, err := r.db.Query(ctx, `SELECT status, COUNT(*) FROM order_requests GROUP BY status`); err == nil { //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		defer orows.Close()
-		orderCounts := map[string]int{}
-		for orows.Next() {
-			var s string
-			var c int
-			if orows.Scan(&s, &c) == nil {
-				orderCounts[s] = c
-			}
-		}
-		out["order_counts"] = orderCounts
-	}
-
-	// Seller totals
-	var totalSellers, activeSellers int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*), COUNT(*) FILTER (WHERE is_active=TRUE) FROM users WHERE role='seller'`).Scan(&totalSellers, &activeSellers) //nolint:gosec
 	out["total_sellers"] = totalSellers
 	out["active_sellers"] = activeSellers
-
-	// Buyer totals
-	var totalBuyers, premiumBuyers int
-	_ = r.db.QueryRow(ctx, `SELECT COUNT(*), COUNT(*) FILTER (WHERE buyer_tier IN ('gold','premium')) FROM users WHERE role != 'admin'`).Scan(&totalBuyers, &premiumBuyers) //nolint:gosec
 	out["total_buyers"] = totalBuyers
 	out["premium_buyers"] = premiumBuyers
-
 	return out, nil
 }
 

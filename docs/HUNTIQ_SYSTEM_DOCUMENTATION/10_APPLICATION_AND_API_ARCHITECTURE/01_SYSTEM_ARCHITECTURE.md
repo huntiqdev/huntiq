@@ -12,13 +12,14 @@ flowchart TB
   end
   subgraph CORE["HUNTIQ Application Core (blue: implemented)"]
     FE["Next.js 16.4.6 Frontend<br/>App Router · port 3000 · loopback"]
-    API["Go 1.26 + Fiber v2 API<br/>~394 routes · port 8080"]
+    API["Go 1.26 + Fiber v2 API<br/>Fiber route registration · port 8080"]
     AI["Python AI Engine<br/>stdlib-only · loopback + internal token"]
   end
   subgraph DATA["Data & External Services"]
-    PG[("PostgreSQL<br/>61 tables · 65 migrations")]
+    PG[("PostgreSQL<br/>schema migrations 001–077 in repository")]
     RD[("Redis — optional<br/>empty REDIS_ADDR disables cache")]
-    GM["Google Gemini API<br/>HTTPS · GEMINI_API_KEY"]
+    GM["Google Gemini API<br/>HTTPS · optional external provider"]
+  TB["Telebirr / CBE<br/>production integration pending"]
   end
   U -->|HTTPS| PX
   PX -->|"/* pages"| FE
@@ -28,6 +29,7 @@ flowchart TB
   API --> RD
   API -->|loopback HTTP + X-Internal-Token| AI
   AI --> GM
+  API -. provider integration blocked .-> TB
 ```
 
 ## Request Routing
@@ -72,14 +74,9 @@ sellbuy/
 | Backend ↔ Redis | TCP (RESP protocol) | Optional password |
 | Backend ↔ Python AI | HTTP/JSON (loopback) | X-Internal-Token |
 | Python AI ↔ Gemini | HTTPS/JSON | GEMINI_API_KEY |
-| Backend ↔ Telebirr | HTTPS/JSON | AppID + AppKey |
-| Backend ↔ NIDP/Fayda | HTTPS/JSON | ClientID + ClientSecret |
+| Backend ↔ payment provider | Adapter boundary exists; current adapters fail closed | No verified merchant integration |
+| Backend ↔ NIDP/Fayda | Provider integration requires official access and end-to-end verification |
 
 ## Deployment Model
 
-The backend has a Dockerfile for containerized deployment. The frontend can be deployed as:
-- Static export (CDN hosting)
-- Next.js server (Node.js runtime)
-- Vercel/Netlify serverless
-
-Both applications can run on the same host or on separate infrastructure.
+Repository Dockerfiles and compose configuration support container-based development/deployment. Actual production topology, TLS termination, scaling, backup, and monitoring were not inspected; do not treat hosting options as deployed architecture.

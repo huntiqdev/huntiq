@@ -1,32 +1,19 @@
 # Metrics and Dashboards
 
-**Source:** `backend/cmd/api/routes.go`, `backend/internal/ai/types.go`, admin analytics endpoints
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — business analytics and per-response AI diagnostics exist; no exported operational metrics pipeline was found.  
+**Sources:** `backend/internal/ai/types.go`, `backend/internal/ai/service.go`, admin analytics handlers/repositories, `backend/cmd/api/routes.go`
 
-## Implemented Metrics Sources
+## Available Data
 
-The only numeric operational signals produced today are:
+AI responses can include latency, token-use, model/fallback diagnostics. The reviewed code does not establish a durable time-series store for those values. Admin analytics endpoints return business aggregates computed from application data; they are not service telemetry such as request-rate, latency distributions, or error-rate counters.
 
-| Signal | Source | Consumer |
-|--------|--------|----------|
-| AI latency per request | `ChatResponse.latency_ms` computed in `AIService.ProcessQuestion` | Returned to the frontend in the response body |
-| AI token usage per request | `ChatResponse.tokens_used` populated from Gemini response metadata | Returned to the frontend |
-| Rate-limit rejections | Limiter middleware responses | Client-visible only; not counted anywhere |
-| Business analytics (listing counts, heatmap, monthly/gantt views, fee revenue, profit by tier/period) | Admin analytics and FPA endpoints backed by SQL aggregations | Admin console pages |
+The repository exposes health and operations views, but no Prometheus `/metrics` endpoint, metrics exporter, or checked-in Grafana/dashboard definition was found. Production monitoring may be configured externally and remains unverified.
 
-These are API-visible values, not an exported metrics series.
+## Measurement Boundary
 
-## Metrics Pipeline Status
+Response diagnostics describe an individual AI call and can be absent or reflect fallback behavior. They do not provide fleet-wide percentiles, historical trends, or capacity measurements. Rate-limit responses likewise do not establish an aggregated rejection metric.
 
-| Capability | Status |
-|-----------|--------|
-| Prometheus `/metrics` endpoint | ❌ Not implemented |
-| Counter/histogram instrumentation | ❌ Not implemented |
-| Time-series storage | ❌ Not implemented |
-| Grafana/other dashboards | ❌ Not implemented |
-| Admin-facing operational dashboards | ⚠️ Partial — business analytics pages exist (`/admin/analytics`, profit pages), including a known defect: `/admin/dashboard` renders placeholder data for non-analytics roles |
+## Evidence Needed for Capacity Claims
 
-## Recommended Metric Set (Design Only)
-
-If instrumented, the minimal high-value series would be: request rate and error rate per route family; auth and OTP failure counts; limiter rejections per family; AI classify/chat latency histograms; Gemini fallback rate; DB pool utilization (pgxpool stats); Python engine uptime counter.
-
-Collection would require a Prometheus middleware plus a `/metrics` listener and is fully additive to the current codebase (no behavior change), which is why it is recorded as the designated growth path rather than a current feature.
+Record the source, time window, deployment size, workload, and measurement method for any operational dashboard or performance claim. Useful future signals include request counts and durations by route family, error rates, database-pool usage, worker failures, AI latency/fallbacks, and media storage capacity. No SLO or measured capacity is asserted here.

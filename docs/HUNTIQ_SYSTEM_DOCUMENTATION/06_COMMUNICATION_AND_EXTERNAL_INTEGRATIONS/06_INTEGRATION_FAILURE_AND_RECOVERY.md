@@ -1,27 +1,29 @@
-# DOC-06-06 | Integration Failure and Recovery
-**Pillar:** 06 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10
+# Integration Failure and Recovery
 
-## Telebirr Failure
-Payment order status remains `PENDING` on timeout.
-User can poll `GET /api/payments/orders/:id` to check status.
-Webhook retry: Telebirr retries delivery. Idempotency via `payment_provider_reference_claims` prevents double-processing.
-If expired: order status = `EXPIRED`. User must initiate new checkout.
+**Pillar:** 06  
+**Review date:** 2026-12-19  
+**Status:** Operational guidance; provider recovery behavior varies and is not fully verified.
 
-## Fayda/NIDP Failure
-Returns `{Status: "unavailable"}`. User shown "Fayda not currently available" message.
-`nidp_provider_mode` platform setting controls fallback behavior.
+## Payment providers
 
-## AI Failure
-If Python subprocess crashes: `PythonSupervisor` auto-restarts.
-If Gemini API unavailable: AI returns error; frontend shows localized error message (4 languages in `AIAssistant.tsx`).
-`platform_settings.ai_maintenance_mode = true` disables AI without deployment.
+Telebirr and CBE currently fail closed in the provider adapter/service. No production callback retry contract, automatic recovery, or settlement query is verified. A failed initiation must remain unverified; do not retry automatically unless an official provider contract and idempotent implementation support it. See [payment failure handling](../05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_FAILURE_HANDLING.md) and [callback handling](../05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_CALLBACKS.md).
 
-## SMS Failure
-If SMS provider fails: OTP code logged to server (dev) or masked (prod).
-In dev: `GET /api/dev/otp` to retrieve.
-In prod: manual intervention required — admin must access server logs.
-Production fix: inject real EmailSender as backup delivery channel.
+## Identity provider
 
-## Redis Failure
-Redis is optional. If unavailable, `SettingsCache` falls back to DB reads.
-Application continues without caching — higher DB load but functional.
+The NIDP/Fayda boundary may be unavailable or unconfigured. Keep identity status distinct from account registration and paid membership; return a controlled unavailable/pending state and do not fabricate verification. Callback authenticity and provider access require environment-specific verification.
+
+## AI provider and subprocess
+
+The Go/Python AI boundary has error and process supervision code. Provider outage and restart behavior should be confirmed from `backend/internal/ai/` before relying on it. AI failure must not block unrelated account or listing operations. Runtime provider behavior was not exercised in this audit.
+
+## SMS
+
+`SMSManager` records masked delivery attempts and calls the selected provider. AfroMessage code exists; Ethio Telecom SMS currently returns integration pending. An accepted/queued result is not proof of handset delivery. OTP expiry and verification must remain enforced if delivery fails. No SMS retry policy or delivery receipt service was verified.
+
+## Redis
+
+Redis is optional in code paths that provide a database fallback. Confirm the specific cache client behavior before treating Redis failure as harmless; database load may increase.
+
+## Recovery evidence
+
+For each external integration, record error category, correlation ID, whether the business state changed, retry safety, and a tested recovery step. Do not log secrets, full OTP values, or unnecessary personal data.

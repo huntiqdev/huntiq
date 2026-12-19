@@ -1,49 +1,27 @@
-# Semantic Relationships
+# Category and Entity Relationships
 
 **Document ID:** 03/03/SEMANTIC_RELATIONSHIPS  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** PARTIAL
+**Status:** PARTIALLY_IMPLEMENTED
 
-## Overview
+## Current relationship data
 
-Semantic relationships capture meaningful connections between categories beyond the parent-child hierarchy. They allow the platform to understand that "iPhone" relates to "Smartphones" relates to "Mobile Accessories," enabling better search expansion and related-listing suggestions.
+HUNTIQ supports more than the parent-child taxonomy tree:
 
-## Types of Semantic Relationships
+- `classification_relationships` stores active relationships between category concepts. `GET /api/categories/:id/related` returns the related categories for discovery UI.
+- `entity_relationships` connects canonical entities to entities or target categories. Product search can use active entity-to-category relationships to include matching listings while browsing a category.
+- Classification crosswalks separately map internal categories to external standards using relation values such as `exact`, `close`, `broader`, `narrower`, and `related`.
+- Category aliases and canonical entity aliases support term resolution; these are not the same as relationship edges.
 
-### Parent-Child (Hierarchical)
-The primary relationship, encoded in the `parent_id` tree structure.
+These are database-backed mappings and rules. The inspected code does not generate or refresh them through Gemini or automatically learn them from listing co-occurrence.
 
-### Cross-System Relationships
-A category in SYS_SRV (mobile repair service) may relate to SYS_PROD (mobile phones). These cross-system relationships are useful for:
-- Suggesting relevant services when a user is browsing products
-- Search query expansion
+## Boundaries
 
-**Status:** NOT_IMPLEMENTED — Cross-system relationship mapping has not been defined in the data model.
+Related-category discovery is implemented; a related-category endpoint does not imply a related-listings carousel. Cross-category product visibility is supported in search for configured active entity relationships, but the scope and quality depend on those mappings. See [Related Listings](../07_DISCOVERY_EXPERIENCE/RELATED_LISTINGS.md) for the separate product recommendation status.
 
-### Sibling Affinity
-Categories that are siblings under the same parent and frequently appear together in buyer journeys (e.g., "Dining Tables" and "Dining Chairs" under Furniture).
+## Implementation references
 
-**Status:** NOT_IMPLEMENTED
-
-### Complementary Products/Services
-Categories that represent complementary offerings (e.g., "Wedding Venues" and "Wedding Catering").
-
-**Status:** NOT_IMPLEMENTED
-
-## Current Implementation State
-
-The taxonomy currently supports only hierarchical (parent-child) relationships and synonym/alias mappings. The richer semantic relationship graph is a future enhancement.
-
-## AI-Assisted Semantic Mapping
-
-The Gemini AI integration (`backend/internal/ai/`) can be used to suggest semantic relationships between categories based on listing content patterns. For example, if many listings in category A contain descriptions that also mention category B, that co-occurrence suggests a semantic relationship.
-
-This AI-driven relationship discovery is a potential future feature for improving search relevance and discovery.
-
-## Practical Impact of Missing Semantic Relationships
-
-Without cross-system relationships:
-- A search for "mobile repair" does not automatically surface relevant SYS_PROD (phone parts) listings alongside SYS_SRV (repair services) results
-- Related listing suggestions are limited to the same category path
-
-The workaround for now is the full-text search engine matching across all systems simultaneously, which partially compensates for the absence of explicit semantic relationships.
+- Relationship tables: migrations `043_universal_entity_intelligence_engine.sql` and `063_global_classification_crosswalks.sql`
+- Related category query and endpoint: `backend/internal/repository/category_hierarchy_repo.go`, `backend/internal/handler/category_handler.go`
+- Search use of entity relationships: `backend/internal/repository/product_repo.go`
+- Crosswalk relation validation: `backend/internal/service/masterdata_service.go`

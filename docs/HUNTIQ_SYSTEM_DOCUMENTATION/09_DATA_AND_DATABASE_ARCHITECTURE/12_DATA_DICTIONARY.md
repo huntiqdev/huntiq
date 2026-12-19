@@ -1,117 +1,19 @@
-# Data Dictionary
+# Data Dictionary — Storage Boundaries
 
-**Source:** `backend/internal/database/migrations/001_schema.sql`
+**Pillar:** 09 — Data and Database Architecture  
+**Status:** PARTIALLY_DOCUMENTED — checked-in migrations are the schema authority; deployed types have not been inspected.  
+**Sources:** migrations `001`–`078`, `backend/internal/models/`, owning repositories
 
-## Enumerated Type Definitions
+This page records important storage distinctions and links to the schema catalog. It is not a generated, exhaustive inventory of every column or enum value. Use [Column Catalog](03_SCHEMA_AND_ENTITY_ARCHITECTURE/COLUMN_CATALOG.md), the constraint/relationship pages, and the migration that owns a field for exact details.
 
-### seller_tier / buyer_tier
+| Data concept | Persisted boundary |
+|---|---|
+| Product review state | Product status and availability are separate; current lifecycle vocabulary is `pending`, `approved`, `rejected`, `expired`, `sold` |
+| Order request state | `order_requests.status` is `varchar(20)` with a default; handler/service vocabulary is not evidence of a PostgreSQL enum |
+| Marketplace session authority | `user_refresh_tokens` stores hashed refresh-token authority and expiry/revocation state |
+| Admin authentication | Admin session and passkey records are separate from marketplace refresh tokens |
+| OTP cleanup | OTP codes carry purpose/status/expiry data and are cleaned by a scheduled worker for specified states/ages |
+| Audit streams | `audit_logs` uses a domain discriminator for some audit records, including SMS delivery and user activity |
+| Category/classification | Legacy category hierarchy and canonical classification/entity structures coexist across migrations |
 
-| Value | Meaning |
-|-------|---------|
-| `normal` | Default free tier |
-| `gold` | Paid mid-tier with expanded listing quota |
-| `premium` | Paid top-tier with maximum quota and features |
-
-Note: ULTRA is a workspace-based enterprise tier (migration `052`), not an ENUM value in `seller_tier`.
-
-### admin_role
-
-| Value | Meaning |
-|-------|---------|
-| `normal` | Standard admin with assigned permissions |
-| `super` | Elevated admin with broader permissions |
-| `platform_owner` | Highest privilege; can ban users |
-| `platform_admin` | High privilege; can repair system health |
-| `security_admin` | Security-focused admin role |
-| `operations_admin` | Infrastructure and operations focused |
-| `moderator` | Content moderation role |
-| `support_agent` | Customer support role |
-
-The 30 enterprise admin roles (documented in Pillar 02) are assigned through the `admin_permissions` table, not through this ENUM. The ENUM provides broad role categories; granular permissions are strings.
-
-### product_condition
-
-| Value | Meaning |
-|-------|---------|
-| `new` | Never used, in original packaging |
-| `like_new` | Used but in excellent condition |
-| `good` | Normal wear; fully functional |
-| `fair` | Noticeable wear; functional |
-| `poor` | Heavy wear; may need repair |
-
-### product_status
-
-| Value | Meaning |
-|-------|---------|
-| `pending` | Awaiting admin approval |
-| `approved` | Visible to public |
-| `rejected` | Declined by admin; not visible |
-| `expired` | Listing period ended |
-| `sold` | Marked sold by seller |
-
-### transaction_status
-
-| Value | Meaning |
-|-------|---------|
-| `pending` | Transaction recorded; awaiting verification |
-| `completed` | Admin-verified transaction |
-| `cancelled` | Transaction cancelled |
-
-### order_status
-
-Persisted type note (verified): `order_requests.status` is a `varchar(20)` column with default `pending` (migration `022_order_requests.sql`), transitioned by handler logic; the `order_status` ENUM below documents the canonical value vocabulary used by handlers and the API layer.
-
-| Value | Meaning |
-|-------|---------|
-| `pending` | Order placed; awaiting seller response |
-| `accepted` | Seller accepted the order |
-| `declined` | Seller declined |
-| `completed` | Order fulfilled |
-| `cancelled` | Cancelled by buyer or seller |
-
-### admin_action
-
-| Value | Context |
-|-------|---------|
-| `approve` | Product/document approval |
-| `reject` | Product/document rejection |
-| `flag` | Content flagged for review |
-| `edit` | Admin made an edit |
-| `delete` | Admin deleted content |
-| `note` | Admin added a note |
-| `activate` | Account activated |
-| `deactivate` | Account deactivated |
-| `tier_change` | User tier changed |
-| `permission_change` | Admin permission changed |
-| `create` | New entity created |
-| `setting_change` | Platform setting changed |
-| `invitation` | Invitation sent |
-
-### listing_type
-
-| Value | Meaning |
-|-------|---------|
-| `sale` | Item for sale (one-time purchase) |
-| `rent` | Item for rent (recurring rental) |
-
-### rental_duration_unit
-
-| Value | Meaning |
-|-------|---------|
-| `hour` | Per-hour rental |
-| `day` | Per-day rental |
-| `week` | Per-week rental |
-| `month` | Per-month rental |
-| `year` | Per-year rental (long-term lease) |
-
-## Standard Column Conventions
-
-| Convention | Description |
-|-----------|------------|
-| `id SERIAL PRIMARY KEY` | All standard tables use auto-increment integer PK |
-| `created_at TIMESTAMPTZ DEFAULT NOW()` | Record creation timestamp |
-| `updated_at TIMESTAMPTZ` | Auto-updated by trigger on modification |
-| `is_active BOOLEAN DEFAULT true` | Soft-delete flag |
-| `_id` suffix | FK column pointing to another table |
-| `_hash` suffix | Hashed/encrypted value (not raw) |
-| `_at` suffix | Timestamp column |
+Migrations describe intended schema evolution, not proof of a live deployment schema. No live catalog or migration ledger was queried for this audit.

@@ -1,50 +1,26 @@
-# Synonyms and Aliases
+# Category Aliases
 
-**Document ID:** 03/03/SYNONYMS_AND_ALIASES  
-**Pillar:** 03 — Core Platform and Discovery  
-**Status:** PARTIAL
+**Source:** category handler/service/repository and migrations 054, 059–064
 
-## Purpose
+**Review date:** 2026-12-19  
+**Status:** Alias storage, administration, and category resolution exist; search quality is not measured.
 
-Synonyms and aliases allow users to find categories using alternative terms that are not the canonical category name. This is especially important for HUNTIQ because:
-- Different Ethiopian regions use different words for the same thing
-- Amharic, Oromo, and Tigrinya often have distinct terms for the same concept
-- Local trade names differ from formal product names
-- Colloquial abbreviations are common (e.g., "laptop" vs. "notebook computer")
+## Current Implementation
 
-## Synonym Storage
+Category aliases are persisted in `category_aliases` and managed through `CategoryHandler` and `CategoryHierarchyService`. The service supports listing, adding, and deleting aliases with a language value. Admin add/delete routes are permission-gated by `categories`; the public category API exposes alias listing and category resolution.
 
-Synonyms are stored as an array or separate table linked to `category_id`. Each synonym has:
-- `synonym_text` — the alternative term
-- `language` — which language this synonym is in (en/am/or/ti/any)
-- `is_active` — can be deactivated
+Relevant sources include:
 
-**Current status:** Synonym support is designed and partially seeded for the most common cases. The admin UI for managing synonyms is accessible through the hierarchy sub-role admin.
+- `backend/internal/handler/category_handler.go`
+- `backend/internal/service/category_hierarchy_service.go`
+- `backend/internal/repository/category_repo.go`
+- migrations 054 and 059–064, which normalize and enrich alias/taxonomy behavior
 
-## Synonym Usage in Search
+## Limits
 
-When a user queries a term that matches a synonym, the search engine maps it to the canonical category before retrieving listings. For example:
-- Search for "ፋይዳ" (a colloquial term) might be an alias for a specific SYS_OPP category
-- Search for "ትምህርት" matches the Education category and all its children
+- Alias existence does not prove complete coverage for Amharic, Oromo, Tigrinya, or English.
+- The stored language codes and normalization behavior are defined by current migration/service code; use `om` where the current schema/API uses canonical Oromo codes rather than assuming `or`.
+- No alias-usage analytics or AI-generated alias workflow is established by the current handlers.
+- Search relevance and multilingual convergence have no measured acceptance result in this repository.
 
-Synonym matching is case-insensitive and normalized (removes diacritics where applicable for Latin-script Oromo).
-
-## Admin Management of Synonyms
-
-**Handler:** `backend/internal/handler/admin_hierarchy_handler.go`
-
-Admins can:
-- Add synonyms to any category
-- Edit existing synonyms
-- Deactivate synonyms that are causing noise or incorrect matches
-- View usage analytics for synonyms (how often each synonym triggers a match)
-
-## AI-Generated Synonym Suggestions
-
-**Status:** NOT_IMPLEMENTED — The Gemini AI could be used to suggest additional synonyms for categories based on how users phrase listing titles and descriptions. This would surface natural language variations that the initial data preparation missed.
-
-## Cross-Language Synonym Linking
-
-A synonym in Amharic (e.g., `ስልክ`) pointing to the same category as the English synonym "phone" means that searching in either language finds the same category. This is how multilingual search convergence works without automatic translation.
-
-The initial synonym dataset should cover the most common terms. Gaps will be discovered through search analytics (searches with zero results are strong candidates for missing synonyms).
+Review alias data and resolution behavior against the live database before making claims about production coverage. See [category registration](CATEGORY_REGISTRATION.md) and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

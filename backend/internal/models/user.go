@@ -39,6 +39,8 @@ type User struct {
 	Capabilities               []string   `json:"capabilities,omitempty"`      // additive: 'buyer', 'seller', 'landlord', 'renter', 'service_provider', 'advertiser'
 	ScopeType                  string     `json:"scope_type,omitempty"`        // 'national' or 'regional'
 	ScopeRegion                string     `json:"scope_region,omitempty"`      // 'ALL' or Ethiopian Region
+	ScopeValidUntil            *time.Time `json:"scope_valid_until,omitempty"` // temporary assignment window
+	ScopeRevokedAt             *time.Time `json:"scope_revoked_at,omitempty"`  // assignment revocation timestamp
 	ParentAdminID              *int       `json:"parent_admin_id,omitempty"`
 	SaleProductCount           int        `json:"sale_product_count"`
 	RentProductCount           int        `json:"rent_product_count"`
@@ -140,27 +142,26 @@ func (u *User) IsOperationsAdmin() bool {
 	return u.Role == "admin" && (u.AdminRole == RoleOperationsAdmin || u.IsPlatformOwner())
 }
 
-// RoleDomainPermissions defines the baseline domain permissions granted to enterprise administrative roles.
-// Platform Owner and Legacy Super have all permissions by default.
+// RoleDomainPermissions defines role defaults. Explicit database rows override
+// these defaults, including explicit revocations for platform owners.
 var RoleDomainPermissions = map[string]map[string]bool{
 	// ── Department 1: Executive & Strategic Governance ──
 	RolePlatformOwner: {
-		"dashboard": true, "settings": true, "categories": true, "category_trends": true,
-		"analytics": true, "locations": true, "banners": true, "notifications": true,
-		"profit": true, "finance": true, "finance:manage": true, "sellers": true, "transactions": true,
-		"logs": true, "otp_logs": true, "trust_safety": true, "operations": true,
-		"seller_verification": true, "refunds": true, "appeals": true, "pending": true,
-		"products": true, "seller_upgrades": true, "buyer_upgrades": true, "referrals": true, "withdrawals": true,
-		"premium_users": true,
+		// Governance has oversight views by default; department permissions must
+		// be granted explicitly and can be revoked in admin_permissions.
+		"dashboard": true, "analytics": true, "logs": true, "operations": true,
+		"admin.approvals.view": true,
 	},
 	RoleGovComplianceOfficer: {
-		"dashboard": true, "finance": true, "profit": true, "transactions": true,
-		"operations": true, "logs": true, "seller_verification": true,
-		"trust_safety": true, "appeals": true, "refunds": true,
+		"dashboard": true, "operations": true, "logs": true,
+		"seller_verification": true, "trust_safety": true, "appeals": true,
+		"admin.approvals.view": true, "admin.roles.approve": true,
+		"security.policy.approve": true, "accounts.restrictions.approve": true,
+		"admin.approvals.decide": true,
 	},
 	RoleLegalCounsel: {
-		"dashboard": true, "trust_safety": true, "appeals": true, "refunds": true,
-		"seller_verification": true, "logs": true, "transactions": true,
+		"dashboard": true, "trust_safety": true, "appeals": true,
+		"seller_verification": true, "logs": true,
 	},
 	RoleHRDirector: {
 		"dashboard": true, "logs": true, "notifications": true, "operations": true,
@@ -168,34 +169,47 @@ var RoleDomainPermissions = map[string]map[string]bool{
 
 	// ── Department 2: Cybersecurity, SOC & Trust & Safety ──
 	RoleCISO: {
-		"dashboard": true, "logs": true, "otp_logs": true, "trust_safety": true,
-		"operations": true, "notifications": true, "settings": true, "analytics": true,
+		"dashboard": true, "logs": true, "trust_safety": true,
+		"operations": true, "notifications": true,
+		"admin.approvals.view": true, "security.policy.request": true,
+		"accounts.restrictions.approve": true, "admin.approvals.request": true,
 	},
 	RoleSecurityAdmin: {
-		"dashboard": true, "logs": true, "otp_logs": true, "trust_safety": true,
+		"dashboard": true, "logs": true, "trust_safety": true,
 		"operations": true, "analytics": true,
+		"admin.approvals.view": true, "security.policy.approve": true,
+		"accounts.restrictions.approve": true, "admin.approvals.decide": true,
 	},
 	RoleSOCAnalyst: {
-		"dashboard": true, "logs": true, "otp_logs": true, "trust_safety": true,
+		"dashboard": true, "logs": true, "trust_safety": true,
 		"operations": true,
 	},
 	RoleFraudInvestigator: {
 		"dashboard": true, "trust_safety": true, "transactions": true, "logs": true,
-		"seller_verification": true, "refunds": true, "appeals": true,
+		"seller_verification": true, "appeals": true,
 	},
 	RoleComplianceAuditor: {
-		"dashboard": true, "logs": true, "otp_logs": true, "transactions": true,
+		"dashboard": true, "logs": true, "transactions": true,
 		"profit": true, "operations": true, "finance": true,
+		"admin.approvals.view": true, "admin.roles.approve": true,
+		"identity.override.approve": true, "platform.data.destroy.approve": true,
+		"admin.approvals.decide": true,
 	},
 
 	// ── Department 3: Banking, Treasury, Tax & Financial Operations ──
 	RoleFinanceDirector: {
 		"dashboard": true, "finance": true, "finance:manage": true, "profit": true,
 		"transactions": true, "withdrawals": true, "referrals": true, "analytics": true,
+		"admin.approvals.view": true, "finance.refunds.approve": true,
+		"finance.refunds.execute": true, "finance.adjustments.request": true,
+		"admin.approvals.request": true,
+		"admin.approvals.decide":  true,
 	},
 	RoleTransactionAuditor: {
 		"dashboard": true, "transactions": true, "profit": true, "withdrawals": true,
-		"finance": true,
+		"finance":              true,
+		"admin.approvals.view": true, "finance.refunds.approve": true,
+		"finance.adjustments.approve": true, "admin.approvals.decide": true,
 	},
 	RoleTaxController: {
 		"dashboard": true, "finance": true, "profit": true, "transactions": true,
@@ -206,8 +220,7 @@ var RoleDomainPermissions = map[string]map[string]bool{
 		"profit": true,
 	},
 	RoleFinanceSupportAgent: {
-		"dashboard": true, "transactions": true, "refunds": true, "seller_upgrades": true,
-		"buyer_upgrades": true,
+		"dashboard": true, "transactions": true,
 	},
 
 	// ── Department 4: VIP Concierge, Premium & Growth Services ──
@@ -233,19 +246,24 @@ var RoleDomainPermissions = map[string]map[string]bool{
 
 	// ── Department 5: Marketplace Operations & KYC Verification ──
 	RoleOperationsAdmin: {
-		"dashboard": true, "operations": true, "seller_verification": true, "refunds": true,
+		"dashboard": true, "operations": true, "seller_verification": true,
 		"appeals": true, "pending": true, "products": true, "sellers": true,
-		"seller_upgrades": true, "buyer_upgrades": true, "transactions": true,
+		"admin.approvals.view": true, "accounts.restrictions.request": true,
+		"admin.approvals.request": true,
 	},
 	RoleKYCVerificationOfficer: {
 		"dashboard": true, "seller_verification": true, "sellers": true,
-		"trust_safety": true,
+		"trust_safety":         true,
+		"admin.approvals.view": true, "identity.override.request": true,
+		"admin.approvals.request": true,
 	},
 	RoleProductInspectionOfficer: {
 		"dashboard": true, "pending": true, "products": true,
 	},
 	RoleDisputeRefundOfficer: {
 		"dashboard": true, "refunds": true, "transactions": true, "appeals": true,
+		"admin.approvals.view": true, "finance.refunds.request": true,
+		"admin.approvals.request": true,
 	},
 	RoleAppealsOfficer: {
 		"dashboard": true, "appeals": true, "trust_safety": true, "sellers": true,
@@ -255,8 +273,8 @@ var RoleDomainPermissions = map[string]map[string]bool{
 	RolePlatformAdmin: {
 		"dashboard": true, "settings": true, "categories": true, "category_trends": true,
 		"analytics": true, "locations": true, "banners": true, "notifications": true,
-		"profit": true, "finance": true, "sellers": true, "transactions": true,
-		"operations": true,
+		"operations":           true,
+		"admin.approvals.view": true,
 	},
 	RoleTaxonomyArchitect: {
 		"dashboard": true, "categories": true, "category_trends": true, "analytics": true,
@@ -266,24 +284,25 @@ var RoleDomainPermissions = map[string]map[string]bool{
 	},
 	RoleContentModerator: {
 		"dashboard": true, "pending": true, "products": true, "trust_safety": true,
-		"banners": true,
 	},
 	RoleModerator: {
 		"dashboard": true, "pending": true, "products": true, "trust_safety": true,
-		"banners": true,
 	},
 	RoleCustomerSupportLead: {
-		"dashboard": true, "sellers": true, "seller_upgrades": true, "buyer_upgrades": true,
-		"refunds": true, "appeals": true, "products": true,
+		"dashboard": true, "sellers": true, "appeals": true, "products": true,
+		"admin.approvals.view": true, "finance.refunds.request": true,
+		"admin.approvals.request": true,
 	},
 	RoleSupportAgent: {
-		"dashboard": true, "sellers": true, "seller_upgrades": true, "buyer_upgrades": true,
-		"products": true,
+		"dashboard": true, "sellers": true, "appeals": true,
+		"admin.approvals.view": true, "finance.refunds.request": true,
+		"admin.approvals.request": true,
 	},
 }
 
 // AllAdminPermissions is the canonical list of page/feature permission keys
-// that can be assigned to normal admins. Super admins always have full access.
+// assigned through the admin governance interface and used to resolve the
+// effective permissions returned to all administrator accounts.
 // Keys are grouped by feature area for the UI.
 var AllAdminPermissions = []string{
 	// Management
@@ -302,7 +321,6 @@ var AllAdminPermissions = []string{
 	"analytics", "notifications", "locations", "settings", "categories", "category_trends",
 	// Audit — all sensitive, off by default
 	"logs",
-	"otp_logs",
 	// Content
 	"banners",
 	// Operations & Safety (Priority 1 enhancements - off by default)
@@ -311,10 +329,25 @@ var AllAdminPermissions = []string{
 	"trust_safety",        // Fraud detection, abuse reports, trust & safety
 	"refunds",             // Refund and dispute management
 	"appeals",             // Account appeals and recovery
+	// Centrally governed high-risk approval workflows. Action permissions are
+	// checked against live database authority for each request and decision.
+	"admin.approvals.view", "admin.approvals.request", "admin.approvals.decide",
+	"finance.refunds.request", "finance.refunds.approve",
+	"finance.refunds.execute",
+	"finance.payment.investigate", "finance.payment.verify",
+	"finance.adjustments.request", "finance.adjustments.approve",
+	"admin.roles.request", "admin.roles.approve",
+	"security.policy.request", "security.policy.approve",
+	"accounts.restrictions.request", "accounts.restrictions.approve",
+	"identity.override.request", "identity.override.approve",
+	"platform.data.destroy.request", "platform.data.destroy.approve",
+	// Development-only controls. These are never in new-admin defaults and
+	// backend route registration also requires explicit development config.
+	"development.payment.approve", "development.otp.generate",
 }
 
 // DefaultAdminPermissions are granted automatically to new normal admins.
-// Sensitive keys (profit, logs, otp_logs, transactions, premium_users, referrals, withdrawals) are excluded.
+// Sensitive keys (profit, logs, transactions, premium_users, referrals, withdrawals) are excluded.
 var DefaultAdminPermissions = []string{
 	"dashboard", "pending", "products", "sold", "sellers",
 	"analytics", "notifications", "locations", "settings", "categories",

@@ -5,6 +5,7 @@ import { api, PaymentOrder, UpgradeKYCRequirements } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
 import { validateEthioPhone } from '@/lib/validations/common';
 import { TierUpgradeKYCGate } from '@/components/shared/TierUpgradeKYCGate';
+import { PaymentReferenceSubmission } from '@/components/payment/PaymentReferenceSubmission';
 import {
   Crown,
   Star,
@@ -257,6 +258,12 @@ export default function BuyerUpgradePage() {
             </p>
           )}
 
+          {activeOrder.is_demo && activeOrder.provider === 'demo_mock' && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+              <strong>TEST ONLY — no payment was made.</strong> This request stays pending until an authorized development administrator records a simulator decision.
+            </div>
+          )}
+
           {activeOrder.checkout_url && (
             <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 rounded-xl space-y-2">
               <p className="text-xs text-blue-900 dark:text-blue-200 font-semibold">Payment Link Ready</p>
@@ -271,6 +278,10 @@ export default function BuyerUpgradePage() {
             </div>
           )}
 
+          {activeOrder.order_type === 'tier_upgrade' && !activeOrder.is_demo && activeOrder.provider !== 'demo_mock' && user?.token && (
+            <PaymentReferenceSubmission orderID={activeOrder.order_id} provider={activeOrder.provider} isDemo={activeOrder.is_demo} token={user.token} />
+          )}
+
           {error && (
             <p className="text-xs text-red-500">{error}</p>
           )}
@@ -283,7 +294,7 @@ export default function BuyerUpgradePage() {
               className="flex-1 bg-[#1769E0] hover:bg-[#1055BD] text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
             >
               <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-              Verify Transaction Status
+              {activeOrder.provider === 'demo_mock' ? 'Refresh Test Status' : 'Verify Transaction Status'}
             </button>
             <button
               type="button"

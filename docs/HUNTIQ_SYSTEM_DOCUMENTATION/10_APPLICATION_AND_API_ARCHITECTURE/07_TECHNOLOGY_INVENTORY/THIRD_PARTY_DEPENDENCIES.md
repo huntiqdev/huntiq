@@ -22,7 +22,7 @@ Python standard library only.
 
 ### External Services (runtime network dependencies)
 
-Google Gemini API, Telebirr gateway (demo mode), optional Chapa/CBE webhook stubs, NIDP/Fayda (adapter present, provider unavailable), PostgreSQL, optional Redis, Cloudflare/reverse proxy.
+Google Gemini API (runtime credentials and availability unverified), PostgreSQL, optional Redis, and deployment-specific reverse proxy/CDN. AfroMessage has a source adapter but delivery is unverified. Telebirr and CBE payment adapters fail closed; they are not active live payment dependencies. No Chapa integration is implemented.
 
 ## Dependency Risk Summary
 

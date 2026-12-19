@@ -1,6 +1,6 @@
 # Session Revocation
 
-**Source:** `backend/cmd/api/routes.go`, `backend/internal/database/migrations/034_user_session_tables.sql`, `backend/internal/database/migrations/011_admin_sessions.sql`
+**Source:** `backend/cmd/api/routes.go`, `backend/internal/database/migrations/034_user_session_tables.sql`, `backend/internal/database/migrations/009_admin_sessions.sql`
 
 ## Session Architecture
 

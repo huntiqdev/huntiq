@@ -1,85 +1,19 @@
 # Routing and Navigation
 
-**Source:** `frontend/src/app/`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED in the App Router; route access and backend permissions must be checked separately.  
+**Sources:** `frontend/src/app/`, `frontend/src/components/layout/Header.tsx`, `frontend/src/context/AuthContext.tsx`
 
-## App Router Architecture
+## Route Groups
 
-HUNTIQ uses Next.js 16 App Router. Routes are defined by the file system under `src/app/`.
+Current public routes include `/`, `/products`, `/products/[id]`, `/buy`, `/sell`, `/rent`, `/find`, `/list`, `/demand`, `/contact`, `/help`, `/privacy`, `/terms`, and `/maintenance`. Authentication is centered on `/auth`, with legacy seller/buyer login and registration pages still present.
 
-## Public Routes
+Authenticated product workflows are grouped under `/seller/*` and `/buyer/*`. Administration is under `/admin/*`; additional console routes include `/executive-console`, `/moderation-console`, `/operations-console`, `/platform-console`, `/security-console`, `/support-console`, and `/staff`.
 
-| URL Pattern | Component | Description |
-|-------------|-----------|-------------|
-| `/` | `app/page.tsx` | Home page with hero banner and discovery |
-| `/products` | `app/products/page.tsx` | Product listing browse |
-| `/products/[id]` | `app/products/[id]/page.tsx` | Product detail |
-| `/buy` | `app/buy/page.tsx` | Buy intent landing |
-| `/sell` | `app/sell/page.tsx` | Sell intent landing |
-| `/rent` | `app/rent/page.tsx` | Rent intent landing |
-| `/find` | `app/find/page.tsx` | Search and discovery |
-| `/contact` | `app/contact/page.tsx` | Contact form |
-| `/help` | `app/help/page.tsx` | Help center |
-| `/privacy` | `app/privacy/page.tsx` | Privacy policy |
-| `/maintenance` | `app/maintenance/page.tsx` | Maintenance mode |
+The exact set changes with files under `src/app/`. The filesystem route tree and explicit route handlers are authoritative; older names such as `/auth/login` or `/security-console/login` should be checked before use.
 
-## Auth Routes
+## UI Access Checks
 
-| URL Pattern | Description |
-|-------------|-------------|
-| `/auth/login` | Unified login (seller, buyer) |
-| `/auth/register` | Unified registration |
-| `/auth/forgot-password` | Password recovery |
-| `/auth/reset-password` | Password reset |
+Seller, buyer, admin, and console layouts/pages use client-side auth state and role/permission checks in selected routes. These guards shape navigation and page access but are not a security boundary. Backend authentication, authorization, admin passkey session, and geographic scope middleware must independently protect data-changing/API routes.
 
-## Seller Routes (Authenticated)
-
-| URL Pattern | Description |
-|-------------|-------------|
-| `/seller/dashboard` | Seller overview |
-| `/seller/listings` | Manage listings |
-| `/seller/create-listing` | Create new listing |
-| `/seller/orders` | Order management |
-| `/seller/transactions` | Transaction history |
-| `/seller/profile` | Profile settings |
-| `/seller/referral` | Referral program |
-
-## Buyer Routes (Authenticated)
-
-| URL Pattern | Description |
-|-------------|-------------|
-| `/buyer/dashboard` | Buyer overview |
-| `/buyer/orders` | Order history |
-| `/buyer/profile` | Profile settings |
-| `/buyer/referral` | Referral program |
-
-## Admin Routes
-
-| URL Pattern | Description |
-|-------------|-------------|
-| `/admin/dashboard` | Admin overview (note: has hardcoded data for non-analytics roles) |
-| `/admin/products` | Product moderation |
-| `/admin/sellers` | Seller management |
-| `/admin/analytics` | Platform analytics |
-| `/admin/banners` | Hero banner management |
-| `/admin/settings` | Platform settings |
-| `/admin/notifications` | Notification management |
-
-## Enterprise Console Routes
-
-| URL Pattern | Description |
-|-------------|-------------|
-| `/security-console/login` | Admin passkey login (NOT `/admin/security-login`) |
-| `/moderation-console` | Content moderation portal |
-| `/operations-console` | Operations admin portal |
-| `/platform-console` | Platform management |
-| `/executive-console` | Executive reporting |
-| `/staff` | Staff management |
-
-## Navigation Guards
-
-Authentication guards are implemented in layouts and middleware:
-- `app/seller/layout.tsx` — redirects non-sellers to login
-- `app/buyer/layout.tsx` — redirects non-buyers to login
-- `app/admin/layout.tsx` — redirects non-admins to login
-
-**Known issue:** 5 admin sub-pages do not have page-level auth guards: trust-safety, verification, appeals, refunds, and operations pages rely on the layout guard only.
+Do not assume every nested page has its own guard or that a link being hidden makes the underlying endpoint inaccessible. Verify the target page and API route together.

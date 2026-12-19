@@ -2,60 +2,29 @@
 
 **Document ID:** 02/06/REMOTE_SESSION_REVOCATION  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; marketplace and administrator sessions have server-side revocation paths. End-to-end production delivery and operational behavior are not verified here.
 
-## Overview
+## Marketplace Accounts
 
-Remote session revocation allows an admin or the system to invalidate a user's active sessions without requiring the user to log out. This is used in account suspension, security incident response, and password reset flows.
+Marketplace authentication uses refresh-token records plus a per-account active-session authority (`user_auth_sessions`). Middleware checks the session authority on authenticated requests. Replacing the active session or revoking it therefore invalidates the session binding instead of relying only on the access JWT's expiry.
 
-## Revocation Triggers
+The code calls `RevokeAllUserSessions` on password changes and exposes `POST /api/auth/logout-all` for an authenticated user to revoke all of that user's sessions. Account deactivation is also checked by authentication middleware, and the seller deactivation service attempts to revoke the user's sessions. A specific admin route for arbitrary marketplace-session revocation was not found in the route scan.
 
-| Trigger | Actor | Scope |
-|---|---|---|
-| Account suspension | Admin (security sub-role) | All sessions for the user |
-| Password change by user | Automated | All sessions except the current one |
-| Security incident | Admin (security sub-role) | All sessions for the user |
-| Admin-initiated session revoke | Admin (security sub-role) | All sessions for the user |
-| Account deletion | User or admin | All sessions for the user |
+## Administrator Accounts
 
-## Revocation Mechanism
+Administrator requests require a valid server-side `admin_sessions` record bound to the account's active-session authority. `POST /api/admin/security/sessions/:id/revoke` revokes one administrative session; the handler records an admin log entry. Admin logout and role-change flows also revoke sessions through their respective services.
 
-**Marketplace users:**
+## Failure and Coverage Notes
 
-Since JWT access tokens are stateless, they cannot be directly revoked. Revocation is achieved by deleting all refresh tokens for the user from the `refresh_tokens` table.
+- Revocation requires the session repository and database operations to succeed; callers may surface a failure if cleanup cannot complete.
+- This document does not claim SMS notifications after revocation or a fixed residual-access window.
+- Audit details vary by revocation path. The security endpoint writes an admin log, while a complete audit guarantee for every automated path is not established.
+- Deployment state, active session rows, and production revocation behavior have not been queried.
 
-After revocation:
-- Existing access tokens remain valid until they expire (up to 15 minutes after revocation)
-- The user cannot obtain new access tokens because all refresh tokens are deleted
-- The user is effectively logged out within 15 minutes
+## Source Anchors
 
-This 15-minute residual access window is a known limitation of the stateless JWT model. For high-security scenarios (e.g., compromise of a financial account), this window is acceptable.
-
-**Admin users:**
-
-Admin session records are deleted from the `admin_sessions` table. The next admin API request will fail the middleware check immediately, with no residual access window.
-
-## Admin-Initiated Revocation
-
-**Endpoint:** `DELETE /api/admin/users/:user_id/sessions`  
-**Required sub-role:** `sec:session:revoke`  
-**Handler:** `backend/internal/handler/admin_sub_security_handler.go`
-
-The admin provides a reason for the revocation, which is recorded in the audit log.
-
-## User-Facing Revocation Feedback
-
-After revocation, when the user attempts to use their refresh token:
-- The refresh endpoint returns `401 Unauthorized` with reason `session_revoked`
-- The frontend clears local token storage and redirects to the login page
-- No specific reason is provided to the user at this point (to avoid information disclosure)
-
-If the revocation was due to a security event, the user will receive an SMS notification explaining that their account requires re-authentication.
-
-## Audit Trail
-
-All session revocations are logged:
-- For admin-initiated: admin_id, user_id, reason, timestamp
-- For automated: system actor, user_id, trigger event, timestamp
-
-The log is queryable through the admin security portal.
+- Active-session and admin-session checks: `backend/internal/middleware/middleware.go`
+- Marketplace session replacement/revocation: `backend/internal/service/session_service.go`, `backend/internal/repository/session_repo.go`
+- Password change and logout-all routes: `backend/cmd/api/routes.go`, `backend/internal/handler/auth_handler.go`
+- Administrator session revocation: `backend/cmd/api/routes.go`, `backend/internal/handler/admin_sub_security_handler.go`
+- Seller deactivation: `backend/internal/handler/admin_handler.go`, `backend/internal/service/admin_service.go`

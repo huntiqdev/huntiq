@@ -13,6 +13,7 @@ package handlers
 import (
 	"context"
 	stderrors "errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,8 +31,6 @@ import (
 
 // Type aliases for repository types
 type (
-	OTPLogFilter      = repository.OTPLogFilter
-	OTPLogEntry       = repository.OTPLogEntry
 	ActivityLogFilter = repository.ActivityLogFilter
 	ActivityLogEntry  = repository.ActivityLogEntry
 )
@@ -42,6 +41,7 @@ type AuthHandler struct {
 	svc        *service.AuthService
 	sessionSvc *service.SessionService
 	adminSvc   *service.AdminService
+	devOTPSvc  *service.DevelopmentOTPService
 	db         *pgxpool.Pool
 	devMode    bool
 }
@@ -65,6 +65,11 @@ func (h *AuthHandler) WithAdminService(a *service.AdminService) *AuthHandler {
 
 func (h *AuthHandler) WithDevMode(dev bool) *AuthHandler {
 	h.devMode = dev
+	return h
+}
+
+func (h *AuthHandler) WithDevelopmentOTPService(s *service.DevelopmentOTPService) *AuthHandler {
+	h.devOTPSvc = s
 	return h
 }
 
@@ -144,16 +149,19 @@ func (h *AuthHandler) loginAsRole(c *fiber.Ctx, role string) error {
 		}
 		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
 	}
-	if h.sessionSvc != nil {
-		claims, pErr := security.ParseJWT(token, h.sessionSvc.JWTSecret())
-		if pErr == nil {
-			access, refresh, csrf, sErr := h.sessionSvc.CreateSessionForUserID(c.Context(), claims.UserID, c.IP(), c.Get("User-Agent"))
-			if sErr == nil {
-				token = access
-				h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
-			}
-		}
+	if h.sessionSvc == nil {
+		return response.InternalError(c, stderrors.New("session service unavailable"))
 	}
+	claims, pErr := security.ParseJWT(token, h.sessionSvc.JWTSecret())
+	if pErr != nil {
+		return response.InternalError(c, stderrors.New("unable to establish authenticated session"))
+	}
+	access, refresh, csrf, sErr := h.sessionSvc.CreateSessionForUserID(c.Context(), claims.UserID, c.IP(), c.Get("User-Agent"))
+	if sErr != nil {
+		return response.InternalError(c, sErr)
+	}
+	token = access
+	h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
 	return response.OK(c, dto.LoginResponse{Token: token})
 }
 
@@ -243,10 +251,9 @@ func (h *AuthHandler) AdminLogin(c *fiber.Ctx) error {
 			})
 		}
 		return response.OK(c, dto.AdminLoginStep1Response{
-			Token:        result,
-			SessionToken: sessionToken,
-			IsSuper:      true,
-			Message:      "login successful",
+			Token:   result,
+			IsSuper: true,
+			Message: "login successful",
 		})
 	}
 	return response.OK(c, dto.AdminLoginStep1Response{
@@ -296,8 +303,8 @@ func (h *AuthHandler) AdminLoginVerifyOTP(c *fiber.Ctx) error {
 		})
 	}
 	return response.OK(c, fiber.Map{
-		"token":         token,
-		"session_token": sessionToken,
+		"token":                       token,
+		"requires_passkey_enrollment": true,
 	})
 }
 
@@ -395,60 +402,6 @@ func (h *AuthHandler) ListActivityLogs(c *fiber.Ctx) error {
 	return response.OK(c, fiber.Map{"logs": logs, "total": total})
 }
 
-// GET /api/admin/otp-logs  — super admin only
-func (h *AuthHandler) ListOTPLogs(c *fiber.Ctx) error {
-	statusFilter := c.Query("status")
-	switch statusFilter {
-	case "verified", "locked", "expired", "pending", "":
-	default:
-		statusFilter = ""
-	}
-	userTypeFilter := c.Query("user_type")
-	switch userTypeFilter {
-	case "", "seller", "buyer", "admin":
-	default:
-		userTypeFilter = ""
-	}
-	page, limit := parsePagination(c, 50, 200)
-	f := OTPLogFilter{
-		Phone: truncate(c.Query("phone"), 20), Email: truncate(c.Query("email"), 100),
-		UserType: userTypeFilter,
-		Status:   statusFilter, ShowPlainOTP: c.Locals("adminRole") == models.RolePlatformOwner || c.Locals("adminRole") == models.LegacyRoleSuper,
-		Page: page, Limit: limit,
-	}
-	logs, total, err := h.svc.GetOTPLogs(c.Context(), f)
-	if err != nil {
-		return response.InternalError(c, err)
-	}
-	if logs == nil {
-		logs = []repository.OTPLogEntry{}
-	}
-	return response.OK(c, fiber.Map{"logs": logs, "total": total})
-}
-
-// DELETE /api/admin/otp-logs  — bulk delete OTP records
-// Requires confirm=DELETE_ALL in body when status=all to prevent accidental wipe.
-func (h *AuthHandler) DeleteOTPLogs(c *fiber.Ctx) error {
-	status := c.Query("status", "done")
-	if status != "done" && status != "all" {
-		status = "done"
-	}
-	if status == "all" {
-		var body struct {
-			Confirm string `json:"confirm"`
-		}
-		_ = c.BodyParser(&body)
-		if body.Confirm != "DELETE_ALL" {
-			return response.BadRequest(c, `confirm field must be "DELETE_ALL" to wipe all OTP records`)
-		}
-	}
-	deleted, err := h.svc.DeleteOTPLogs(c.Context(), status)
-	if err != nil {
-		return response.InternalError(c, err)
-	}
-	return response.OK(c, fiber.Map{"deleted": deleted, "message": "OTP logs cleaned up"})
-}
-
 // POST /api/auth/otp/verify  — verify OTP (marks phone verified, does NOT issue token)
 func (h *AuthHandler) VerifyOTP(c *fiber.Ctx) error {
 	var req dto.OTPVerifyRequest
@@ -522,16 +475,19 @@ func (h *AuthHandler) OTPLogin(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
 	}
-	if h.sessionSvc != nil {
-		claims, pErr := security.ParseJWT(token, h.sessionSvc.JWTSecret())
-		if pErr == nil {
-			access, refresh, csrf, sErr := h.sessionSvc.CreateSessionForUserID(c.Context(), claims.UserID, c.IP(), c.Get("User-Agent"))
-			if sErr == nil {
-				token = access
-				h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
-			}
-		}
+	if h.sessionSvc == nil {
+		return response.InternalError(c, stderrors.New("session service unavailable"))
 	}
+	claims, pErr := security.ParseJWT(token, h.sessionSvc.JWTSecret())
+	if pErr != nil {
+		return response.InternalError(c, stderrors.New("unable to establish authenticated session"))
+	}
+	access, refresh, csrf, sErr := h.sessionSvc.CreateSessionForUserID(c.Context(), claims.UserID, c.IP(), c.Get("User-Agent"))
+	if sErr != nil {
+		return response.InternalError(c, sErr)
+	}
+	token = access
+	h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
 	return response.OK(c, dto.LoginResponse{Token: token})
 }
 
@@ -729,53 +685,106 @@ func (h *AuthHandler) SellerChangePassword(c *fiber.Ctx) error {
 	return response.OK(c, fiber.Map{"message": "password updated"})
 }
 
-// GET /api/dev/otp?phone=... — DEV ONLY
-func (h *AuthHandler) DevPeekOTP(c *fiber.Ctx) error {
-	if !h.devMode {
+func (h *AuthHandler) GenerateDevelopmentOTP(c *fiber.Ctx) error {
+	if !h.devMode || h.devOTPSvc == nil {
 		return fiber.ErrNotFound
 	}
-	phone := strings.TrimSpace(c.Query("phone"))
-	phoneResult := validations.ValidateEthiopianPhone(phone)
-	if phoneResult.Valid {
-		phone = phoneResult.Normalized
+	adminID, _ := c.Locals("userID").(int)
+	var req struct {
+		UserID  int    `json:"user_id"`
+		Purpose string `json:"purpose"`
 	}
-	code, err := h.svc.DevPeekOTP(c.Context(), phone)
+	if err := c.BodyParser(&req); err != nil || req.UserID <= 0 {
+		return response.BadRequest(c, "user_id and purpose are required")
+	}
+	challenge, err := h.devOTPSvc.Generate(c.Context(), req.UserID, req.Purpose)
 	if err != nil {
-		return response.NotFound(c, "no active OTP found for this phone")
+		return response.BadRequest(c, err.Error())
 	}
-	return response.OK(c, fiber.Map{"phone": phone, "otp": code, "warning": "DEV ONLY — never expose in production"})
+	targetID := req.UserID
+	if h.adminSvc != nil {
+		h.adminSvc.InsertAdminLog(c.Context(), models.AdminLog{
+			AdminID: adminID, TargetUserID: &targetID, Action: "development_otp_generated",
+			Notes:     "test-only OTP generated in isolated development environment; purpose=" + challenge.Purpose,
+			IPAddress: c.IP(),
+		})
+	}
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "challenge": challenge})
 }
 
-// GET /api/dev/otp/unblock?phone=... — DEV ONLY
-func (h *AuthHandler) DevUnblockPhone(c *fiber.Ctx) error {
-	if !h.devMode {
+func (h *AuthHandler) ListDevelopmentTestAccounts(c *fiber.Ctx) error {
+	if !h.devMode || h.devOTPSvc == nil {
 		return fiber.ErrNotFound
 	}
-	phone := strings.TrimSpace(c.Query("phone"))
-	phoneResult := validations.ValidateEthiopianPhone(phone)
-	if phoneResult.Valid {
-		phone = phoneResult.Normalized
+	accounts, err := h.devOTPSvc.TestAccounts(c.Context())
+	if err != nil {
+		return response.BadRequest(c, err.Error())
 	}
-	if err := h.svc.DevUnblockPhone(c.Context(), phone); err != nil {
-		return response.InternalError(c, err)
-	}
-	return response.OK(c, fiber.Map{"phone": phone, "message": "phone successfully unblocked and OTP request counter reset", "warning": "DEV ONLY"})
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "accounts": accounts})
 }
 
-// GET /api/dev/otp/decrypt?code=<hex> — DEV ONLY
-func (h *AuthHandler) DevDecryptOTP(c *fiber.Ctx) error {
-	if !h.devMode {
+func (h *AuthHandler) GetDevelopmentOTP(c *fiber.Ctx) error {
+	if !h.devMode || h.devOTPSvc == nil {
 		return fiber.ErrNotFound
 	}
-	hexCode := c.Query("code")
-	if hexCode == "" {
-		return response.BadRequest(c, "code query param required")
+	userID, err := strconv.Atoi(c.Query("user_id"))
+	if err != nil || userID <= 0 {
+		return response.BadRequest(c, "valid user_id is required")
 	}
-	plain, err := h.svc.DevDecryptOTP(hexCode)
+	purpose := strings.TrimSpace(c.Query("purpose"))
+	challenge, err := h.devOTPSvc.GetActive(c.Context(), userID, purpose)
 	if err != nil {
-		return response.BadRequest(c, "decryption failed: "+err.Error())
+		return response.NotFound(c, "no active test OTP found")
 	}
-	return response.OK(c, fiber.Map{"otp": plain, "warning": "DEV ONLY — never expose in production"})
+	adminID, _ := c.Locals("userID").(int)
+	targetID := userID
+	if h.adminSvc != nil {
+		h.adminSvc.InsertAdminLog(c.Context(), models.AdminLog{
+			AdminID: adminID, TargetUserID: &targetID, Action: "development_otp_viewed",
+			Notes:     "test-only OTP viewed in isolated development environment; purpose=" + challenge.Purpose,
+			IPAddress: c.IP(),
+		})
+	}
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "challenge": challenge})
+}
+
+func (h *AuthHandler) InvalidateDevelopmentOTP(c *fiber.Ctx) error {
+	if !h.devMode || h.devOTPSvc == nil {
+		return fiber.ErrNotFound
+	}
+	userID, err := strconv.Atoi(c.Params("userID"))
+	if err != nil || userID <= 0 {
+		return response.BadRequest(c, "valid user_id is required")
+	}
+	purpose := strings.TrimSpace(c.Query("purpose"))
+	if err := h.devOTPSvc.Invalidate(c.Context(), userID, purpose); err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	adminID, _ := c.Locals("userID").(int)
+	targetID := userID
+	if h.adminSvc != nil {
+		h.adminSvc.InsertAdminLog(c.Context(), models.AdminLog{
+			AdminID: adminID, TargetUserID: &targetID, Action: "development_otp_invalidated",
+			Notes:     "test-only OTP invalidated in isolated development environment; purpose=" + purpose,
+			IPAddress: c.IP(),
+		})
+	}
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "invalidated": true})
+}
+
+func (h *AuthHandler) ListDevelopmentOTPHistory(c *fiber.Ctx) error {
+	if !h.devMode || h.devOTPSvc == nil {
+		return fiber.ErrNotFound
+	}
+	userID, err := strconv.Atoi(c.Query("user_id"))
+	if err != nil || userID <= 0 {
+		return response.BadRequest(c, "valid user_id is required")
+	}
+	history, err := h.devOTPSvc.History(c.Context(), userID)
+	if err != nil {
+		return response.BadRequest(c, err.Error())
+	}
+	return response.OK(c, fiber.Map{"mode": "TEST ONLY", "history": history})
 }
 
 // POST /api/auth/demand — set user's current demand (FIND or LIST) after registration
@@ -836,13 +845,15 @@ func (h *AuthHandler) UnifiedRegister(c *fiber.Ctx) error {
 		})
 	}
 
-	if h.sessionSvc != nil {
-		access, refresh, csrf, sErr := h.sessionSvc.CreateSession(c.Context(), user, c.IP(), c.Get("User-Agent"))
-		if sErr == nil {
-			token = access
-			h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
-		}
+	if h.sessionSvc == nil {
+		return response.InternalError(c, stderrors.New("session service unavailable"))
 	}
+	access, refresh, csrf, sErr := h.sessionSvc.CreateSession(c.Context(), user, c.IP(), c.Get("User-Agent"))
+	if sErr != nil {
+		return response.InternalError(c, sErr)
+	}
+	token = access
+	h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
 
 	return response.OK(c, fiber.Map{
 		"user":         user,
@@ -867,13 +878,15 @@ func (h *AuthHandler) UnifiedLogin(c *fiber.Ctx) error {
 		return fiber.NewError(fiber.StatusUnauthorized, err.Error())
 	}
 
-	if h.sessionSvc != nil {
-		access, refresh, csrf, sErr := h.sessionSvc.CreateSession(c.Context(), user, c.IP(), c.Get("User-Agent"))
-		if sErr == nil {
-			token = access
-			h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
-		}
+	if h.sessionSvc == nil {
+		return response.InternalError(c, stderrors.New("session service unavailable"))
 	}
+	access, refresh, csrf, sErr := h.sessionSvc.CreateSession(c.Context(), user, c.IP(), c.Get("User-Agent"))
+	if sErr != nil {
+		return response.InternalError(c, sErr)
+	}
+	token = access
+	h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
 
 	return response.OK(c, fiber.Map{
 		"user":         user,
@@ -911,13 +924,15 @@ func (h *AuthHandler) ActivateCapability(c *fiber.Ctx) error {
 		return response.BadRequest(c, err.Error())
 	}
 
-	if h.sessionSvc != nil {
-		access, refresh, csrf, sErr := h.sessionSvc.CreateSession(c.Context(), user, c.IP(), c.Get("User-Agent"))
-		if sErr == nil {
-			token = access
-			h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
-		}
+	if h.sessionSvc == nil {
+		return response.InternalError(c, stderrors.New("session service unavailable"))
 	}
+	access, refresh, csrf, sErr := h.sessionSvc.CreateSession(c.Context(), user, c.IP(), c.Get("User-Agent"))
+	if sErr != nil {
+		return response.InternalError(c, sErr)
+	}
+	token = access
+	h.sessionSvc.SetAuthCookies(c, access, refresh, csrf)
 
 	return response.OK(c, fiber.Map{
 		"user":         user,
@@ -947,13 +962,6 @@ func (h *AuthHandler) Refresh(c *fiber.Ctx) error {
 	}
 
 	refreshToken := c.Cookies("huntiq_refresh")
-	if refreshToken == "" {
-		var body struct {
-			RefreshToken string `json:"refresh_token"`
-		}
-		_ = c.BodyParser(&body)
-		refreshToken = body.RefreshToken
-	}
 
 	if refreshToken == "" {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
@@ -986,26 +994,25 @@ func (h *AuthHandler) Refresh(c *fiber.Ctx) error {
 	h.sessionSvc.SetAuthCookies(c, newAccess, newRefresh, newCSRF)
 
 	return response.OK(c, fiber.Map{
-		"token":         newAccess,
-		"refresh_token": newRefresh,
-		"csrf_token":    newCSRF,
+		"success": true,
 	})
 }
 
 // POST /api/auth/logout — revoke current session and clear auth cookies
 func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 	refreshToken := c.Cookies("huntiq_refresh")
-	if refreshToken == "" {
-		var body struct {
-			RefreshToken string `json:"refresh_token"`
-		}
-		_ = c.BodyParser(&body)
-		refreshToken = body.RefreshToken
-	}
 
 	if h.sessionSvc != nil {
-		if refreshToken != "" {
-			_ = h.sessionSvc.RevokeSession(c.Context(), refreshToken)
+		if userID, ok := c.Locals("userID").(int); ok && userID > 0 {
+			if err := h.sessionSvc.RevokeAllUserSessions(c.Context(), userID, "logout"); err != nil {
+				h.sessionSvc.ClearAuthCookies(c)
+				return response.InternalError(c, err)
+			}
+		} else if refreshToken != "" {
+			if err := h.sessionSvc.RevokeSession(c.Context(), refreshToken); err != nil {
+				h.sessionSvc.ClearAuthCookies(c)
+				return response.InternalError(c, err)
+			}
 		}
 		h.sessionSvc.ClearAuthCookies(c)
 	}
@@ -1024,7 +1031,9 @@ func (h *AuthHandler) LogoutAll(c *fiber.Ctx) error {
 	}
 
 	if h.sessionSvc != nil {
-		_ = h.sessionSvc.RevokeAllUserSessions(c.Context(), userID, "global_logout")
+		if err := h.sessionSvc.RevokeAllUserSessions(c.Context(), userID, "global_logout"); err != nil {
+			return response.InternalError(c, err)
+		}
 		h.sessionSvc.ClearAuthCookies(c)
 	}
 

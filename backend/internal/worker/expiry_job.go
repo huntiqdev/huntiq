@@ -47,6 +47,7 @@ func safeExpire(db *pgxpool.Pool) {
 		}
 	}()
 	expire(db)
+	expireMembershipTiers(db)
 	expireBuyerTiers(db)
 	expireSellerTiers(db)
 }
@@ -107,6 +108,60 @@ func expire(db *pgxpool.Pool) {
 		}
 	}
 	logJobSuccess(db, jobID, len(expired))
+}
+
+func expireMembershipTiers(db *pgxpool.Pool) {
+	jobID := logJobStart(db, "membership_tier_expiry")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	rows, err := db.Query(ctx, `
+		UPDATE users
+		SET membership_tier = 'normal',
+		    tier = 'normal',
+		    buyer_tier = 'normal',
+		    tier_expires_at = NULL,
+		    buyer_tier_expires_at = NULL,
+		    updated_at = NOW()
+		WHERE membership_expires_at IS NOT NULL
+		  AND membership_expires_at <= NOW()
+		  AND (COALESCE(membership_tier, 'normal') <> 'normal'
+		       OR COALESCE(tier::text, 'normal') <> 'normal'
+		       OR COALESCE(buyer_tier::text, 'normal') <> 'normal')
+		RETURNING id`)
+	if err != nil {
+		log.Printf("[expiry-job] membership tier update error: %v", err) //nolint:gosec // G117: internal database error
+		logJobFailed(db, jobID, err.Error())
+		return
+	}
+	defer rows.Close()
+
+	var expiredIDs []int
+	for rows.Next() {
+		var id int
+		if rows.Scan(&id) == nil {
+			expiredIDs = append(expiredIDs, id)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("[expiry-job] membership tier rows error: %v", err) //nolint:gosec
+		logJobFailed(db, jobID, err.Error())
+		return
+	}
+
+	if len(expiredIDs) > 0 {
+		log.Printf("[expiry-job] expired %d memberships", len(expiredIDs)) //nolint:gosec // G117: internal count
+		for _, userID := range expiredIDs {
+			_, _ = db.Exec(ctx,
+				`INSERT INTO notifications (user_id, title, message, type)
+				 VALUES ($1, $2, $3, 'warning')`,
+				userID,
+				"Membership Expired",
+				"Your membership has expired and your account has returned to the Normal tier. Renew to regain paid membership benefits.",
+			)
+		}
+	}
+	logJobSuccess(db, jobID, len(expiredIDs))
 }
 
 func expireBuyerTiers(db *pgxpool.Pool) {

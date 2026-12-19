@@ -1,55 +1,30 @@
 # Geographic Hierarchy
 
-**Document ID:** 03/05/GEOGRAPHIC_HIERARCHY  
+**Document ID:** DOC-03-05-GEOGRAPHIC-HIERARCHY  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** `backend/internal/models/masterdata.go`, `backend/internal/models/location_hierarchy.go`, `backend/internal/repository/location_hierarchy_repo.go`, and location migrations/seeds
 
-## Overview
+## Canonical location tree
 
-HUNTIQ uses a 4-level geographic hierarchy based on Ethiopia's administrative divisions. The hierarchy has 417 nodes covering the entire country. Each node has GPS bounding box coordinates that enable reverse geocoding without an external API.
+`location_hierarchy` is the canonical multilingual tree used by hierarchy browsing, city search, canonical listing location IDs, and reverse-geocoding lookup. Its IDs are integers. Nodes include parent/path data, a `location_type`, localized names (English, Amharic, Oromo, Tigrinya), aliases, ordering, active/deprecated state, and optional coordinate/bounding-box data.
 
-## Hierarchy Levels
+Supported location types in the current model include `country`, `region`, `zone`, `city`, `subcity`, `woreda`, and `kebele`. The tree does not require every branch to use an identical depth. Offering validation accepts active, non-deprecated region, zone, city, subcity, woreda, or kebele nodes.
 
-```
-Level 1: Region (or City Administration)
-  └── Level 2: Zone
-        └── Level 3: Woreda
-              └── Level 4: Kebele
-```
+## Legacy location structure
 
-**Ethiopia has:**
-- 11 Regions + 2 City Administrations (Addis Ababa, Dire Dawa) = 13 Level 1 nodes
-- Multiple zones per region
-- Multiple woredas per zone
-- Multiple kebeles per woreda
+A separate legacy `locations` structure stores denormalized region/zone/subcity/woreda values and integer IDs. Some compatibility filters and older clients still use it. `location_id` and `location_hierarchy_id` point to different structures and are not interchangeable; reconciliation is not automatic.
 
-The 417 nodes represent a curated subset that covers the administratively and economically significant divisions. Not every kebele in Ethiopia has a node — the coverage focuses on urban and semi-urban areas.
+## Seed and deployment boundary
 
-## Node Data Structure
+Checked-in JSON under `backend/internal/database/loccatdata/` is import/seed source, not proof of production rows, coverage, or freshness. Counts and administrative names may vary as seed data changes. A live database and its migration ledger were not queried for this documentation audit.
 
-Each location node has:
-- `id` — UUID
-- `parent_id` — references parent node (NULL for regions)
-- `name_en` — English name
-- `name_am` — Amharic name
-- `name_or` — Oromo name (where applicable)
-- `name_ti` — Tigrinya name (where applicable)
-- `level` — integer (1=region, 2=zone, 3=woreda, 4=kebele)
-- `type` — region, zone, woreda, kebele, city_admin
-- `bbox_min_lat`, `bbox_min_lon`, `bbox_max_lat`, `bbox_max_lon` — bounding box coordinates
-- `centroid_lat`, `centroid_lon` — approximate center point
-- `is_active` — boolean
+## Consumers
 
-## Data Source
+- Location tree, direct-child, hierarchy-search, and city-search endpoints support the frontend selector.
+- Product records can use a canonical hierarchy ID or a legacy location ID.
+- Product discovery filters by a selected hierarchy node and its descendants when a canonical ID is supplied.
+- Reverse geocoding matches coordinates against local hierarchy data first and can fall back to Nominatim.
 
-Location data is seeded from files in `backend/internal/database/loccatdata/` and loaded via `backend/internal/database/seed.go`. The bounding boxes were sourced from Ethiopian administrative boundary datasets.
-
-## Addis Ababa Specifics
-
-Addis Ababa is a city administration (not a region) with sub-city zones and woreda-level subdivisions. It has the highest concentration of location nodes due to its economic significance.
-
-## Usage
-
-Listings and user profiles reference a `location_id` from this hierarchy. The location can be at any level (region for general listings, kebele for precise location listings).
-
-The location is displayed using the user's language preference (Amharic or English).
+See [location search](LOCATION_SEARCH.md), [location validation](LOCATION_VALIDATION.md), and [city-first implementation status](CITY_FIRST_LOCATION_AUDIT_AND_IMPLEMENTATION.md).

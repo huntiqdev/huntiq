@@ -54,7 +54,7 @@ const sqlSellerFinancialStats = `
 	   WHERE t.seller_id=$1 AND t.status='pending' AND t.tx_scope='platform') AS pending_revenue,
 	  (SELECT COUNT(*) FROM order_requests
 	   WHERE seller_id=$1 AND status='pending')                         AS pending_orders,
-	  COALESCE(tier::text,'normal')                                     AS tier,
+	  CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END AS tier,
 	  COALESCE(total_value_sold,0)                                      AS total_value_sold
 	 FROM users WHERE id=$1`
 
@@ -71,8 +71,11 @@ const sqlSellerTransactions = `
 const sqlSellerProfile = `
 	SELECT id, COALESCE(NULLIF(display_name,''), name), phone, additional_phones, COALESCE(business_name,''), COALESCE(email,''),
 	        rating, role, is_active,
-	        COALESCE(NULLIF(membership_tier,''), tier::text,'normal'), COALESCE(total_value_sold,0), created_at, updated_at,
-	        COALESCE(avatar_url, ''), COALESCE(buyer_tier::text,'normal')
+	        CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
+	        COALESCE(total_value_sold,0), created_at, updated_at,
+	        COALESCE(avatar_url, ''),
+	        CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END,
+	        CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END
 	 FROM users WHERE id=$1`
 
 const sqlSellerUpdateProfile = `
@@ -227,10 +230,11 @@ func (r *SellerRepoExport) GetProfile(ctx context.Context, sellerID int) (*model
 	u := &models.User{}
 	var extraPhones *[]string
 	var avatar string
+	var membershipTier, sellerTier string
 	err := r.db.QueryRow(ctx, sqlSellerProfile, sellerID).Scan(
 		&u.ID, &u.Name, &u.Phone, &extraPhones, &u.BusinessName, &u.Email,
-		&u.Rating, &u.Role, &u.IsActive, &u.Tier, &u.TotalValueSold, &u.CreatedAt, &u.UpdatedAt,
-		&avatar, &u.BuyerTier)
+		&u.Rating, &u.Role, &u.IsActive, &membershipTier, &u.TotalValueSold, &u.CreatedAt, &u.UpdatedAt,
+		&avatar, &u.BuyerTier, &sellerTier)
 	if err != nil {
 		return nil, err
 	}
@@ -240,6 +244,12 @@ func (r *SellerRepoExport) GetProfile(ctx context.Context, sellerID int) (*model
 	if avatar != "" {
 		u.AvatarURL = &avatar
 	}
+	u.MembershipTier = membershipTier
+	u.Tier = sellerTier
+	effectiveTier := u.EffectiveTier()
+	u.MembershipTier = effectiveTier
+	u.Tier = effectiveTier
+	u.BuyerTier = effectiveTier
 	return u, nil
 }
 
@@ -265,7 +275,7 @@ func (r *SellerRepoExport) UpdateProfile(ctx context.Context, u *models.User) er
 // DeleteProduct deletes a seller's own listing anytime (any status, any tier),
 // recording an immutable deletion audit event and enforcing post-delete upload payment.
 func (r *SellerRepoExport) DeleteProduct(ctx context.Context, productID, sellerID int) error {
-	return deleteProductAndLockReupload(ctx, r.db, productID, &sellerID, "seller", &sellerID)
+	return deleteProductAndLockReupload(ctx, r.db, productID, &sellerID, "seller", &sellerID, nil)
 }
 
 // CreateOrderRequest inserts a new buyer order request.

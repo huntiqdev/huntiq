@@ -76,6 +76,7 @@ export interface Product {
   seller_tier: string; // normal | gold | premium — used for image blur logic
   seller_name?: string;
   seller_phone?: string;
+  seller_phone_visibility?: 'private' | 'approval' | 'public';
   required_buyer_tier: string; // normal | gold | premium — minimum buyer tier to order
   specifications_locked?: boolean;
   

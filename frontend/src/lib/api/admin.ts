@@ -1,6 +1,183 @@
 import { fetchAPI, authHeaders } from './core';
 
+export interface AdminApprovalPolicy {
+  action_key: string;
+  target_type: string;
+  request_permission: string;
+  approval_permission: string;
+  risk_level: 'high' | 'critical';
+  required_approvals: number;
+  policy_version: number;
+  can_request: boolean;
+  can_approve: boolean;
+}
+
+export interface AdminApprovalRequest {
+  id: number;
+  action_key: string;
+  policy_version: number;
+  requester_admin_id: number;
+  target_type: string;
+  target_id: string;
+  reason: string;
+  evidence: string[];
+  risk_level: 'high' | 'critical';
+  approval_permission: string;
+  required_approvals: number;
+  approval_count: number;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'consumed';
+  correlation_id: string;
+  created_at: string;
+  resolved_at?: string;
+  decisions: Array<{
+    approver_admin_id: number;
+    decision: 'approve' | 'reject';
+    reason: string;
+    created_at: string;
+  }>;
+}
+
+export interface DevelopmentTestAccount {
+  user_id: number;
+  display_name: string;
+  phone_masked: string;
+  role: 'seller' | 'buyer';
+}
+
+export interface DevelopmentOTPChallenge {
+  user_id: number;
+  purpose: string;
+  otp: string;
+  status: string;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface DevelopmentOTPHistoryEntry {
+  user_id: number;
+  purpose: string;
+  status: string;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface DevelopmentPaymentOrder {
+  order_id: string;
+  user_id: number;
+  user_name: string;
+  user_phone: string;
+  provider: 'demo_mock';
+  environment: 'demo';
+  order_type: string;
+  target_tier?: string;
+  amount: number;
+  currency: string;
+  title: string;
+  status: string;
+  fulfillment_status: string;
+  provider_tx_id?: string;
+  simulator_tx_id?: string;
+  simulator_display_reference?: string;
+  verification_source?: string;
+  is_demo: boolean;
+  created_at: string;
+  verified_at?: string;
+  failure_reason?: string;
+}
+
+export interface PaymentVerificationCase {
+  id: number;
+  order_id: string;
+  user_id: number;
+  user_name?: string;
+  provider: string;
+  amount: number;
+  currency: string;
+  target_tier?: string;
+  submitted_reference: string;
+  duplicate_of_case_id?: number;
+  status: 'awaiting_investigation' | 'evidence_recorded' | 'verified' | 'rejected';
+  investigation_notes?: string;
+  evidence_source?: 'provider_query' | 'settlement_record';
+  evidence_reference?: string;
+  verified_amount?: number;
+  verified_currency?: string;
+  provider_transaction_id?: string;
+  investigator_admin_id?: number;
+  reviewer_admin_id?: number;
+  decision_reason?: string;
+  correlation_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export const adminApi = {
+  adminListDevelopmentTestAccounts: (token: string) =>
+    fetchAPI<{ mode: string; accounts: DevelopmentTestAccount[] }>('/admin/development/test-accounts', { headers: authHeaders(token) }),
+  adminGenerateDevelopmentOTP: (userId: number, purpose: string, token: string) =>
+    fetchAPI<{ mode: string; challenge: DevelopmentOTPChallenge }>('/admin/development/otp', {
+      method: 'POST', body: JSON.stringify({ user_id: userId, purpose }), headers: authHeaders(token),
+    }),
+  adminGetDevelopmentOTP: (userId: number, purpose: string, token: string) => {
+    const query = new URLSearchParams({ user_id: String(userId), purpose });
+    return fetchAPI<{ mode: string; challenge: DevelopmentOTPChallenge }>(`/admin/development/otp?${query}`, { headers: authHeaders(token) });
+  },
+  adminInvalidateDevelopmentOTP: (userId: number, purpose: string, token: string) => {
+    const query = new URLSearchParams({ purpose });
+    return fetchAPI<{ mode: string; invalidated: boolean }>(`/admin/development/otp/${userId}?${query}`, { method: 'DELETE', headers: authHeaders(token) });
+  },
+  adminListDevelopmentOTPHistory: (userId: number, token: string) => {
+    const query = new URLSearchParams({ user_id: String(userId) });
+    return fetchAPI<{ mode: string; history: DevelopmentOTPHistoryEntry[] }>(`/admin/development/otp/history?${query}`, { headers: authHeaders(token) });
+  },
+  adminListDevelopmentPayments: (params: { search?: string; status?: string }, token: string) => {
+    const query = new URLSearchParams();
+    if (params.search) query.set('search', params.search);
+    if (params.status) query.set('status', params.status);
+    return fetchAPI<{ mode: string; payments: DevelopmentPaymentOrder[]; total: number }>(`/admin/development/payments?${query}`, { headers: authHeaders(token) });
+  },
+  adminDecideDevelopmentPayment: (orderId: string, data: { action: 'approve' | 'reject' | 'expire'; reason: string; display_reference?: string }, token: string) =>
+    fetchAPI<{ mode: string; order_id: string; decision: string }>(`/admin/development/payments/${encodeURIComponent(orderId)}/decision`, {
+      method: 'POST', body: JSON.stringify(data), headers: authHeaders(token),
+    }),
+  adminListPaymentVerificationCases: (status: string, token: string) => {
+    const query = new URLSearchParams();
+    if (status) query.set('status', status);
+    return fetchAPI<{ cases: PaymentVerificationCase[] }>(`/admin/payments/verification-cases?${query}`, { headers: authHeaders(token) });
+  },
+  adminRecordPaymentVerificationEvidence: (caseId: number, data: {
+    source: 'provider_query' | 'settlement_record'; evidence_reference: string; verified_amount: number;
+    verified_currency: string; provider_transaction_id: string; notes: string;
+  }, token: string) =>
+    fetchAPI<{ case_id: number; status: string; notice: string }>(`/admin/payments/verification-cases/${caseId}/evidence`, {
+      method: 'POST', body: JSON.stringify(data), headers: authHeaders(token),
+    }),
+  adminDecidePaymentVerificationCase: (caseId: number, data: { decision: 'verify' | 'reject'; reason: string }, token: string) =>
+    fetchAPI<{ case_id: number; status: string }>(`/admin/payments/verification-cases/${caseId}/decision`, {
+      method: 'POST', body: JSON.stringify(data), headers: authHeaders(token),
+    }),
+  submitPaymentReference: (orderId: string, reference: string, token: string) =>
+    fetchAPI<{ case: PaymentVerificationCase; notice: string }>(`/payments/orders/${encodeURIComponent(orderId)}/verification-reference`, {
+      method: 'POST', body: JSON.stringify({ reference }), headers: authHeaders(token),
+    }),
+  getPaymentReferenceCase: (orderId: string, token: string) =>
+    fetchAPI<{ case: PaymentVerificationCase; notice: string }>(`/payments/orders/${encodeURIComponent(orderId)}/verification-reference`, { headers: authHeaders(token) }),
+  adminListApprovalPolicies: (token: string) =>
+    fetchAPI<AdminApprovalPolicy[]>('/admin/approval-policies', { headers: authHeaders(token) }).then(r => r ?? []),
+  adminListApprovalRequests: (status: string, token: string) => {
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    return fetchAPI<AdminApprovalRequest[]>(`/admin/approvals${query}`, { headers: authHeaders(token) }).then(r => r ?? []);
+  },
+  adminCreateApprovalRequest: (data: {
+    action_key: string;
+    target_id: string;
+    reason: string;
+    evidence: string[];
+    idempotency_key: string;
+  }, token: string) =>
+    fetchAPI<AdminApprovalRequest>('/admin/approvals', { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
+  adminDecideApprovalRequest: (id: number, decision: 'approve' | 'reject', reason: string, token: string) =>
+    fetchAPI<AdminApprovalRequest>(`/admin/approvals/${id}/decisions`, { method: 'POST', body: JSON.stringify({ decision, reason }), headers: authHeaders(token) }),
   adminGetPending: (token: string) =>
     fetchAPI<any[]>('/admin/products/pending', { headers: authHeaders(token) }).then(r => r ?? []),
   adminGetAllProducts: (token: string) =>
@@ -132,8 +309,11 @@ export const adminApi = {
     admin_role: string;
     scope_type?: string;
     scope_region?: string;
+    permissions?: string[];
   }, token: string) =>
     fetchAPI<any>('/admin/admins', { method: 'POST', body: JSON.stringify(data), headers: authHeaders(token) }),
+  adminGetRolePermissionDefaults: (token: string) =>
+    fetchAPI<{ roles: Record<string, string[]> }>('/admin/role-permission-defaults', { headers: authHeaders(token) }),
   adminDeleteAdmin: (id: number, token: string) =>
     fetchAPI<any>(`/admin/admins/${id}`, { method: 'DELETE', headers: authHeaders(token) }),
   adminGetAdminPermissions: (id: number, token: string) =>
@@ -141,7 +321,7 @@ export const adminApi = {
   adminSetAdminPermissions: (id: number, permissions: string[], token: string) =>
     fetchAPI<any>(`/admin/admins/${id}/permissions`, { method: 'PUT', body: JSON.stringify({ permissions }), headers: authHeaders(token) }),
   adminGetMyPermissions: (token: string) =>
-    fetchAPI<{ permissions: string[]; is_super: boolean }>('/admin/me/permissions', { headers: authHeaders(token) }),
+    fetchAPI<{ permissions: string[]; is_super: boolean; requires_passkey_enrollment?: boolean }>('/admin/me/permissions', { headers: authHeaders(token) }),
   adminGetMe: (token: string) =>
     fetchAPI<{ id: number; name: string; phone: string; email: string; admin_role: string }>('/admin/me', { headers: authHeaders(token) }),
   adminChangePassword: (data: { current_password: string; new_password: string }, token: string) =>
@@ -154,12 +334,6 @@ export const adminApi = {
     const q = before ? `?before=${encodeURIComponent(before)}` : '';
     return fetchAPI<{ deleted: number }>(`/admin/logs${q}`, { method: 'DELETE', headers: authHeaders(token) });
   },
-  adminGetOTPLogs: (params: Record<string, any>, token: string) => {
-    const q = '?' + new URLSearchParams(params).toString();
-    return fetchAPI<{ logs: any[]; total: number }>(`/admin/otp-logs${q}`, { headers: authHeaders(token) });
-  },
-  adminDeleteOTPLogs: (status: 'done' | 'all', token: string) =>
-    fetchAPI<{ deleted: number }>(`/admin/otp-logs?status=${status}`, { method: 'DELETE', headers: authHeaders(token) }),
   adminGetActivityLogs: (params: Record<string, any>, token: string) => {
     const q = '?' + new URLSearchParams(params).toString();
     return fetchAPI<{ logs: any[]; total: number }>(`/admin/activity-logs${q}`, { headers: authHeaders(token) });
@@ -258,8 +432,8 @@ export const adminApi = {
   adminReviewRefund: (id: number, data: { approved: boolean; reason: string }, token: string) =>
     fetchAPI<any>(`/admin/refunds/${id}/review`, { method: 'PUT', body: JSON.stringify(data), headers: authHeaders(token) }),
   // Backend expects: { reference: string } — reference is required
-  adminMarkRefundProcessed: (id: number, reference: string, token: string) =>
-    fetchAPI<any>(`/admin/refunds/${id}/processed`, { method: 'PUT', body: JSON.stringify({ reference }), headers: authHeaders(token) }),
+  adminMarkRefundProcessed: (id: number, reference: string, approvalId: number, token: string) =>
+    fetchAPI<any>(`/admin/refunds/${id}/processed`, { method: 'PUT', body: JSON.stringify({ reference, approval_id: approvalId }), headers: authHeaders(token) }),
 
   // ── Account Appeals ──────────────────────────────────────────────────────
   adminGetAccountAppeals: (status: string, token: string) =>

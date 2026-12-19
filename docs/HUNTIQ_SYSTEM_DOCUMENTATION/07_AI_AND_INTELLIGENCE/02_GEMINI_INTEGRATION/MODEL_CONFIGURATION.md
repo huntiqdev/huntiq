@@ -1,44 +1,24 @@
 # Model Configuration
 
-**Source:** `backend/internal/config/config.go`, `backend/internal/ai/python_process.go`, `backend/ai/policy.json`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Model Identifier
+**Sources:** `backend/internal/config/config.go`, `backend/internal/ai/python_process.go`, `backend/ai/script.py`
 
-The model is configured via the `GEMINI_MODEL` environment variable.
+## Runtime setting
 
 | Setting | Value |
-|---------|-------|
-| Go default (`config.go`) | `gemini-3.5-flash` |
-| Policy documentation (`policy.json`) | `gemini-1.5-flash` |
-| Runtime source of truth | `GEMINI_MODEL` env var |
+|---|---|
+| Environment variable | `GEMINI_MODEL` |
+| Go default | `gemini-3.5-flash` |
+| Python default | `gemini-3.5-flash` |
+| Fallback candidates | `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-flash-latest` |
+| Attempts per call | At most two unique candidates, starting with the configured model |
 
-The discrepancy between `config.go` and `policy.json` is a documentation drift. The runtime model is whatever `GEMINI_MODEL` is set to in the deployment environment.
+Go passes a nonempty configured model to the Python process as a command-line argument and environment variable. `backend/ai/policy.json` does not establish the runtime model. Deployment configuration and current provider support are unverified.
 
-## Model Passing to Python
+## Request behavior
 
-The Go supervisor passes the model to Python in two ways:
+The Python client sends non-streaming `generateContent` requests with temperature `0.2` and `maxOutputTokens: 1024`. It reads `totalTokenCount` when provider metadata includes it. The client timeout is 8 seconds for each attempt.
 
-1. CLI argument: `--gemini-model <value>`
-2. Environment variable: `GEMINI_MODEL=<value>`
-
-The Python script reads both:
-```
-# CLI args: --gemini-model gemini-1.5-flash
-# Env:      GEMINI_MODEL=gemini-1.5-flash
-```
-
-## Why Flash Models
-
-The `flash` model family is used because HUNTIQ's AI queries are low-latency conversational queries, not complex reasoning tasks. The marketplace use case — product search, price advice, broker model explanation — does not require the full capability of `pro` or `ultra` model variants.
-
-## Context Window
-
-The conversation history is bounded by `max_history_turns: 4` in `policy.json`. This means the model receives at most 4 prior turns of conversation context, limiting token consumption and preventing context window exhaustion.
-
-## No Streaming
-
-The current implementation uses standard request-response HTTP calls to the Gemini API. Streaming responses (Server-Sent Events or chunked transfer) are not implemented. The full reply is buffered before being returned to the client.
-
-## Token Tracking
-
-The `ChatResponse` struct includes a `TokensUsed int` field. The Python engine populates this from the Gemini API response metadata. The Go service includes it in the final response to the frontend. This field can be used for cost monitoring.
+No model availability, price, or relative quality claim is made here; those depend on provider state and deployment settings.

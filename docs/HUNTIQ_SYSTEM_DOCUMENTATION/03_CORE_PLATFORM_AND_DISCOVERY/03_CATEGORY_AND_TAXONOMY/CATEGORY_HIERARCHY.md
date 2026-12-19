@@ -2,54 +2,30 @@
 
 **Document ID:** 03/03/CATEGORY_HIERARCHY  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED in the current backend; live taxonomy contents remain UNVERIFIED.
 
 ## Hierarchy Design
 
-The category hierarchy uses a tree structure with parent-child relationships. Each node knows its parent, making it straightforward to traverse up (ancestors) or down (children). A materialized path column (`path`) allows efficient querying of full lineage without recursive CTE queries.
+category_hierarchy is a parent-child tree with integer IDs, level, and a materialized path such as /1/5/12/. The schema permits non-negative levels and does not impose the old six-level maximum. Category-tree API responses default to depth 4, which is a response default rather than a taxonomy depth rule.
 
-## Traversal Operations
+The repository provides category lookup, breadcrumb, child, tree, and descendant operations. Category listing filters call the database descendant function; the materialized path is also used by eligibility and ancestry checks. The legacy categories structure remains available for compatibility and should not be confused with the canonical hierarchy.
 
-**Get children of a node:**  
-`SELECT * FROM categories WHERE parent_id = :id AND is_active = true`
+## Listing Eligibility
 
-**Get ancestors (breadcrumb path):**  
-Using the materialized path: `SELECT * FROM categories WHERE path LIKE ':prefix/%'` or by parsing the path string.
+New listings must reference an existing active, non-archived leaf category that is not marked for taxonomy review. Review state on an ancestor also prevents use of that subtree. A supplied classification-system code is checked against the chosen category.
 
-**Get all descendants:**  
-Using the materialized path prefix matching or a recursive CTE.
+## Deactivation and Deletion
 
-**Get leaf categories for a system:**  
-`SELECT * FROM categories WHERE system_code = :sys AND is_leaf = true AND is_active = true`
+Categories can be deactivated and archived. The repository also has a hard-delete operation, but it rejects deletion when the category has children or products referencing it; database relationships may impose additional restrictions. Deactivation is the recommended way to preserve referenced taxonomy history. A blanket guarantee that categories are never hard-deleted is incorrect.
 
-These queries are encapsulated in `backend/internal/repository/category_hierarchy_repo.go` and exposed through `backend/internal/service/category_hierarchy_service.go`.
+## Category Tree Caching
 
-## Depth Rules
+The category-tree endpoint caches serialized responses for one hour through the configured cache abstraction. That abstraction uses Redis when configured and reachable, and otherwise falls back to process memory. The repository also keeps selected root/tree results in a process-level cache for up to 15 minutes. Category administration invalidates these caches through its write paths; behavior across multiple application instances depends on the configured shared cache.
 
-- **Depth 0:** System root (SYS_PROD, SYS_SRV, etc.)
-- **Depth 1:** Top-level categories (Electronics, Vehicles, etc.)
-- **Depth 2–5:** Intermediate categories
-- **Leaf nodes:** Can be at depth 2 (simple categories) or depth 5–6 (highly specific categories)
+## Source Anchors
 
-The taxonomy does not enforce a strict maximum depth, but the initial seed data was designed to stay within 6 levels for usability.
-
-## Orphan Prevention
-
-A category cannot be created without a valid parent. The parent must be a non-leaf node or a system root. Creating an orphan category (parent_id = NULL but not a system root) is rejected by the service layer.
-
-## Deactivation vs. Deletion
-
-Categories are never hard-deleted. Instead, they are deactivated (`is_active = false`). Deactivation:
-- Hides the category from new listing creation
-- Does not affect existing listings that use the category (they retain their category assignment)
-- Can be reversed if the deactivation was an error
-
-Before deactivating a category, the admin should:
-1. Check if any active listings use it
-2. If yes: either wait for them to expire or use a category redirect to migrate listings to an alternative category
-
-## Category Caching
-
-The full category tree is a large dataset (20,528 nodes) that changes infrequently. It is cached in the platform's cache layer (`backend/internal/cache/cache.go`) with a configurable TTL. API responses for category tree requests are served from cache on most calls.
-
-Cache invalidation is triggered when an admin creates, updates, or deactivates a category.
+- Schema and descendant functions: backend/internal/database/migrations/042_category_taxonomy_and_classification_engine.sql
+- Repository: backend/internal/repository/category_hierarchy_repo.go
+- Service: backend/internal/service/category_hierarchy_service.go
+- Tree endpoint and response cache: backend/internal/handler/category_handler.go
+- Cache backend selection: backend/internal/cache/cache.go

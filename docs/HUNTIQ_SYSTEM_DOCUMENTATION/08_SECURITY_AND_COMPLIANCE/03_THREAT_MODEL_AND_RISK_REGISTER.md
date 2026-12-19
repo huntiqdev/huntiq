@@ -92,12 +92,12 @@ This threat model covers the HUNTIQ backend API, admin portal, and AI subsystem.
 **Threat:** Attacker intercepts OTP SMS or replays a captured OTP.
 
 **Controls:**
-- OTP codes AES-256-GCM encrypted at rest
-- OTP codes have short expiry (time-limited)
-- Phone blocking after repeated failures (migration `045_otp_security_and_phone_blocking.sql`)
-- Dev-only OTP inspection endpoints disabled in production
+- Normal SMS OTPs are stored as purpose-bound HMAC hashes and verified with constant-time comparison; legacy OTP paths may store AES-GCM ciphertext.
+- Normal SMS challenges are single-use and expire; five failed verifications lock the challenge for 30 minutes.
+- The legacy OTP generation path can block a phone after five lifetime requests; the normal repository also rejects already-blocked numbers.
+- The former public OTP inspection routes are removed. The current development console requires explicit development enablement, admin permission, an allowlisted test account, and an isolated database.
 
-**Residual risk:** SMS interception via SIM swap. Mitigation: account activity monitoring.
+**Residual risk:** OTP paths and delivery implementations are not yet unified, SMS carrier delivery is not end-to-end verified, and SMS interception via SIM swap remains possible.
 
 ### T-05: AI Prompt Injection
 
@@ -116,24 +116,32 @@ This threat model covers the HUNTIQ backend API, admin portal, and AI subsystem.
 **Threat:** Attacker manipulates payment webhooks or demo payment simulation to unlock premium features without payment.
 
 **Controls:**
-- Telebirr webhook signature validation
-- Demo simulation only available in demo mode (`payment_operating_mode=demo`)
-- Payment state machine: orders must transition through valid states
-- Double-spend prevention via unique order IDs
+- Telebirr and CBE adapters fail closed pending official provider integration.
+- Development simulator is separate, test-only, and requires environment/test-account/permission checks.
+- Payment-reference review separates user claims from independently recorded evidence.
+- Approval records prevent requester self-decision; only some domain operations consume approvals.
 
-**Residual risk:** `payment_operating_mode=demo` must be changed to live before accepting real payments.
+**Residual risk:** No genuine provider settlement or callback verification is available. Keep production payment disabled until official provider authentication, status query, reconciliation, and end-to-end tests are in place.
 
 ### T-07: File Upload Abuse
 
 **Threat:** Attacker uploads malicious files (web shells, executables) disguised as images.
 
 **Controls:**
-- File type validation by magic bytes and MIME type
+- JPEG, PNG, and WebP signature validation by file bytes
 - Uploaded files stored outside web root
 - 20 uploads/hour/user rate limit
-- Max file size enforced by `MAX_UPLOAD_MB` config
+- Upload route passes a fixed 20 MB handler limit; `MAX_UPLOAD_MB` is not wired into the route constructor
 
 **Residual risk:** Polymorphic image exploits in image processing libraries.
+
+### T-13: Unauthorized Contact and Precise-Location Disclosure
+
+**Threat:** A public listing response exposes a seller's phone number or a buyer's precise location without consent.
+
+**Controls:** Public listing detail removes kebele, specific area, precise hierarchy references and GPS coordinates. Seller phone is returned in detail only when the owner selected public visibility; approved phone is retrieved through an authenticated, rate limited and audited endpoint. Accounts without a preference row default to private. Preference changes revoke pending and approved requests. Listing detail and phone-access responses use private/no-store cache controls.
+
+**Residual risk:** The feature has source-level and unit-test coverage but has not been exercised against a live PostgreSQL deployment. Other API paths still require a separate privacy audit, and public-email privacy is not implemented.
 
 ## Medium-Priority Threats
 
@@ -144,6 +152,7 @@ This threat model covers the HUNTIQ backend API, admin portal, and AI subsystem.
 | T-10: Geographic restriction bypass | Geo-block middleware (`ENABLE_ETHIOPIA_GEOBLOCK`) | ✅ Configurable |
 | T-11: Referral fraud | 3 req/min referral limiter; server-side validation | ✅ Implemented |
 | T-12: Account enumeration | Generic error messages on auth failures | ✅ Implemented |
+| T-13: Contact and exact-location disclosure | Listing redaction, owner phone policy, request approval, audit and no-store responses | ✅ Source implemented; deployment migration pending |
 
 ## Known Gaps
 

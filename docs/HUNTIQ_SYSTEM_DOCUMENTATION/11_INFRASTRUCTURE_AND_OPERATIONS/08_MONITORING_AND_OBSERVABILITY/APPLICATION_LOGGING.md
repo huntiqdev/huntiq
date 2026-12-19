@@ -1,50 +1,19 @@
 # Application Logging
 
-**Source:** `backend/internal/config/config.go`, `backend/internal/ai/python_process.go`, `backend/ai/script.py`
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — selected events are logged; centralized structured request logging and production retention are unverified.  
+**Sources:** `backend/cmd/api/main.go`, `backend/internal/`, `backend/internal/ai/python_process.go`, `backend/ai/script.py`
 
-## Log Sinks
+## Current Output
 
-| Producer | Sink | Format |
-|----------|------|--------|
-| Go application (`log` package) | stdout/stderr | Plain text lines |
-| Python AI engine (`logging` module) | stderr, prefixed `[HUNTIQ-AI]` | Timestamped leveled lines |
-| Container runtime | captures both streams | Platform retention policy |
+The Go application uses the standard `log` package for startup, configuration, background-worker, selected warning/error, and security events. The Python AI service uses Python's standard logging and writes diagnostic output to stderr. Container output capture and retention depend on the deployment platform and have not been verified.
 
-## Recorded Event Catalog
+This is not a complete audit stream. Some events are persisted in domain-specific database audit tables; logging alone is not evidence of durable audit retention. Selected security events are logged, including refresh-token reuse detection. Event coverage, masking, and retention must be assessed per code path; development-only OTP logging has separate behavior.
 
-### Go Process
+## Observability Limits
 
-| Event | Message (abridged) |
-|-------|-------------------|
-| Dev-mode enabled | `[WARN] APP_ENV=development — /api/dev/* endpoints are enabled…` |
-| Fatal config failures | `[FATAL] …` variants for each missing/invalid secret or URL |
-| AI engine started | `[HUNTIQ AI] Python AI process successfully initialized on http://127.0.0.1:<port> (PID: n)` |
-| AI initial health warning | `[HUNTIQ AI] Initial health check warning: <err>` |
-| Graceful stop | `[HUNTIQ AI] Stopping Python AI process gracefully...` / `stopped cleanly.` |
-| Forced kill | `[HUNTIQ AI] Python process did not exit in time; killing process...` |
+No general JSON request log schema, request/correlation ID middleware, or checked-in log aggregation/retention configuration was found. Rate-limiter responses are returned to clients, but no repository-wide limiter counter or operational alert is established. Some handler errors are logged by the Fiber error handler; this is not equivalent to tracing every request.
 
-### Python Engine
+## Review Guidance
 
-| Event | Message |
-|-------|---------|
-| Policy load | `Loaded policy from <path> (v2.0)` |
-| Policy load failure | `Failed to load policy file … Using defaults.` |
-| Request handling | Leveled `[HUNTIQ-AI]` lines from the stdlib logger configuration |
-
-### Rate Limit Rejections
-
-Limiter responses return HTTP 429 JSON to clients, but no log line is emitted per rejection — limit events are not currently observable in logs.
-
-## Structured Logging Assessment
-
-| Capability | Status |
-|-----------|--------|
-| Structured JSON logs | ❌ Plain text |
-| Request IDs / trace correlation | ❌ Not assigned |
-| Log levels configurable at runtime | ⚠️ Python side fixed at INFO via script config; Go uses standard logger |
-| Security event logging (auth failures, CSRF rejects) | ❌ Not emitted |
-| Log aggregation/retention tooling | ❌ Platform-dependent |
-
-## Improvement Path
-
-Introduce a middleware assigning a request UUID, log start/end lines with route + status + duration in JSON, and route auth/CSRF/rate-limit rejections through the same logger — enabling ingestion by Loki/ELK later without code restructuring.
+Before relying on logs for incident response, verify deployed collection, access controls, retention, time synchronization, redaction, and alert routing. Record concrete event coverage and avoid logging credentials, OTPs, tokens, or unnecessary personal data.

@@ -2,76 +2,52 @@
 
 **Document ID:** 03/01/LISTING_VALIDATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED for the server-side checks described below; browser behavior is not verified here.
 
-## Validation Layers
+## Validation Authority
 
-Listing validation occurs at two layers:
-1. **Frontend validation:** Immediate feedback while the seller fills the form. Catches obvious errors (empty fields, too-short text) without a network round-trip.
-2. **Backend validation:** Authoritative validation. All rules are enforced here regardless of the frontend state.
+The listing form is not the validation authority. The current backend checks are in ProductService.CreateForSeller and the category/location repositories. A successful create stores the listing with status pending; it does not publish or approve it.
 
-## Field Validation Rules
+## Listing Type and Price
 
-### Title
-- Required
-- Min 5 characters, max 255 characters
-- Must not consist entirely of numbers or symbols
-- Must not contain only whitespace
+- Missing listing_type defaults to sale. Accepted create values are sale, rent, and announce.
+- Sale requires a positive price.
+- Rent requires a positive rental_price, duration value, one of hour/day/week/month/year, and available_from. If price is not positive, it is copied from rental_price.
+- Announcements permit a zero or omitted price but reject negative prices.
+- A supplied deposit_amount cannot be negative.
 
-### Description
-- Required
-- Min 20 characters, max 5,000 characters
-- May contain line breaks; HTML is stripped on input (not rendered)
+The code does not enforce the old documentation's universal ETB currency, negotiable-price, or configurable maximum-price rules.
 
-### Price
-- Required for SYS_PROD, SYS_SRV (may be marked as "negotiable" to skip numeric value)
-- If numeric: must be a positive number greater than 0
-- Currency is always ETB; no other currency accepted
-- Price must not exceed a configurable maximum (to catch data entry errors)
+## Text, Images, and Coordinates
 
-### Category
-- Required
-- Must be a valid `category_id` from the taxonomy
-- Must be a leaf node (no children) — sellers cannot list in an intermediate category
-- Must belong to the same classification system as the listing's declared system
+- Title must contain non-whitespace text and cannot exceed the current database setting for maximum title length. The implementation does not enforce a five-character minimum.
+- Description must contain at least one non-whitespace character. Its maximum is read from a database setting, capped at 20 characters for sale/rent listings; announcements use a minimum effective cap of 500 characters.
+- A duplicate check compares seller, title, and price among non-rejected listings created in the previous 24 hours. A database error from this check does not block creation.
+- Prohibited-title/description terms are checked by the product service.
+- Sale and rent listings must meet the configured minimum image count; announcement listings skip that minimum. All listing types are limited by a seller-tier image limit.
+- Image references must point to accepted upload paths or trusted CDN URLs. This create path does not verify the old claimed file size or image-format rules because it receives URLs, not file bytes.
+- Latitude and longitude must pass coordinate-pair and global range validation. Coordinates are optional.
 
-### Location
-- Required
-- Must be a valid `location_id` from the 417-node Ethiopia hierarchy
-- Minimum precision: at least at the zone level (not just "Ethiopia")
+## Category and Location
 
-### Images
-- Up to 10 images per listing
-- Each image: format must be jpg, jpeg, png, or webp
-- Each image: max file size 5MB
-- At least 1 image is recommended (not strictly required for all listing types)
+- A category is required. The submitted hierarchy ID (or legacy category_id input) is resolved against the canonical category hierarchy when that repository is configured.
+- A new listing category must exist, be active, not archived, not marked for review by itself or an ancestor, and be a selectable leaf.
+- If classification_system_code is supplied, it must match the selected category.
+- A parent category may be supplied as category_id alongside a hierarchy leaf; the service checks that the selected leaf is within that parent.
+- A location is required through region text or a legacy/canonical location ID. Canonical IDs are validated against the offering-location policy; legacy text is resolved through the legacy location repository.
 
-### Attributes
-- Required attributes for the listing's category must be provided
-- Attribute values must match the attribute's declared type (string, number, enum)
-- Enum attributes must have a value from the defined option set
+## Other Create-Time Rules
 
-## AI Content Policy Validation
+The service also checks active listing entitlement, seller-tier image and listing limits, buyer-tier access restrictions, and external-link rules. Sales and rentals with external links require Gold, Premium, or Ultra; announcements use a separate allowlist and sanitization path. These checks are separate from category attributes: this create flow accepts an attributes map but does not establish that every category-specific attribute is required or type-checked.
 
-After field validation passes, the listing title and description are sent to the AI content policy check (`backend/internal/ai/service.go`). The policy (`backend/ai/policy.json`) defines:
-- Prohibited category terms
-- Suspicious pattern phrases
-- Regulated goods keywords
+## Persistence and Review
 
-If the policy check returns a flag, the listing enters PENDING_REVIEW rather than being automatically published.
+The repository inserts new listings as pending and stores listing images separately. Admin review and any payment/fee workflow determine later state. The presence of a pending record does not establish payment, publication, or a buyer-visible listing.
 
-## Validation Error Format
+## Source Anchors
 
-```json
-{
-  "error": "validation_error",
-  "message": "Listing validation failed",
-  "fields": {
-    "title": "Title must be at least 5 characters",
-    "category_id": "Category must be a valid leaf category",
-    "price": "Price must be a positive number"
-  }
-}
-```
-
-Field-level errors allow the frontend to highlight the specific problematic fields without the user needing to re-read the entire form.
+- Backend: backend/internal/service/product_service.go, ProductService.CreateForSeller
+- Category eligibility: backend/internal/repository/category_hierarchy_repo.go, ValidateListingCategory
+- Location eligibility: backend/internal/repository/location_hierarchy_repo.go
+- Persistence: backend/internal/repository/product_repo.go, sqlCreateProduct
+- Request shape: backend/pkg/dto/product.go, CreateProductRequest

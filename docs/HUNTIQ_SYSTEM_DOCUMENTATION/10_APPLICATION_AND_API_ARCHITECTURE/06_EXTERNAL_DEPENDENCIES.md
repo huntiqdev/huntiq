@@ -1,44 +1,24 @@
 # External Dependencies
+**Pillar:** 10 — Application and API Architecture  
 
-**Source:** `backend/internal/config/config.go`, `backend/cmd/api/routes.go`, `backend/ai/script.py`
+**Review date:** 2026-12-19  
+**Sources:** `backend/internal/config/config.go`, provider adapters/services, routes, `backend/ai/script.py`, and dependency manifests.
 
-## External Service Register
+| Dependency | Direction and transport | Configuration/code evidence | Status and limitation |
+|---|---|---|---|
+| Gemini | Outbound HTTPS from the Python AI engine | `GEMINI_API_KEY`, `GEMINI_MODEL`; stdlib HTTP client | `PARTIALLY_IMPLEMENTED`; runtime availability and behavior not verified. |
+| Telebirr | Payment adapter boundary and registered callback path | Provider settings/config fields | `BLOCKED`; adapter fails closed, no official merchant flow verified. |
+| CBE | Pending payment adapter boundary | No verified merchant API configuration | `BLOCKED`; no payment operation verified. |
+| Chapa | No provider client verified | Some middleware exemption strings may exist | `NOT_IMPLEMENTED`; exemption does not establish a route or integration. |
+| AfroMessage | Outbound HTTPS SMS | `AFROMESSAGE_*` server configuration and SMS manager | `PARTIALLY_IMPLEMENTED`; provider account/connectivity/delivery not verified. |
+| Ethio Telecom SMS | Provider boundary | SMS service code | `BLOCKED`; methods return integration pending. |
+| Fayda/NIDP | Identity provider boundary and callback | `NIDP_*` config and identity code | `PARTIALLY_IMPLEMENTED`; official access and end-to-end verification unverified. |
+| PostgreSQL | Pooled TCP using pgx | `DATABASE_URL` or DB settings | Repository-required dependency; live availability/state not inspected. |
+| Redis | Optional TCP client | `REDIS_*` settings | Optional code path; production instance not verified. |
+| DNS for Ultra domains | DNS lookup/verification code | Ultra domain service and base CNAME config | Source workflow exists; production domain ownership not verified. |
+| Reverse proxy/CDN | Inbound TLS/proxy boundary | Deployment templates and config | `UNVERIFIED`; production topology not inspected. |
+| Email delivery | No external transport verified | `EmailSender` interface only | `NOT_IMPLEMENTED`; no provider implementation/injection verified. |
+| LinkedIn | No OAuth/provider flow verified | No client/routes found | `NOT_IMPLEMENTED`. |
+| WebSocket | No realtime transport verified | No route/library found | `NOT_IMPLEMENTED`. |
 
-| Service | Direction | Transport | Auth | Status |
-|---------|-----------|-----------|------|--------|
-| Google Gemini API | Outbound (Python engine) | HTTPS REST via stdlib `urllib` | `GEMINI_API_KEY` env | ✅ Implemented; model selected by `GEMINI_MODEL` |
-| Telebirr payment gateway | Outbound + inbound webhook | HTTPS JSON | `TELEBIRR_APP_ID`, `TELEBIRR_APP_KEY`, `TELEBIRR_SHORT_CODE` | ✅ Implemented; operating mode `demo` (config-keyed) |
-| Chapa payment gateway | Inbound webhook | HTTPS webhook path `/api/chapa/webhook` | Provider signature | ⚠️ Stub only — no live integration implemented |
-| CBE (Commercial Bank of Ethiopia) | Inbound webhook | HTTPS webhook path `/api/cbe/webhook` | Provider signature | ⚠️ Stub only — no live integration implemented |
-| NIDP / Fayda eKYC | Outbound + inbound callback | HTTPS JSON | `NIDP_CLIENT_ID`, `NIDP_CLIENT_SECRET`, webhook secret | ⚠️ Implemented adapter; provider mode `unavailable` (`NIDP_ENABLED=false`) |
-| Google DNS / CNAME verification (ULTRA domains) | Outbound DNS checks for custom domain verification | DNS | none | Part of ULTRA domain verify flow |
-| Cloudflare CDN / reverse proxy | Inbound | TLS termination for both apps | infra-level | Deployment-level dependency |
-| PostgreSQL | Outbound | TCP pgx binary protocol | `DB_USER`/`DB_PASSWORD` or `DATABASE_URL` | ✅ Required |
-| Redis | Outbound | TCP RESP | optional `REDIS_PASSWORD` | Optional |
-
-## Explicitly Confirmed Absent Integrations
-
-| Capability | Status |
-|-----------|--------|
-| WebSocket server | ❌ Absent — no websocket routes or libraries |
-| LinkedIn OAuth | ❌ Absent — no LinkedIn client code or routes |
-| Email/OTP gateway | ⚠️ Interface implemented, no provider — `EmailSender` interface + `WithEmailSender` injection exist in `internal/service/auth_service.go`; `otp_gateway` platform setting selects email delivery; with no injected sender, OTP codes are logged server-side only (admin 2FA lockout risk documented in Pillar 06/08) |
-| SMS provider beyond OTP plumbing | OTP dispatch depends on the configured provider integration; no third-party SMS SDK appears in `go.mod` |
-
-## Webhook Inbound Surface
-
-Payment/identity callback paths are exempt from geo-block and CSRF (they cannot present browser credentials):
-
-```
-/api/telebirr/webhook      /api/payments/webhook/:provider
-/api/chapa/webhook         /api/identity/callback
-/api/cbe/webhook           /api/webhooks
-```
-
-Each handler validates provider-specific payloads/signatures before state transitions; demo simulation is confined to `POST /api/payments/demo/simulate` under demo operating mode.
-
-## Failure Isolation
-
-- Gemini/Python failure degrades AI chat to instant-reply fallback; the rest of the API is unaffected.
-- NIDP being unavailable disables national-ID verification flows without blocking registration.
-- Telebirr demo mode keeps payment flows functional for testing; live mode requires production credentials in environment only (never in code).
+A callback exemption is a middleware exception only. It does not prove that the route is registered, callback authentication works, or business state can change. Production provider and deployment status must be verified per environment.

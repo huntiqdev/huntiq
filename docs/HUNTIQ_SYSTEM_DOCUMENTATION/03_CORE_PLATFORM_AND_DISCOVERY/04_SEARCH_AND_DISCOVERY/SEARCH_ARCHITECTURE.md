@@ -2,64 +2,28 @@
 
 **Document ID:** 03/04/SEARCH_ARCHITECTURE  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED for product search and category search routes; relevance quality and production performance are UNVERIFIED.
 
-## Overview
+## Product Search Flow
 
-HUNTIQ's search is built entirely on PostgreSQL's full-text search capabilities augmented by trigram matching. No external search engine (Elasticsearch, Meilisearch, Typesense) is used. This keeps the infrastructure simple but means search performance depends on PostgreSQL query optimization.
+GET /api/products and GET /api/products/search share ProductHandler.List. The handler parses search and listing filters, applies conversational query cleanup, requests counts and results from ProductService, and returns paginated metadata. ProductRepo builds parameterized PostgreSQL filters and search conditions. The result scope is approved, available, unexpired listings from active sellers.
 
-## Search Components
+Search can match PostgreSQL search_vector, title text, attribute text, category descendants resolved from terms, and canonical-entity aliases. A brand extractor and multilingual synonym query helper also contribute when applicable. Matching, ranking, and supported filters are implementation details in ProductRepo and are documented in FILTERING_AND_SORTING.md.
 
-### Backend
-- **Handler:** `backend/internal/handler/search_handler.go`
-- **Repository:** `backend/internal/repository/search_repo.go`
-- **Text utilities:** `backend/pkg/search/text.go`
+The repository uses PostgreSQL; this source path does not use an external search engine. Search analytics are queued non-blockingly from the first page of text searches when the logger is wired. Queue saturation can drop an analytics event without blocking the response.
 
-### Frontend
-- **Search entry points:** `frontend/src/app/find/page.tsx` (general search), `frontend/src/app/list/page.tsx` (listing browse)
-- **Taxonomy integration:** `frontend/src/lib/taxonomy.ts`
+## Category Search
 
-## Search Query Flow
+GET /api/categories/search is a separate taxonomy search endpoint. It accepts q, lang, limit, and system_code and returns category matches with hierarchy/breadcrumb data. This is not a product-title autocomplete endpoint.
 
-1. User submits a search query (text + optional filters).
-2. Frontend posts to `GET /api/search?q=:query&category=:id&location=:id&...`.
-3. Backend handler passes the query to the search repository.
-4. Repository pre-processes the query (see `backend/pkg/search/text.go`).
-5. Repository builds a parameterized SQL query combining:
-   - Full-text search on `ts_vector` columns (title + description)
-   - Trigram similarity for fuzzy matching
-   - Filter conditions (category path, location, price range, listing_type)
-   - Ranking factors (tier boost, recency, relevance score)
-6. Query is executed against PostgreSQL.
-7. Results are returned with pagination (default 20 per page).
-8. Response is serialized and returned to the frontend.
+## Search Data and Evidence
 
-## Full-Text Search (FTS)
+Search-vector columns, synonym/alias support, and supporting indexes are defined across the database migrations. The presence of these schema objects does not establish query quality, index selection, latency, or result relevance in a deployed database. No numeric ranking weights or response-time guarantee is asserted here.
 
-PostgreSQL FTS is used through `tsvector` and `tsquery`:
+## Source Anchors
 
-- Each listing has a precomputed `search_vector` column of type `tsvector`
-- The vector is populated from: title (weight A), description (weight B), category name (weight C), attributes (weight D)
-- The vector is updated via a trigger whenever the listing is created or updated
-- Queries use `@@` operator with `plainto_tsquery` or `websearch_to_tsquery`
-
-## Multilingual FTS
-
-PostgreSQL FTS dictionaries are language-specific. HUNTIQ requires:
-- English dictionary for English queries
-- Simple dictionary for Amharic, Oromo, and Tigrinya (no native language dictionaries available in PostgreSQL for these languages; simple tokenization is used)
-
-The `search_vector` combines all language fields, so a search in any language will match content in that language's columns.
-
-## Ranking
-
-Results are ranked by a composite score:
-1. `ts_rank` — full-text relevance score
-2. `similarity` score from trigram matching
-3. Tier boost — gold/premium/ultra listings get a multiplier
-4. Recency factor — newer listings get a small boost
-5. Location proximity — listings in the user's region are boosted
-
-Final ranking: `rank = (0.6 * fts_rank + 0.2 * similarity + 0.1 * tier_boost + 0.1 * recency_factor)`
-
-Weights are configurable.
+- Routes: backend/cmd/api/routes.go
+- Product query handling: backend/internal/handler/product_handler.go
+- Product filtering/search SQL: backend/internal/repository/product_repo.go
+- Text processing: backend/pkg/search/
+- Category search: backend/internal/handler/category_handler.go and backend/internal/repository/category_hierarchy_repo.go

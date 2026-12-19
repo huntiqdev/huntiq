@@ -1,61 +1,22 @@
 # Dependency Security
 
-**Source:** `backend/go.mod`, `frontend/package.json`
+**Pillar:** 08 — Security and Compliance  
+**Status:** PARTIALLY_DOCUMENTED — dependency manifests and the checked-in CI workflow were reviewed; no vulnerability scan result is recorded.  
+**Sources:** `backend/go.mod`, `backend/go.sum`, `frontend/package.json`, frontend lockfile, `.github/workflows/webpack.yml`, `backend/Dockerfile`
 
-## Backend Go Dependencies
+## Dependency Management
 
-**Direct dependencies** (`go.mod`):
+The backend declares Go modules in `go.mod` and checks in `go.sum`. The frontend declares Next.js, React, TypeScript, and build/lint dependencies in `package.json`; the lockfile records the resolved frontend dependency tree. The Python AI script imports standard-library modules, so it has no separate Python package manifest in the checked-in source.
 
-| Package | Version | Security Relevance |
-|---------|---------|-------------------|
-| `github.com/go-webauthn/webauthn` | v0.18.2 | WebAuthn authentication — high criticality |
-| `github.com/gofiber/fiber/v2` | v2.52.16 | Web framework — high criticality |
-| `github.com/golang-jwt/jwt/v5` | v5.3.1 | JWT handling — high criticality |
-| `github.com/jackc/pgx/v5` | v5.12.0 | Database driver — high criticality |
-| `golang.org/x/crypto` | v0.58.0 | Cryptographic operations — high criticality |
-| `github.com/redis/go-redis/v9` | v9.23.0 | Cache client — medium criticality |
-| `github.com/joho/godotenv` | v1.5.1 | Dev env loading — low criticality |
-| `golang.org/x/sync` | v0.24.0 | Concurrency utilities — low criticality |
+These files establish declared/resolved dependencies, not that their current versions have no known vulnerabilities. No automated dependency alert configuration or vulnerability scanner was found in the reviewed CI workflow. The workflow runs frontend lint, type checking, build, and Go tests; those commands are not vulnerability scans. No scan output or security review of transitive dependencies is recorded here.
 
-**Notable indirect dependencies:**
+## Operational Boundary
 
-| Package | Purpose |
-|---------|---------|
-| `fxamacker/cbor/v2` v2.9.4 | CBOR for WebAuthn credential data |
-| `google/go-tpm` v0.9.8 | TPM attestation for WebAuthn |
-| `valyala/fasthttp` v1.51.0 | HTTP transport for Fiber |
+`go.sum` and the frontend lockfile support repeatable dependency resolution and integrity checking. They do not replace vulnerability monitoring. The checked-in backend container copies the Go executable into its final Alpine image; it does not package the Python AI script or Python runtime. See the AI and deployment pages for the resulting runtime limitation.
 
-## Python AI Dependencies
+## Review Actions
 
-The Python AI engine (`script.py`) uses **only the Python standard library**. No third-party Python packages are installed or required. This eliminates an entire category of Python dependency vulnerabilities (e.g., supply chain attacks via PyPI).
-
-```python
-# script.py imports — all standard library:
-import argparse, http.server, json, logging, os, re, socketserver, sys,
-       threading, time, urllib.error, urllib.request, typing
-```
-
-## Frontend Dependencies
-
-Key security-relevant frontend packages (from `package.json`):
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| `next` | 16.4.6 | Framework — CSP, CORS, server actions |
-| `react` | 19.3.1 | UI rendering |
-| `typescript` | 5.7.2 | Type safety |
-
-## Dependency Update Policy
-
-**Current state:** No automated dependency scanning or update policy is documented or implemented in CI/CD (`.github/workflows/webpack.yml` runs frontend build only).
-
-**Risks:**
-- Known CVEs in dependencies may not be detected
-- No Dependabot or similar automated update tooling
-- `go.sum` file is committed (good — provides integrity verification)
-
-**Recommended controls (not yet implemented):**
-1. Enable GitHub Dependabot alerts for `go.mod` and `package.json`
-2. Run `govulncheck ./...` in CI pipeline for Go CVE detection
-3. Run `npm audit` in CI for frontend vulnerabilities
-4. Pin Docker base image SHA instead of tag for reproducibility
+- Review direct and transitive Go and npm dependencies with maintained vulnerability tooling as part of release checks.
+- Record scanner name, database/update date, scope, findings, and disposition for each run.
+- Review the base image and runtime packages separately from application manifests.
+- Keep the lockfiles synchronized with manifest updates and CI installation commands.

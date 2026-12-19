@@ -2,63 +2,28 @@
 
 **Document ID:** 02/04/NATIONAL_ID_VERIFICATION  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** NOT_IMPLEMENTED (Fayda service UNAVAILABLE)
+**Status:** PARTIALLY_IMPLEMENTED; request/session and callback workflows exist, but official provider access and successful end-to-end verification are not established.
 
-## Purpose
+## Current Workflow
 
-National ID verification extends phone-based identity with a government-issued document check. It answers the question: "Is this phone number registered to the same person whose national ID they claim to hold?"
+An authenticated user can submit a national identity credential (FIN), credential type, target tier, and explicit consent through POST /api/identity/verify. The handler rejects a manually supplied legal name. It calls the configured NIDP service, which creates a time-limited identity session and returns provider status; when the provider is unavailable, the session remains unavailable/pending and is not marked verified.
 
-This level of verification is important for:
-- High-value transactions where counterparty trust is critical
-- Employer verification for job posting credibility
-- Business entity verification
-- Reducing fraud in the broker connection flow
+The identity status endpoint returns the user's verification state. A provider callback route is present and the NIDP service validates a signed callback before processing provider-returned identity information. A follow-up OTP or phone-reconciliation step may be required before verification is complete. Separate authenticated endpoints handle National ID OTP and phone reconciliation; administrative pending/exception routes also exist.
 
-## Verification Requirements
+## Data and Provider Boundary
 
-For national ID verification, the user must provide:
-- Their Fayda National ID number (assigned by NIDP Ethiopia)
-- Consent to the platform checking this ID against NIDP records
+The NIDP service stores a masked credential ID, a hash, and an encrypted value in its identity-session workflow. Consent, provider references, callback state, phone-match state, and verification outcomes are represented in the identity records. This is not equivalent to verified identity: the default provider mode is unavailable, and the official provider requires enabled configuration and credentials.
 
-The platform does NOT store a copy of the national ID document. It only records the verification outcome (verified/not verified) and a reference code from the Fayda API.
+The repository contains an official-provider adapter boundary, but no production credentials, provider network authorization, successful live callback, or real identity verification was demonstrated in this source audit. The disabled development mock does not approve identities.
 
-## Acceptance Criteria
+## Entitlements and Claims
 
-When implemented, national ID verification must:
-- Complete within 30 seconds under normal network conditions
-- Return a clear success or failure response
-- Not expose the contents of the NIDP record to the platform (privacy-by-design)
-- Record only the verification outcome and timestamp in the HUNTIQ database
-- Require user consent before making any NIDP API call
-- Allow users to skip national ID verification without losing access to phone-verified features
+Identity status can feed upgrade/KYC requirements and membership entitlements. A planned trust badge or commission discount is not implied by the existence of identity fields or endpoints; no current business rule is asserted here for a commission reduction or public-profile badge.
 
-## Verification Levels
+## Source Anchors
 
-HUNTIQ defines two verification levels:
-
-| Level | Mechanism | Current Status |
-|---|---|---|
-| L1: Phone Verified | Phone OTP confirmed | IMPLEMENTED |
-| L2: ID Verified | Fayda national ID cross-check | NOT_IMPLEMENTED |
-
-L2 verification will unlock additional features such as:
-- Higher trust badge on listing and profile
-- Reduced broker commission rate (pending business decision)
-- Access to high-value transaction categories
-
-## Privacy Considerations
-
-National ID verification is subject to Ethiopian data protection requirements. The implementation must:
-- Obtain explicit, informed consent before each verification attempt
-- Not transmit national ID numbers over unencrypted connections
-- Provide users with the right to withdraw their ID verification status (deletion requires NIDP confirmation)
-- Log all verification attempts with minimal PII retention
-
-## Future Implementation Path
-
-1. Fayda API access is granted to HUNTIQ
-2. Environment variables configured (`FAYDA_API_URL`, `FAYDA_API_KEY`, `FAYDA_ENABLED=true`)
-3. Identity handler activated in `backend/internal/handler/identity_handler.go`
-4. UI verification flow enabled in account settings
-5. L2 trust badge displayed on verified users' public profiles
-6. Commission rate adjustment for L2-verified sellers applied
+- Route registration: backend/cmd/api/routes.go
+- Request/status handlers: backend/internal/handler/identity_handler.go
+- NIDP adapter and workflow: backend/internal/service/nidp_service.go
+- Legacy fail-closed adapter: backend/internal/service/fayda_service.go
+- Identity schema and provider-mode default: migrations 053 and subsequent identity migrations

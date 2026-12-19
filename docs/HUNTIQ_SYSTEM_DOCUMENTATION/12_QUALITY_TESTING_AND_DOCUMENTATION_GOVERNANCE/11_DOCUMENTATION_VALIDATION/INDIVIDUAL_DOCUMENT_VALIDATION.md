@@ -1,33 +1,26 @@
 # Individual Document Validation
 
-**Source:** documentation standards in `08_DOCUMENTATION_STANDARDS.md`; authoring review of every file in this tree
+**Source:** documentation review checklist and `validate_docs.py`
 
-## Per-Document Acceptance Checklist
+**Review date:** 2026-12-19
 
-Each document in the completed set was written and reviewed against this checklist:
+This is the checklist for reviewing a Markdown file. It is not a claim that every historical file has previously passed every item. The [repository-wide inventory](../12_FINAL_SYSTEM_AUDIT/DOCUMENT_INVENTORY.md) records current review/validation state per file; the [cross-document report](CROSS_DOCUMENT_VALIDATION.md) records what automated checks can establish.
 
-| # | Criterion | How Verified |
-|---|-----------|--------------|
-| 1 | Opens with a top-level `# Title` matching the file's subject | Authoring review |
-| 2 | Contains a `**Source:**` citation block naming concrete source files, **or** the equivalent registration header used across earlier-authored pillars (`**Document ID:**`/`**Pillar:**`/`**Status:**`/`**Reviewed:**`) with evidence anchors (e.g., `## Evidence`, grep/search citations, code excerpts) in the document body | Authoring review |
-| 3 | States only claims traceable to code, migrations, config, manifests, or committed fix history | Claim-by-claim trace during writing |
-| 4 | Uses the fixed status vocabulary (✅/⚠️/❌) when asserting capability presence | Authoring review |
-| 5 | Names concrete values (versions, limits, endpoints, enum members) rather than impressions | Authoring review |
-| 6 | Documents gaps/defects where applicable instead of omitting them | Cross-check against the gap and defect registers |
-| 7 | Uses tables for enumerations and one term per concept | Style review |
-| 8 | Cross-references other documents by real relative paths within the tree | Reference check |
-| 9 | Carries substantive content — no placeholder stubs | Validator script (empty-file check) plus content review |
-| 10 | Registers any new/changed parameter, route, schema object, or integration in the master registers | Register cross-check |
+## Review Checklist
 
-## Validation Outcomes Recorded
+| # | Criterion | Evidence to record |
+|---|---|---|
+| 1 | Title and purpose match the document's scope. | Heading and opening paragraph. |
+| 2 | Current implementation claims identify relevant source paths. | Routes, handlers, services, repositories, components, configuration, or migrations. |
+| 3 | Status distinguishes source presence from tested/runtime behavior. | Status vocabulary plus test or operational evidence. |
+| 4 | Business requirements remain separate from proposed architecture. | Requirement/rule IDs and explicit future-state labels. |
+| 5 | API/schema/config details match their authoritative source. | API and database registers plus primary source files. |
+| 6 | Gaps, dependencies, failure paths, and security boundaries are stated. | Relevant control, integration, and gap registers. |
+| 7 | Terms and status labels agree with the glossary and reader guide. | Cross-document terminology check. |
+| 8 | Relative links and anchors resolve. | `validate_docs.py` output. |
+| 9 | Diagrams use valid fences and describe current architecture. | Mermaid structural check; renderer verification separately recorded. |
+| 10 | The document has a clear owner and an update trigger. | Ownership register. |
 
-| Outcome | Count/Status |
-|---------|--------------|
-| Documents authored to checklist | Entire tree (all pillars complete) |
-| Placeholder/empty documents tolerated | 0 |
-| Contradictions carried without resolution | 0 (one drift — Gemini model default — is explicitly registered, contradiction C-01) |
-| Documents relying purely on future design without status marking | 0 (future-oriented sections are labeled as recommended/not implemented) |
+## Audit Evidence Limits
 
-## Re-Validation Triggers
-
-Any change touching `backend/cmd/api/routes.go`, `backend/internal/config/config.go`, `backend/ai/policy.json`, migration files, dependency manifests, or frontend locale files requires re-validating the affected documents against checklist items 3–6 and updating the relevant registers in the same change.
+The validator detects missing/empty files, metadata and link issues, and Mermaid fence/header problems. It cannot prove source accuracy, render diagrams, connect to a live database, or verify providers/deployed behavior. The 2026-12-19 audit performed focused source checks in high-risk areas and repository-wide structural and stale-claim scans; it does not claim exhaustive sentence-by-sentence source verification for every retained document.

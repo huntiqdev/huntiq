@@ -1,61 +1,34 @@
-# Verification Lifecycle
+# Identity Verification Lifecycle
 
 **Document ID:** 02/04/VERIFICATION_LIFECYCLE  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED (L1); NOT_IMPLEMENTED (L2)
+**Status:** PARTIALLY_IMPLEMENTED; PROVIDER OPERATION UNVERIFIED
 
-## Verification States
+## Keep phone and identity evidence separate
 
-A HUNTIQ user's identity verification status moves through the following states:
+HUNTIQ stores ordinary registration OTP completion as `users.otp_verified`. That records completion of the phone OTP flow; it is not a Fayda result, a legal-name check, or proof of SIM ownership.
 
-```
-UNVERIFIED → PHONE_PENDING → PHONE_VERIFIED → [ID_VERIFIED (future)]
-                 ↓
-           PHONE_BLOCKED (abuse) → Admin unblock → PHONE_PENDING
-```
+National ID verification is represented separately by `users.identity_verification_status` and `identity_verified`, plus verification-session records in `verification_sessions`. The status constraint includes `unverified`, `pending`, `awaiting_provider_otp`, `verified`, `rejected`, `unavailable`, `expired`, and `reconciliation_required`. Session payloads also track provider and phone-match steps.
 
-### UNVERIFIED
-The user has registered (name, phone, password submitted) but has not completed OTP verification. Limited to no marketplace actions.
+## National ID flow
 
-### PHONE_PENDING
-The OTP has been sent; awaiting correct submission within the 5-minute window.
+1. An authenticated user submits a 12-digit FIN and explicit consent to `POST /api/identity/verify`. A manually supplied legal name is rejected.
+2. HUNTIQ creates a 30-minute verification session and attempts provider initiation. With provider settings absent or disabled, the session is recorded as unavailable and no identity approval is created.
+3. A signed provider callback can return verified identity data. HUNTIQ compares the provider phone to the account phone.
+4. If they match, the user must complete an OTP sent to the provider phone. If they differ, the two-number reconciliation flow must complete.
+5. On successful completion, the user identity state and provider reference are updated. Rejected, unavailable, expired, or reconciliation-required states remain distinct.
 
-### PHONE_VERIFIED (L1)
-Phone OTP successfully completed. Full access to marketplace features at the normal tier. This is the standard operating state for most users.
+The callback and OTP steps depend on an authorized, operational provider integration. Configuration fields and adapter code do not prove deployment readiness or successful production verification.
 
-### ID_VERIFIED (L2 — Future)
-National ID cross-check via Fayda completed successfully. Unlocks enhanced trust features.
+## Status and inspection endpoints
 
-**Current status:** This state is designed but not achievable because the Fayda integration is UNAVAILABLE.
+- `GET /api/identity/status` returns the user's identity record and, when available, the latest NIDP session and phone reconciliation session.
+- `POST /api/identity/otp/verify` completes the same-phone National ID OTP.
+- `POST /api/identity/reconciliation/verify` records the existing-phone and provider-phone proofs.
+- `GET /api/admin/membership/identity-sessions` lists identity sessions for authorized admin permissions.
 
-### PHONE_BLOCKED
-The phone has been blocked due to OTP abuse. The user cannot proceed with verification until an admin reviews and unblocks the number.
+These routes are registered in `backend/cmd/api/routes.go`; session transitions are implemented in `backend/internal/service/nidp_service.go` and persisted through `backend/internal/repository/nidp_repo.go`.
 
-## Verification Data Stored
+## Source-of-truth limits
 
-| Field | Type | Description |
-|---|---|---|
-| `phone_verified` | boolean | Has phone OTP been completed? |
-| `phone_verified_at` | timestamp | When phone was verified |
-| `id_verified` | boolean | Has national ID check passed? (future) |
-| `id_verified_at` | timestamp | When ID was verified (future) |
-| `verification_level` | enum | `none`, `phone`, `id` |
-
-## Trust Score Impact
-
-Verification level contributes to a user's trust signal:
-
-| Level | Trust Display | Features Unlocked |
-|---|---|---|
-| None (unverified) | No badge | Browse only |
-| L1 (phone verified) | "Phone Verified" badge | Full marketplace access |
-| L2 (ID verified) | "Identity Verified" badge | Enhanced trust features (future) |
-
-## Reverification Requirements
-
-A user may need to re-verify in the following circumstances:
-- Phone number changes (requires new phone OTP on new number)
-- Account recovery after a security incident
-- National ID re-check if ID details change (future)
-
-Re-verification does not change the account's other data or history.
+Do not model verification as `PHONE_PENDING`, `PHONE_BLOCKED`, `ID_VERIFIED`, or a `none/phone/id` enum: those were not the states used by the current schema and flow. Do not infer a badge or access benefit from a status name; entitlement rules are defined separately. Runtime provider availability and live account status were not queried during this audit.

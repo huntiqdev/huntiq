@@ -115,6 +115,7 @@ clean_stale_stack() {
 }
 
 cleanup() {
+    local exit_status=$?
     if [ "$CLEANED_UP" -eq 1 ]; then
         return
     fi
@@ -158,7 +159,7 @@ cleanup() {
     fi
 
     echo "✓ All HUNTIQ services stopped cleanly."
-    exit 0
+    exit "$exit_status"
 }
 
 start_postgres() {

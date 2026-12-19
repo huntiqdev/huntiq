@@ -1,67 +1,16 @@
 # Output Validation
 
-**Source:** `backend/internal/ai/service.go`, `backend/internal/ai/python_process.go`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Current Output Validation
+**Sources:** `backend/ai/script.py`, `backend/internal/ai/types.go`
 
-Output validation is currently limited to structural validation (JSON parsing) rather than semantic validation (content correctness).
+## Chat responses
 
-### JSON Structural Validation
+For chat, the Python engine returns the Gemini candidate text as `reply` when the provider call succeeds. The reviewed path does not run a schema, factuality, safety, or PII validator over that text before returning it. The policy file's output and fact-separation rules are prompt guidance, not a post-generation validation layer.
 
-The Go supervisor validates that the Python engine returns valid JSON for every endpoint:
+Go supplies structured listing cards separately from the generated reply and attaches them to the response. This keeps the cards data-backed but does not validate claims inside the text.
 
-```go
-var res ChatResponse
-if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
-    return nil, fmt.Errorf("invalid json from python ai engine: %w", err)
-}
-```
+## Translation responses
 
-If the JSON is malformed, the error propagates to the Go service, which then attempts to use `InstantReply` as a fallback.
-
-### HTTP Status Validation
-
-The Go supervisor validates that the Python engine returns HTTP 200. Any non-200 response is treated as a failure:
-
-```go
-if resp.StatusCode != http.StatusOK {
-    b, _ := io.ReadAll(resp.Body)
-    return nil, fmt.Errorf("python ai engine error (%d): %s", resp.StatusCode, string(b))
-}
-```
-
-### Empty Reply Handling
-
-The Go service validates that the user message is non-empty before forwarding to the AI pipeline:
-
-```go
-trimmed := strings.TrimSpace(req.Message)
-if trimmed == "" {
-    return nil, fmt.Errorf("question cannot be empty")
-}
-```
-
-## What is Not Validated
-
-The following semantic validation is not currently implemented:
-
-| Validation | Status |
-|-----------|--------|
-| Checking that `reply` text does not contain invented prices | ❌ Not implemented |
-| Validating that listing IDs in reply exist in the database | ❌ Not implemented |
-| Checking reply language matches requested language | ❌ Not implemented |
-| Detecting toxic or harmful content in replies | ❌ Not implemented (relies on Gemini's built-in safety filters) |
-| Rate of `fallback_used: true` responses | ❌ Not monitored |
-
-## Gemini Built-in Safety
-
-HUNTIQ relies on Google Gemini's built-in safety filters as the primary output safety layer. These filters block harmful, toxic, or policy-violating content before the response reaches the Go layer. The HUNTIQ system does not add an additional content filter layer on top of Gemini's.
-
-## Recommended Future Improvements
-
-For production hardening, consider:
-
-1. **Language validation** — if `classifyRes.Language == "am"` but the reply contains no Ethiopic script and no Latin-Amharic markers, flag it.
-2. **Price claim detection** — scan reply text for price claims and verify at least one matching listing was provided in context.
-3. **Latency alerting** — if `LatencyMs > 5000`, log a warning to identify slow Gemini responses.
-4. **Fallback rate monitoring** — if `fallback_used` rate exceeds 5% of requests, alert on Gemini availability issues.
+The translation endpoint asks Gemini for JSON with four language keys and parses the response. If the provider fails, output is empty, or JSON parsing fails, it returns the original input under all four language keys with `fallback: true`. Missing individual keys also default to the input text, while a parseable response is marked `fallback: false`; successful parsing does not establish translation quality.

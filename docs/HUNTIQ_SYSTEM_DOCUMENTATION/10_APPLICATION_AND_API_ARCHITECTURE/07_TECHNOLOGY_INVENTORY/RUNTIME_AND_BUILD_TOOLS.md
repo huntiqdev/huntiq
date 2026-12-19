@@ -1,47 +1,21 @@
 # Runtime and Build Tools
 
-**Source:** `backend/Makefile`, `backend/Dockerfile`, `backend/.air.toml`, `frontend/package.json`, `.github/workflows/webpack.yml`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** PARTIALLY_DOCUMENTED — source build commands and CI jobs are checked in; production runtime composition is unverified.  
+**Sources:** `backend/Makefile`, `backend/Dockerfile`, `backend/.air.toml`, `frontend/package.json`, `.github/workflows/webpack.yml`
 
-## Backend Runtimes and Tools
+## Backend
 
-| Tool | Purpose |
-|------|---------|
-| Go toolchain 1.26 | Compiles backend; `go build` validated during cleanup sprints |
-| `backend/Makefile` | Build/run/dev targets for the backend |
-| Air (`.air.toml`) | Live rebuild/restart during development |
-| `backend/Dockerfile` | Container image build for the API server |
-| `cmd/seed` | CLI to seed categories, locations, settings, admins |
-| `cmd/admin-recovery` | CLI to recover admin accounts outside the web portal |
-| Python 3 interpreter | Runtime for the AI subprocess (`python3`, falling back to `python` in PATH discovery) |
+`go.mod` supplies the Go language/toolchain directive. `backend/Makefile` provides local targets; `.air.toml` configures development rebuild/restart. The repository also contains `cmd/seed` and `cmd/admin-recovery` command-line programs. The checked-in Dockerfile builds and runs the Go API binary, but its final image does not include the Python runtime, `backend/ai/script.py`, or `backend/ai/policy.json` required for the AI subprocess.
 
-The Docker image must ship both the Go binary and `backend/ai/script.py` plus `backend/ai/policy.json`, which the supervisor locates by walking up to six parent directories from the working directory.
+## Frontend
 
-## Frontend Runtimes and Tools
-
-| Tool | Command | Purpose |
-|------|---------|---------|
-| Node.js + npm | `npm run dev` | Dev server bound to `127.0.0.1` (loopback-only, per `package.json` scripts) |
-| Next.js build | `npm run build` | Production build (webpack-based pipeline; also exercised in CI) |
-| Next.js start | `npm run start` | Production server, also loopback-bound |
-| ESLint | `npm run lint` (targets `src`) | Static checks |
-| TypeScript compiler | `npm run typecheck` (`tsc --noEmit`) | Type validation; verified passing after cleanup sprints |
+`frontend/package.json` defines `npm run dev`, `build`, `start`, `lint`, `typecheck`, and `test`. Dev/start bind to loopback in their scripts. CI runs `npm ci`, lint, typecheck, and build. The test script's configured frontend test files were not found in the current tree; this is not a browser test suite.
 
 ## CI Pipeline
 
-`.github/workflows/webpack.yml` drives the frontend webpack build. It does not currently compile the Go backend, run tests, or run security scans.
+`.github/workflows/webpack.yml` runs frontend lint/typecheck/build; backend migration validation, `go test ./...`, and an API binary build. It does not configure a dependency vulnerability scan, browser automation, load test, or deployment/release job. A checked-in workflow is not a recorded pass for a particular revision.
 
-## Version Control and Hygiene
+## Runtime Boundary
 
-- Git branch for this work: `feat/ai-final-master-architecture`
-- Backend `.gitignore` excludes `.env`; repository `.gitignore` covers build artifacts, `__pycache__`, uploads
-- `go.sum` committed for dependency integrity
-
-## Deployment Artifacts
-
-| Artifact | Produced By |
-|----------|-------------|
-| Go API binary (`backend/build/`) | `go build` / Makefile |
-| Backend container image | `backend/Dockerfile` |
-| Next.js production build (`.next/`) | `npm run build` |
-| Database schema state | 65 sequential SQL migrations applied by `migrate.go` |
-| Seed data | `internal/database/loccatdata/` (locations ET.json, category files, manifest, search config) |
+Actual deployed Go/Node/Python versions, process topology, reverse proxy, database, Redis, media persistence, and external providers must be verified from the deployment environment. The checked-in build files alone do not prove that deployment matches them.

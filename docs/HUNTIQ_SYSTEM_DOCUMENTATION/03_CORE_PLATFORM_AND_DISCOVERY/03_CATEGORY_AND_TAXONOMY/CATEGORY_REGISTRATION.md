@@ -1,60 +1,28 @@
-# Category Registration
+# Category Registration and Management
 
-**Document ID:** 03/03/CATEGORY_REGISTRATION  
-**Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Source:** `backend/internal/handler/category_handler.go`, `backend/internal/service/category_hierarchy_service.go`, migrations 054 and 059–064
 
-## Who Can Add Categories
+**Review date:** 2026-12-19  
+**Status:** Administrative category CRUD exists; data quality and deployed state are unverified.
 
-Only admin users with the **hierarchy sub-role** can add, edit, or deactivate categories. Category management is not self-service for marketplace users — this prevents category proliferation and maintains taxonomy integrity.
+## Current Implementation
 
-## Admin Category Creation
+Category administration uses `CategoryHandler` and `CategoryHierarchyService`. Routes are registered under `/api/admin/category-hierarchy` and protected by the `categories` permission in `backend/cmd/api/routes.go`. Create, update, status, reorder, and delete operations call the service/repository layer and invalidate category caches where implemented.
 
-**Handler:** `backend/internal/handler/admin_hierarchy_handler.go`
+`CreateCategory` accepts the `CategoryHierarchy` model. The service requires an English name and a supported classification-system code, generates or validates the slug, checks slug uniqueness, and validates parent existence, leaf status, review state, and matching classification system. The exact model and checks in source remain authoritative as they evolve.
 
-Required inputs:
-- `parent_id` — the parent category node
-- `system_code` — inherited from parent (cannot be changed after creation)
-- `name_en` — English name (required)
-- `name_am` — Amharic name (required)
-- `name_or` — Oromo name (optional but strongly recommended)
-- `name_ti` — Tigrinya name (optional but strongly recommended)
-- `slug` — URL-safe identifier (auto-generated from English name if not provided)
-- `is_leaf` — whether this is a leaf node (default: true; can be false if the new node will have children)
+## Related Routes and Data
 
-Optional inputs:
-- `synonyms` — alternative names/aliases for search
-- `description` — brief description of what belongs in this category
-- `icon` — icon identifier for UI rendering
+- Admin hierarchy: `GET/POST /api/admin/category-hierarchy`, plus item update/status/reorder/delete routes.
+- Alias management: `POST/DELETE /api/admin/categories/:id/aliases`; public alias listing and category resolution are separate routes.
+- Classification schemes, placements, concepts, relationships, attribute rules, and audit logs use `ClassificationHandler`, not an assumed single hierarchy handler.
+- Category hierarchy and aliases are persisted in PostgreSQL and shaped by migrations, including migrations 054 and 059–064.
 
-## Validation on Creation
+## Constraints
 
-- Parent must exist and be active
-- Slug must be unique within the system
-- English and Amharic names are required
-- If `is_leaf = false`, no listings can be created in this category until it has at least one leaf child
+- Admin endpoints require the server-side `categories` permission.
+- Source-level category support does not establish that seeded production taxonomy is complete or current.
+- Bulk import/export endpoints exist in `MasterDataHandler`; import validation and production data quality require separate verification.
+- Category CRUD does not guarantee cache behavior, localization completeness, or search relevance across every client.
 
-## Bulk Import
-
-**Status:** PARTIAL — The initial 20,528 categories were imported in bulk via seed scripts (`backend/internal/database/seed.go`). There is no current admin UI for bulk taxonomy import. Future versions may add a CSV import tool for large-scale taxonomy updates.
-
-## Category Addition Workflow
-
-1. Admin identifies a gap in the taxonomy (e.g., a new type of product category needed).
-2. Admin checks for existing categories that could serve (to avoid duplication).
-3. Admin creates the new category under the appropriate parent.
-4. Admin adds multilingual names.
-5. Admin adds synonyms for search discoverability.
-6. The category is immediately available to sellers for listing creation.
-7. Cache is invalidated to reflect the new taxonomy state.
-
-## Naming Standards
-
-- Category names should be nouns or noun phrases
-- Names should be specific enough to be useful but broad enough to aggregate related listings
-- Avoid brand names as category names (e.g., "Sony TVs" should be "LED TVs" under Electronics/TVs)
-- Amharic names should use standard Ethiopian/Amharic terminology
-
-## Category ID Stability
-
-Category IDs (UUIDs) are permanent. If a category is renamed or reorganized, its ID does not change. Listings retain their category assignment even after a rename. This ensures historical data integrity.
+See the [complete schema register](../../09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/COMPLETE_SCHEMA_REGISTER.md) and [classification implementation status](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

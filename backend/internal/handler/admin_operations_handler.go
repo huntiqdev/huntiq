@@ -276,7 +276,8 @@ func (h *AdminHandler) MarkRefundProcessed(c *fiber.Ctx) error {
 	}
 
 	var body struct {
-		Reference string `json:"reference"`
+		Reference  string `json:"reference"`
+		ApprovalID int64  `json:"approval_id"`
 	}
 	if err := c.BodyParser(&body); err != nil {
 		return response.BadRequest(c, "invalid request body")
@@ -285,8 +286,11 @@ func (h *AdminHandler) MarkRefundProcessed(c *fiber.Ctx) error {
 	if body.Reference == "" {
 		return response.BadRequest(c, "refund reference is required")
 	}
+	if body.ApprovalID <= 0 {
+		return response.BadRequest(c, "approved authorization id is required")
+	}
 
-	if err := h.svc.MarkRefundProcessed(c.Context(), refundID, body.Reference); err != nil {
+	if err := h.svc.MarkRefundProcessed(c.Context(), refundID, body.Reference, body.ApprovalID, adminID); err != nil {
 		return response.BadRequest(c, err.Error())
 	}
 

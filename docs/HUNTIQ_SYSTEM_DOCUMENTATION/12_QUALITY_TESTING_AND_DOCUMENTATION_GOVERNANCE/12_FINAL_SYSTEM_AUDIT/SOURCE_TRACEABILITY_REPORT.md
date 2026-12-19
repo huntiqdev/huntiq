@@ -1,36 +1,30 @@
 # Source Traceability Report
 
-**Source:** `10_MASTER_REGISTERS/SOURCE_CODE_TRACEABILITY.md`; per-document Source lines across the tree
+**Review date:** 2026-12-19  
+**Scope:** current-state claims in the requirements, implementation, API, database, security, integration, and validation registers.
 
-## Audit Method
+## Method
 
-Every document in the completed set was authored with an explicit citation block: either a **Source:** line (Pillars 07–12) or the registration header (`**Document ID:**`/`**Pillar:**`/`**Status:**`/`**Reviewed:**` with in-body evidence sections, Pillars 01–06). Both formats satisfy the documentation standards' source-citation rule. This report audits the aggregate outcome:
+The audit compared high-risk current-state claims with checked-in Go routes/services/repositories, frontend route/components, migration filenames and SQL, environment/dependency manifests, and the current Go test inventory. The repository-wide documentation validator checks links and metadata. Targeted source-path scanning found and corrected stale handler, model, form, and migration references.
 
-1. Enumerate documentation domains (the twelve pillars).
-2. For each pillar, collect the union of source files cited across its documents.
-3. Confirm each cited path exists in the repository and is the authoritative location for the cited behavior (routes, config, policy, migrations, manifests, locale files, seed data, workflows).
+This is not evidence that every sentence in every retained Markdown file was individually matched to a source line. The [document inventory](DOCUMENT_INVENTORY.md) marks which files changed and records where deployment/provider/database evidence remains unavailable. Older reconnaissance, changelogs, baseline matrices, and advancement reports remain dated historical material.
 
-## Aggregate Findings
+## Current Source Anchors
 
-| Domain | Canonical Source Anchors Cited | Trace Quality |
-|--------|-------------------------------|---------------|
-| Business/product | Route inventory, settings surfaces, tier/ULTRA endpoints | ✅ Behavioral claims resolve to endpoints |
-| Identity/access | Auth/session services, admin auth handlers, user/admin schema migrations | ✅ |
-| Catalog/discovery | Category/location/product handlers+services+repos, search utilities/config, taxonomy migrations | ✅ |
-| Broker/opportunity | Order/transaction/organization/ULTRA routes, ultra models/services | ✅ |
-| Payments/finance | Payment/Telebirr/wallet/referral/FPA handlers+services, financial migrations, config credentials | ✅ |
-| Communications/integrations | Notification handlers/tables, webhook paths, provider config fields | ✅ |
-| AI | `internal/ai/*` (4 files), `backend/ai/script.py`, `backend/ai/policy.json` | ✅ Engine behavior claims cite engine code |
-| Security | `config.go`, middleware package, security migrations, route gates | ✅ |
-| Data architecture | `database/{db,migrate,seed}.go`, migrations 001–065, loccatdata manifest | ✅ |
-| App/API architecture | `cmd/api/{main,routes}.go`, internal layer packages, frontend app/components/libs, manifests | ✅ |
-| Infrastructure/ops | Dockerfile, Makefile, air config, CI workflow, env surface | ✅ |
-| Quality/governance | Deleted-suite history, package script hooks, this documentation tree and validator | ✅ Verified as history/process claims, not code claims |
+| Domain | Primary anchors | Evidence limit |
+|---|---|---|
+| Business and product | Functional requirements, business rules, workflow docs; relevant handlers/services | Some requirements are approved future work and are labeled separately. |
+| Identity and authorization | `backend/internal/service/`, `backend/internal/middleware/`, `backend/internal/models/user.go`, `backend/internal/models/admin_scope.go`, migrations 067–072 | Live users, roles, assignments, and deployed migration state were not inspected. |
+| Taxonomy/location | Category/location handlers, services, repositories; migrations 054 and 059–070 | Seeded/live data quality and coverage are unverified. |
+| Broker workflow | Buyer/seller handlers and repositories; migration 022 | Records do not prove external transaction completion or settlement. |
+| Payments and finance | `backend/internal/payment/`, payment/membership services, migrations 073–076 | No production merchant account or provider settlement evidence was available. |
+| SMS and external integrations | SMS services/adapters, config, migration 075 | Credentials, connectivity, and delivery are unverified. |
+| AI | `backend/internal/ai/`, `backend/ai/script.py`, `backend/ai/policy.json` | External model access and runtime evaluation are unverified. |
+| Security | Middleware, auth/session/approval services, route gates, security migrations and tests | Source/test evidence is partial; no production assessment or penetration test was performed. |
+| Database | `backend/internal/database/migrations/`, migration runner, models/repositories | Checked-in migrations run through 077; live database state was not queried. |
+| Frontend and API | `frontend/src/app/`, `frontend/src/components/`, API clients, `backend/cmd/api/routes.go` | Source registration does not prove end-to-end behavior; frontend behavioral tests are absent. |
+| Operations | Compose/deployment/config files, CI workflow, workers, runbooks | No deployed monitoring, restore drill, or load-test evidence was available. |
 
-## Defect-Class Traceability
+## Traceability Rule
 
-The three carried platform defects and the twenty gap-register entries each trace to a concrete anchor (route registrations/gates, frontend page components, missing CI/tooling), keeping even negative findings evidence-based.
-
-## Verdict
-
-Traceability is complete: no document makes an unanchored capability claim, and every number reused across documents traces to a single source anchor enumerated in the traceability map.
+Use the owning documents and registers in [Duplication and Authority Map](../11_DOCUMENTATION_VALIDATION/DUPLICATION_REPORT.md). For each capability, state its source path, status, actual verification, and remaining limit. Missing production or provider evidence stays `UNVERIFIED` or `BLOCKED`; it is not inferred from code structure.

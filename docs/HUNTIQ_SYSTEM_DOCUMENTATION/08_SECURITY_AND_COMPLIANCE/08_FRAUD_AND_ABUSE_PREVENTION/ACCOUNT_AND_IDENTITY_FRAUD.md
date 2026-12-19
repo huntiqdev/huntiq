@@ -1,51 +1,11 @@
 # Account and Identity Fraud
 
-**Source:** `backend/cmd/api/routes.go`, `backend/internal/database/migrations/045_otp_security_and_phone_blocking.sql`, `backend/internal/database/migrations/053_master_account_membership_national_id_and_ultra.sql`
+**Pillar:** 08 — Security and Compliance  
+**Status:** PARTIALLY_IMPLEMENTED — phone OTP and selected verification/moderation flows exist; provider and identity assurance are limited.  
+**Sources:** `backend/internal/service/auth_service.go`, `backend/internal/service/identity_service.go`, `backend/internal/database/migrations/036_users.sql`, `backend/cmd/api/routes.go`
 
-## Phone-Based Identity Verification
+Phone is required for normal account OTP flows and is normalized for Ethiopian number formats. Migration 036 defines uniqueness on `(phone, role)`; this does not establish one global phone row regardless of role. OTP rate/attempt controls and blocked-phone checks are implemented. See identity documentation for normal OTP versus national-ID OTP purpose separation.
 
-HUNTIQ uses phone numbers as primary account identifiers. OTP codes are sent to the phone number to verify ownership. This provides:
-- Protection against fake email registrations
-- Geographic relevance (Ethiopian phone numbers)
-- A real-world identity anchor
+The NIDP adapter is controlled by runtime `NIDP_*` environment settings and is disabled by default. Adapter code and identity routes do not prove access to Fayda, successful production verification, or biometric checks. See [Fayda Integration](../../02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/04_IDENTITY_VERIFICATION/FAYDA_INTEGRATION.md).
 
-### Phone Blocking
-
-After repeated OTP failures, the phone number is blocked from receiving further OTPs (migration `045`). This prevents:
-- Enumeration of valid phone numbers
-- Automated OTP brute-force attacks
-- Registration flooding
-
-## National ID Verification (Fayda eKYC)
-
-Migration `053_master_account_membership_national_id_and_ultra.sql` and routes:
-- `POST /api/identity/verify` — submit national ID for verification
-- `GET /api/identity/status` — check verification status
-- `POST /api/identity/callback` — NIDP webhook callback
-
-The Fayda integration (`NIDPEnabled`) is currently set to `false` (`nidp_provider_mode=unavailable`). When enabled, it will verify users against Ethiopia's National ID database, significantly raising the barrier for fake account creation.
-
-## Multi-Account Prevention (Phone Uniqueness)
-
-Phone numbers are unique per account type in the users table. A phone number cannot be registered twice as the same account type. This prevents the simplest form of multi-account abuse.
-
-## Seller Verification Documents
-
-Sellers can be required to upload verification documents:
-- `GET /api/seller/verification/documents`
-- `POST /api/seller/verification/documents`
-
-Documents are stored in the `seller_verification_documents` table (migration `031_seller_verification_documents.sql`). Admin review confirms the documents are legitimate.
-
-## Organization Verification
-
-Business and government organizations register via `POST /api/organizations`. Organization members are managed separately from individual accounts. This creates a verifiable chain of accountability for business accounts.
-
-## Known Gaps
-
-| Gap | Description |
-|-----|------------|
-| No device fingerprinting | Multiple accounts can be created from the same device |
-| No cross-account graph analysis | Collusion networks between accounts not detected |
-| NIDP integration not active | National ID verification bypassed for all accounts currently |
-| Organization documents | Business verification documents not yet requiring government registration proof |
+Seller verification documents and organization review routes exist. Their existence does not establish that uploaded evidence is externally validated or that identity fraud is comprehensively detected. No marketplace-user device fingerprint or cross-account graph detection was found in the reviewed paths.

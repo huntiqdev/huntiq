@@ -28,9 +28,9 @@ The Python AI subprocess binds exclusively to `127.0.0.1` (loopback). It is not 
 
 ## Payment Webhook Security
 
-Payment provider webhooks (Telebirr, Chapa, CBE) are allowed through the geo-block and CSRF filters via explicit exempt paths. These webhooks arrive from external payment provider servers and must bypass both controls.
+Some payment-named paths are exempted from geo-block and CSRF filters so a future external callback can reach the application. The current Telebirr/CBE paths do not establish a working provider callback; exemptions must be paired with provider authentication before any state change.
 
-The webhook handlers validate provider-specific signatures to authenticate the source.
+A middleware exemption is not provider authentication. Current Telebirr and CBE services fail closed; provider-specific callback verification is not implemented or production-verified. Do not treat an exempt path or a registered route as a secure payment callback.
 
 ## Ethiopia Geo-Block
 
@@ -39,9 +39,7 @@ The `EthiopiaGeoAccess` middleware can restrict access to Ethiopian IP addresses
 Exempt paths that bypass geo-block:
 ```
 /api/telebirr/webhook
-/api/chapa/webhook
-/api/cbe/webhook
-/api/payments/webhook
+/api/payments/webhook/:provider
 /api/identity/callback
 ```
 

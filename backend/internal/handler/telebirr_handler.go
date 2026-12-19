@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -44,6 +45,9 @@ func (h *TelebirrHandler) CreateOrder(c *fiber.Ctx) error {
 
 	order, checkoutURL, err := h.svc.CreatePaymentOrder(c.Context(), userID, body.Amount, body.OrderType, body.Title)
 	if err != nil {
+		if errors.Is(err, service.ErrTelebirrServicePending) {
+			return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{"success": false, "error": "Telebirr merchant integration is not configured"})
+		}
 		return response.BadRequest(c, err.Error())
 	}
 
@@ -63,6 +67,9 @@ func (h *TelebirrHandler) HandleWebhook(c *fiber.Ctx) error {
 	rawBody := c.Body()
 	order, err := h.svc.HandleWebhook(c.Context(), rawBody, sig)
 	if err != nil {
+		if errors.Is(err, service.ErrTelebirrServicePending) {
+			return c.Status(fiber.StatusServiceUnavailable).JSON(fiber.Map{"code": 1, "message": "Telebirr merchant integration is not configured"})
+		}
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"code":    1,
 			"message": err.Error(),
@@ -112,4 +119,3 @@ func (h *TelebirrHandler) GetUserOrders(c *fiber.Ctx) error {
 		"total":  total,
 	})
 }
-

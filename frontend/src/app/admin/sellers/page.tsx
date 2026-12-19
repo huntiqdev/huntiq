@@ -56,21 +56,9 @@ interface Seller {
 }
 
 export default function AdminSellersPage() {
-  const {
-    user,
-    isPlatformOwner,
-    isPlatformAdmin,
-    isOperationsAdmin,
-    isSuperAdmin,
-    hasAdminPermission,
-  } = useAuth();
+  const { user, hasAdminPermission } = useAuth();
 
-  const canManageSellers =
-    isPlatformOwner ||
-    isPlatformAdmin ||
-    isOperationsAdmin ||
-    isSuperAdmin ||
-    hasAdminPermission('sellers');
+  const canManageSellers = hasAdminPermission('sellers');
 
   // Search & Filter state
   const [searchInput, setSearchInput] = useState('');
@@ -1009,7 +997,7 @@ export default function AdminSellersPage() {
               </div>
 
               {/* Net Profit (Restricted to Platform Owner / Super) */}
-              {(isPlatformOwner || isSuperAdmin) && typeof inspectSeller.net_profit === 'number' && (
+              {hasAdminPermission('profit') && typeof inspectSeller.net_profit === 'number' && (
                 <div className="p-4 bg-zinc-950/80 rounded-2xl border border-zinc-800 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider block">

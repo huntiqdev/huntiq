@@ -1,32 +1,34 @@
 # Undocumented Features Report
 
-**Source:** pillar coverage maps; gap and defect registers; route and capability inventories
+**Source:** current capability/status registers and focused source review
 
-## Audit Question
+**Review date:** 2026-12-19  
+**Inputs:** current implementation status, API/database/security/integration registers, and repository source review.
 
-Does the platform contain any implemented capability that this documentation set fails to describe anywhere?
+## Scope
 
-## Audit Method
+This pass checked the major capability surfaces against their owning documentation: business workflows, authentication and administration, listings/search/taxonomy/location, broker enquiries, payments/membership, SMS and external integrations, AI, security, database, frontend/API, and operations. Route and schema lists are maintained in dedicated registers; this report intentionally avoids unstable aggregate counts.
 
-1. Enumerate implemented capability surfaces from code anchors: the route file's ~394 endpoints across 29 handler families; the schema's table domains; the AI engine's policy-governed behaviors; the configuration surface; frontend route segments and component domains.
-2. Map each surface to the pillar documents that describe it.
-3. List any surface found in code with no matching document.
+## Coverage Findings
 
-## Results
+| Surface | Owning documentation | Remaining documentation or verification gap |
+|---|---|---|
+| Business requirements and rules | Pillar 01; business rule and requirements traceability registers | Detailed source implementation is partial for multiple requirements; see status column/evidence. |
+| Account, session, admin role/scope/approval | Pillars 02 and 08; admin architecture and security registers | Live assignments, deployment and complete consuming approval workflows are unverified/partial. |
+| Listings, taxonomy, location, search and media | Pillar 03; schema and API registers | Seed/live dataset quality and full browser behavior are unverified. |
+| Broker enquiries and opportunity lifecycle | Pillar 04; business rules and schema registers | Enquiry is not proof of completed sale/payment; settlement functionality is outside current support. |
+| Membership, payment, finance | Pillar 05; provider and implementation registers | Real Telebirr/CBE payment is blocked; manual evidence review is scoped and migration rollout unverified. |
+| SMS, notifications, other external providers | Pillar 06; external integration register | Connectivity, delivery, and provider contracts remain unverified where stated. |
+| AI assistant and classification | Pillar 07 | Runtime provider access, performance, and broad evaluation remain unverified. |
+| Security and privacy | Pillar 08; control register | Production assurance, retention execution, and penetration testing remain outstanding. |
+| Database schema and lifecycle | Pillar 09; complete schema and object registers | Production schema/ledger, restore, and retention jobs require operational verification. |
+| Frontend/API and deployment | Pillars 10–11 | API contract runtime and browser E2E evidence are incomplete; frontend behavioral suite is absent. |
+| Testing/governance | Pillar 12 | 18 Go test files exist; no frontend test/spec files or automated browser E2E suite were found. |
 
-| Capability Surface | Documented Location | Status |
-|--------------------|--------------------|--------|
-| Every route family (public catalog, auth variants, passkeys, identity, membership, ULTRA, organizations, seller/buyer portals, payments/Telebirr/wallet, uploads, AI, admin console incl. consoles' backing endpoints, dev OTP inspection) | Pillar 10 endpoint/API registers; Pillar 12 API master register | ✅ Covered |
-| Schema domains (users/admins, listings, taxonomy/classification/canonical entities, locations, commerce, payments/wallet/referrals, financial planning, notifications, security/audit, analytics/ops/settings, verification, enterprise tables) | Pillar 09 schema/table catalogs; database object register | ✅ Covered |
-| AI behaviors (domain restriction, languages, privacy/jailbreak rejection, DB grounding, browse URL assembly, translation, health, fallbacks) | Pillar 07 complete set | ✅ Covered |
-| Configuration/policy/limit surfaces | Pillar 10 config doc; Pillar 12 registers | ✅ Covered |
-| Frontend journeys (discovery, listing wizard, portals, consoles, localization, location flow) | Pillar 10 frontend documents; Pillar 03 discovery docs | ✅ Covered |
-| Operational CLIs (seed, admin-recovery) | Pillar 11 local-dev and runbook documents | ✅ Covered |
+## Result
 
-## Undocumented Implemented Features Found
+No major domain identified in the reviewed source surfaces lacks an owning documentation area. This is a domain coverage finding, not a claim that every endpoint, table, component, or sentence has been exhaustively documented or runtime verified. The per-file [inventory](DOCUMENT_INVENTORY.md), [API register](../10_MASTER_REGISTERS/API_MASTER_REGISTER.md), and [schema register](../../09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/COMPLETE_SCHEMA_REGISTER.md) provide detailed navigation and limits.
 
-**None.** Every implemented surface enumerated from code anchors has an owning document. Capabilities frequently mistaken for implemented features — Chapa/CBE live payments, Fayda KYC completion, WebSocket channels, LinkedIn login, email OTP delivery beyond the unimplemented `EmailSender` interface, automated tests, backups, and monitoring pipelines — are implemented absences, stubs, or interface-only adapters and are documented as such in the implementation status, integration, and gap registers rather than listed here as features.
+## Maintenance
 
-## Maintenance Rule
-
-Any new endpoint, table domain, AI policy behavior, or frontend journey added after this audit must land with a documentation update in its owning pillar plus register entries in the same change; otherwise it becomes a new entry in this report.
+When adding a route, table, provider, background job, or user journey, update its owning domain document and appropriate register in the same change. New behavior remains `UNVERIFIED` until its test or operational evidence is recorded.

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { X, Shield, ShieldAlert, Check, UserPlus, Key, Mail, Phone, Lock, Sparkles, CheckSquare, Square, Building2, Globe, MapPin } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -30,56 +30,57 @@ interface RoleOption {
   name: string;
   desc: string;
   dept: string;
-  defaultPerms: string[];
 }
 
 const ENTERPRISE_ROLES: RoleOption[] = [
   // Dept 1: Executive & Governance
-  { id: 'gov_compliance_officer', name: 'Gov Compliance Officer', desc: 'Regulatory filings, legal reporting & audit oversight', dept: 'Executive Governance', defaultPerms: ['dashboard', 'finance', 'profit', 'transactions', 'operations', 'logs', 'seller_verification', 'trust_safety', 'appeals', 'refunds'] },
-  { id: 'legal_counsel', name: 'Legal Counsel', desc: 'Dispute arbitration, terms enforcement & compliance', dept: 'Executive Governance', defaultPerms: ['dashboard', 'trust_safety', 'appeals', 'refunds', 'seller_verification', 'logs', 'transactions'] },
-  { id: 'hr_director', name: 'HR & Staff Director', desc: 'Staff credential governance & internal access oversight', dept: 'Executive Governance', defaultPerms: ['dashboard', 'logs', 'notifications', 'operations'] },
+  { id: 'gov_compliance_officer', name: 'Gov Compliance Officer', desc: 'Review operational, verification, safety, appeal and audit-log records', dept: 'Executive Governance' },
+  { id: 'legal_counsel', name: 'Legal Counsel', desc: 'Review trust-and-safety cases, appeals and seller-verification records', dept: 'Executive Governance' },
+  { id: 'hr_director', name: 'HR & Staff Director', desc: 'View administrator logs, notifications and operations information', dept: 'Executive Governance' },
 
   // Dept 2: Cybersecurity & SOC Defense
-  { id: 'ciso', name: 'Chief Info Security Officer', desc: 'SOC defense oversight, security architecture & policies', dept: 'Cybersecurity & SOC', defaultPerms: ['dashboard', 'logs', 'trust_safety', 'operations', 'notifications', 'settings', 'analytics'] },
-  { id: 'security_admin', name: 'Security Administrator', desc: 'Threat mitigation, IP blackholing & active defense', dept: 'Cybersecurity & SOC', defaultPerms: ['dashboard', 'logs', 'trust_safety', 'operations', 'analytics'] },
-  { id: 'soc_analyst', name: 'SOC Threat Analyst', desc: 'Real-time telemetry, brute-force & suspicious traffic', dept: 'Cybersecurity & SOC', defaultPerms: ['dashboard', 'logs', 'trust_safety', 'operations'] },
-  { id: 'fraud_investigator', name: 'Fraud & AML Investigator', desc: 'Scam forensics, transaction tampering & sanctions', dept: 'Cybersecurity & SOC', defaultPerms: ['dashboard', 'trust_safety', 'transactions', 'logs', 'seller_verification', 'refunds', 'appeals'] },
-  { id: 'compliance_auditor', name: 'Compliance Auditor', desc: 'Security, operational & regulatory compliance audits', dept: 'Cybersecurity & SOC', defaultPerms: ['dashboard', 'logs', 'transactions', 'profit', 'operations', 'finance'] },
+  { id: 'ciso', name: 'Chief Info Security Officer', desc: 'Review security logs, trust-and-safety cases and operations views', dept: 'Cybersecurity & SOC' },
+  { id: 'security_admin', name: 'Security Administrator', desc: 'Review security events, trust-and-safety cases and operations views', dept: 'Cybersecurity & SOC' },
+  { id: 'soc_analyst', name: 'SOC Threat Analyst', desc: 'Review security logs and reported trust-and-safety cases', dept: 'Cybersecurity & SOC' },
+  { id: 'fraud_investigator', name: 'Fraud & AML Investigator', desc: 'Review transaction records, safety cases and verification records', dept: 'Cybersecurity & SOC' },
+  { id: 'compliance_auditor', name: 'Compliance Auditor', desc: 'View audit, transaction, financial-report and operations data', dept: 'Cybersecurity & SOC' },
 
   // Dept 3: Banking, Treasury & Financial Operations
-  { id: 'finance_director', name: 'Finance & Treasury Director', desc: 'Treasury management, banking settlements & FP&A', dept: 'Finance & Treasury', defaultPerms: ['dashboard', 'finance', 'profit', 'transactions', 'referrals', 'analytics'] },
-  { id: 'transaction_auditor', name: 'Transaction & Ledger Auditor', desc: 'Double-entry audit verification & reconciliation', dept: 'Finance & Treasury', defaultPerms: ['dashboard', 'transactions', 'profit', 'finance'] },
-  { id: 'tax_controller', name: 'Tax & NBE Controller', desc: 'Withholding tax compliance & central bank reporting', dept: 'Finance & Treasury', defaultPerms: ['dashboard', 'finance', 'profit', 'transactions', 'analytics'] },
-  { id: 'escrow_reconciler', name: 'Escrow Reconciler', desc: 'Order escrow release, dispute holds & bank settlement', dept: 'Finance & Treasury', defaultPerms: ['dashboard', 'transactions', 'refunds', 'profit'] },
-  { id: 'finance_support_agent', name: 'Finance Support Agent', desc: 'Merchant payout inquiries, Telebirr/CBE receipts', dept: 'Finance & Treasury', defaultPerms: ['dashboard', 'transactions', 'refunds', 'seller_upgrades', 'buyer_upgrades'] },
+  { id: 'finance_director', name: 'Finance & Treasury Director', desc: 'Review finance planning, transaction, referral and withdrawal data', dept: 'Finance & Treasury' },
+  { id: 'transaction_auditor', name: 'Transaction Auditor', desc: 'Review recorded transactions and reconciliation data where available', dept: 'Finance & Treasury' },
+  { id: 'tax_controller', name: 'Tax Reporting Controller', desc: 'Review configured tax assumptions and financial reporting inputs', dept: 'Finance & Treasury' },
+  { id: 'escrow_reconciler', name: 'Payment Reconciliation Analyst', desc: 'Compare transaction and provider records where integration data is available', dept: 'Finance & Treasury' },
+  { id: 'finance_support_agent', name: 'Finance Support Agent', desc: 'Respond to payment-status questions and route adjustment requests for review', dept: 'Finance & Treasury' },
 
   // Dept 4: VIP Concierge & Growth Services
-  { id: 'vip_account_director', name: 'VIP Account Director', desc: 'High-volume merchants & enterprise landlord onboarding', dept: 'VIP & Growth', defaultPerms: ['dashboard', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'premium_users', 'analytics', 'referrals'] },
-  { id: 'gold_concierge', name: 'Gold Concierge', desc: 'Tier-1 seller support, priority listings & direct contact', dept: 'VIP & Growth', defaultPerms: ['dashboard', 'sellers', 'seller_upgrades', 'products', 'premium_users'] },
-  { id: 'premium_concierge', name: 'Premium Concierge', desc: 'Elite seller account management & marketing promotions', dept: 'VIP & Growth', defaultPerms: ['dashboard', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'products', 'banners', 'premium_users'] },
-  { id: 'referral_director', name: 'Referral Director', desc: 'Affiliate commission tiers, viral loops & payout audits', dept: 'VIP & Growth', defaultPerms: ['dashboard', 'referrals', 'analytics'] },
-  { id: 'retention_specialist', name: 'Retention Specialist', desc: 'Seller churn mitigation, reactivation & loyalty offers', dept: 'VIP & Growth', defaultPerms: ['dashboard', 'sellers', 'analytics', 'premium_users'] },
+  { id: 'vip_account_director', name: 'VIP Account Director', desc: 'Manage seller accounts, membership upgrades and referral views', dept: 'VIP & Growth' },
+  { id: 'gold_concierge', name: 'Gold Concierge', desc: 'Manage seller records, seller upgrades, listings and premium-user records', dept: 'VIP & Growth' },
+  { id: 'premium_concierge', name: 'Premium Concierge', desc: 'Manage seller and buyer upgrades, listings, banners and premium-user records', dept: 'VIP & Growth' },
+  { id: 'referral_director', name: 'Referral Director', desc: 'Manage referral records, withdrawals and related analytics', dept: 'VIP & Growth' },
+  { id: 'retention_specialist', name: 'Retention Specialist', desc: 'Review seller, premium-user and category-trend data', dept: 'VIP & Growth' },
 
   // Dept 5: Marketplace Operations & KYC Verification
-  { id: 'operations_admin', name: 'Operations Administrator', desc: 'Daily marketplace flow, seller approvals & support', dept: 'Marketplace Operations', defaultPerms: ['dashboard', 'operations', 'seller_verification', 'refunds', 'appeals', 'pending', 'products', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'transactions'] },
-  { id: 'kyc_verification_officer', name: 'KYC Verification Officer', desc: 'Fayda ID, trade license & TIN document verification', dept: 'Marketplace Operations', defaultPerms: ['dashboard', 'seller_verification', 'sellers', 'trust_safety'] },
-  { id: 'product_inspection_officer', name: 'Product Inspection Officer', desc: 'Quality assurance, duplicate detection & item inspection', dept: 'Marketplace Operations', defaultPerms: ['dashboard', 'pending', 'products'] },
-  { id: 'dispute_refund_officer', name: 'Dispute & Refund Officer', desc: 'Buyer protection claims, order mediation & refunds', dept: 'Marketplace Operations', defaultPerms: ['dashboard', 'refunds', 'transactions', 'appeals'] },
-  { id: 'appeals_officer', name: 'Appeals Hearing Officer', desc: 'Sanctions review, suspension appeals & due process', dept: 'Marketplace Operations', defaultPerms: ['dashboard', 'appeals', 'trust_safety', 'sellers'] },
+  { id: 'operations_admin', name: 'Operations Administrator', desc: 'Review operational issues, listings, seller verification and appeals', dept: 'Marketplace Operations' },
+  { id: 'kyc_verification_officer', name: 'KYC Verification Officer', desc: 'Review seller verification records and trust-and-safety cases', dept: 'Marketplace Operations' },
+  { id: 'product_inspection_officer', name: 'Product Inspection Officer', desc: 'Review pending listing and product records', dept: 'Marketplace Operations' },
+  { id: 'dispute_refund_officer', name: 'Refund Review Officer', desc: 'Review recorded refund requests and related transaction exceptions', dept: 'Marketplace Operations' },
+  { id: 'appeals_officer', name: 'Appeals Hearing Officer', desc: 'Sanctions review, suspension appeals & due process', dept: 'Marketplace Operations' },
 
   // Dept 6: Catalog, Taxonomy, Logistics & Support
-  { id: 'platform_admin', name: 'Platform Administrator', desc: 'Infrastructure telemetry, server health & system config', dept: 'Catalog & Infrastructure', defaultPerms: ['dashboard', 'settings', 'categories', 'analytics', 'locations', 'banners', 'notifications', 'profit', 'finance', 'sellers', 'transactions', 'operations'] },
-  { id: 'taxonomy_architect', name: 'Taxonomy Architect', desc: 'Category hierarchy, attribute schemas & catalog tags', dept: 'Catalog & Taxonomy', defaultPerms: ['dashboard', 'categories', 'analytics'] },
-  { id: 'gis_location_specialist', name: 'GIS Location Specialist', desc: 'Ethiopian administrative zones, woredas & GPS nodes', dept: 'Logistics & GIS', defaultPerms: ['dashboard', 'locations', 'analytics'] },
-  { id: 'content_moderator', name: 'Content & Media Moderator', desc: 'Image screening, prohibited item takedowns & text hygiene', dept: 'Moderation & Safety', defaultPerms: ['dashboard', 'pending', 'products', 'trust_safety', 'banners'] },
-  { id: 'moderator', name: 'Listing Moderator', desc: 'Queue moderation & policy enforcement', dept: 'Moderation & Safety', defaultPerms: ['dashboard', 'pending', 'products', 'trust_safety', 'banners'] },
-  { id: 'customer_support_lead', name: 'Customer Support Lead', desc: 'Support ticket routing, agent escalation & resolution', dept: 'Support & Helpdesk', defaultPerms: ['dashboard', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'refunds', 'appeals', 'products'] },
-  { id: 'support_agent', name: 'Support Agent', desc: 'Tier-1 customer assistance, seller inquiry routing', dept: 'Support & Helpdesk', defaultPerms: ['dashboard', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'products'] },
+  { id: 'platform_admin', name: 'Platform Administrator', desc: 'Manage configured platform settings, taxonomy, locations and content', dept: 'Catalog & Infrastructure' },
+  { id: 'taxonomy_architect', name: 'Taxonomy Architect', desc: 'Category hierarchy, attribute schemas & catalog tags', dept: 'Catalog & Taxonomy' },
+  { id: 'gis_location_specialist', name: 'GIS Location Specialist', desc: 'Manage configured location records and view analytics', dept: 'Logistics & GIS' },
+  { id: 'content_moderator', name: 'Content & Media Moderator', desc: 'Review listing content and images against moderation policy', dept: 'Moderation & Safety' },
+  { id: 'moderator', name: 'Listing Moderator', desc: 'Review listing queues and apply moderation policy', dept: 'Moderation & Safety' },
+  { id: 'customer_support_lead', name: 'Customer Support Lead', desc: 'Review seller, appeal and product records', dept: 'Support & Helpdesk' },
+  { id: 'support_agent', name: 'Support Agent', desc: 'Review seller records and appeals', dept: 'Support & Helpdesk' },
 ];
 
 const AVAILABLE_PERMISSIONS = [
+  { id: 'dashboard', name: 'Admin Overview', desc: 'View the administrator dashboard' },
   { id: 'pending', name: 'Listing Moderation', desc: 'Review and approve/reject pending listings' },
   { id: 'products', name: 'All Products', desc: 'View and manage all marketplace listings' },
+  { id: 'sold', name: 'Sold Listings', desc: 'View sold listing records' },
   { id: 'sellers', name: 'Seller Management', desc: 'View sellers, activate/deactivate accounts' },
   { id: 'analytics', name: 'Analytics', desc: 'View platform analytics and charts' },
   { id: 'settings', name: 'System Settings', desc: 'Modify platform settings and fee rates' },
@@ -88,18 +89,21 @@ const AVAILABLE_PERMISSIONS = [
   { id: 'categories', name: 'Categories', desc: 'Manage category tree and attributes' },
   { id: 'seller_verification', name: 'Seller Verification', desc: 'Review identity and business documents' },
   { id: 'trust_safety', name: 'Trust & Safety', desc: 'Manage abuse reports and enforcement' },
-  { id: 'refunds', name: 'Refund Management', desc: 'Review and process refund requests' },
+  { id: 'refunds', name: 'Refund Review', desc: 'Review refund requests and record a processing reference' },
   { id: 'appeals', name: 'Account Appeals', desc: 'Review ban/suspension appeals' },
   { id: 'operations', name: 'Operations Monitor', desc: 'View background jobs and system health' },
   { id: 'seller_upgrades', name: 'Seller Upgrades', desc: 'Approve/reject seller tier upgrade requests' },
   { id: 'buyer_upgrades', name: 'Buyer Upgrades', desc: 'Approve/reject buyer tier upgrade requests' },
   { id: 'locations', name: 'Locations & GIS', desc: 'Manage administrative locations and GPS boundaries' },
   { id: 'profit', name: 'Profit Analytics', desc: 'View financial planning and historical profit' },
-  { id: 'finance', name: 'Financial Ledger', desc: 'Manage financial accounts and treasury' },
-  { id: 'referrals', name: 'Referral System', desc: 'Manage referral commissions and payouts' },
+  { id: 'finance', name: 'Financial Planning Reports', desc: 'View finance planning and reporting data' },
+  { id: 'finance:manage', name: 'Finance Planning Management', desc: 'Modify finance planning assumptions' },
+  { id: 'referrals', name: 'Referral Records', desc: 'View and manage referral records' },
+  { id: 'withdrawals', name: 'Referral Withdrawal Reviews', desc: 'Review referral withdrawal requests and record decisions' },
   { id: 'logs', name: 'Security Logs', desc: 'Inspect security audit logs and events' },
   { id: 'premium_users', name: 'Premium Subscribers', desc: 'Manage VIP and premium memberships' },
   { id: 'banners', name: 'Marketing Banners', desc: 'Manage platform promotional banners' },
+  { id: 'category_trends', name: 'Category Trends', desc: 'View category trend data' },
 ];
 
 const DEPARTMENTS = [
@@ -114,26 +118,48 @@ const DEPARTMENTS = [
 ];
 
 export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleManagerModalProps) {
-  const { user } = useAuth();
+  const { user, isPlatformOwner } = useAuth();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [selectedDept, setSelectedDept] = useState<string>('All');
   const [adminRole, setAdminRole] = useState<string>('operations_admin');
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([
-    'dashboard', 'operations', 'seller_verification', 'refunds', 'appeals', 'pending', 'products', 'sellers', 'seller_upgrades', 'buyer_upgrades', 'transactions'
-  ]);
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [rolePermissionDefaults, setRolePermissionDefaults] = useState<Record<string, string[]>>({});
+  const [loadingPermissionDefaults, setLoadingPermissionDefaults] = useState(false);
+  const [permissionDefaultsError, setPermissionDefaultsError] = useState<string | null>(null);
   const [scopeType, setScopeType] = useState<'national' | 'regional'>('national');
   const [scopeRegion, setScopeRegion] = useState<string>('Addis Ababa');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen || !isPlatformOwner || !user?.token) return;
+    let active = true;
+    setLoadingPermissionDefaults(true);
+    setPermissionDefaultsError(null);
+    api.adminGetRolePermissionDefaults(user.token)
+      .then((result) => {
+        if (!active) return;
+        setRolePermissionDefaults(result.roles || {});
+        setSelectedPermissions(result.roles?.operations_admin || []);
+      })
+      .catch((err: any) => {
+        if (!active) return;
+        setPermissionDefaultsError(err?.message || 'Could not load canonical role permissions.');
+      })
+      .finally(() => {
+        if (active) setLoadingPermissionDefaults(false);
+      });
+    return () => { active = false; };
+  }, [isOpen, isPlatformOwner, user?.token]);
+
   if (!isOpen) return null;
 
   const handleRoleSelect = (role: RoleOption) => {
     setAdminRole(role.id);
-    setSelectedPermissions(role.defaultPerms);
+    if (isPlatformOwner) setSelectedPermissions(rolePermissionDefaults[role.id] || []);
   };
 
   const togglePermission = (id: string) => {
@@ -149,11 +175,15 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.token) return;
+    if (isPlatformOwner && permissionDefaultsError) {
+      setError('Role permission defaults must load before custom permissions can be provisioned.');
+      return;
+    }
     setError(null);
     setSubmitting(true);
 
     try {
-      const created = await api.adminCreateAdmin(
+      await api.adminCreateAdmin(
         {
           name,
           phone,
@@ -162,18 +192,10 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
           admin_role: adminRole,
           scope_type: scopeType,
           scope_region: scopeType === 'regional' ? scopeRegion : 'ALL',
+          ...(isPlatformOwner ? { permissions: selectedPermissions } : {}),
         },
         user.token
       );
-
-      // Apply the selected RBAC permissions
-      if (adminRole !== 'super' && selectedPermissions.length > 0 && created?.id) {
-        try {
-          await api.adminSetAdminPermissions(created.id, selectedPermissions, user.token);
-        } catch {
-          // Non-fatal — default permissions are already set by the backend
-        }
-      }
 
       onSuccess();
       onClose();
@@ -256,6 +278,7 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
                     key={role.id}
                     type="button"
                     onClick={() => handleRoleSelect(role)}
+                    disabled={isPlatformOwner && loadingPermissionDefaults}
                     className={`p-3 rounded-xl border text-left transition-all ${isSelected
                       ? 'bg-orange-600/15 border-orange-500 text-white shadow-md'
                       : 'bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:bg-zinc-800 hover:text-white'
@@ -415,14 +438,14 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
                   </optgroup>
                 </select>
                 <p className="text-[10px] text-zinc-400">
-                  * All listing reviews, seller KYC, and dispute resolution will be automatically scoped to <strong>{scopeRegion}</strong>.
+                  * Regional access is limited to operations with explicit geographic filtering; other admin operations are blocked.
                 </p>
               </div>
             )}
           </div>
 
-          {/* RBAC Permissions Grid */}
-          <div className="space-y-3 pt-2">
+          {/* Custom permissions are an owner-only capability; backend role defaults remain authoritative for delegated provisioning. */}
+          {isPlatformOwner ? <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
                 5. Granular RBAC Permissions ({selectedPermissions.length} Active):
@@ -430,16 +453,16 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
               <button
                 type="button"
                 onClick={() => {
-                  const role = ENTERPRISE_ROLES.find(r => r.id === adminRole);
-                  if (role) setSelectedPermissions(role.defaultPerms);
+                  setSelectedPermissions(rolePermissionDefaults[adminRole] || []);
                 }}
+                disabled={loadingPermissionDefaults || !!permissionDefaultsError}
                 className="text-[11px] text-orange-400 hover:text-orange-300 font-bold underline"
               >
                 Reset to Role Defaults
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+            {loadingPermissionDefaults ? <p className="text-xs text-zinc-400">Loading canonical backend role permissions…</p> : permissionDefaultsError ? <p className="text-xs text-red-400">{permissionDefaultsError}</p> : <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
               {AVAILABLE_PERMISSIONS.map((perm) => {
                 const isSelected = selectedPermissions.includes(perm.id);
                 return (
@@ -461,8 +484,8 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
                   </div>
                 );
               })}
-            </div>
-          </div>
+            </div>}
+          </div> : <p className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-400">This account will receive the selected backend role defaults. Custom permissions can only be assigned by a Platform Owner.</p>}
 
           {/* Footer Submit */}
           <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
@@ -476,7 +499,7 @@ export function AdminRoleManagerModal({ isOpen, onClose, onSuccess }: AdminRoleM
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || (isPlatformOwner && loadingPermissionDefaults)}
               className="px-6 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white rounded-xl text-xs font-black shadow-lg shadow-orange-600/20 transition-all flex items-center gap-1.5"
             >
               {submitting ? 'Creating Account...' : 'Provision Admin Account'}

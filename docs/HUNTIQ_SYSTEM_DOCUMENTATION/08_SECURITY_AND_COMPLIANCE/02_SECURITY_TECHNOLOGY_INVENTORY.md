@@ -8,7 +8,7 @@
 |-----------|---------|---------|
 | `golang-jwt/jwt/v5` | v5.3.1 | JWT access tokens for user/seller/buyer sessions |
 | `go-webauthn/webauthn` | v0.18.2 | WebAuthn/FIDO2 passkey authentication for admin portal |
-| `golang.org/x/crypto` | v0.58.0 | bcrypt password hashing; AES-256 OTP encryption |
+| `golang.org/x/crypto` | v0.58.0 | bcrypt password hashing and OTP cryptographic primitives |
 | OTP via SMS | Custom | Phone-based OTP for user registration and admin 2FA |
 
 ## Session Management
@@ -18,7 +18,7 @@
 | Access tokens | JWT, signed with HS256 using `JWT_SECRET` |
 | Refresh tokens | Long-lived tokens stored in `user_sessions` table (migration `034_user_session_tables.sql`) |
 | Admin sessions | Stored in `admin_sessions` table (migration `009_admin_sessions.sql`) |
-| OTP codes | AES-256 encrypted, stored in `otp_codes` table (migration `023_otp_codes.sql`) |
+| OTP challenges | Normal SMS codes are HMAC-hash-backed in `otp_codes`; legacy OTP paths may use AES-GCM there; password recovery and National ID use separate session storage |
 | Session revocation | `POST /api/admin/auth/session/revoke`; `POST /api/auth/logout-all` |
 
 ## Rate Limiting
@@ -41,7 +41,8 @@ All rate limiters use `gofiber/fiber/v2/middleware/limiter`.
 |---------|-----|
 | `crypto/rand` (stdlib) | Secure random token generation (passkey auth tokens, AI supervisor token) |
 | `golang.org/x/crypto/bcrypt` | Password hashing for seller/buyer/admin accounts |
-| AES-256-GCM | OTP code encryption at rest (key from `OTP_ENCRYPT_KEY`) |
+| AES-256-GCM | Legacy OTP code encryption (key from `OTP_ENCRYPT_KEY`); not the storage format for every OTP path |
+| HMAC-SHA256 | Purpose-bound hashes for normal SMS OTPs and keyed identity hashing (`OTP_ENCRYPT_KEY`) |
 | `encoding/base64` | OTP key encoding validation |
 
 ## Network Security

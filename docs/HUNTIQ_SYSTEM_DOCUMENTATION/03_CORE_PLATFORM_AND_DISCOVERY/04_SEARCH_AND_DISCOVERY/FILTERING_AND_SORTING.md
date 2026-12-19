@@ -2,68 +2,49 @@
 
 **Document ID:** 03/04/FILTERING_AND_SORTING  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED in the registered product-list handlers; runtime and browser behavior are not verified by this page.
 
-## Filter Parameters
+## Endpoints and Result Scope
 
-The search API (`GET /api/search`) accepts the following filter parameters:
+Both GET /api/products and GET /api/products/search use ProductHandler.List. They return approved, available, unexpired listings from active sellers. Pagination metadata reports total_matching, returned_count, page, and limit. An empty match is represented by an empty product list and a zero matching count.
 
-| Parameter | Type | Description |
-|---|---|---|
-| `q` | string | Full-text search query |
-| `category_id` | UUID | Filter to listings in this category and its descendants |
-| `system_code` | string | Filter to one classification system (SYS_PROD, etc.) |
-| `location_id` | UUID | Filter to listings in this location and sub-locations |
-| `listing_type` | string | sell, rent, announce, job, service, etc. |
-| `min_price` | decimal | Minimum price in ETB |
-| `max_price` | decimal | Maximum price in ETB |
-| `condition` | string | new, used, refurbished (SYS_PROD only) |
-| `tier_min` | string | Minimum seller tier (normal, gold, premium, ultra) |
-| `is_verified_seller` | bool | Only show listings from phone-verified sellers |
-| `page` | int | Page number (default: 1) |
-| `per_page` | int | Results per page (default: 20, max: 100) |
+## Accepted Query Parameters
 
-## Category Filter with Descendants
-
-When filtering by `category_id`, the search includes all listings in the category's entire subtree (all descendants), not just direct children. This is implemented using the materialized path prefix match:
-
-```sql
-WHERE c.path LIKE (SELECT path FROM categories WHERE id = :category_id) || '%'
-```
-
-This allows a user searching in "Electronics" to see listings in "Smartphones," "Laptops," and all other sub-categories.
-
-## Location Filter with Hierarchy
-
-Similarly, `location_id` filter includes all sub-locations. A filter on "Addis Ababa region" includes all zones and woredas within Addis Ababa.
-
-## Sort Orders
-
-| Sort Option | Description |
+| Parameter | Behavior |
 |---|---|
-| `relevance` (default) | Composite search relevance score |
-| `newest` | Most recently published first |
-| `price_asc` | Lowest price first |
-| `price_desc` | Highest price first |
-| `tier` | Higher membership tier sellers first |
+| category_id, category_hierarchy_id | Integer category ID. If either is supplied, the other is populated as an alias when absent. Descendants are included by default; include_descendants=false or 0 disables them. |
+| min_price, max_price | Numeric bounds; for rental listings the comparison uses rental_price when present, otherwise price. |
+| location_id, location_hierarchy_id | Integer legacy location ID or canonical location hierarchy ID. The canonical filter includes descendants. |
+| region, zone, subcity, woreda, kebele | Text location filters. Kebele is applied independently; among woreda/subcity/zone/region, the handler selects the first present in that precedence order. |
+| search | Search text truncated to 200 characters, then conversational search cleanup is applied. |
+| condition | Only new and used are accepted. The repository treats used as any condition other than new. |
+| subcategory, item | Text filters, each truncated to 100 characters. |
+| listing_type, type | sale, rent, or announce. The alias buy is normalized to sale. listing_type takes precedence over type. |
+| sort_by, sort | trending, popular, views, most_viewed, price_asc, price_desc, newest, or nearest. sort_by takes precedence. |
+| lat, lng | Coordinates accepted only within global latitude and longitude ranges. |
+| max_distance | Positive numeric radius in kilometers. It filters only when valid lat, lng, and max_distance are all present, and only coordinate-tagged listings match. |
+| page, limit | Defaults to page 1 and limit 20. Page is clamped to at least 1; limit is capped at 100. |
+| seller_tier | Accepted as a string filter by the handler; repository filtering currently recognizes normal, gold, premium, and gold,premium. |
 
-## Attribute-Based Filtering
+The handler does not expose the older documented system_code, tier_min, is_verified_seller, per_page, or attr_* query contract.
 
-For category-specific attributes (e.g., vehicle make/model, number of bedrooms), attribute filters are supported as additional query parameters:
+## Category and Location Matching
 
-```
-GET /api/search?category_id=:id&attr_make=Toyota&attr_year_min=2015
-```
+Category filtering uses the database descendant function for canonical hierarchy IDs and also supports legacy product category IDs. Location hierarchy filtering uses get_location_descendants. Coordinate radius filtering is independent of the location tree: a listing without latitude and longitude does not match a radius query. There is no default search radius.
 
-The attribute filter parameters are dynamically built based on the category's declared filterable attributes. Only attributes marked as `is_filterable = true` in the attribute definition are exposed as filter options.
+## Ordering
 
-**Handler:** `backend/internal/handler/attribute_handler.go`  
-**Service:** `backend/internal/service/attribute_service.go`
+- price_asc and price_desc use rental price for rentals when available, otherwise listing price.
+- newest orders by creation time.
+- views and most_viewed order by view count, then seller tier and creation time.
+- nearest uses distance when both query coordinates exist; listings without coordinates sort after located listings.
+- trending and popular currently share the repository's default ranking, which uses seller tier, engagement counts, and creation time. Search results first rank title matches, then apply those additional signals.
+- With coordinates and no explicit sort or search, the default ranking places located nearby listings first.
 
-## Filter Validation
+These are repository ordering rules, not a relevance or popularity service-level guarantee.
 
-Invalid filter values (non-existent category ID, negative price) are rejected with a `400 Bad Request` and a descriptive error message. The backend does not silently ignore invalid filters.
+## Validation and Evidence Limits
 
-## Empty Results Handling
+Malformed category and location IDs, and malformed numeric price bounds, return a bad request. Several optional values that are not recognized (for example an unsupported condition or sort option) are ignored rather than rejected. The route and handler source establish the query contract; no end-to-end search run is recorded here.
 
-If the applied filters yield no results, the API returns a `200 OK` with an empty `results` array and a `total_count: 0`. The frontend displays a "No listings found" state with suggestions to broaden the search.
+Source anchors: backend/cmd/api/routes.go, backend/internal/handler/product_handler.go, backend/internal/repository/product_repo.go, and backend/pkg/dto/product.go.

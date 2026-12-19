@@ -1,35 +1,19 @@
 # Build and Release
 
-**Source:** `backend/Dockerfile`, `backend/Makefile`, `frontend/package.json`, `.github/workflows/webpack.yml`
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — build files and CI checks exist; artifact publication and deployment are not established.  
+**Sources:** `backend/Dockerfile`, `backend/Makefile`, `frontend/package.json`, `.github/workflows/webpack.yml`
 
-## Build Artifacts
+## Checked-in artifacts
 
-| Artifact | Built By | Output |
-|----------|----------|--------|
-| Go API binary | `go build` / Makefile target | `backend/build/` executable |
-| Backend container image | `backend/Dockerfile` | Container image including the Go binary plus `backend/ai/script.py` and `backend/ai/policy.json` (required at runtime by the supervisor's path resolution) |
-| Frontend production bundle | `npm run build` (Next.js/webpack) | `.next/` build consumed by `npm run start` |
+| Artifact | Build source | Current evidence |
+|---|---|---|
+| Go API binary | `go build` / Makefile | Compiled from `backend/cmd/api` |
+| Backend container | `backend/Dockerfile` | Multi-stage Go build; final image copies the Go binary only |
+| Frontend | Next.js build | `.next` output from `npm run build` |
 
-## Build Verification Performed
+The backend image does not install Python or copy `backend/ai/script.py` and `policy.json`. The Go API logs a warning and continues if the Python AI process cannot start, so the default image cannot serve working AI routes.
 
-During the repository cleanup sprints the following checks were verified passing:
+## CI and release
 
-- `go build` of the backend after migration consolidation and test removal
-- `tsc --noEmit` (`npm run typecheck`) for the frontend
-- CI webpack workflow exercises the frontend build path
-
-## Release Definition
-
-A release is a git commit on the working branch (`feat/ai-final-master-architecture`) from which both application artifacts are built. There is no separate release branch model, tag-based pipeline, or artifact registry configured in the repository.
-
-## Release Contents Checklist
-
-1. Go binary/image containing compiled API + AI engine files.
-2. Frontend `.next` build deployed behind the reverse proxy.
-3. Environment variable set for the target tier (see `ENVIRONMENT_CONFIGURATION.md`).
-4. Database schema state confirmed equal to the repository's 65-migration set (`schema_migrations` rows).
-5. Seed/bootstrap state present (platform settings, admin accounts) where the tier requires it.
-
-## CI
-
-`.github/workflows/webpack.yml` builds the frontend bundle on push. It does not build the Go image, publish artifacts, or deploy — backend image builds happen locally or on the deployment platform.
+The GitHub workflow runs frontend lint/typecheck/build and backend migration validation, Go tests, and binary build. It does not publish a container or deploy it. No release tag/artifact registry or production environment was verified. CI configuration is not evidence that a particular run passed.

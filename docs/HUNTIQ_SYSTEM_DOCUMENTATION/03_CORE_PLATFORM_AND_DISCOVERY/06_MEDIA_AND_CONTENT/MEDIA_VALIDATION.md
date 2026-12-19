@@ -1,50 +1,25 @@
-# Media Validation
+# Media Upload and Validation
 
 **Document ID:** 03/06/MEDIA_VALIDATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; backend upload checks exist. Persistent production storage, image transformation, and image-content moderation are not established here.
 
-## Validation Layers
+## Image Upload
 
-Media validation occurs at two points:
-1. **Frontend (client-side):** File type and size checked before upload begins, providing immediate feedback.
-2. **Backend (server-side):** Authoritative validation against the actual file content, not just the file extension.
+`POST /api/upload/image` accepts an image upload for an authenticated account. The backend checks non-empty content, a configured maximum file size, and JPEG, PNG, or WebP signatures (including the WebP header). It generates a random filename and writes the file to the configured local upload directory. The API returns a relative `/uploads/...` URL when `APP_BASE_URL` is unset, or an absolute URL when configured.
 
-## File Type Validation
+The frontend also applies client-side file type and size checks, but backend validation is authoritative. Listing services separately restrict image URLs to backend upload paths or accepted CDN prefixes and enforce tier-based listing image counts.
 
-Backend validation checks the MIME type from the actual file content (magic bytes), not from the file extension:
-- Accepted: `image/jpeg`, `image/png`, `image/webp`
-- Rejected: all other types (SVG, GIF, TIFF, PDF, executable, etc.)
+The `POST /api/upload/image-url` import path has a membership check and SSRF-oriented hostname, connection, and redirect checks. Its presence does not establish a durable external media provider.
 
-Checking magic bytes prevents extension spoofing attacks (renaming a .php file to .jpg to bypass extension checks).
+## Unverified and Missing Processing
 
-## File Size Limits
+The reviewed path does not establish dimension checks, image re-encoding, EXIF removal, malware scanning, or automated image-content safety review. Files are stored on local disk by this handler; durable object storage and production retention/backup behavior are unverified. A complete media moderation workflow is not documented as implemented.
 
-| Media Type | Maximum Size |
-|---|---|
-| Listing image | 5MB |
-| Profile photo | 2MB |
-| Entity logo | 2MB |
-| Banner image (admin) | 5MB |
+## Source Anchors
 
-Oversized files are rejected with `413 Payload Too Large` and a descriptive error message.
-
-## Dimension Checks
-
-**Status:** PARTIAL — The backend validates file format and size. Explicit minimum dimension checks (e.g., rejecting images smaller than 400×300px) are not fully enforced. Very small images (thumbnails, icons) may be uploaded but will render poorly on listing pages.
-
-Future enhancement: add dimension validation using an image decoding library to ensure a minimum useful resolution.
-
-## Image Content Safety
-
-**Status:** NOT_IMPLEMENTED — Automated image content moderation (detecting explicit content, violence, etc.) is not implemented. HUNTIQ relies on the AI text content policy (title/description) and manual admin review for content moderation.
-
-Future: integrate an image safety API (e.g., Google Cloud Vision SafeSearch) to automatically flag inappropriate images.
-
-## Image Metadata Stripping
-
-For privacy, image EXIF metadata (which may contain GPS coordinates, device information, timestamps) should be stripped from uploaded images before storage.
-
-**Status:** NOT_IMPLEMENTED — EXIF stripping is not currently applied. This is a privacy gap. Users who upload photos taken on GPS-enabled devices are inadvertently sharing their location in the image metadata.
-
-Recommended fix: use an image processing library (Go: `github.com/disintegration/imaging` or similar) to decode and re-encode images, dropping EXIF data in the process.
+- Upload routes and rate limit: `backend/cmd/api/routes.go`
+- Signature/size checks and local storage: `backend/internal/handler/upload_handler.go`
+- Listing URL and count validation: `backend/internal/service/product_service.go`
+- Frontend uploader checks: `frontend/src/components/seller/ImageUploader.tsx`
+- Upload size configuration: `backend/internal/handler/upload_handler.go`, `backend/internal/handler/admin_finance_handler.go`

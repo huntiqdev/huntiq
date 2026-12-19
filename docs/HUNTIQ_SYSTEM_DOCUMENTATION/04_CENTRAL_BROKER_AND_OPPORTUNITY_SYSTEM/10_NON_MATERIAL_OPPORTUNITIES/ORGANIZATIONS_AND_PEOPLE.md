@@ -1,45 +1,23 @@
-# Organizations and People
+# Organization and People Opportunities
 
 **Document ID:** 04/10/ORGANIZATIONS_AND_PEOPLE  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED
 
-## Purpose
+## Current state
 
-The "Organizations and People" category on HUNTIQ enables professional networking, organizational discovery, and B2B connections that do not fit the standard buy/sell/hire model.
+HUNTIQ has organization-account records with owner/member roles and an organization review flow. Listings can be associated with an organization and categorized through the shared classification and listing system. These components allow organizational announcements and opportunity listings to use the same public listing and enquiry mechanisms.
 
-## Use Cases
+The generic POST /api/orders enquiry flow can be used on eligible listings. It creates an order request for the listing owner; it does not provide a dedicated partnership, investment, volunteer, or co-founder workflow.
 
-- A nonprofit organization seeking volunteers or partners
-- A business looking for distributors or resellers in a region
-- A professional seeking business partners or co-founders
-- A community organization publicizing their existence and activities
-- An investor seeking businesses to invest in
+## Limits
 
-These types of connections are supported through SYS_OPP (Opportunities) listings.
+The inspected code does not establish a public directory of individual professional profiles, people search, investor matching, volunteer placement, organization staff-based enquiry routing, or SYS_OPP-specific fees. A classification category is not evidence of a dedicated service workflow. LinkedIn matching and reusable professional profiles are not implemented.
 
-## Organization Listings
+Organization verification and membership details are documented in Pillar 02. Enquiry behavior is described in [Enquiries and Order Requests](../04_LEAD_GENERATION.md).
 
-An organization can create a listing in SYS_OPP that describes:
-- What the organization does
-- What type of connection they seek (partner, investor, distributor, volunteer)
-- Geographic focus
-- Requirements for the connection
+## Implementation references
 
-The connection flow follows the standard broker pattern — a seeker initiates a lead, the organization reviews and accepts, contact is exchanged.
-
-## People Discovery
-
-Individuals can create "professional presence" listings under SYS_OPP announcing their availability for partnerships, board positions, consulting relationships, or investment opportunities.
-
-This is distinct from job seeking (SYS_EMP) in that it targets business relationships rather than employment.
-
-## Entity Requirement
-
-For organizational listings, it is strongly recommended (but not required) that the poster is operating under a verified business entity profile. This provides credibility signals to potential partners.
-
-## Commission for Organizational Connections
-
-Commission for SYS_OPP organizational connections is typically lower than for commercial transactions, recognizing that the monetary value of some connections (partnerships, volunteering) is not immediately quantifiable.
-
-The admin can configure reduced or zero commission rates for specific SYS_OPP sub-categories (e.g., nonprofit/NGO listings).
+- Organization routes and roles: backend/cmd/api/routes.go, backend/internal/service/organization_service.go
+- Organization-linked listings: backend/internal/service/product_service.go
+- Generic enquiry route and persistence: backend/internal/repository/seller_repo.go

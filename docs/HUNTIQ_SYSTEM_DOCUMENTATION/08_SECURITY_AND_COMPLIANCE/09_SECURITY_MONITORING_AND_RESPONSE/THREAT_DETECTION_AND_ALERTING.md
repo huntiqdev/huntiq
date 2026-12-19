@@ -1,6 +1,6 @@
 # Threat Detection and Alerting
 
-**Source:** `backend/cmd/api/routes.go`, `backend/internal/database/migrations/007_admin_notifications.sql`
+**Source:** `backend/cmd/api/routes.go`, `backend/internal/database/migrations/006_admin_notifications.sql`
 
 ## Current Detection Capabilities
 
@@ -12,7 +12,7 @@ When a rate limiter fires (HTTP 429 returned), the event is not logged to any mo
 
 ### Admin Notifications System
 
-The `admin_notifications` table (migration `007_admin_notifications.sql`) and routes:
+The `admin_notifications` table (migration `006_admin_notifications.sql`) and routes:
 - `GET /api/admin/notifications`
 - `POST /api/admin/notifications`
 

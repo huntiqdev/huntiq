@@ -22,12 +22,12 @@ export interface AuthUser {
   token: string;
 }
 
-interface AuthContextValue {
+export interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   entitlements: AccountEntitlements | null;
   refreshEntitlements: () => Promise<void>;
-  login: (token: string, sessionToken?: string, profile?: { name?: string; phone?: string; [key: string]: any }) => Promise<void>;
+  login: (token: string, profile?: { name?: string; phone?: string; [key: string]: any }) => Promise<void>;
   logout: () => Promise<void>;
   updateUserProfile: (data: Partial<AuthUser>) => void;
   isAdmin: boolean;
@@ -54,6 +54,7 @@ interface AuthContextValue {
   canViewPremiumImages: boolean;
   canAccessUltra: boolean;
   adminPermissions: string[];
+  requiresPasskeyEnrollment: boolean;
   hasAdminPermission: (perm: string) => boolean;
   refreshAdminPermissions: () => Promise<void>;
 }
@@ -69,7 +70,7 @@ const AuthContext = createContext<AuthContextValue>({
   capabilities: [], hasCapability: () => false, activateCapability: async () => ({ success: false }),
   buyerTier: 'normal', membershipTier: 'normal', displayName: '', sellerPreference: 'sale',
   canViewGoldImages: false, canViewPremiumImages: false, canAccessUltra: false,
-  adminPermissions: [], hasAdminPermission: () => false, refreshAdminPermissions: async () => {},
+  adminPermissions: [], requiresPasskeyEnrollment: false, hasAdminPermission: () => false, refreshAdminPermissions: async () => {},
 });
 
 type AuthClaims = {
@@ -168,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const [adminPermissions, setAdminPermissions] = useState<string[]>([]);
+  const [requiresPasskeyEnrollment, setRequiresPasskeyEnrollment] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [entitlements, setEntitlements] = useState<AccountEntitlements | null>(null);
 
@@ -192,11 +194,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (u.role !== 'admin') {
       setAdminPermissions([]);
       setIsSuperAdmin(false);
+      setRequiresPasskeyEnrollment(false);
       return;
     }
     try {
       const res = await api.adminGetMyPermissions(u.token);
-      setAdminPermissions(res?.permissions ?? []);
+      const enrollmentRequired = !!res?.requires_passkey_enrollment;
+      setRequiresPasskeyEnrollment(enrollmentRequired);
+      setAdminPermissions(enrollmentRequired ? [] : (res?.permissions ?? []));
       setIsSuperAdmin(!!res?.is_super);
     } catch (err: any) {
       if (err?.status === 401 || err?.status === 403) {
@@ -209,6 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
         setAdminPermissions([]);
         setIsSuperAdmin(false);
+        setRequiresPasskeyEnrollment(false);
       }
       // On network errors, keep cached permissions
     }
@@ -328,6 +334,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   useEffect(() => {
+    const clearLocalSession = () => {
+      try {
+        localStorage.setItem(LOGGED_OUT_KEY, 'true');
+        localStorage.removeItem(USER_STORAGE_KEY);
+        localStorage.removeItem('huntiq_token');
+        sessionStorage.clear();
+      } catch {}
+      void fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
+      setUser(null);
+      setAdminPermissions([]);
+      setIsSuperAdmin(false);
+      setEntitlements(null);
+    };
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel('huntiq-auth');
+      channel.onmessage = event => {
+        if (event.data?.type === 'session-revoked' || event.data?.type === 'logout') clearLocalSession();
+      };
+    } catch {}
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'huntiq_auth_event') clearLocalSession();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      channel?.close();
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!user || user.role !== 'admin') return;
     let cancelled = false;
     const poll = () => {
@@ -345,7 +383,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user, fetchPermissions]);
 
-  const login = async (token: string, sessionToken?: string, profile?: { name?: string; phone?: string; [key: string]: any }) => {
+  const login = async (token: string, profile?: { name?: string; phone?: string; [key: string]: any }) => {
     // Establish an HttpOnly browser session; never persist the bearer token in JavaScript storage.
     if (typeof window !== 'undefined') {
       try {
@@ -358,7 +396,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, session_token: sessionToken }),
+      body: JSON.stringify({ token }),
     });
     if (!sessionRes.ok) throw new Error('Could not establish a secure browser session. Please sign in again.');
 
@@ -394,6 +432,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(USER_STORAGE_KEY);
         sessionStorage.clear();
       } catch {}
+      try {
+        const channel = new BroadcastChannel('huntiq-auth');
+        channel.postMessage({ type: 'logout' });
+        channel.close();
+        localStorage.setItem('huntiq_auth_event', String(Date.now()));
+      } catch {}
     }
 
     // 2. Invalidate backend session
@@ -416,6 +460,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setAdminPermissions([]);
     setIsSuperAdmin(false);
+    setRequiresPasskeyEnrollment(false);
   };
 
   const refreshAdminPermissions = async () => {
@@ -467,7 +512,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const hasAdminPermission = (perm: string) => {
-    if (isPlatformOwner || isSuperAdmin) return true;
     return adminPermissions.includes(perm);
   };
 
@@ -498,6 +542,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       canViewPremiumImages,
       canAccessUltra,
       adminPermissions,
+      requiresPasskeyEnrollment,
       hasAdminPermission,
       refreshAdminPermissions,
     }}>

@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { api, PlanCatalogItem, MembershipUpgradeTransaction } from '@/lib/api';
+import { api, PlanCatalogItem, MembershipUpgradeTransaction, PaymentOrder } from '@/lib/api';
 import { TIER_ICON, TIER_COLOR, isValidProgressiveStep } from '@/lib/constants/tiers';
 import { TierUpgradeKYCGate } from '@/components/shared/TierUpgradeKYCGate';
+import { PaymentReferenceSubmission } from '@/components/payment/PaymentReferenceSubmission';
 import {
   ShieldCheck, Crown, Star, Gem, Eye, EyeOff, Lock,
   CheckCircle2, ArrowRight, Building2, User, AlertCircle, XCircle,
@@ -16,6 +17,7 @@ export function MasterAccountPanels() {
   const { user, entitlements, refreshEntitlements, updateUserProfile } = useAuth();
   const [plans, setPlans] = useState<PlanCatalogItem[]>([]);
   const [upgrades, setUpgrades] = useState<MembershipUpgradeTransaction[]>([]);
+  const [activePaymentOrder, setActivePaymentOrder] = useState<PaymentOrder | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [savingName, setSavingName] = useState(false);
   const [savingBadge, setSavingBadge] = useState(false);
@@ -97,6 +99,12 @@ export function MasterAccountPanels() {
         payer_phone: payerPhone || user.phone,
         idempotency_key: `UI-${user.id}-${target}-${Date.now()}`,
       }, user.token);
+      let paymentOrder = res.payment_order ?? null;
+      const orderID = res.upgrade?.payment_order_id;
+      if (!paymentOrder && orderID) {
+        paymentOrder = await api.getPaymentOrder(orderID, user.token).catch(() => null);
+      }
+      setActivePaymentOrder(paymentOrder);
       setMsg(`${res.message} (Order: ${res.upgrade.payment_order_id}, State: ${res.upgrade.status})`);
       await loadData();
     } catch (e: any) {
@@ -335,6 +343,15 @@ export function MasterAccountPanels() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {activePaymentOrder && ['CREATED', 'PENDING', 'PROCESSING'].includes(activePaymentOrder.status) && (
+          <div className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+            <p className="text-xs text-zinc-600 dark:text-zinc-300">Payment order {activePaymentOrder.order_id} · {activePaymentOrder.status}</p>
+            {!activePaymentOrder.is_demo && activePaymentOrder.provider !== 'demo_mock' && (
+              <PaymentReferenceSubmission orderID={activePaymentOrder.order_id} provider={activePaymentOrder.provider} isDemo={activePaymentOrder.is_demo} token={user.token} />
+            )}
           </div>
         )}
 

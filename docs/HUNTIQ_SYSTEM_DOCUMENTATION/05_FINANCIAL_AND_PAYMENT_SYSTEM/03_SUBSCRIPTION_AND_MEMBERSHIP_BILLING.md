@@ -1,55 +1,24 @@
-# Subscription and Membership Billing
-
-**Document ID:** 05/03_SUBSCRIPTION_AND_MEMBERSHIP_BILLING  
+# Membership Billing and Entitlements
 **Pillar:** 05 — Financial and Payment System  
-**Status:** DEMO_MODE
+**Source:** membership and payment services; migrations 011, 052, 053, 058, 074–076.  
 
-## Billing Model
+**Review date:** 2026-12-18  
+**Implementation status:** `PARTIALLY_IMPLEMENTED`
 
-HUNTIQ uses a **manual renewal model** (not automatic recurring billing). Users must actively choose to renew their membership at the end of each billing period. There is no auto-charge.
+## Membership levels
 
-This model is simpler than automatic recurring billing (no stored payment credentials, no automatic charges) and appropriate for a market where users may change payment methods or mobile numbers between billing periods.
+The product exposes Normal, Gold, Premium, and Ultra tiers. Current tier values, server-side eligibility, prices, durations, and entitlements are owned by membership/payment services and database configuration. Do not assume fixed monthly/annual offerings or a JWT claim is the authoritative current entitlement unless the route/service confirms it.
 
-## Subscription Plans
+## Upgrade flow
 
-| Plan | Tier | Price (ETB) | Duration |
-|---|---|---|---|
-| Gold Monthly | gold | Configurable | 30 days |
-| Gold Annual | gold | Configurable (discount) | 365 days |
-| Premium Monthly | premium | Configurable | 30 days |
-| Premium Annual | premium | Configurable (discount) | 365 days |
-| Ultra Monthly | ultra | Configurable | 30 days |
-| Ultra Annual | ultra | Configurable (discount) | 365 days |
+1. The authenticated user reads plans and current entitlements.
+2. The server validates role, current tier, target tier, sequence rules, identity requirements, and authoritative price.
+3. The payment or upgrade request is recorded.
+4. Development simulator decisions are test-only. A user-entered reference is an investigation claim.
+5. A production entitlement changes only after independently verified payment or a separate authorized entitlement action.
 
-Prices are configured in admin settings and not hardcoded.
+The current Telebirr and CBE adapters fail closed. The payment-reference investigation workflow does not connect directly to a provider and has not been verified against a live database. Genuine automatic billing or recurring charges were not established by this audit.
 
-## Subscription Record
+## Data and operational limits
 
-When a user upgrades, a subscription record is created:
-- `user_id`
-- `tier` — gold/premium/ultra
-- `started_at` — timestamp when payment confirmed
-- `expires_at` — started_at + duration
-- `transaction_id` — link to the payment transaction
-- `is_active` — boolean
-
-## Subscription Check
-
-The user's active tier is determined by checking for an active subscription record where `expires_at > now`. The tier is included in the JWT `tier` claim for fast access without a DB lookup on each request.
-
-**Note:** The JWT tier claim represents the tier at login time. If a subscription expires between JWT issuance and use, the JWT may show a higher tier than the user currently holds. The 15-minute TTL limits this window.
-
-For sensitive tier-dependent operations (quota checks at listing creation), the backend fetches the current tier from the subscription record (not from JWT claims).
-
-## Renewal Reminder
-
-A background job runs daily to find subscriptions expiring within 7 days and sends reminder SMS messages. A second reminder is sent on the expiry day.
-
-Background job: see `10_APPLICATION_AND_API_ARCHITECTURE/02_BACKEND_GO_FIBER/BACKGROUND_PROCESSES.md`
-
-## Billing Disputes
-
-If a user is charged but the tier was not applied (e.g., due to a callback failure), the user can contact support. An admin with the finance sub-role can:
-- Review the transaction and subscription records
-- Manually apply the tier upgrade if the payment is confirmed in Telebirr
-- Issue a refund if the payment cannot be matched to a subscription
+Membership, upgrade, identity, payment order, and entitlement records are separate concepts. A stored tier is an application entitlement; it does not establish that money settled. Refund status or a reference does not establish that a provider refund occurred. See the [membership service](../../../backend/internal/service/membership_service.go), payment status register, and [payment verification](02_PAYMENT_PROCESSING/PAYMENT_VERIFICATION.md).

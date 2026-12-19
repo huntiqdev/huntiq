@@ -51,7 +51,7 @@ Documents every security control, compliance measure, and threat-mitigation mech
 | File | Subject |
 |------|---------|
 | `DATA_CLASSIFICATION.md` | PII, financial, credential data handling |
-| `ENCRYPTION_ARCHITECTURE.md` | AES-256-GCM OTP, bcrypt, JWT signing |
+| `ENCRYPTION_ARCHITECTURE.md` | Mixed OTP storage paths, bcrypt, JWT signing |
 | `PASSWORD_HASHING.md` | bcrypt cost 12 implementation |
 | `KEY_AND_SECRET_MANAGEMENT.md` | JWT_SECRET, OTP_ENCRYPT_KEY, Gemini API key |
 | `DATABASE_ACCESS_SECURITY.md` | Parameterized queries, connection security |
@@ -73,7 +73,7 @@ Documents every security control, compliance measure, and threat-mitigation mech
 | `FRAUD_CLASSIFICATION.md` | Fraud taxonomy |
 | `ACCOUNT_AND_IDENTITY_FRAUD.md` | Bogus phone detection, duplicate prevention |
 | `LISTING_AND_CONTENT_FRAUD.md` | Prohibited content, SSRF, wash trading |
-| `PAYMENT_AND_TRANSACTION_FRAUD.md` | Currency tolerance, idempotency, demo mode |
+| `PAYMENT_AND_TRANSACTION_FRAUD.md` | Payment reference review, provider fail-closed posture, development simulator controls |
 | `BROKER_AND_COMMISSION_FRAUD.md` | Referral holding period, self-order prevention |
 | `MULTI_ACCOUNT_AND_COLLUSION.md` | Single phone account policy |
 | `BOT_AND_AUTOMATED_ABUSE.md` | Rate limiting, OTP limiting |
@@ -97,7 +97,7 @@ Documents every security control, compliance measure, and threat-mitigation mech
 | `DATA_RETENTION_AND_DELETION.md` | No deletion endpoint — documented as gap |
 | `AUDIT_AND_ACCOUNTABILITY.md` | Immutable audit logs |
 | `VULNERABILITY_MANAGEMENT.md` | No formal vuln management — gap |
-| `SECURITY_TESTING.md` | Test suite removed per cleanup |
+| `SECURITY_TESTING.md` | Selected current Go test coverage and remaining security-verification gaps |
 
 ---
 
@@ -114,10 +114,12 @@ Documents every security control, compliance measure, and threat-mitigation mech
 
 ## Key Findings from Reconnaissance
 
+**Current implementation and verification status:** See [Security Audit and Remediation Status](SECURITY_AUDIT_AND_REMEDIATION_STATUS.md) for the evidence-based control matrix, session-policy rollout, outstanding risks, and test/production-verification gaps. The session-policy documents below were updated to reflect the 2026-12-17 code changes; do not treat them as production validation.
+
 | Finding | Status | Impact |
 |---------|--------|--------|
 | bcrypt cost 12 for password hashing | ✅ | Strong |
-| AES-256-GCM for OTP storage | ✅ | Strong |
+| Path-specific OTP storage and verification | ⚠️ | Current normal SMS OTPs use hashes; legacy paths use AES-GCM; recovery and National ID have separate session storage |
 | Family-based refresh token reuse detection | ✅ | Strong |
 | Admin sessions server-validated on every request | ✅ | Strong |
 | CSRF: cookie+header dual pattern | ✅ | Adequate |

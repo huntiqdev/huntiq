@@ -1,56 +1,35 @@
 # Location Search
 
-**Document ID:** 03/05/LOCATION_SEARCH  
+**Document ID:** DOC-03-05-LOCATION-SEARCH  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** `backend/internal/handler/location_handler.go`, `backend/internal/handler/product_handler.go`, `backend/internal/repository/location_hierarchy_repo.go`, `backend/internal/repository/product_repo.go`
 
-## Location-Based Search Modes
+## Listing filters
 
-HUNTIQ supports two location-based search approaches:
+- `location_hierarchy_id` filters listings tagged with the selected canonical node or a descendant, using `get_location_descendants`.
+- `location_id` and legacy text filters remain for compatibility with the old location structure.
+- Proximity filtering accepts `lat`, `lng`, and `max_distance`. It uses listing coordinates only; listings without coordinates are not given a hierarchy-centroid fallback for this filter.
+- Distance uses a spherical-distance calculation in SQL. No spatial database extension is required by this path.
 
-### Mode 1: Administrative Hierarchy Filter
-The user selects a location from the administrative hierarchy (region/zone/woreda/kebele). The search returns all listings tagged with the selected node or any of its descendants.
+Search and result ordering are implemented through the product repository; exact relevance and performance have not been measured against production data.
 
-Example: User selects "Kirkos Sub-City" → returns listings tagged with Kirkos and all kebeles within Kirkos.
+## Location name lookup
 
-This is implemented using materialized path prefix matching on the locations table, similar to the category hierarchy search.
+The API exposes multiple lookup paths:
 
-### Mode 2: GPS Proximity Search
-The user shares their GPS location (or the browser detects it). The search returns listings within a configurable radius in km.
+| Endpoint | Data path | Behavior |
+|---|---|---|
+| `GET /api/locations/search?q=...` | Legacy locations repository | Compatibility text search. |
+| `GET /api/locations/search-hierarchy?q=...&lang=...` | Canonical `location_hierarchy` | Fuzzy search across localized names and aliases. |
+| `GET /api/locations/cities?q=...&lang=...&limit=...` | Canonical `location_hierarchy` | Bounded search/suggestions for active, non-deprecated city nodes. |
+| `GET /api/locations/tree?lang=...` and `/api/locations/children` | Canonical `location_hierarchy` | Tree and direct-child browsing. |
 
-This mode uses the listing's `gps_lat`/`gps_lon` columns (when available) or falls back to the centroid of the listing's administrative location node.
+The city-first selector uses canonical city search. Suggested results depend on active city rows in the deployed database; checked-in seed files are not production data evidence.
 
-Distance calculation:
-```sql
--- Haversine formula approximation
-SELECT *,
-  (6371 * acos(
-    cos(radians(:user_lat)) * cos(radians(gps_lat)) 
-    * cos(radians(gps_lon) - radians(:user_lon)) 
-    + sin(radians(:user_lat)) * sin(radians(gps_lat))
-  )) AS distance_km
-FROM listings
-WHERE status = 'active'
-HAVING distance_km < :radius_km
-ORDER BY distance_km ASC;
-```
+## GPS and reverse geocoding
 
-The radius default is 10km, configurable per search request (5, 10, 25, 50km options).
+Product proximity filters require listing coordinates and a positive `max_distance`; there is no universal default radius specified by the repository. `POST /api/locations/reverse-geocode` tries local stored bounds/centroids and can fall back to OpenStreetMap Nominatim. That reverse-geocoding path does not imply that every GPS listing is automatically assigned a location.
 
-## Location Search in Browse Interface
-
-The browse pages (`frontend/src/app/find/page.tsx`, `frontend/src/app/list/page.tsx`) present:
-- A location hierarchy selector dropdown
-- A "Near me" button that uses the browser's geolocation API
-- A search box for location name text search
-
-## Location Name Search
-
-Users can type a location name in the search interface and get autocomplete suggestions from the 417-node hierarchy. The autocomplete matches against all language versions of location names (English and Amharic).
-
-**Endpoint:** `GET /api/locations/search?q=:query`  
-**Handler:** `backend/internal/handler/location_handler.go`
-
-## Location Validation on Listing
-
-When a seller submits a listing, the `location_id` is validated against the locations table. Invalid or inactive location IDs are rejected with a descriptive error.
+See [geographic hierarchy](GEOGRAPHIC_HIERARCHY.md) and [location validation](LOCATION_VALIDATION.md).

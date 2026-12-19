@@ -1,64 +1,30 @@
-# Company Accounts
+# Organization Accounts
 
 **Document ID:** 02/07/COMPANY_ACCOUNTS  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; organization submission, review, and member-management routes exist. Public organization profiles and verified business records are not established.
 
-## Overview
+## Current Model and Routes
 
-HUNTIQ supports business entity profiles that allow users to operate as a company rather than an individual. Listings and leads can be associated with an entity, giving the platform a business-to-consumer (B2C) dimension alongside its consumer-to-consumer (C2C) layer.
+The backend stores organizations with integer IDs and links a registering user as an owner through organization_members. An active user membership is limited to one organization by the repository workflow. Current routes are:
 
-## Entity Model
+- POST /api/organizations — submit an organization for verification review.
+- GET /api/organizations/me — read the caller's organization and membership.
+- GET/POST /api/organizations/me/members and PUT/DELETE member routes — manage existing organization members.
+- Admin list and review routes under /api/admin/organizations require the relevant seller, operations, or trust/safety permission.
 
-A business entity is a separate record from the user account. One user can create and own multiple entities. The entity has its own public profile.
+There is no public organization-profile route in the registered route set.
 
-**Fields:**
-- `entity_id` (UUID)
-- `owner_user_id` — the user who created and controls the entity
-- `entity_name` — business name
-- `entity_type` — sole trader, PLC, NGO, cooperative, etc.
-- `tin_number` — Tax Identification Number (optional; entered if the business is formally registered)
-- `registration_number` — business registration number (optional)
-- `description` — business description
-- `logo` — uploaded image URL
-- `address` — physical address (tied to location hierarchy)
-- `phone` — business contact phone (may differ from owner's personal phone)
-- `email` — business email (optional)
-- `website` — business website URL (optional)
-- `is_verified` — whether the entity has passed business verification (future Fayda/document check)
-- `status` — active/suspended/deleted
-- `created_at`
+## Submission and Review
 
-## Entity Creation
+The service accepts COMPANY, GOVERNMENT, and OTHER_LEGALLY_APPROVED_ENTITY. Company submissions require a registration number and TIN. Government submissions require publishing-authority evidence and official email. The organization is initially submitted for verification review; a permitted administrator records a verified or rejected outcome with notes. The reviewer cannot be a member of the same organization.
 
-**Endpoint:** `POST /api/entities`  
-**Auth required:** Yes (verified marketplace user)  
-**Handler:** `backend/internal/handler/entity_handler.go`
+An organization record and its submission do not verify a business registry number or prove the entity is active in the real world.
 
-A user can create multiple entities. There is no hard cap in Phase 1, but admin monitoring can flag unusually high entity counts per user.
+## Organization Membership
 
-## Listings Under an Entity
+Supported member roles are owner, admin, publisher, finance, and viewer. The service adds an existing master account to a verified organization and resolves the caller's active organization membership for member operations. The reviewed routes require authentication, but do not attach a distinct permission middleware for each member role; fine-grained role enforcement must not be assumed from the role field alone. This is implemented record-level membership management, not proof that every Ultra workspace feature or listing flow executes under the member role.
 
-When creating a listing, the seller can choose to associate it with one of their entities instead of their personal profile. The listing then shows the entity name and logo rather than the individual's name.
+Listings may store an organization_id, but an organization relationship does not itself prove verified status or authorize every user to publish for it. The owning product and organization authorization paths determine that behavior.
 
-This is important for:
-- Professional credibility (businesses look more trustworthy than unnamed individuals)
-- Brand building
-- Future multi-user entity management (employees posting under a business account)
-
-## Entity Verification
-
-**Status:** PARTIAL — Entity TIN and registration numbers can be entered but are not currently verified against any Ethiopian business registry. The `is_verified` flag is set manually by an admin with the hierarchy sub-role after reviewing submitted documentation.
-
-Future: integrate with Ethiopian business registration databases for automated entity verification.
-
-## Entity Suspension
-
-An admin can suspend an entity independently of the owner's personal account. When an entity is suspended:
-- All entity-associated listings are paused
-- The entity profile is hidden from public view
-- The owner's personal account remains active unless separately suspended
-
-## Multi-User Entity Management
-
-**Status:** NOT_IMPLEMENTED — Currently, only the entity owner can manage the entity and its listings. Future feature: allow the owner to invite other HUNTIQ users as managers or staff with limited permissions within the entity.
+Source anchors: backend/internal/models/organization.go, backend/internal/service/organization_service.go, backend/internal/repository/organization_repo.go, backend/internal/handler/organization_handler.go, backend/cmd/api/routes.go, and migrations 041 and 060.

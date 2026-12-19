@@ -3,6 +3,7 @@ import { api } from '@/lib/api';
 import { Product } from '@/types';
 import { ImageGallery } from '@/components/public/ImageGallery';
 import { BuyButton } from '@/components/public/BuyButton';
+import { ContactOwnerButton } from '@/components/public/ContactOwnerButton';
 import Link from 'next/link';
 import { MapPin, ShieldCheck, Navigation, ShieldAlert, Globe, Sparkles, ExternalLink } from 'lucide-react';
 import { ClientLabel } from '@/components/public/ClientLabel';
@@ -323,6 +324,7 @@ export default async function ProductDetailPage({ params }: Props) {
           })()}
 
           <BuyButton product={product} />
+          <ContactOwnerButton product={product} />
 
           {/* Brokerage & Publisher Transparency */}
           <div className="mt-2 p-3.5 rounded-xl border border-blue-500/20 bg-blue-500/5 text-blue-900 dark:text-blue-200">

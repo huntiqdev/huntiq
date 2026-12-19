@@ -35,7 +35,7 @@ Admins investigate using:
 
 ### Step 4: Audit Trail
 
-All admin actions are logged in the `admin_logs` table (migration `006_admin_logs.sql`) and audit log tables (migration `032_audit_log_tables.sql`). The settings change log (`GET /api/admin/settings/log`) provides additional audit history.
+All admin actions are logged in the `admin_logs` table (migration `005_admin_logs.sql`) and audit log tables (migration `032_audit_log_tables.sql`). The settings change log (`GET /api/admin/settings/log`) provides additional audit history.
 
 ## Account Appeal Process
 

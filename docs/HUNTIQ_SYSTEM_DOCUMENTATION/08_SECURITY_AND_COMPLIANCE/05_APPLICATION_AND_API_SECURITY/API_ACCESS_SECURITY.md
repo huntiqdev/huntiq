@@ -58,16 +58,6 @@ api.Use(d.MW.RequireNoMaintenance)
 
 Applied globally to the `/api` group. When maintenance mode is active (controlled by a platform setting), all API requests are rejected with an appropriate error response, except for paths exempt from maintenance blocking.
 
-## Dev-Only Endpoints
+## Development OTP Console
 
-Three endpoints are only registered when `Config.DevMode == true`:
-
-```go
-if d.Config != nil && d.Config.DevMode {
-    api.Get("/dev/otp", d.AuthHandler.DevPeekOTP)
-    api.Get("/dev/otp/unblock", d.AuthHandler.DevUnblockPhone)
-    api.Get("/dev/otp/decrypt", d.AuthHandler.DevDecryptOTP)
-}
-```
-
-These endpoints expose OTP inspection and decryption capabilities. They must never be enabled in production.
+The former public `/api/dev/otp`, `/api/dev/otp/unblock`, and `/api/dev/otp/decrypt` routes are removed. The current console is registered under `/api/admin/development/otp` only when `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true`. It inherits the authenticated admin route group and checks `development.otp.generate`; the service also requires an allowlisted test account and an isolated development database. `APP_ENV=development` alone does not register this console.

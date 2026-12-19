@@ -15,9 +15,9 @@ import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 
 export default function SupportConsolePage() {
   const router = useRouter();
-  const { user, isPlatformOwner, isSuperAdmin, adminRole, loading: authLoading, logout } = useAuth();
+  const { user, loading: authLoading, logout, hasAdminPermission } = useAuth();
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'refunds' | 'appeals' | 'inquiries'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'refunds' | 'appeals' | 'reports'>('all');
   const [actionMsg, setActionMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Live Database Driven State
@@ -25,35 +25,44 @@ export default function SupportConsolePage() {
   const [refundRequests, setRefundRequests] = useState<any[]>([]);
   const [accountAppeals, setAccountAppeals] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [dataErrors, setDataErrors] = useState<string[]>([]);
+  const canEnter = hasAdminPermission('trust_safety') || hasAdminPermission('refunds') || hasAdminPermission('appeals');
 
   useEffect(() => {
     if (!authLoading) {
-      const allowedRoles = [
-        'platform_owner', 'super', 'customer_support_lead', 'support_agent',
-        'gold_concierge', 'premium_concierge', 'retention_specialist'
-      ];
-      const isAllowed = isPlatformOwner || isSuperAdmin || (adminRole && allowedRoles.includes(adminRole));
-      if (!user || !isAllowed) {
+      if (!user || !canEnter) {
         router.replace('/support-console/login');
       }
     }
-  }, [user, authLoading, isPlatformOwner, isSuperAdmin, adminRole, router]);
+  }, [user, authLoading, canEnter, router]);
 
   const fetchLiveSupportData = async () => {
     if (!user?.token) return;
     try {
       setLoadingData(true);
-      const [reports, refunds, appeals] = await Promise.all([
-        api.adminGetAbuseReports('all', user.token).then((r: any) => (Array.isArray(r) ? r : r?.data) || []).catch(() => []),
-        api.adminGetRefundRequests('all', user.token).then(r => r?.data || r || []).catch(() => []),
-        api.adminGetAccountAppeals('all', user.token).then(r => r?.data || r || []).catch(() => []),
+      const results = await Promise.allSettled([
+        api.adminGetAbuseReports('all', user.token),
+        api.adminGetRefundRequests('all', user.token),
+        api.adminGetAccountAppeals('all', user.token),
       ]);
-
-      setAbuseReports(Array.isArray(reports) ? reports : []);
-      setRefundRequests(Array.isArray(refunds) ? refunds : []);
-      setAccountAppeals(Array.isArray(appeals) ? appeals : []);
-    } catch {
-      // Fallback
+      const labels = ['Abuse reports', 'Refund requests', 'Account appeals'];
+      const errors: string[] = [];
+      const getRows = (index: number) => {
+        const result = results[index];
+        if (result.status === 'rejected') {
+          errors.push(`${labels[index]}: ${result.reason instanceof Error ? result.reason.message : 'request failed'}`);
+          return [];
+        }
+        const value = result.value as any;
+        const rows = Array.isArray(value) ? value : value?.data;
+        return Array.isArray(rows) ? rows : [];
+      };
+      setAbuseReports(getRows(0));
+      setRefundRequests(getRows(1));
+      setAccountAppeals(getRows(2));
+      setDataErrors(errors);
+    } catch (err) {
+      setDataErrors([err instanceof Error ? err.message : 'Support records could not be loaded.']);
     } finally {
       setLoadingData(false);
       setIsRefreshing(false);
@@ -77,7 +86,7 @@ export default function SupportConsolePage() {
     );
   }
 
-  const totalTickets = abuseReports.length + refundRequests.length + accountAppeals.length;
+  const totalRecords = abuseReports.length + refundRequests.length + accountAppeals.length;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-sans selection:bg-blue-500/30 selection:text-blue-200">
@@ -136,15 +145,22 @@ export default function SupportConsolePage() {
           </div>
         )}
 
+        {dataErrors.length > 0 && (
+          <div role="alert" className="rounded-xl border border-amber-800/60 bg-amber-950/30 p-4 text-sm text-amber-200">
+            <p className="font-semibold">Some support records are unavailable</p>
+            <ul className="mt-2 list-inside list-disc space-y-1">{dataErrors.map((error) => <li key={error}>{error}</li>)}</ul>
+          </div>
+        )}
+
         {/* Live Database-Driven KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
             <div className="flex items-center justify-between text-zinc-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <span>Open Support Inquiries</span>
+              <span>Abuse Reports</span>
               <MessageSquare size={16} className="text-blue-400" />
             </div>
             <div className="text-3xl font-black text-white">{abuseReports.length}</div>
-            <div className="text-xs text-blue-400 mt-1 font-medium">Customer assistance inquiries</div>
+            <div className="text-xs text-blue-400 mt-1 font-medium">Reports returned by the admin API</div>
           </div>
 
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
@@ -153,7 +169,7 @@ export default function SupportConsolePage() {
               <AlertTriangle size={16} className="text-rose-400" />
             </div>
             <div className="text-3xl font-black text-white">{refundRequests.length}</div>
-            <div className="text-xs text-rose-400 mt-1 font-medium">Buyer escrow & refund triage</div>
+            <div className="text-xs text-rose-400 mt-1 font-medium">Refund requests returned by the admin API</div>
           </div>
 
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
@@ -167,11 +183,11 @@ export default function SupportConsolePage() {
 
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
             <div className="flex items-center justify-between text-zinc-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <span>Support SLA Compliance</span>
+              <span>All listed records</span>
               <CheckCircle2 size={16} className="text-emerald-400" />
             </div>
-            <div className="text-3xl font-black text-white">99.8%</div>
-            <div className="text-xs text-emerald-400 mt-1 font-medium">First contact resolution target</div>
+            <div className="text-3xl font-black text-white">{totalRecords}</div>
+            <div className="text-xs text-emerald-400 mt-1 font-medium">Across reports, refund requests, and appeals</div>
           </div>
         </div>
 
@@ -181,8 +197,8 @@ export default function SupportConsolePage() {
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800">
               <div>
-                <h2 className="text-lg font-black text-white tracking-tight">Customer Assistance Queue</h2>
-                <p className="text-xs text-zinc-400">Live order inquiries, dispute assistance, and customer requests ({totalTickets} total)</p>
+                <h2 className="text-lg font-black text-white tracking-tight">Cross-department case records</h2>
+                <p className="text-xs text-zinc-400">This view lists reports, refund requests, and account appeals. Dedicated support ticket records are not implemented.</p>
               </div>
 
               {/* Tabs */}
@@ -191,7 +207,7 @@ export default function SupportConsolePage() {
                   onClick={() => setActiveTab('all')}
                   className={`px-3 py-1 rounded-lg transition-colors ${activeTab === 'all' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}`}
                 >
-                  All ({totalTickets})
+                  All ({totalRecords})
                 </button>
                 <button
                   onClick={() => setActiveTab('refunds')}
@@ -206,8 +222,8 @@ export default function SupportConsolePage() {
                   Appeals ({accountAppeals.length})
                 </button>
                 <button
-                  onClick={() => setActiveTab('inquiries')}
-                  className={`px-3 py-1 rounded-lg transition-colors ${activeTab === 'inquiries' ? 'bg-blue-950/80 text-blue-300' : 'text-zinc-400 hover:text-white'}`}
+                  onClick={() => setActiveTab('reports')}
+                  className={`px-3 py-1 rounded-lg transition-colors ${activeTab === 'reports' ? 'bg-blue-950/80 text-blue-300' : 'text-zinc-400 hover:text-white'}`}
                 >
                   Reports ({abuseReports.length})
                 </button>
@@ -218,9 +234,9 @@ export default function SupportConsolePage() {
               <div className="py-8 flex justify-center"><Spinner /></div>
             )}
 
-            {!loadingData && totalTickets === 0 && (
+            {!loadingData && totalRecords === 0 && dataErrors.length === 0 && (
               <div className="py-12 text-center text-zinc-500 text-xs">
-                No active tickets in queue. Customer support inbox is clear.
+                No records were returned for the selected queues.
               </div>
             )}
 
@@ -232,7 +248,7 @@ export default function SupportConsolePage() {
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 font-mono text-[10px] uppercase font-bold border border-rose-500/20">
-                        Dispute Ticket #{r.id}
+                        Refund Request #{r.id}
                       </span>
                       <span className="text-zinc-500 font-mono text-[10px]">User #{r.requester_id}</span>
                     </div>
@@ -284,13 +300,13 @@ export default function SupportConsolePage() {
                 </div>
               ))}
 
-              {/* Inquiries Stream */}
-              {(activeTab === 'all' || activeTab === 'inquiries') && abuseReports.map((rep) => (
+              {/* Abuse Reports */}
+              {(activeTab === 'all' || activeTab === 'reports') && abuseReports.map((rep) => (
                 <div key={`rep-${rep.id}`} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-mono text-[10px] uppercase font-bold border border-blue-500/20">
-                        Report Ticket #{rep.id}
+                        Abuse Report #{rep.id}
                       </span>
                       <span className="text-zinc-500 font-mono text-[10px]">Product #{rep.reported_product_id}</span>
                     </div>

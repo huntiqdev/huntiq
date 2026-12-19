@@ -31,7 +31,7 @@ HUNTIQ's security is governed through code — there is no separate governance d
 |---------|---------|---------|
 | `JWT_SECRET` | JWT signing key | None (required) |
 | `OTP_ENCRYPT_KEY` | AES encryption for stored OTP codes | None (required) |
-| `APP_ENV` | `development` enables dev endpoints | — |
+| `APP_ENV` | Enables development-mode conditions; individual test consoles also require explicit feature flags | — |
 | `ENABLE_ETHIOPIA_GEOBLOCK` | Restrict to Ethiopian IPs | `false` |
 | `DB_SSLMODE` | PostgreSQL SSL mode | `disable` |
 | `GEMINI_API_KEY` | AI engine key | — |
@@ -45,13 +45,9 @@ CORS is enforced using the `ALLOW_ORIGIN` environment variable. The `IsAllowedOr
 
 ## Development Mode Warning
 
-```go
-if devMode {
-    log.Println("[WARN] APP_ENV=development — /api/dev/* endpoints are enabled. Do NOT use in production.")
-}
-```
+`APP_ENV=development` alone does not register test consoles. The development OTP console is registered only when both development mode and `DEV_OTP_CONSOLE_ENABLED=true` are set. It is under authenticated admin routes, requires the `development.otp.generate` permission, allowlisted test identities, and an isolated test/development database. The removed public `/api/dev/otp` peek/unblock/decrypt routes are not current interfaces.
 
-Development mode enables `GET /api/dev/otp`, `GET /api/dev/otp/unblock`, `GET /api/dev/otp/decrypt` — all dangerous endpoints that must never be exposed in production.
+The simulator and test OTP console default to disabled. Production OTP values are not available through the development console. See the [Prompt B implementation status](../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/PAYMENT_AND_OTP_PROMPT_B_IMPLEMENTATION_STATUS.md) for the precise source and test boundary.
 
 ## Security Principles Applied
 

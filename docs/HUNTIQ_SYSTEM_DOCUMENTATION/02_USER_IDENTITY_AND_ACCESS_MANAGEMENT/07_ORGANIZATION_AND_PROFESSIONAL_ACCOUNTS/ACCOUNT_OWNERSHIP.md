@@ -1,53 +1,29 @@
-# Account Ownership
+# Account and Organization Ownership
 
 **Document ID:** 02/07/ACCOUNT_OWNERSHIP  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** PARTIAL
+**Status:** PARTIALLY_IMPLEMENTED; organization ownership and member operations are represented in the database and API. A transfer workflow is not established by the inspected routes.
 
-## Personal Account Ownership
+## Personal Accounts
 
-Personal HUNTIQ accounts are owned by the individual who registered using their phone number. Ownership is tied to the phone number — it is the primary identity anchor.
+Personal account identity is stored in the shared `users` table. The registration and authentication model uses phone and account-role flows, but this document does not define legal ownership or transfer rights beyond the implemented account controls. No self-service account-transfer route was found in the inspected API.
 
-**Ownership transfer:** Personal accounts cannot be transferred between individuals. If a user wants another person to take over their account activity, the new person must register their own account.
+## Organization Ownership and Membership
 
-## Entity Ownership
+Company, government, and other legally approved organizations are stored separately from users. Organization registration links the submitting user as an active `owner` member, stores the organization ID and entity type on that user's row, and starts the organization at `SUBMITTED` verification status.
 
-A business entity on HUNTIQ is owned by the user who created it (`owner_user_id`). The owner has full control over the entity, including:
-- Editing entity details
-- Creating and managing listings under the entity
-- Suspending or deleting the entity
-- (Future) Inviting other users as entity managers
+After an organization is verified, the API supports member listing, adding, role updates, and removal under `/api/organizations/me/members`. Supported member roles are `owner`, `admin`, `publisher`, `finance`, and `viewer`. The repository checks active membership and restricts selected operations to owners or admins; an organization role should not be assumed to authorize unrelated product operations without checking those routes.
 
-## Entity Ownership Transfer
+Company registration requires a registration/license number and TIN. Government registration requires publishing-authority evidence and an institutional email. An administrator review route can mark an organization verified or rejected, and the service requires review notes.
 
-**Status:** PARTIAL — The database schema likely supports changing `owner_user_id`, but no self-service ownership transfer UI is implemented.
+## Transfer and Deactivation Boundaries
 
-**Current process (admin-assisted):**
-1. The current owner contacts support and provides proof of the intended transfer.
-2. The new owner confirms acceptance.
-3. An admin updates the `owner_user_id` in the entity record.
-4. Both parties are notified.
+No organization ownership-transfer route was found in the route scan. The existing member update/remove operations prevent demoting or removing the sole active owner. The API and source reviewed here do not define what should happen to an organization or its listings after account deletion, suspension, legal transfer, or a dispute; those policies need an approved business workflow before being documented as behavior.
 
-**Use cases for transfer:**
-- Business changes hands (sale of the business)
-- Original owner leaves; another employee takes over the business profile
-- Business restructuring
+## Source Anchors
 
-## Ownership and Active Listings
-
-If an entity's owner account is deleted or suspended, the entity's listings are affected:
-- Owner suspension → entity listings paused
-- Owner account deletion → entity ownership must be transferred before deletion completes; if not transferred, entity is archived
-
-## Admin Override of Ownership
-
-Admins with the security or governance sub-role can update entity ownership in cases of:
-- Deceased owner (legal heir wants to take over)
-- Disputed ownership (arbitration decision)
-- Fraud recovery (entity was created using stolen identity)
-
-All ownership changes by admin are recorded in the audit log.
-
-## Intellectual Property Considerations
-
-**Status:** NOT_DEFINED — The platform's terms of service define that content (listings, descriptions, photos) uploaded by a user remains the user's intellectual property, with HUNTIQ receiving a license to display and distribute it. Ownership of content and account are linked — when an account is deleted, the content license must be addressed in the deletion policy.
+- Routes: `backend/cmd/api/routes.go`
+- Registration, review, and member endpoints: `backend/internal/handler/organization_handler.go`
+- Entity validation and member roles: `backend/internal/service/organization_service.go`
+- Ownership and member constraints: `backend/internal/repository/organization_repo.go`
+- Data types: `backend/internal/models/organization.go`

@@ -6,7 +6,7 @@ import { FileText, RefreshCw, Trash2, AlertCircle } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 
 export default function AdminLogsPage() {
-  const { user, isSuperAdmin, isSecurityAdmin, isPlatformOwner, hasAdminPermission } = useAuth();
+  const { user, hasAdminPermission } = useAuth();
   const [logs, setLogs] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -14,7 +14,7 @@ export default function AdminLogsPage() {
   const [error, setError] = useState('');
   const limit = 50;
 
-  const canViewLogs = isPlatformOwner || isSecurityAdmin || isSuperAdmin || hasAdminPermission('logs');
+  const canViewLogs = hasAdminPermission('logs');
 
   const load = async (p = 1) => {
     if (!user?.token || !canViewLogs) return;
@@ -33,7 +33,7 @@ export default function AdminLogsPage() {
   if (!canViewLogs) return (
     <div className="flex flex-col items-center justify-center h-64 gap-3 text-zinc-500">
       <FileText size={32} className="opacity-20" />
-      <p>Security Administrator or Platform Owner access required</p>
+      <p>The audit log permission is required.</p>
     </div>
   );
 

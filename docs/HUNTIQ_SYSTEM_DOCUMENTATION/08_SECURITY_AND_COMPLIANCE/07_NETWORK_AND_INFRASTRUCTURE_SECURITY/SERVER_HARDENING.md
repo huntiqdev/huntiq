@@ -19,17 +19,7 @@ The Go application performs strict environment validation at startup and fatally
 
 ### Development Mode Isolation
 
-Development-mode dangerous endpoints are compiled into the binary but only registered with the router when `APP_ENV=development`:
-
-```go
-if d.Config != nil && d.Config.DevMode {
-    api.Get("/dev/otp", ...)
-    api.Get("/dev/otp/unblock", ...)
-    api.Get("/dev/otp/decrypt", ...)
-}
-```
-
-If `APP_ENV` is not set to `development`, these routes do not exist.
+The former public `/api/dev/otp*` routes are removed. The replacement development OTP console is registered only when `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true`, under authenticated admin routes and behind a dedicated permission. Its service requires allowlisted test accounts and an isolated development database. `APP_ENV=development` alone does not expose the console.
 
 ### Python Subprocess Hardening
 

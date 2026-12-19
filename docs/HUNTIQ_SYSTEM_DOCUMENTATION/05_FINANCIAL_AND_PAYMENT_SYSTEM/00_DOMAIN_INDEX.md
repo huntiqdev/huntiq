@@ -1,52 +1,32 @@
-# Pillar 05 — Financial and Payment System: Domain Index
+# Pillar 05 — Financial and Payment System
 
-**Document ID:** 05/00_DOMAIN_INDEX  
+**Document ID:** DOC-05-00  
 **Pillar:** 05 — Financial and Payment System  
-**Status:** ACTIVE
+**Review date:** 2026-12-19
 
-## Purpose
+## Scope and status authority
 
-This pillar documents HUNTIQ's financial infrastructure: payment processing, subscription billing, broker commission, transaction management, and refund handling.
+This pillar covers payment orders, membership billing, listing-fee calculations, transaction reports, referral rewards, refunds, and finance records. A database object, finance screen, calculation helper, or administrator-entered reference does not by itself establish money movement or verified revenue.
 
-## Documents in This Pillar
+For capability status, use the [implementation status register](../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md). Do not read a document's presence or an older page's `IMPLEMENTED` label as proof of a complete financial workflow.
 
-| File | Subject | Status |
-|---|---|---|
-| 01_FINANCIAL_ARCHITECTURE.md | Overview of financial system design | IMPLEMENTED |
-| 02_PAYMENT_PROCESSING/ | Payment processing sub-documents | Mixed |
-| 03_SUBSCRIPTION_AND_MEMBERSHIP_BILLING.md | Subscription billing flow | DEMO_MODE |
-| 04_LISTING_FEES.md | Per-listing and featured placement fees | IMPLEMENTED |
-| 05_BROKER_COMMISSION/ | Commission calculation and distribution | IMPLEMENTED |
-| 06_TRANSACTION_MANAGEMENT/ | Transaction records and lifecycle | IMPLEMENTED |
-| 07_REFUNDS_AND_DISPUTES/ | Refund policy and processing | IMPLEMENTED |
-| 08_FINANCIAL_REPORTING.md | FP&A dashboards and financial reports | IMPLEMENTED |
+## Documents
 
-## Payment Processing Sub-Documents
+| File | Purpose |
+|---|---|
+| [01_FINANCIAL_ARCHITECTURE.md](01_FINANCIAL_ARCHITECTURE.md) | Financial records and system boundaries |
+| [02_PAYMENT_PROCESSING/](02_PAYMENT_PROCESSING/PAYMENT_LIFECYCLE.md) | Payment order lifecycle, provider status, verification, callbacks, and failures |
+| [03_SUBSCRIPTION_AND_MEMBERSHIP_BILLING.md](03_SUBSCRIPTION_AND_MEMBERSHIP_BILLING.md) | Membership prices, upgrade requests, and entitlement boundary |
+| [04_LISTING_FEES.md](04_LISTING_FEES.md) | Listing-fee calculation and collection limitations |
+| [05_BROKER_COMMISSION/](05_BROKER_COMMISSION/COMMISSION_RULES.md) | Broker-fee calculation boundary, referral rewards, and withdrawal records |
+| [06_TRANSACTION_MANAGEMENT/](06_TRANSACTION_MANAGEMENT/TRANSACTION_LIFECYCLE.md) | Seller-reported agreement records and admin status changes |
+| [07_REFUNDS_AND_DISPUTES/](07_REFUNDS_AND_DISPUTES/REFUND_POLICY.md) | Refund cases and current provider-execution limits |
+| [08_FINANCIAL_REPORTING.md](08_FINANCIAL_REPORTING.md) | Internal finance views and reporting evidence limits |
 
-| File | Subject | Status |
-|---|---|---|
-| TELEBIRR_INTEGRATION.md | Telebirr mobile payment integration | DEMO_MODE |
-| CBE_INTEGRATION_IF_IMPLEMENTED.md | CBE Birr integration gap | NOT_IMPLEMENTED |
-| PAYMENT_LIFECYCLE.md | Payment state machine | IMPLEMENTED |
-| PAYMENT_CALLBACKS.md | Callback handling and verification | IMPLEMENTED |
-| PAYMENT_FAILURE_HANDLING.md | Failure recovery | IMPLEMENTED |
-| PAYMENT_PROVIDER_INTEGRATIONS.md | Provider abstraction architecture | IMPLEMENTED |
-| PAYMENT_VERIFICATION.md | Callback signature verification | IMPLEMENTED |
+## Current high-level status
 
-## Broker Commission Sub-Documents
-
-| File | Subject | Status |
-|---|---|---|
-| COMMISSION_RULES.md | Commission rate rules | IMPLEMENTED |
-| COMMISSION_CALCULATION.md | How commission is calculated | IMPLEMENTED |
-| COMMISSION_RECONCILIATION.md | Reconciling commission records | IMPLEMENTED |
-| SELLER_PAYOUT.md | How sellers receive payouts (future) | NOT_IMPLEMENTED |
-
-## Transaction Management Sub-Documents
-
-| File | Subject | Status |
-|---|---|---|
-| TRANSACTION_LIFECYCLE.md | Transaction state machine | IMPLEMENTED |
-| TRANSACTION_STATUS.md | Status values and transitions | IMPLEMENTED |
-| TRANSACTION_AUDIT.md | Audit trail for transactions | IMPLEMENTED |
-| TRANSACTION_VALIDATION.md | Transaction data validation | IMPLEMENTED |
+- Development payment simulation is isolated and test-only.
+- Telebirr and CBE production payments are blocked pending official merchant integration and verification.
+- Seller transaction reports are unverified records; they do not represent sale settlement.
+- Referral rewards and withdrawal records are partial internal workflows; no provider disbursement is initiated by the “mark paid” action.
+- Escrow and buyer checkout are not implemented.

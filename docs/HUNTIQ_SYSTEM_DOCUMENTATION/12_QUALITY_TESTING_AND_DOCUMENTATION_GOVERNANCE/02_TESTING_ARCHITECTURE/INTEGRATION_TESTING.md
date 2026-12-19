@@ -1,26 +1,24 @@
 # Integration Testing
 
-**Source:** deletion history (`backend/cmd/api/master_e2e_test.go` removed), route architecture in `backend/cmd/api/routes.go`
+**Source:** current Go test inventory, backend repository tests, and `backend/cmd/api/routes.go`
 
-## Removed Integration Coverage
+**Review date:** 2026-12-19
 
-The backend previously carried a master integration suite (`cmd/api/master_e2e_test.go`) exercising the assembled route table end-to-end. It, along with every other Go test file, was removed in the master cleanup sprint. No replacement integration suite exists.
+## Current Coverage
 
-## Integration Surfaces That Need Coverage
+The repository contains focused Go integration tests, including `backend/internal/repository/admin_governance_integration_test.go`, `backend/internal/repository/payment_exception_repo_test.go`, `backend/internal/database/migrate_test.go`, and `backend/internal/handler/product_privacy_test.go`. Their coverage is limited to the cases in those files. Database-backed tests require an isolated PostgreSQL test database; no production database or provider is assumed.
 
-| Boundary | What an Integration Test Must Prove |
-|----------|-------------------------------------|
-| Router + middleware | Global chain order (OptionalAuth → maintenance → geo-block → CSRF) and per-family gates (role, permission, tier) return 401/403/403-tier correctly |
-| Handler ↔ service ↔ repository ↔ PostgreSQL | Parameterized queries bind filters correctly and map `pgx.ErrNoRows` to 404 |
-| Go ↔ Python AI engine | Supervisor contract: classify rejection path yields zero-token responses; chat path returns listings/browse URL; health probe honors internal token |
-| Payments | Webhook/state-machine transitions; demo simulation confined to demo mode; absent Telebirr credentials fail closed |
-| Migrations | Fresh database reaches the recorded 65-version state; already-recorded versions never re-run |
+No assembled API-wide `backend/cmd/api/master_e2e_test.go` exists. No frontend browser-test suite is present. The current source inventory is not evidence that every integration test has passed; consult the dated validation report for commands actually executed and skips/failures.
 
-## Practical Restore Plan
+## Integration Boundaries to Cover
 
-1. Stand up an ephemeral PostgreSQL instance per run (schema applied by `migrate.go`).
-2. Boot the Go app with `NewTestConfig()`-style ephemeral secrets and the AI engine allowed to fail health (AI routes asserted for graceful fallback rather than live Gemini calls).
-3. Drive requests with Fiber's in-process app handle — no network listener required — asserting status codes and JSON envelopes documented in `04_API_ARCHITECTURE/API_ERROR_CONTRACTS.md`.
-4. Keep the suite as the single `master` integration entry point so CI cost stays bounded.
+| Boundary | Acceptance evidence needed |
+|---|---|
+| Fiber router and middleware | Auth, CSRF, rate limit, role/permission and scope behavior for representative route families. |
+| Handler, service, repository, PostgreSQL | Request validation, authorization, transaction rollback, constraints, and persisted results. |
+| Global session authority | Concurrent logins, replacement rollback, old access/refresh rejection, and cross-admin/marketplace session behavior. |
+| Payment verification | User reference remains pending; authorized review uses independent evidence and atomic decision/entitlement updates; replay is rejected. |
+| Migration lifecycle | Fresh database and supported upgrade path; migration state is compared with the expected manifest. |
+| SMS/provider boundaries | Deterministic adapter tests; live delivery/provider verification is a separate operational check. |
 
-Until such a suite is restored, integration correctness is backed only by the manual smoke procedures and route-table reviews recorded in `01_QUALITY_ASSURANCE_STRATEGY.md`.
+Use a disposable database and explicit test credentials. Do not let integration tests migrate or mutate a production database. Keep external providers stubbed unless a dedicated provider sandbox is configured.

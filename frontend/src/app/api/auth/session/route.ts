@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 
 const JWT_COOKIE = 'hm_token';
-const ADMIN_SESSION_COOKIE = 'hm_admin_session';
 const SECURE = process.env.NODE_ENV === 'production';
 
 function decodeProfile(token: string | undefined) {
@@ -42,10 +41,19 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const token = body?.token;
-    const sessionToken = body?.session_token;
+    if (!token || typeof token !== 'string') {
+      return NextResponse.json({ error: 'signed access token required' }, { status: 400 });
+    }
 
-    if (!token && !sessionToken) {
-      return NextResponse.json({ error: 'token or session_token required' }, { status: 400 });
+    const backendBase = (process.env.BACKEND_URL || process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8080').replace(/\/$/, '');
+    const validationURL = backendBase.endsWith('/api') ? `${backendBase}/auth/me` : `${backendBase}/api/auth/me`;
+    const validation = await fetch(validationURL, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => null);
+    if (!validation?.ok) {
+      return NextResponse.json({ error: 'session could not be validated' }, { status: 401 });
     }
 
     const res = NextResponse.json({ ok: true });
@@ -76,17 +84,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Set Admin Session cookie if present (WebAuthn / Passkey enterprise session)
-    if (sessionToken && typeof sessionToken === 'string') {
-      res.cookies.set(ADMIN_SESSION_COOKIE, sessionToken, {
-        httpOnly: true,
-        secure: SECURE,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 8, // 8 hour absolute maximum
-      });
-    }
-
     res.cookies.set('huntiq_csrf', csrfToken, {
       httpOnly: false,
       secure: SECURE,
@@ -104,7 +101,7 @@ export async function POST(req: NextRequest) {
 // DELETE /api/auth/session — clear all session cookies on logout
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  const cookieNames = [JWT_COOKIE, 'huntiq_session', 'huntiq_refresh', 'huntiq_csrf', ADMIN_SESSION_COOKIE];
+  const cookieNames = [JWT_COOKIE, 'huntiq_session', 'huntiq_refresh', 'huntiq_csrf', 'hm_admin_session'];
   for (const name of cookieNames) {
     res.cookies.set(name, '', {
       httpOnly: name !== 'huntiq_csrf',

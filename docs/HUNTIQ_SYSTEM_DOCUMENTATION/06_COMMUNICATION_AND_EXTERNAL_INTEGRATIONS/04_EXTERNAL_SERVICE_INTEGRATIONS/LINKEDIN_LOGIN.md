@@ -1,28 +1,23 @@
-# DOC-06-04-02 | LinkedIn Login
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# LinkedIn Login
 
-## Current State
-LinkedIn OAuth login is NOT implemented. Zero OAuth routes, handlers, or LinkedIn API client found.
+**Document ID:** DOC-06-04-02  
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED  
+**Reviewed:** 2026-12-19
 
-## Evidence
-- No `linkedin` or `oauth` in backend route registrations
-- `social_links.linkedin` field on products is a free-text URL only
-- Taxonomy includes "LinkedIn B2B Lead Generation" as a category leaf (SYS_GIG)
-- Language files have `ui.linkedin_profile` key for the product form input label
+## Current state
 
-## What Exists
-Product social links field: `products.social_links.linkedin` — stores a LinkedIn profile URL as plain text.
-No OAuth flow, no token exchange, no profile data import.
+The inspected backend and frontend contain no LinkedIn OAuth login flow, callback route, token exchange, account-linking flow, or LinkedIn API client. Users cannot sign in to HUNTIQ with LinkedIn or import profile data through LinkedIn.
 
-## Future Requirement (PLANNED, P2)
-LinkedIn OAuth 2.0 login:
-1. User clicks "Sign in with LinkedIn" → redirect to LinkedIn OAuth
-2. LinkedIn returns authorization code
-3. Backend exchanges for access token
-4. Import: name, email, profile photo
-5. Create or link HUNTIQ account
-6. Store `users.social_links.linkedin` = profile URL
-7. PKCE required for security
+The implemented LinkedIn-related product behavior is listing-level: sellers can add a LinkedIn URL to `products.social_links`, subject to the listing's external-link rules. `users.social_links` exists in the schema, but the inspected code contains no LinkedIn login or profile-import workflow using it.
 
-## Privacy Considerations
-LinkedIn grants scopes explicitly. Only `r_liteprofile` and `r_emailaddress` should be requested initially.
+## Future proposal
+
+If LinkedIn login or account linking is approved, document its consent, scope, callback, token storage, unlinking, account collision, deletion, and provider-failure behavior before implementation. Do not infer supported OAuth scopes or profile data access from this page; LinkedIn platform requirements must be confirmed at implementation time.
+
+## Evidence inspected
+
+- Route registrations: `backend/cmd/api/routes.go`
+- Product social-link field and persistence: `backend/internal/models/product.go`, `backend/internal/repository/product_repo.go`
+- Listing form: `frontend/src/components/seller/ProductForm.tsx`
+- Product page link rendering: `frontend/src/app/products/[id]/page.tsx`

@@ -2,99 +2,30 @@
 
 **Document ID:** 03/03/TAXONOMY_ARCHITECTURE  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED for the canonical category hierarchy and listing validation; deployed data and counts are UNVERIFIED.
 
-## Overview
+## Canonical Model
 
-HUNTIQ's taxonomy is a hierarchical classification system comprising 20,528 canonical categories organized under 7 top-level classification systems. It is the backbone of listing categorization, search relevance, and commission calculation.
+The operational category tree is stored in category_hierarchy. Its primary keys are integer IDs, with parent_id, classification_system_code, localized names, slug, level, materialized path, active/leaf/archive state, and taxonomy-review fields. Product listings carry category_hierarchy_id as the canonical category reference; category_id remains for compatibility with the older category structure.
 
-## Taxonomy Structure
+The category families and classification-system metadata are maintained as seed/master-data files under backend/internal/database/loccatdata/categories/classification-systems/. The repository does not establish a live or production node count, so this document makes no fixed count claim.
 
-```
-Root
-├── SYS_PROD (Physical Products)
-│   ├── Electronics
-│   │   ├── Smartphones
-│   │   │   ├── Android Phones
-│   │   │   └── iPhones
-│   │   ├── Laptops & Computers
-│   │   └── ...
-│   ├── Vehicles
-│   │   ├── Cars
-│   │   └── Motorcycles
-│   └── ... (many more branches)
-├── SYS_SRV (Services)
-│   ├── Professional Services
-│   │   ├── Legal
-│   │   └── Accounting
-│   └── ...
-├── SYS_EMP (Employment)
-│   ├── Technology & IT
-│   ├── Healthcare
-│   └── ...
-├── SYS_GIG (Gig/Freelance)
-│   ├── Design & Creative
-│   ├── Writing & Translation
-│   └── ...
-├── SYS_MED (Media/Digital Goods)
-│   ├── Educational Content
-│   └── ...
-├── SYS_OPP (Opportunities)
-│   ├── Investment Opportunities
-│   ├── Tenders & Bids
-│   └── ...
-└── SYS_PRM (Promotions/Announcements)
-    ├── Community Notices
-    └── ...
-```
+## Classification Engine
 
-## Tree Properties
+Migration 042 defines seven baseline schemes: SYS_PROD, SYS_SRV, SYS_EMP, SYS_GIG, SYS_MED, SYS_OPP, and SYS_PRM. It also defines relationship vocabulary and classification metadata. In this schema, classification_concepts and classification_placements are compatibility views over category_hierarchy nodes; they are not separate authoritative category trees. Scheme assignments and related classification tables provide additional mapping and rule structures.
 
-- **Maximum depth:** Typically 4–6 levels from system root to leaf node
-- **Leaf categories:** Only leaf nodes can be assigned to listings (no listing in an intermediate category)
-- **Branching factor:** Varies by system; SYS_PROD has the most sub-categories (physical goods diversity)
-- **Total nodes:** 20,528 canonical categories (leaf + intermediate)
-- **Multilingual labels:** Each node has labels in en, am, or, ti
+The listing service checks that a selected canonical category exists, is active, is not archived, is a selectable leaf, and is not awaiting review either directly or through a reviewed ancestor. If the request supplies a classification-system code, it must match the category.
 
-## Data Storage
+## Listing and Discovery Use
 
-The taxonomy is stored in the `categories` table (or equivalent) with:
-- `id` — UUID
-- `parent_id` — references parent category (NULL for system root)
-- `system_code` — which of the 7 systems this belongs to
-- `slug` — URL-safe identifier
-- `depth` — depth from root (integer)
-- `is_leaf` — boolean; only leaf nodes can receive listings
-- `name_en`, `name_am`, `name_or`, `name_ti` — multilingual names
-- `path` — materialized path string for efficient ancestor queries (e.g., `SYS_PROD/Electronics/Smartphones`)
-- `is_active` — can be deactivated without deletion
+Listings use the selected leaf category for taxonomy assignment. Search and product filtering query category descendants through database functions and may also use canonical entity relationships. The source reviewed here does not implement category-based commission calculation; listing fee logic is separately driven by seller tier, duration, price, and fee settings.
 
-## Seed and Maintenance
+The classification tables, views, and category JSON seeds describe the checked-in architecture. They do not prove that a migration has run or that production contains all seeded nodes.
 
-The taxonomy is seeded from `backend/internal/database/seed.go` using data files in `backend/internal/database/loccatdata/`. Updates are managed by admin users with the hierarchy sub-role.
+## Names, Aliases, and External Crosswalks
 
-Handlers: `backend/internal/handler/category_handler.go`  
-Service: `backend/internal/service/category_hierarchy_service.go`  
-Repository: `backend/internal/repository/category_hierarchy_repo.go`  
-Frontend component: `frontend/src/components/category/CategoryTreeSelector.tsx`  
-Frontend breadcrumbs: `frontend/src/components/category/CategoryBreadcrumbs.tsx`
+Category records support English, Amharic, Afaan Oromo, and Tigrinya names plus a dynamic i18n map. The schema retains legacy category_aliases and adds classification_aliases. Reviewed external classification mappings are stored separately and runtime reads expose only verified mappings. These structures should not be collapsed into a claim that every node has complete translations or external-standard coverage.
 
-## Taxonomy Structure Diagram
+## Maintenance and Source Anchors
 
-```mermaid
-flowchart TD
-  ROOT["Taxonomy root<br/>(7 classification systems)"]
-  ROOT --> SP["SYS_PROD — physical products<br/>(families: electronics, vehicles, agriculture, …)"]
-  ROOT --> SS["SYS_SRV — services<br/>(families incl. professional services)"]
-  ROOT --> SE["SYS_EMP — employment"]
-  ROOT --> SG["SYS_GIG — gigs"]
-  ROOT --> SM["SYS_MED — health/medical"]
-  ROOT --> SO["SYS_OPP — opportunities/tenders"]
-  ROOT --> SR["SYS_PRM — premium/announcements"]
-  SP --> F1["family → nested category children<br/>(JSON family files under categories/classification-systems/SYS_*/families)"]
-  F1 --> LEAF["leaf categories<br/>(single-word names; slugs unique)"]
-  LEAF --> CE["canonical entity linkage<br/>(cross-category discovery, migration 055)"]
-  LEAF --> AL["aliases + 4-language names<br/>(name_en/am/ti/or; category_aliases)"]
-```
-
-Storage anchors preserved: family files live under `backend/internal/database/loccatdata/categories/classification-systems/SYS_*/families/` with per-system `system.json` and a shared `manifest.json`; seed loading supports both the current `SYS_*` folder names and full-word fallback names (`backend/internal/database/seed.go`).
+Category administration is implemented through CategoryHandler, CategoryHierarchyService, and CategoryHierarchyRepo. The canonical schema and compatibility views are defined by backend/internal/database/migrations/042_category_taxonomy_and_classification_engine.sql; the canonical restructuring and seed data are documented in migration 059 and the loccatdata tree. Seed files are inputs, not evidence of deployed database contents.

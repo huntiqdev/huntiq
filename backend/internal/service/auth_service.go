@@ -44,23 +44,23 @@ func sanitizeLog(s string) string {
 }
 
 type AuthService struct {
-	repo           *repository.UserRepo
-	jwtSecret      string
-	devMode        bool
-	adminSvc       firstLoginNotifier
-	emailSender    EmailSender
-	referralSvc    *ReferralService
-	smsMgr         *SMSManager
-	tokenSvc       *ReferralTokenService
-	recoveryRepo   *repository.RecoveryRepo
-	identitySvc    *IdentityService
-	orgSvc         *OrganizationService
-	dualOTPRepo    *repository.DualOTPRepo
-	otpCrypto      *security.OTPCrypto
-	settingsReader func(ctx context.Context, key string) string
-	sessionCreator func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, error)
-	sessionRevoker func(ctx context.Context, userID int, reason string) error
-	otpObserver    func(phone, code, purpose string)
+	repo                *repository.UserRepo
+	jwtSecret           string
+	devMode             bool
+	adminSvc            firstLoginNotifier
+	emailSender         EmailSender
+	referralSvc         *ReferralService
+	smsMgr              *SMSManager
+	tokenSvc            *ReferralTokenService
+	recoveryRepo        *repository.RecoveryRepo
+	identitySvc         *IdentityService
+	orgSvc              *OrganizationService
+	dualOTPRepo         *repository.DualOTPRepo
+	settingsReader      func(ctx context.Context, key string) string
+	sessionCreator      func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, string, error)
+	adminPasskeyChecker func(ctx context.Context, userID int) (bool, error)
+	passwordUpdater     func(ctx context.Context, userID int, passwordHash, reason string) error
+	otpObserver         func(phone, code, purpose string)
 	// cached otp_required setting — refreshed every 60s to avoid a DB hit on every login
 	otpRequiredCache    bool
 	otpRequiredCachedAt time.Time
@@ -143,12 +143,6 @@ func (s *AuthService) WithDualOTPRepo(r *repository.DualOTPRepo) *AuthService {
 	return s
 }
 
-// WithOTPCrypto injects the OTP encryption/decryption handler
-func (s *AuthService) WithOTPCrypto(otpCrypto *security.OTPCrypto) *AuthService {
-	s.otpCrypto = otpCrypto
-	return s
-}
-
 // WithSettingsReader injects a function to read platform settings
 func (s *AuthService) WithSettingsReader(reader func(ctx context.Context, key string) string) *AuthService {
 	s.settingsReader = reader
@@ -156,15 +150,26 @@ func (s *AuthService) WithSettingsReader(reader func(ctx context.Context, key st
 }
 
 // WithSessionCreator injects a function to create an admin session upon successful login
-func (s *AuthService) WithSessionCreator(creator func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, error)) *AuthService {
+func (s *AuthService) WithSessionCreator(creator func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, string, error)) *AuthService {
 	s.sessionCreator = creator
 	return s
 }
 
-// WithSessionRevoker injects a function to revoke all user sessions upon password changes or security events
-func (s *AuthService) WithSessionRevoker(revoker func(ctx context.Context, userID int, reason string) error) *AuthService {
-	s.sessionRevoker = revoker
+func (s *AuthService) WithAdminPasskeyChecker(checker func(ctx context.Context, userID int) (bool, error)) *AuthService {
+	s.adminPasskeyChecker = checker
 	return s
+}
+
+func (s *AuthService) WithPasswordUpdater(updater func(context.Context, int, string, string) error) *AuthService {
+	s.passwordUpdater = updater
+	return s
+}
+
+func (s *AuthService) updatePasswordAndRevoke(ctx context.Context, userID int, passwordHash, reason string) error {
+	if s.passwordUpdater == nil {
+		return errors.New("atomic password update and session revocation is not configured")
+	}
+	return s.passwordUpdater(ctx, userID, passwordHash, reason)
 }
 
 // WithOTPObserver registers an in-memory callback invoked when Normal SMS OTPs are generated.
@@ -653,9 +658,8 @@ func (s *AuthService) LoginWithOTP(ctx context.Context, phone, code, role string
 	return token, nil
 }
 
-// AdminLoginStep1 validates email+password.
-// In devMode, administrative logins grant direct JWT session access for seamless local testing and dashboard previews.
-// In production, an OTP is dispatched and required for step 2.
+// AdminLoginStep1 validates credentials and allows password+email OTP only for
+// first-passkey enrollment. Accounts that already have a passkey must use it.
 func (s *AuthService) AdminLoginStep1(ctx context.Context, req dto.LoginRequest, ip, userAgent string) (string, string, bool, error) {
 	if req.Email == "" || req.Password == "" {
 		return "", "", false, errors.New("email and password are required")
@@ -677,46 +681,15 @@ func (s *AuthService) AdminLoginStep1(ctx context.Context, req dto.LoginRequest,
 		return "", "", false, errors.New("invalid credentials")
 	}
 
-	// In dev mode: allow direct access without waiting for external email OTP delivery
-	if s.devMode {
-		var sessionToken string
-		var sessionID int
-		if s.sessionCreator != nil {
-			portal := "staff"
-			if req.Portal != "" {
-				if err := ValidatePortalAccess(u.AdminRole, req.Portal); err != nil {
-					return "", "", false, err
-				}
-				portal = req.Portal
-			} else {
-				switch u.AdminRole {
-				case models.RolePlatformOwner, models.LegacyRoleSuper:
-					portal = "executive"
-				case models.RoleSecurityAdmin, models.RoleCISO, models.RoleSOCAnalyst, models.RoleFraudInvestigator, models.RoleComplianceAuditor:
-					portal = "security"
-				case models.RolePlatformAdmin, models.RoleTaxonomyArchitect, models.RoleGISLocationSpecialist, models.RoleVIPAccountDirector:
-					portal = "platform"
-				case models.RoleOperationsAdmin, models.RoleKYCVerificationOfficer, models.RoleProductInspectionOfficer, models.RoleDisputeRefundOfficer, models.RoleAppealsOfficer:
-					portal = "operations"
-				case models.RoleContentModerator, models.RoleModerator:
-					portal = "moderation"
-				case models.RoleCustomerSupportLead, models.RoleSupportAgent, models.RoleGoldConcierge, models.RolePremiumConcierge, models.RoleRetentionSpecialist:
-					portal = "support"
-				}
-			}
-			var err error
-			sessionToken, sessionID, err = s.sessionCreator(ctx, u.ID, portal, ip, userAgent, req.DeviceID)
-			if err != nil {
-				return "", "", false, fmt.Errorf("failed to create admin session: %w", err)
-			}
-		}
-
-		token, err := security.GenerateAdminJWT(u.ID, u.AdminRole, sessionID, sessionToken, s.jwtSecret)
-		if err != nil {
-			return "", "", false, err
-		}
-		safeGo(func() { s.recordLogin(u) })
-		return token, sessionToken, true, nil
+	if s.adminPasskeyChecker == nil {
+		return "", "", false, errors.New("passkey enrollment policy is unavailable")
+	}
+	hasPasskeys, err := s.adminPasskeyChecker(ctx, u.ID)
+	if err != nil {
+		return "", "", false, fmt.Errorf("check administrative passkeys: %w", err)
+	}
+	if hasPasskeys {
+		return "", "", false, errors.New("this account requires passkey authentication")
 	}
 
 	// Portal verification before issuing OTP in production
@@ -745,9 +718,20 @@ func (s *AuthService) AdminLoginStep2(ctx context.Context, email, code, ip, user
 	if !u.IsActive {
 		return "", "", errors.New("account is inactive — contact support")
 	}
+	if s.adminPasskeyChecker == nil {
+		return "", "", errors.New("passkey enrollment policy is unavailable")
+	}
+	hasPasskeys, err := s.adminPasskeyChecker(ctx, u.ID)
+	if err != nil {
+		return "", "", fmt.Errorf("check administrative passkeys: %w", err)
+	}
+	if hasPasskeys {
+		return "", "", errors.New("this account requires passkey authentication")
+	}
 
 	var sessionToken string
 	var sessionID int
+	var authSessionIDHash string
 	if s.sessionCreator != nil {
 		portal := "staff"
 		switch u.AdminRole {
@@ -765,23 +749,20 @@ func (s *AuthService) AdminLoginStep2(ctx context.Context, email, code, ip, user
 			portal = "support"
 		}
 		var err error
-		sessionToken, sessionID, err = s.sessionCreator(ctx, u.ID, portal, ip, userAgent, "")
+		sessionToken, sessionID, authSessionIDHash, err = s.sessionCreator(ctx, u.ID, portal, ip, userAgent, "")
 		if err != nil {
 			return "", "", fmt.Errorf("failed to create admin session: %w", err)
 		}
+	} else {
+		return "", "", errors.New("administrative session authority is not configured")
 	}
 
-	token, err := security.GenerateAdminJWT(u.ID, u.AdminRole, sessionID, sessionToken, s.jwtSecret)
+	token, err := security.GenerateAdminJWT(u.ID, u.AdminRole, sessionID, authSessionIDHash, s.jwtSecret)
 	if err != nil {
 		return "", "", err
 	}
 	safeGo(func() { s.recordLogin(u) })
 	return token, sessionToken, nil
-}
-
-// GetOTPLogs returns paginated OTP log entries for the admin panel.
-func (s *AuthService) GetOTPLogs(ctx context.Context, f repository.OTPLogFilter) ([]repository.OTPLogEntry, int, error) {
-	return s.repo.ListOTPLogs(ctx, f)
 }
 
 // GetActivityLogs returns paginated user activity logs for the analytics panel.
@@ -815,13 +796,6 @@ func (s *AuthService) logActivity(_ context.Context, event, phone, email, userTy
 	if err := s.repo.LogActivity(logCtx, event, phone, email, userType, ip, meta); err != nil {
 		log.Printf("[WARN] logActivity event=%s phone=%s: %v", event, phone, err) //nolint:gosec // G117: error/value from internal source, not user-controlled input
 	}
-}
-
-// DeleteOTPLogs removes OTP records to free storage.
-// status="done"  → deletes used + expired rows
-// status="all"   → deletes everything
-func (s *AuthService) DeleteOTPLogs(ctx context.Context, status string) (int64, error) {
-	return s.repo.DeleteOTPLogs(ctx, status)
 }
 
 // ── Forgot / Reset Password ───────────────────────────────────────────────────
@@ -915,12 +889,8 @@ func (s *AuthService) ForgotPasswordResetWithToken(ctx context.Context, resetTok
 	if err != nil {
 		return err
 	}
-	if err := s.repo.UpdatePassword(ctx, userID, hash); err != nil {
+	if err := s.updatePasswordAndRevoke(ctx, userID, hash, "password_reset"); err != nil {
 		return err
-	}
-
-	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, userID, "password_reset")
 	}
 
 	safeGo(func() {
@@ -961,11 +931,8 @@ func (s *AuthService) ForgotPasswordReset(ctx context.Context, phone, role, code
 	if err != nil {
 		return err
 	}
-	if err := s.repo.UpdatePassword(ctx, u.ID, hash); err != nil {
+	if err := s.updatePasswordAndRevoke(ctx, u.ID, hash, "password_reset"); err != nil {
 		return err
-	}
-	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, u.ID, "password_reset")
 	}
 	// Proving phone ownership via reset OTP also counts as OTP verification.
 	_ = s.repo.SetOTPVerifiedForRole(ctx, phone, role)
@@ -1041,11 +1008,8 @@ func (s *AuthService) AdminForgotPasswordReset(ctx context.Context, email, code,
 	if err != nil {
 		return err
 	}
-	if err := s.repo.UpdatePassword(ctx, u.ID, hash); err != nil {
+	if err := s.updatePasswordAndRevoke(ctx, u.ID, hash, "admin_password_reset"); err != nil {
 		return err
-	}
-	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, u.ID, "admin_password_reset")
 	}
 	return nil
 }
@@ -1065,11 +1029,8 @@ func (s *AuthService) ChangePassword(ctx context.Context, userID int, currentPw,
 	if err != nil {
 		return err
 	}
-	if err := s.repo.UpdatePassword(ctx, userID, hash); err != nil {
+	if err := s.updatePasswordAndRevoke(ctx, userID, hash, "password_changed"); err != nil {
 		return err
-	}
-	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, userID, "password_changed")
 	}
 	return nil
 }
@@ -1236,20 +1197,6 @@ func (s *AuthService) GetBuyerOrders(ctx context.Context, userID int) ([]map[str
 
 func (s *AuthService) CancelBuyerOrder(ctx context.Context, orderID, buyerID int) error {
 	return s.repo.CancelBuyerOrder(ctx, orderID, buyerID)
-}
-
-// DevPeekOTP returns the plaintext OTP for a phone — DEV ONLY.
-// Decrypts the latest active OTP from the DB. Never call in production.
-func (s *AuthService) DevPeekOTP(ctx context.Context, phone string) (string, error) {
-	return s.repo.DevPeekOTP(ctx, phone)
-}
-
-// DevDecryptOTP decrypts any OTP ciphertext hex string — DEV ONLY.
-func (s *AuthService) DevDecryptOTP(hexCode string) (string, error) {
-	if s.otpCrypto == nil {
-		return "", fmt.Errorf("OTP crypto not configured")
-	}
-	return s.otpCrypto.DecryptOTP(hexCode)
 }
 
 // recordLogin marks the user's first login and fires a super-admin notification
@@ -1646,9 +1593,4 @@ func (s *AuthService) SuspendCapability(ctx context.Context, userID int, capabil
 // GetCapabilities returns the user's active capabilities
 func (s *AuthService) GetCapabilities(ctx context.Context, userID int) ([]string, error) {
 	return s.repo.GetCapabilities(ctx, userID)
-}
-
-// DevUnblockPhone unblocks a phone and resets excessive OTP counts in dev mode
-func (s *AuthService) DevUnblockPhone(ctx context.Context, phone string) error {
-	return s.repo.DevUnblockPhone(ctx, phone)
 }

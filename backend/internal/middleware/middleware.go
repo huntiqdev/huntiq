@@ -23,14 +23,16 @@ import (
 
 // Middleware holds all middleware dependencies injected at startup
 type Middleware struct {
-	jwtSecret             string
-	isActiveChecker       func(userID int) (bool, error)
-	permissionChecker     func(adminID int, permission string) (bool, error)
-	sellerTierChecker     func(sellerID int) (string, error)
-	maintenanceChecker    func() (bool, error)
-	sessionValidator      func(ctx context.Context, token string) (*models.AdminSession, *models.User, error)
-	adminSessionValidator func(ctx context.Context, sessionID int, userID int) (*models.AdminSession, *models.User, error)
-	reauthValidator       func(ctx context.Context, token, scope string, userID int) (bool, error)
+	jwtSecret              string
+	isActiveChecker        func(userID int) (bool, error)
+	permissionChecker      func(adminID int, permission string) (bool, error)
+	sellerTierChecker      func(sellerID int) (string, error)
+	maintenanceChecker     func() (bool, error)
+	sessionValidator       func(ctx context.Context, token string) (*models.AdminSession, *models.User, error)
+	adminSessionValidator  func(ctx context.Context, sessionID int, userID int) (*models.AdminSession, *models.User, error)
+	activeSessionValidator func(ctx context.Context, userID int, sessionIDHash string) error
+	reauthValidator        func(ctx context.Context, token, scope string, userID int) (bool, error)
+	adminScopeLoader       func(ctx context.Context, adminID int) (models.AdminScope, error)
 	// Maintenance cache
 	mCacheMu      sync.RWMutex
 	mCacheEnabled bool
@@ -80,6 +82,133 @@ func (m *Middleware) WithAdminSessionValidator(v func(ctx context.Context, sessi
 	return m
 }
 
+func (m *Middleware) WithActiveSessionValidator(v func(context.Context, int, string) error) *Middleware {
+	m.activeSessionValidator = v
+	return m
+}
+
+// WithAdminScopeLoader injects the authoritative admin geographic scope resolver.
+// The loader reads the users row for the authenticated integer identity.
+func (m *Middleware) WithAdminScopeLoader(l func(ctx context.Context, adminID int) (models.AdminScope, error)) *Middleware {
+	m.adminScopeLoader = l
+	return m
+}
+
+// AdminScopeFromContext returns the scope stored by RequireAdminScope,
+// or the zero scope when the middleware did not run (handlers treat zero
+// scope as fail-closed for regional filtering).
+func AdminScopeFromContext(c *fiber.Ctx) models.AdminScope {
+	if s, ok := c.Locals("adminScope").(models.AdminScope); ok {
+		return s
+	}
+	return models.AdminScope{}
+}
+
+// RequireAdminScope resolves and publishes the authenticated administrator's
+// geographic scope for downstream handlers. Failures fail closed (500) so a
+// database outage can never widen regional admins into national access.
+func (m *Middleware) RequireAdminScope(c *fiber.Ctx) error {
+	if role, _ := c.Locals("role").(string); role != "admin" {
+		return c.Next()
+	}
+	adminID, _ := c.Locals("userID").(int)
+	if adminID == 0 {
+		return fiber.NewError(fiber.StatusUnauthorized, "authentication required")
+	}
+	if m.adminScopeLoader == nil {
+		return fiber.NewError(fiber.StatusServiceUnavailable, "admin scope authority unavailable")
+	}
+	scope, err := m.adminScopeLoader(c.Context(), adminID)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, "admin scope resolution failed")
+	}
+	scope.AdminID = adminID
+	if !scope.HasGrant(time.Now()) {
+		return fiber.NewError(fiber.StatusForbidden, "administrator has no active geographic assignment")
+	}
+	c.Locals("adminScope", scope)
+	// The scope lookup is backed by the live users row. Refresh the role claim
+	// too, so a committed role change takes effect even if post-commit session
+	// revocation is temporarily unavailable.
+	c.Locals("adminRole", scope.AdminRole)
+	return c.Next()
+}
+
+// RequireAdminGeographicAuthorization blocks regional administrators from
+// routes whose authoritative data operations have not been scoped yet. The
+// allowlist below contains only handlers that apply SQL-level geographic
+// predicates or operate on the authenticated administrator's own account.
+func (m *Middleware) RequireAdminGeographicAuthorization(c *fiber.Ctx) error {
+	role, _ := c.Locals("role").(string)
+	if role != "admin" {
+		return c.Next()
+	}
+	scope := AdminScopeFromContext(c)
+	now := time.Now()
+	if !scope.HasGrant(now) {
+		return fiber.NewError(fiber.StatusForbidden, "administrator has no active geographic assignment")
+	}
+	if scope.IsNational(now) {
+		return c.Next()
+	}
+	if regionalAdminRouteIsScoped(c.Method(), c.Path()) {
+		return c.Next()
+	}
+	return fiber.NewError(fiber.StatusForbidden, "operation is unavailable for this geographic assignment")
+}
+
+// RequireAdminPasskeySession rejects privileged admin requests unless the
+// authoritative admin session was created by passkey authentication. A
+// password+email-OTP bootstrap session can reach only first-passkey setup.
+func (m *Middleware) RequireAdminPasskeySession(c *fiber.Ctx) error {
+	if role, _ := c.Locals("role").(string); role != "admin" {
+		return c.Next()
+	}
+	authenticationMethod, _ := c.Locals("adminAuthMethod").(string)
+	if authenticationMethod == "passkey" {
+		return c.Next()
+	}
+	if authenticationMethod == "bootstrap" && isAdminPasskeyBootstrapRoute(c.Method(), c.Path()) {
+		return c.Next()
+	}
+	return fiber.NewError(fiber.StatusForbidden, "passkey-authenticated administrator session required")
+}
+
+func isAdminPasskeyBootstrapRoute(method, path string) bool {
+	path = strings.TrimPrefix(path, "/api")
+	switch {
+	case method == fiber.MethodGet && (path == "/admin/me/permissions" || path == "/admin/passkeys" || path == "/admin/auth/passkey/list"):
+		return true
+	case method == fiber.MethodPost && (path == "/admin/passkeys/register/begin" || path == "/admin/passkeys/register/finish" ||
+		path == "/admin/auth/passkey/register/begin" || path == "/admin/auth/passkey/register/verify"):
+		return true
+	default:
+		return false
+	}
+}
+
+func regionalAdminRouteIsScoped(method, path string) bool {
+	path = strings.TrimPrefix(path, "/api/admin")
+	switch {
+	case method == fiber.MethodGet && (path == "/me" || path == "/me/permissions" || path == "/security/telemetry/me" || path == "/devices" || path == "/hierarchy/regions" || strings.HasPrefix(path, "/hierarchy/regions/") && strings.HasSuffix(path, "/check")):
+		return true
+	case method == fiber.MethodPut && path == "/password":
+		return true
+	case method == fiber.MethodPost && path == "/devices/register":
+		return true
+	case method == fiber.MethodDelete && strings.HasPrefix(path, "/devices/") && path != "/devices/":
+		return true
+	case method == fiber.MethodGet && (path == "/products" || path == "/products/pending" || path == "/sellers"):
+		return true
+	case method == fiber.MethodPut && strings.HasPrefix(path, "/products/") && strings.HasSuffix(path, "/review"):
+		return true
+	case method == fiber.MethodDelete && strings.HasPrefix(path, "/products/"):
+		return true
+	default:
+		return false
+	}
+}
+
 // WithReauthValidator injects the sensitive action reauth validator
 func (m *Middleware) WithReauthValidator(v func(ctx context.Context, token, scope string, userID int) (bool, error)) *Middleware {
 	m.reauthValidator = v
@@ -114,14 +243,19 @@ func (m *Middleware) RequireAuth(c *fiber.Ctx) error {
 			return fiber.NewError(fiber.StatusUnauthorized, "session validator not configured")
 		}
 		session, user, err := m.sessionValidator(c.Context(), token)
-		if err != nil || user == nil {
+		if err != nil || session == nil || user == nil {
 			return fiber.NewError(fiber.StatusUnauthorized, "invalid, expired, or revoked session")
+		}
+		if m.activeSessionValidator == nil || session.AuthSessionIDHash == "" || m.activeSessionValidator(c.Context(), user.ID, session.AuthSessionIDHash) != nil {
+			return fiber.NewError(fiber.StatusUnauthorized, "account session replaced or revoked")
 		}
 		c.Locals("userID", user.ID)
 		c.Locals("role", user.Role)
 		c.Locals("adminRole", user.AdminRole)
 		c.Locals("portal", session.Portal)
 		c.Locals("sessionID", session.ID)
+		c.Locals("adminAuthMethod", session.AuthenticationMethod)
+		c.Locals("authSessionID", session.AuthSessionIDHash)
 		c.Locals("buyerTier", user.BuyerTier)
 		c.Locals("capabilities", user.Capabilities)
 		c.Locals("user", user)
@@ -132,6 +266,9 @@ func (m *Middleware) RequireAuth(c *fiber.Ctx) error {
 	claims, err := security.ParseJWT(token, m.jwtSecret)
 	if err != nil {
 		return fiber.NewError(fiber.StatusUnauthorized, "invalid token or expired session")
+	}
+	if m.activeSessionValidator == nil || claims.AuthSessionID == "" || m.activeSessionValidator(c.Context(), claims.UserID, claims.AuthSessionID) != nil {
+		return fiber.NewError(fiber.StatusUnauthorized, "account session replaced or revoked")
 	}
 	if m.isActiveChecker != nil {
 		active, err := m.isActiveChecker(claims.UserID)
@@ -161,6 +298,9 @@ func (m *Middleware) RequireAuth(c *fiber.Ctx) error {
 		if sErr != nil || session == nil || user == nil {
 			return fiber.NewError(fiber.StatusUnauthorized, "administrative session required: session revoked, expired, or invalid")
 		}
+		if session.AuthSessionIDHash != claims.AuthSessionID {
+			return fiber.NewError(fiber.StatusUnauthorized, "administrative session binding mismatch")
+		}
 
 		if !user.IsActive || user.Role != "admin" {
 			return fiber.NewError(fiber.StatusUnauthorized, "account is inactive, disabled, or demoted")
@@ -172,6 +312,8 @@ func (m *Middleware) RequireAuth(c *fiber.Ctx) error {
 		c.Locals("adminRole", user.AdminRole) // LIVE database role!
 		c.Locals("portal", session.Portal)
 		c.Locals("sessionID", session.ID)
+		c.Locals("adminAuthMethod", session.AuthenticationMethod)
+		c.Locals("authSessionID", claims.AuthSessionID)
 		c.Locals("buyerTier", user.BuyerTier)
 		c.Locals("capabilities", user.Capabilities)
 		c.Locals("user", user)
@@ -180,6 +322,7 @@ func (m *Middleware) RequireAuth(c *fiber.Ctx) error {
 	}
 
 	c.Locals("userID", claims.UserID)
+	c.Locals("authSessionID", claims.AuthSessionID)
 	c.Locals("role", claims.Role)
 	c.Locals("adminRole", claims.AdminRole)
 	c.Locals("buyerTier", claims.BuyerTier)
@@ -204,12 +347,16 @@ func (m *Middleware) OptionalAuth(c *fiber.Ctx) error {
 
 	if token != "" {
 		if m.sessionValidator != nil && len(token) == 64 {
-			if session, user, err := m.sessionValidator(c.Context(), token); err == nil && user != nil {
+			if session, user, err := m.sessionValidator(c.Context(), token); err == nil && session != nil && user != nil {
+				if m.activeSessionValidator == nil || session.AuthSessionIDHash == "" || m.activeSessionValidator(c.Context(), user.ID, session.AuthSessionIDHash) != nil {
+					return c.Next()
+				}
 				c.Locals("userID", user.ID)
 				c.Locals("role", user.Role)
 				c.Locals("adminRole", user.AdminRole)
 				c.Locals("portal", session.Portal)
 				c.Locals("sessionID", session.ID)
+				c.Locals("authSessionID", session.AuthSessionIDHash)
 				c.Locals("buyerTier", user.BuyerTier)
 				c.Locals("capabilities", user.Capabilities)
 				c.Locals("user", user)
@@ -217,18 +364,22 @@ func (m *Middleware) OptionalAuth(c *fiber.Ctx) error {
 			}
 		}
 		if claims, err := security.ParseJWT(token, m.jwtSecret); err == nil {
+			if m.activeSessionValidator == nil || claims.AuthSessionID == "" || m.activeSessionValidator(c.Context(), claims.UserID, claims.AuthSessionID) != nil {
+				return c.Next()
+			}
 			if claims.Role == "admin" {
 				var session *models.AdminSession
 				var user *models.User
 				if claims.SessionID > 0 && m.adminSessionValidator != nil {
 					session, user, _ = m.adminSessionValidator(c.Context(), claims.SessionID, claims.UserID)
 				}
-				if session != nil && user != nil && user.IsActive && user.Role == "admin" {
+				if session != nil && user != nil && user.IsActive && user.Role == "admin" && session.AuthSessionIDHash == claims.AuthSessionID {
 					c.Locals("userID", user.ID)
 					c.Locals("role", user.Role)
 					c.Locals("adminRole", user.AdminRole)
 					c.Locals("portal", session.Portal)
 					c.Locals("sessionID", session.ID)
+					c.Locals("authSessionID", claims.AuthSessionID)
 					c.Locals("buyerTier", user.BuyerTier)
 					c.Locals("capabilities", user.Capabilities)
 					c.Locals("user", user)
@@ -236,6 +387,7 @@ func (m *Middleware) OptionalAuth(c *fiber.Ctx) error {
 				}
 			} else {
 				c.Locals("userID", claims.UserID)
+				c.Locals("authSessionID", claims.AuthSessionID)
 				c.Locals("role", claims.Role)
 				c.Locals("adminRole", claims.AdminRole)
 				c.Locals("buyerTier", claims.BuyerTier)
@@ -466,70 +618,66 @@ func (m *Middleware) RequireReauth(scope string) fiber.Handler {
 // PERMISSION-BASED AUTHORIZATION
 // ============================================================================
 
-// RequirePermission checks that an admin has the given page permission.
-// Platform Owner and legacy super admins always pass.
-// Database permissions are authoritative (allowing explicit revocations), falling back to enterprise role baselines.
+// RequirePermission checks an administrator's effective permission, including
+// explicit database revocations and role defaults.
 func (m *Middleware) RequirePermission(permission string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		role, _ := c.Locals("role").(string)
 		if role != "admin" {
 			return fiber.NewError(fiber.StatusForbidden, "admin access required")
 		}
-		adminRole, _ := c.Locals("adminRole").(string)
-		if adminRole == models.RolePlatformOwner || adminRole == models.LegacyRoleSuper {
-			return c.Next()
-		}
 		adminID, _ := c.Locals("userID").(int)
-		if m.permissionChecker != nil {
-			ok, err := m.permissionChecker(adminID, permission)
-			if err != nil {
-				return fiber.NewError(fiber.StatusInternalServerError, "permission check failed")
-			}
-			if ok {
-				return c.Next()
-			}
-			return fiber.NewError(fiber.StatusForbidden, "you do not have permission to access: "+permission)
+		if adminID <= 0 {
+			return fiber.NewError(fiber.StatusUnauthorized, "authenticated administrator identity required")
 		}
-		// Fallback when permission checker is unconfigured
-		if domainPerms, ok := models.RoleDomainPermissions[adminRole]; ok && domainPerms[permission] {
+		if m.permissionChecker == nil {
+			return fiber.NewError(fiber.StatusServiceUnavailable, "permission authority unavailable")
+		}
+		ok, err := m.permissionChecker(adminID, permission)
+		if err != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "permission check failed")
+		}
+		if ok {
 			return c.Next()
 		}
 		return fiber.NewError(fiber.StatusForbidden, "you do not have permission to access: "+permission)
 	}
 }
 
-// RequirePermissionOrSuper allows super admins / platform owners unconditionally, and normal admins with permission.
+// RequirePermissionOrSuper is retained for route compatibility. It applies
+// the same effective permission check as RequirePermission.
 func (m *Middleware) RequirePermissionOrSuper(permission string) fiber.Handler {
 	return m.RequirePermission(permission)
 }
 
 // RequireAnyPermission checks that an admin has at least one of the given permissions.
-// Platform Owner and Legacy Super always pass.
-// Database permissions are authoritative (allowing explicit revocations), falling back to enterprise role baselines.
+// Database permissions are authoritative, falling back to role defaults.
 func (m *Middleware) RequireAnyPermission(permissions ...string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		role, _ := c.Locals("role").(string)
 		if role != "admin" {
 			return fiber.NewError(fiber.StatusForbidden, "admin access required")
 		}
-		adminRole, _ := c.Locals("adminRole").(string)
-		if adminRole == models.RolePlatformOwner || adminRole == models.LegacyRoleSuper {
-			return c.Next()
-		}
 		adminID, _ := c.Locals("userID").(int)
-		if m.permissionChecker != nil {
-			for _, perm := range permissions {
-				if ok, err := m.permissionChecker(adminID, perm); err == nil && ok {
-					return c.Next()
-				}
-			}
-			return fiber.NewError(fiber.StatusForbidden, "insufficient permissions: required permission not granted")
+		if adminID <= 0 {
+			return fiber.NewError(fiber.StatusUnauthorized, "authenticated administrator identity required")
 		}
-		// Fallback when permission checker is unconfigured
+		if m.permissionChecker == nil {
+			return fiber.NewError(fiber.StatusServiceUnavailable, "permission authority unavailable")
+		}
+		var checkErr error
 		for _, perm := range permissions {
-			if domainPerms, ok := models.RoleDomainPermissions[adminRole]; ok && domainPerms[perm] {
+			ok, err := m.permissionChecker(adminID, perm)
+			if err != nil {
+				checkErr = err
+				continue
+			}
+			if ok {
 				return c.Next()
 			}
+		}
+		if checkErr != nil {
+			return fiber.NewError(fiber.StatusInternalServerError, "permission check failed")
 		}
 		return fiber.NewError(fiber.StatusForbidden, "insufficient permissions: required permission not granted")
 	}

@@ -12,27 +12,30 @@ import (
 )
 
 type Config struct {
-	DBHost                 string
-	DBPort                 string
-	DBUser                 string
-	DBPassword             string
-	DBName                 string
-	DBSSLMode              string
-	DBMaxConns             int
-	DBMinConns             int
-	AppPort                string
-	AppBaseURL             string
-	FrontendURL            string // public frontend URL used for referral links
-	JWTSecret              string
-	AllowOrigin            string
-	OTPEncryptKey          string
-	DevMode                bool
-	UploadDir              string // directory for uploaded files
-	MaxUploadMB            int    // max file upload size in MB
-	RedisAddr              string // Redis server address (e.g. 127.0.0.1:6379)
-	RedisPassword          string // Redis authentication password
-	RedisDB                int    // Redis database index (default: 0)
-	EnableEthiopiaGeoBlock bool   // Restrict foreign public IP access
+	DBHost                            string
+	DBPort                            string
+	DBUser                            string
+	DBPassword                        string
+	DBName                            string
+	DBSSLMode                         string
+	DBMaxConns                        int
+	DBMinConns                        int
+	AppPort                           string
+	AppBaseURL                        string
+	FrontendURL                       string // public frontend URL used for referral links
+	JWTSecret                         string
+	AllowOrigin                       string
+	OTPEncryptKey                     string
+	DevMode                           bool
+	EnableDevelopmentPaymentSimulator bool
+	EnableDevelopmentOTPConsole       bool
+	DevelopmentTestAccountIDs         []int
+	UploadDir                         string // directory for uploaded files
+	MaxUploadMB                       int    // max file upload size in MB
+	RedisAddr                         string // Redis server address (e.g. 127.0.0.1:6379)
+	RedisPassword                     string // Redis authentication password
+	RedisDB                           int    // Redis database index (default: 0)
+	EnableEthiopiaGeoBlock            bool   // Restrict foreign public IP access
 
 	// Telebirr payment integration (empty in unconfigured environments -> fails closed / unavailable)
 	TelebirrAppID       string
@@ -41,6 +44,10 @@ type Config struct {
 	TelebirrAPIEndpoint string
 	TelebirrNotifyURL   string
 	TelebirrReturnURL   string
+
+	AfroMessageAPIKey       string
+	AfroMessageIdentifierID string
+	AfroMessageSender       string
 
 	// Official National ID Provider (NIDP / Fayda eKYC)
 	NIDPEnabled       bool
@@ -86,7 +93,7 @@ func Load() *Config {
 
 	devMode := os.Getenv("APP_ENV") == "development"
 	if devMode {
-		log.Println("[WARN] APP_ENV=development — /api/dev/* endpoints are enabled. Do NOT use in production.")
+		log.Println("[WARN] APP_ENV=development — explicitly enabled test consoles may be available. Do NOT use in production.")
 	}
 
 	appBaseURL := getEnv("APP_BASE_URL", "")
@@ -104,34 +111,40 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DBHost:                 getEnv("DB_HOST", "localhost"),
-		DBPort:                 getEnv("DB_PORT", "5432"),
-		DBUser:                 getEnv("DB_USER", ""),
-		DBPassword:             getEnv("DB_PASSWORD", ""),
-		DBName:                 getEnv("DB_NAME", ""),
-		DBSSLMode:              getEnv("DB_SSLMODE", "disable"),
-		DBMaxConns:             getEnvInt("DB_MAX_CONNS", 25),
-		DBMinConns:             getEnvInt("DB_MIN_CONNS", 5),
-		AppPort:                getEnv("APP_PORT", "8080"),
-		AppBaseURL:             appBaseURL,
-		FrontendURL:            frontendURL,
-		JWTSecret:              secret,
-		AllowOrigin:            allowOrigin,
-		OTPEncryptKey:          otpKey,
-		DevMode:                devMode,
-		UploadDir:              getEnv("UPLOAD_DIR", "./uploads"),
-		MaxUploadMB:            getEnvInt("MAX_UPLOAD_MB", 20),
-		RedisAddr:              getEnv("REDIS_ADDR", ""),
-		RedisPassword:          getEnv("REDIS_PASSWORD", ""),
-		RedisDB:                getEnvInt("REDIS_DB", 0),
-		EnableEthiopiaGeoBlock: getEnvBool("ENABLE_ETHIOPIA_GEOBLOCK", false),
+		DBHost:                            getEnv("DB_HOST", "localhost"),
+		DBPort:                            getEnv("DB_PORT", "5432"),
+		DBUser:                            getEnv("DB_USER", ""),
+		DBPassword:                        getEnv("DB_PASSWORD", ""),
+		DBName:                            getEnv("DB_NAME", ""),
+		DBSSLMode:                         getEnv("DB_SSLMODE", "disable"),
+		DBMaxConns:                        getEnvInt("DB_MAX_CONNS", 25),
+		DBMinConns:                        getEnvInt("DB_MIN_CONNS", 5),
+		AppPort:                           getEnv("APP_PORT", "8080"),
+		AppBaseURL:                        appBaseURL,
+		FrontendURL:                       frontendURL,
+		JWTSecret:                         secret,
+		AllowOrigin:                       allowOrigin,
+		OTPEncryptKey:                     otpKey,
+		DevMode:                           devMode,
+		EnableDevelopmentPaymentSimulator: getEnvBool("PAYMENT_SIMULATOR_ENABLED", false),
+		EnableDevelopmentOTPConsole:       getEnvBool("DEV_OTP_CONSOLE_ENABLED", false),
+		DevelopmentTestAccountIDs:         getEnvIntList("DEVELOPMENT_TEST_ACCOUNT_IDS"),
+		UploadDir:                         getEnv("UPLOAD_DIR", "./uploads"),
+		MaxUploadMB:                       getEnvInt("MAX_UPLOAD_MB", 20),
+		RedisAddr:                         getEnv("REDIS_ADDR", ""),
+		RedisPassword:                     getEnv("REDIS_PASSWORD", ""),
+		RedisDB:                           getEnvInt("REDIS_DB", 0),
+		EnableEthiopiaGeoBlock:            getEnvBool("ENABLE_ETHIOPIA_GEOBLOCK", false),
 
-		TelebirrAppID:       getEnv("TELEBIRR_APP_ID", ""),
-		TelebirrAppKey:      getEnv("TELEBIRR_APP_KEY", ""),
-		TelebirrShortCode:   getEnv("TELEBIRR_SHORT_CODE", ""),
-		TelebirrAPIEndpoint: getEnv("TELEBIRR_API_ENDPOINT", ""),
-		TelebirrNotifyURL:   getEnv("TELEBIRR_NOTIFY_URL", appBaseURL+"/api/payments/webhook/telebirr"),
-		TelebirrReturnURL:   getEnv("TELEBIRR_RETURN_URL", frontendURL+"/payment/callback"),
+		TelebirrAppID:           getEnv("TELEBIRR_APP_ID", ""),
+		TelebirrAppKey:          getEnv("TELEBIRR_APP_KEY", ""),
+		TelebirrShortCode:       getEnv("TELEBIRR_SHORT_CODE", ""),
+		TelebirrAPIEndpoint:     getEnv("TELEBIRR_API_ENDPOINT", ""),
+		TelebirrNotifyURL:       getEnv("TELEBIRR_NOTIFY_URL", appBaseURL+"/api/payments/webhook/telebirr"),
+		TelebirrReturnURL:       getEnv("TELEBIRR_RETURN_URL", frontendURL+"/payment/callback"),
+		AfroMessageAPIKey:       getEnv("AFROMESSAGE_API_KEY", ""),
+		AfroMessageIdentifierID: getEnv("AFROMESSAGE_IDENTIFIER_ID", ""),
+		AfroMessageSender:       getEnv("AFROMESSAGE_SENDER", ""),
 
 		NIDPEnabled:       getEnvBool("NIDP_ENABLED", false),
 		NIDPEndpoint:      getEnv("NIDP_ENDPOINT", ""),
@@ -214,27 +227,30 @@ func NewTestConfig() *Config {
 	}
 
 	return &Config{
-		DBHost:                 getEnv("DB_HOST", "localhost"),
-		DBPort:                 getEnv("DB_PORT", "5432"),
-		DBUser:                 getEnv("DB_USER", "postgres"),
-		DBPassword:             getEnv("DB_PASSWORD", ""),
-		DBName:                 getEnv("DB_NAME", "hulubedej_db"),
-		DBSSLMode:              getEnv("DB_SSLMODE", "disable"),
-		DBMaxConns:             5,
-		DBMinConns:             1,
-		AppPort:                "8080",
-		AppBaseURL:             "http://localhost:8080",
-		FrontendURL:            "http://localhost:3000",
-		JWTSecret:              secret,
-		AllowOrigin:            "http://localhost:3000",
-		OTPEncryptKey:          otpKey,
-		DevMode:                true,
-		UploadDir:              "./uploads",
-		MaxUploadMB:            20,
-		RedisAddr:              "",
-		RedisPassword:          "",
-		RedisDB:                0,
-		EnableEthiopiaGeoBlock: false,
+		DBHost:                            getEnv("DB_HOST", "localhost"),
+		DBPort:                            getEnv("DB_PORT", "5432"),
+		DBUser:                            getEnv("DB_USER", "postgres"),
+		DBPassword:                        getEnv("DB_PASSWORD", ""),
+		DBName:                            getEnv("DB_NAME", "hulubedej_db"),
+		DBSSLMode:                         getEnv("DB_SSLMODE", "disable"),
+		DBMaxConns:                        5,
+		DBMinConns:                        1,
+		AppPort:                           "8080",
+		AppBaseURL:                        "http://localhost:8080",
+		FrontendURL:                       "http://localhost:3000",
+		JWTSecret:                         secret,
+		AllowOrigin:                       "http://localhost:3000",
+		OTPEncryptKey:                     otpKey,
+		DevMode:                           true,
+		EnableDevelopmentPaymentSimulator: false,
+		EnableDevelopmentOTPConsole:       false,
+		DevelopmentTestAccountIDs:         nil,
+		UploadDir:                         "./uploads",
+		MaxUploadMB:                       20,
+		RedisAddr:                         "",
+		RedisPassword:                     "",
+		RedisDB:                           0,
+		EnableEthiopiaGeoBlock:            false,
 	}
 }
 
@@ -244,4 +260,26 @@ func getEnvBool(key string, fallback bool) bool {
 		return v == "true" || v == "1" || v == "yes"
 	}
 	return fallback
+}
+
+func getEnvIntList(key string) []int {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return nil
+	}
+	seen := make(map[int]struct{})
+	values := strings.Split(value, ",")
+	result := make([]int, 0, len(values))
+	for _, part := range values {
+		id, err := strconv.Atoi(strings.TrimSpace(part))
+		if err != nil || id <= 0 {
+			continue
+		}
+		if _, exists := seen[id]; exists {
+			continue
+		}
+		seen[id] = struct{}{}
+		result = append(result, id)
+	}
+	return result
 }

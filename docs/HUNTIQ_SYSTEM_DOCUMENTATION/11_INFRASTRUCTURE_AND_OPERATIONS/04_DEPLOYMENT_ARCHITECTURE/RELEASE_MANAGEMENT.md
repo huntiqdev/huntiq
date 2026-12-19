@@ -22,7 +22,7 @@ Releases are git commits on the feature branch lineage. Notable committed milest
 1. `go build` succeeds for the backend.
 2. `npm run typecheck` and `npm run lint` succeed for the frontend.
 3. Migration set is sequential and all shipped versions are recorded in `schema_migrations`.
-4. No dev-only configuration (`APP_ENV=development`, dev OTP endpoints) leaks into the release posture.
+4. `APP_ENV` is not `development`; the development OTP console and payment simulator are not registered in the release posture.
 5. Secrets exist only in the deployment environment; `.env` is absent from the commit.
 6. Known-defect register reviewed (admin page guard gaps, dashboard placeholder data) so regressions are not silently reintroduced.
 

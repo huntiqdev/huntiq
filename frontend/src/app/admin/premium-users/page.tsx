@@ -6,14 +6,14 @@ import { Crown, Star, Gem, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 
 export default function AdminPremiumUsersPage() {
-  const { user, isSuperAdmin, hasAdminPermission } = useAuth();
+  const { user, hasAdminPermission } = useAuth();
   const [users, setUsers] = useState<any[]>([]);
   const [role, setRole] = useState('seller');
   const [tierType, setTierType] = useState('seller');
   const [tier, setTier] = useState('gold');
   const [loading, setLoading] = useState(true);
 
-  const canAccess = isSuperAdmin || hasAdminPermission('premium_users');
+  const canAccess = hasAdminPermission('premium_users');
 
   const load = async () => {
     if (!user?.token || !canAccess) return;

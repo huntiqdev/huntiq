@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/your-org/used-tools-marketplace/internal/models"
@@ -47,6 +49,10 @@ func (s *AdminService) ListPending(ctx context.Context) ([]models.Product, error
 	return s.repo.ListPending(ctx)
 }
 
+func (s *AdminService) ListPendingScoped(ctx context.Context, scope models.AdminScope) ([]models.Product, error) {
+	return s.repo.ListPendingScoped(ctx, scope)
+}
+
 func (s *AdminService) ListAllProducts(ctx context.Context, page, limit int) ([]models.Product, int, error) {
 	return s.repo.ListAllProductsPaged(ctx, page, limit)
 }
@@ -55,11 +61,33 @@ func (s *AdminService) ListProductsByStatus(ctx context.Context, status string, 
 	return s.repo.ListProductsByStatusPaged(ctx, status, page, limit)
 }
 
+func (s *AdminService) ListAllProductsScoped(ctx context.Context, page, limit int, scope models.AdminScope) ([]models.Product, int, error) {
+	return s.repo.ListAllProductsPagedScoped(ctx, page, limit, scope)
+}
+
+func (s *AdminService) ListProductsByStatusScoped(ctx context.Context, status string, page, limit int, scope models.AdminScope) ([]models.Product, int, error) {
+	return s.repo.ListProductsByStatusPagedScoped(ctx, status, page, limit, scope)
+}
+
 func (s *AdminService) ReviewProduct(ctx context.Context, productID, adminID int, status, notes string) error {
+	return s.reviewProduct(ctx, productID, adminID, status, notes, nil)
+}
+
+func (s *AdminService) ReviewProductScoped(ctx context.Context, productID, adminID int, status, notes string, scope models.AdminScope) error {
+	return s.reviewProduct(ctx, productID, adminID, status, notes, &scope)
+}
+
+func (s *AdminService) reviewProduct(ctx context.Context, productID, adminID int, status, notes string, scope *models.AdminScope) error {
 	if status != "approved" && status != "rejected" {
 		return errors.New("status must be approved or rejected")
 	}
-	if err := s.repo.ReviewProduct(ctx, productID, adminID, status, notes); err != nil {
+	var err error
+	if scope == nil {
+		err = s.repo.ReviewProduct(ctx, productID, adminID, status, notes)
+	} else {
+		err = s.repo.ReviewProductScoped(ctx, productID, adminID, status, notes, *scope)
+	}
+	if err != nil {
 		return err
 	}
 	// Notify the seller — fire-and-forget, never blocks the admin action.
@@ -97,6 +125,10 @@ func (s *AdminService) DeleteProductByAdmin(ctx context.Context, productID, admi
 	return s.repo.DeleteProductByAdmin(ctx, productID, adminID)
 }
 
+func (s *AdminService) DeleteProductByAdminScoped(ctx context.Context, productID, adminID int, scope models.AdminScope) error {
+	return s.repo.DeleteProductByAdminScoped(ctx, productID, adminID, scope)
+}
+
 func (s *AdminService) ListSellers(ctx context.Context, page, limit int) ([]models.User, int, error) {
 	return s.repo.ListSellersPaged(ctx, page, limit)
 }
@@ -105,12 +137,18 @@ func (s *AdminService) ListSellersFiltered(ctx context.Context, page, limit int,
 	return s.repo.ListSellersFilteredPaged(ctx, page, limit, search, status, tier, strategy)
 }
 
+func (s *AdminService) ListSellersFilteredScoped(ctx context.Context, page, limit int, search, status, tier, strategy string, scope models.AdminScope) ([]models.User, int, error) {
+	return s.repo.ListSellersFilteredPagedScoped(ctx, page, limit, search, status, tier, strategy, scope)
+}
+
 func (s *AdminService) SetSellerActive(ctx context.Context, sellerID int, active bool, reason string) error {
 	if err := s.repo.SetSellerActive(ctx, sellerID, active, reason); err != nil {
 		return err
 	}
 	if !active && s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, sellerID, fmt.Sprintf("seller_deactivated: %s", reason))
+		if err := s.sessionRevoker(ctx, sellerID, fmt.Sprintf("seller_deactivated: %s", reason)); err != nil {
+			return fmt.Errorf("seller deactivated but session revocation failed: %w", err)
+		}
 	}
 	return nil
 }
@@ -371,7 +409,17 @@ func (s *AdminService) ListAdmins(ctx context.Context) ([]models.User, error) {
 	return s.repo.ListAdmins(ctx)
 }
 
-func (s *AdminService) CreateAdmin(ctx context.Context, name, phone, email, password, adminRole, scopeType, scopeRegion string, parentAdminID *int) (int, error) {
+func (s *AdminService) CreateAdmin(ctx context.Context, name, phone, email, password, adminRole, scopeType, scopeRegion string, parentAdminID *int, locationIDs []int, scopeValidUntil *time.Time) (int, error) {
+	return s.createAdmin(ctx, name, phone, email, password, adminRole, scopeType, scopeRegion, parentAdminID, locationIDs, scopeValidUntil, nil, false)
+}
+
+// CreateAdminWithPermissions provisions an administrator and an owner-selected
+// permission set in the same database transaction as the account.
+func (s *AdminService) CreateAdminWithPermissions(ctx context.Context, name, phone, email, password, adminRole, scopeType, scopeRegion string, parentAdminID *int, locationIDs []int, scopeValidUntil *time.Time, permissions []string) (int, error) {
+	return s.createAdmin(ctx, name, phone, email, password, adminRole, scopeType, scopeRegion, parentAdminID, locationIDs, scopeValidUntil, permissions, true)
+}
+
+func (s *AdminService) createAdmin(ctx context.Context, name, phone, email, password, adminRole, scopeType, scopeRegion string, parentAdminID *int, locationIDs []int, scopeValidUntil *time.Time, selectedPermissions []string, overridePermissions bool) (int, error) {
 	if name == "" || phone == "" || password == "" {
 		return 0, errors.New("name, phone, and password are required")
 	}
@@ -399,135 +447,123 @@ func (s *AdminService) CreateAdmin(ctx context.Context, name, phone, email, pass
 	if scopeRegion == "" {
 		scopeRegion = "ALL"
 	}
+	scopeType = strings.ToLower(strings.TrimSpace(scopeType))
+	scopeRegion = models.NormalizeRegionName(scopeRegion)
+	if scopeType != "national" && scopeType != "regional" {
+		return 0, errors.New("scope_type must be national or regional")
+	}
+	if scopeType == "national" && len(locationIDs) > 0 {
+		return 0, errors.New("national scope cannot include location assignments")
+	}
+	if scopeType == "regional" && len(locationIDs) == 0 && !models.IsCanonicalRegion(scopeRegion, false) {
+		return 0, errors.New("regional scope requires a valid region or one or more location assignments")
+	}
+	if scopeValidUntil != nil && !scopeValidUntil.After(time.Now()) {
+		return 0, errors.New("scope expiration must be in the future")
+	}
 
 	hash, err := security.HashPassword(password)
 	if err != nil {
 		return 0, fmt.Errorf("failed to hash password: %w", err)
 	}
-	id, err := s.repo.CreateAdmin(ctx, name, phone, email, hash, adminRole, scopeType, scopeRegion, parentAdminID)
-	if err != nil {
-		return 0, err
-	}
-	// Grant baseline permissions based on domain role, or default permissions for legacy normal
+	// Grant role defaults unless the Platform Owner supplied a validated
+	// permission set as part of this atomic create operation.
 	var defaultPerms []string
-	if domainPerms, ok := models.RoleDomainPermissions[adminRole]; ok {
+	if overridePermissions {
+		var err error
+		defaultPerms, err = normalizeAdminPermissionSelection(selectedPermissions)
+		if err != nil {
+			return 0, err
+		}
+	} else if domainPerms, ok := models.RoleDomainPermissions[adminRole]; ok {
 		for p := range domainPerms {
 			defaultPerms = append(defaultPerms, p)
 		}
 	} else {
 		defaultPerms = models.DefaultAdminPermissions
 	}
-	_ = s.repo.SetAdminPermissions(ctx, id, defaultPerms)
-	return id, nil
+	// Account + permissions + audit are provisioned inside a single repository
+	// transaction; an error here means no administrator row was created.
+	return s.repo.CreateAdmin(ctx, name, phone, email, hash, adminRole, scopeType, scopeRegion, parentAdminID, defaultPerms, locationIDs, scopeValidUntil)
 }
 
-func (s *AdminService) UpdateAdminRole(ctx context.Context, adminID int, adminRole string) error {
+func normalizeAdminPermissionSelection(permissions []string) ([]string, error) {
+	valid := make(map[string]bool, len(models.AllAdminPermissions))
+	for _, permission := range models.AllAdminPermissions {
+		valid[permission] = true
+	}
+
+	selected := make(map[string]bool, len(permissions))
+	for _, permission := range permissions {
+		permission = strings.TrimSpace(permission)
+		if !valid[permission] {
+			return nil, fmt.Errorf("unknown administrator permission %q", permission)
+		}
+		selected[permission] = true
+	}
+
+	result := make([]string, 0, len(selected))
+	for permission := range selected {
+		result = append(result, permission)
+	}
+	sort.Strings(result)
+	return result, nil
+}
+
+func (s *AdminService) UpdateAdminRole(ctx context.Context, adminID, actorID int, adminRole string) error {
 	if _, ok := models.RoleDomainPermissions[adminRole]; !ok && adminRole != models.LegacyRoleSuper && adminRole != models.LegacyRoleNormal {
 		return errors.New("admin_role must be a valid enterprise role")
 	}
-	// Prevent demoting the last platform owner / super admin — always keep at least one.
-	if adminRole != models.RolePlatformOwner && adminRole != models.LegacyRoleSuper {
-		isSuper, _ := s.repo.IsAdminSuper(ctx, adminID)
-		if isSuper {
-			count, err := s.repo.CountSuperAdmins(ctx)
-			if err != nil {
-				return err
-			}
-			if count <= 1 {
-				return errors.New("cannot demote the last Platform Owner")
-			}
-		}
-	}
-	if err := s.repo.UpdateAdminRole(ctx, adminID, adminRole); err != nil {
-		return err
-	}
-
-	// Reset domain baseline permissions for the newly assigned role
 	var newPerms []string
 	if perms, ok := models.RoleDomainPermissions[adminRole]; ok {
 		for p := range perms {
 			newPerms = append(newPerms, p)
 		}
 	}
-	_ = s.repo.SetAdminPermissions(ctx, adminID, newPerms)
+	// Role, baseline permissions, and audit history share one repository transaction.
+	if err := s.repo.UpdateAdminRole(ctx, adminID, adminRole, newPerms, actorID); err != nil {
+		return err
+	}
 
 	// Immediately invalidate all active server-side sessions so stale permissions cannot be used
 	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, adminID, "admin_role_updated")
+		if err := s.sessionRevoker(ctx, adminID, "admin_role_updated"); err != nil {
+			return fmt.Errorf("admin role updated but session revocation failed: %w", err)
+		}
 	}
 
 	return nil
 }
 
-func (s *AdminService) DeleteAdmin(ctx context.Context, adminID int) error {
-	// Prevent deleting a super admin — super admins can only be removed via direct DB access.
-	isSuper, err := s.repo.IsAdminSuper(ctx, adminID)
-	if err != nil {
-		return err
-	}
-	if isSuper {
-		return errors.New("super admins cannot be deleted via the API")
-	}
-	if err := s.repo.DeleteAdmin(ctx, adminID); err != nil {
-		return err
-	}
-	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, adminID, "admin_deleted")
-	}
-	return nil
+func (s *AdminService) DeleteAdmin(ctx context.Context, adminID, actorID int) error {
+	// The repository revalidates the actor and target inside one transaction.
+	// Deleting the user cascades the central session authority and credentials.
+	return s.repo.DeleteAdmin(ctx, adminID, actorID)
 }
 
 // ── Granular Permissions ──────────────────────────────────────────────────────
 
 func (s *AdminService) GetAdminPermissions(ctx context.Context, adminID int) ([]string, error) {
-	// Super admins have all permissions — querying their permission rows is meaningless.
-	isSuper, err := s.repo.IsAdminSuper(ctx, adminID)
-	if err != nil {
-		return nil, err
-	}
-	if isSuper {
-		return nil, errors.New("super admins have full access — permissions are not applicable")
-	}
-	perms, err := s.repo.GetAdminPermissions(ctx, adminID)
-	if err != nil {
-		return nil, err
-	}
-	// Filter to only currently-valid keys — drops any stale keys from old schema
-	valid := map[string]bool{}
-	for _, p := range models.AllAdminPermissions {
-		valid[p] = true
-	}
-	filtered := make([]string, 0, len(perms))
-	for _, p := range perms {
-		if valid[p] {
-			filtered = append(filtered, p)
-		}
-	}
-	return filtered, nil
+	return s.repo.GetEffectiveAdminPermissions(ctx, adminID)
 }
 
-func (s *AdminService) SetAdminPermissions(ctx context.Context, adminID int, permissions []string) error {
-	// Super admins have all permissions by definition — setting them is a no-op that should be blocked.
-	isSuper, err := s.repo.IsAdminSuper(ctx, adminID)
+func (s *AdminService) SetAdminPermissions(ctx context.Context, adminID, actorID int, permissions []string) error {
+	validated, err := normalizeAdminPermissionSelection(permissions)
 	if err != nil {
 		return err
 	}
-	if isSuper {
-		return errors.New("cannot set permissions on a super admin — they have full access by default")
+	return s.repo.SetAdminPermissions(ctx, adminID, actorID, validated)
+}
+
+func (s *AdminService) GetAdminScope(ctx context.Context, adminID int) (models.AdminScope, error) {
+	return s.repo.GetAdminScope(ctx, adminID)
+}
+
+func (s *AdminService) UpdateAdminLocationScope(ctx context.Context, adminID, actorID int, scopeType, scopeRegion string, locationIDs []int, validUntil *time.Time, revoke bool) error {
+	if validUntil != nil && !validUntil.After(time.Now()) && !revoke {
+		return errors.New("scope expiration must be in the future")
 	}
-	// Build valid set
-	valid := map[string]bool{}
-	for _, p := range models.AllAdminPermissions {
-		valid[p] = true
-	}
-	// Silently drop unknown keys instead of rejecting — handles stale data from old permission sets
-	filtered := make([]string, 0, len(permissions))
-	for _, p := range permissions {
-		if valid[p] {
-			filtered = append(filtered, p)
-		}
-	}
-	return s.repo.SetAdminPermissions(ctx, adminID, filtered)
+	return s.repo.UpdateAdminLocationScope(ctx, adminID, actorID, scopeType, scopeRegion, locationIDs, validUntil, revoke)
 }
 
 func (s *AdminService) HasPermission(ctx context.Context, adminID int, permission string) (bool, error) {
@@ -559,17 +595,17 @@ func (s *AdminService) DeleteAdminLogs(ctx context.Context, before string) (int6
 // ── Tier Management (Super Admin) ─────────────────────────────────────────────
 
 func (s *AdminService) SetSellerTier(ctx context.Context, userID int, tier string, changedBy int, reason string) error {
-	valid := map[string]bool{"normal": true, "gold": true, "premium": true}
+	valid := map[string]bool{"normal": true, "gold": true, "premium": true, "ultra": true}
 	if !valid[tier] {
-		return errors.New("tier must be normal, gold, or premium")
+		return errors.New("tier must be normal, gold, premium, or ultra")
 	}
 	return s.repo.SetSellerTier(ctx, userID, tier, changedBy, reason)
 }
 
 func (s *AdminService) SetBuyerTier(ctx context.Context, userID int, tier string, changedBy int, reason string) error {
-	valid := map[string]bool{"normal": true, "gold": true, "premium": true}
+	valid := map[string]bool{"normal": true, "gold": true, "premium": true, "ultra": true}
 	if !valid[tier] {
-		return errors.New("tier must be normal, gold, or premium")
+		return errors.New("tier must be normal, gold, premium, or ultra")
 	}
 	return s.repo.SetBuyerTier(ctx, userID, tier, changedBy, reason)
 }
@@ -703,7 +739,9 @@ func (s *AdminService) SuspendUser(ctx context.Context, userID, adminID int, rea
 		return err
 	}
 	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, userID, "user_suspended")
+		if err := s.sessionRevoker(ctx, userID, "user_suspended"); err != nil {
+			return fmt.Errorf("user suspended but session revocation failed: %w", err)
+		}
 	}
 	return nil
 }
@@ -713,7 +751,9 @@ func (s *AdminService) BanUser(ctx context.Context, userID, adminID int, reason 
 		return err
 	}
 	if s.sessionRevoker != nil {
-		_ = s.sessionRevoker(ctx, userID, "user_banned")
+		if err := s.sessionRevoker(ctx, userID, "user_banned"); err != nil {
+			return fmt.Errorf("user banned but session revocation failed: %w", err)
+		}
 	}
 	return nil
 }
@@ -766,9 +806,13 @@ func (s *AdminService) ReviewAbuseReport(ctx context.Context, reportID, adminID 
 	}
 	if reportedUserID != nil && *reportedUserID > 0 {
 		if actionTaken == "banned" && s.sessionRevoker != nil {
-			_ = s.sessionRevoker(ctx, *reportedUserID, "user_banned")
+			if err := s.sessionRevoker(ctx, *reportedUserID, "user_banned"); err != nil {
+				return fmt.Errorf("user banned but session revocation failed: %w", err)
+			}
 		} else if actionTaken == "suspended" && s.sessionRevoker != nil {
-			_ = s.sessionRevoker(ctx, *reportedUserID, "user_suspended")
+			if err := s.sessionRevoker(ctx, *reportedUserID, "user_suspended"); err != nil {
+				return fmt.Errorf("user suspended but session revocation failed: %w", err)
+			}
 		}
 	}
 	return nil
@@ -788,8 +832,15 @@ func (s *AdminService) ReviewRefundRequest(ctx context.Context, refundID, adminI
 	return s.repo.ReviewRefundRequest(ctx, refundID, adminID, approved, reason)
 }
 
-func (s *AdminService) MarkRefundProcessed(ctx context.Context, refundID int, reference string) error {
-	return s.repo.MarkRefundProcessed(ctx, refundID, reference)
+func (s *AdminService) MarkRefundProcessed(ctx context.Context, refundID int, reference string, approvalID int64, adminID int) error {
+	allowed, err := s.repo.HasPermission(ctx, adminID, "finance.refunds.execute")
+	if err != nil {
+		return err
+	}
+	if !allowed {
+		return errors.New("refund execution permission required")
+	}
+	return s.repo.MarkRefundProcessed(ctx, refundID, reference, approvalID, adminID)
 }
 
 // ── Account Appeals (Role 30) ─────────────────────────────────────────────────
@@ -850,4 +901,31 @@ func (s *AdminService) AssignSecurityZone(ctx context.Context, zoneCode string, 
 
 func (s *AdminService) RevokeSecurityZone(ctx context.Context, zoneCode string, targetAdminID, revokedByAdminID int, reason string) error {
 	return s.repo.RevokeSecurityZone(ctx, zoneCode, targetAdminID, revokedByAdminID, reason)
+}
+
+// ── Admin Geographic Scope passthroughs (int identity) ──────────────────────
+
+func (s *AdminService) UpdateAdminScope(ctx context.Context, adminID, actorID int, scopeType, scopeRegion string, locationIDs []int, validUntil *time.Time, revoke bool) error {
+	if validUntil != nil && !validUntil.After(time.Now()) && !revoke {
+		return errors.New("scope expiration must be in the future")
+	}
+	return s.repo.UpdateAdminLocationScope(ctx, adminID, actorID, scopeType, scopeRegion, locationIDs, validUntil, revoke)
+}
+
+// ProductRegion resolves the canonical region of a product's location ancestry.
+func (s *AdminService) ProductRegion(ctx context.Context, productID int) (string, error) {
+	return s.repo.ProductRegion(ctx, productID)
+}
+
+// UserPrimaryRegion resolves a user's primary region from their earliest listing.
+func (s *AdminService) UserPrimaryRegion(ctx context.Context, userID int) (string, error) {
+	return s.repo.UserPrimaryRegion(ctx, userID)
+}
+
+// InsertAdminLogE writes a critical audit record synchronously; failures are
+// returned so provisioning/governance handlers surface accountability gaps.
+func (s *AdminService) InsertAdminLogE(ctx context.Context, l models.AdminLog) error {
+	logCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return s.repo.InsertAdminLog(logCtx, l)
 }

@@ -4,7 +4,6 @@
 -- Preserves 100% of users, products, taxonomy, locations, payments, & audit data.
 -- ============================================================================
 
-BEGIN;
 
 -- ============================================================================
 -- 1. POLYMORPHIC AUDIT & EVENT TRAIL: audit_logs (replaces 14 legacy tables)
@@ -853,6 +852,7 @@ END $$;
 ALTER TABLE transactions
     ADD COLUMN IF NOT EXISTS tx_scope            VARCHAR(30) NOT NULL DEFAULT 'platform',
     ADD COLUMN IF NOT EXISTS tx_uid              VARCHAR(128),
+    ADD COLUMN IF NOT EXISTS idempotency_key     VARCHAR(128),
     ADD COLUMN IF NOT EXISTS debit_account       VARCHAR(100),
     ADD COLUMN IF NOT EXISTS credit_account      VARCHAR(100),
     ADD COLUMN IF NOT EXISTS currency            VARCHAR(10) NOT NULL DEFAULT 'ETB',
@@ -1344,4 +1344,3 @@ ORDER BY ca.category_id, ca.display_order;
 
 INSERT INTO schema_migrations (version) VALUES ('074') ON CONFLICT DO NOTHING;
 
-COMMIT;

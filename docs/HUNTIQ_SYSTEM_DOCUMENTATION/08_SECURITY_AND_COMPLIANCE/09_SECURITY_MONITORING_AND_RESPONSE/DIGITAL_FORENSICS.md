@@ -1,6 +1,6 @@
 # Digital Forensics
 
-**Source:** `backend/internal/database/migrations/032_audit_log_tables.sql`, `backend/internal/database/migrations/006_admin_logs.sql`
+**Source:** `backend/internal/database/migrations/032_audit_log_tables.sql`, `backend/internal/database/migrations/005_admin_logs.sql`
 
 ## Forensic Evidence Available
 

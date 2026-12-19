@@ -77,7 +77,7 @@ const CATEGORIES = [
 ] as const;
 
 export default function AdminSettingsPage() {
-  const { user, isSuperAdmin, isPlatformOwner, isPlatformAdmin, hasAdminPermission, loading: authLoading } = useAuth();
+  const { user, hasAdminPermission, loading: authLoading } = useAuth();
   const router = useRouter();
 
   const [settingsMap, setSettingsMap] = useState<Record<string, string>>({});
@@ -88,7 +88,7 @@ export default function AdminSettingsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const canAccess = isSuperAdmin || isPlatformOwner || isPlatformAdmin || hasAdminPermission('settings');
+  const canAccess = hasAdminPermission('settings');
 
   useEffect(() => {
     if (!authLoading && !canAccess) {
@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
           <div>
             <h1 className="text-2xl font-black text-white leading-none">Enterprise Platform Settings & Security</h1>
             <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mt-1">
-              {isSuperAdmin ? 'Super Admin Full Control' : 'Manager Scope'}
+              Settings permission active
             </p>
           </div>
         </div>

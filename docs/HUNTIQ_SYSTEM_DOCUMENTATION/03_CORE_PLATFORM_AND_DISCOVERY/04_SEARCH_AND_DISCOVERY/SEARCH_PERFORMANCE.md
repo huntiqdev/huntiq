@@ -2,50 +2,22 @@
 
 **Document ID:** 03/04/SEARCH_PERFORMANCE  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** UNVERIFIED for production latency and capacity. Source-defined indexes and cache behavior are described below.
 
-## Performance Targets
+## Query Path
 
-- P95 search response time: under 500ms
-- P99 search response time: under 1,000ms
-- Autocomplete response time: under 100ms
+Product search and listing filters execute through PostgreSQL. ProductRepo uses bounded pagination, parameterized filter values, full-text search conditions, hierarchy functions, and optional coordinate-distance calculations. Query plans and production data volume determine actual response time.
 
-## Index-Based Performance
+## Index and Cache Support
 
-The primary search performance mechanism is proper indexing:
-- GIN index on `search_vector` for full-text search
-- GIN trigram index on `title` for fuzzy matching
-- B-tree indexes on `category_id`, `location_id`, `status`, `created_at`, `price` for filter operations
+Checked-in migrations define indexes for selected listing filters and search-related columns. Category-tree responses use the configured cache abstraction with a one-hour response TTL; selected category repository results also use a process-level cache with a 15-minute age limit. Product search results and category autocomplete datasets are not documented as cached.
 
-Queries that touch only indexed columns avoid full table scans. The PostgreSQL query planner uses these indexes automatically.
+Redis is optional. When configured and reachable, the cache abstraction uses it; otherwise, it falls back to process-local memory. That fallback is not shared across application instances.
 
-## Query Plan Analysis
+## Targets and Verification
 
-For slow queries, use `EXPLAIN ANALYZE` to verify index usage. The search repository (`backend/internal/repository/search_repo.go`) should not use patterns that cause sequential scans on the full listings table.
+No approved search P95/P99 target or measured latency result is available in this repository review. The former targets of 500 ms, 1,000 ms, and 100 ms were proposals without supporting benchmark evidence and are not product guarantees.
 
-Common performance pitfalls to avoid:
-- `LIKE '%keyword%'` patterns that cannot use B-tree indexes (use trigram GIN instead)
-- Functions on indexed columns in WHERE clauses that prevent index use
-- N+1 queries when fetching listing details (use JOIN or batch fetch)
+Performance verification should record representative data volume, query plan, indexes used, database settings, warm/cold cache behavior, concurrency, and measured percentiles. No such benchmark is claimed here.
 
-## Caching Strategy
-
-**Category tree cache:** The 20,528-node category tree is cached entirely in memory (`backend/internal/cache/cache.go`) with a long TTL (e.g., 1 hour). Category tree requests are served from cache on the vast majority of requests.
-
-**Search results cache:** Popular search queries (high frequency, stable results) can be cached for a short duration (60 seconds). This reduces load for trending searches. Status: NOT_IMPLEMENTED — requires query fingerprinting and cache invalidation logic.
-
-**Autocomplete cache:** The category name and synonym dataset for autocomplete is cached entirely in memory, making autocomplete requests extremely fast.
-
-## Connection Pooling
-
-PostgreSQL connections are pooled by the Go backend. The pool size is configured via environment variables. Undersized pools cause query queuing; oversized pools strain PostgreSQL. See Pillar 11 for configuration guidance.
-
-## Pagination Performance
-
-Large result sets are paginated using `LIMIT/OFFSET`. For large offsets (page 50+), offset-based pagination degrades because PostgreSQL must scan and discard all preceding rows.
-
-For better performance on deep pagination, keyset pagination (cursor-based) using the listing's `id` and `created_at` as the cursor is recommended. Status: the search API currently uses OFFSET pagination; keyset pagination is a future enhancement.
-
-## Monitoring
-
-Slow query monitoring logs are configured to capture queries exceeding 500ms. These logs are reviewed via the admin monitoring dashboard. See Pillar 11 for observability setup.
+Source anchors: backend/internal/repository/product_repo.go, backend/internal/repository/category_hierarchy_repo.go, backend/internal/handler/category_handler.go, backend/internal/cache/cache.go, and relevant SQL migrations.

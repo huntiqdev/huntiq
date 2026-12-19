@@ -1,135 +1,47 @@
-# DOC-08-04-03 | OTP and Verification Security
+# OTP and Verification Security
 
 **Document ID:** DOC-08-04-03  
 **Pillar:** 08 — Security and Compliance  
 **Domain:** Identity and Access Security  
-**Implementation Status:** IMPLEMENTED  
-**Version:** 1.0  
-**Last Reviewed:** 2026-12-10  
-**Source:** `backend/internal/security/otp_crypto.go`, `backend/pkg/validations/otp_limiter.go`, `backend/internal/service/otp_dual_service.go`
+**Implementation status:** PARTIALLY_IMPLEMENTED  
+**Last reviewed:** 2026-12-19  
+**Sources:** `backend/internal/service/otp_dual_service.go`, `backend/internal/repository/otp_dual_repo.go`, `backend/internal/repository/recovery_repo.go`, `backend/internal/service/development_otp_service.go`, `backend/cmd/api/routes.go`
 
----
+## OTP channel boundaries
 
-## 1. OTP Storage Architecture
+| Flow | Boundary and implementation |
+|------|-----------------------------|
+| Normal SMS OTP | Purpose-bound challenge created and verified by `DualOTPRepo`; this path uses stored hashes. |
+| National ID OTP | Separate provider-bound OTP session. It cannot be used for normal account purposes. The official identity provider is unavailable pending integration access and configuration. |
+| Password recovery | Separate `verification_sessions` flow with a 3-hour request cooldown, 5-minute OTP window, limited attempts, and a short-lived single-use reset token. |
+| Admin email OTP | Legacy repository path; its storage and delivery are distinct from the newer normal SMS path. |
 
-Two strictly separated OTP channels:
+The repository contains multiple OTP implementations. Security statements must be scoped to the path being discussed; there is no single store, cryptographic format, or delivery guarantee for every OTP flow.
 
-| Channel | Purpose | Storage |
-|---------|---------|---------|
-| Normal SMS OTP | register, login, reset_password, phone_change, account_security | AES-256-GCM encrypted OR HMAC-SHA256 |
-| National ID OTP | KYC verification only | Separate DB partition (dual_otp_repo) |
+## Verification controls
 
-**Cross-channel use rejected with:** `OTP_SYSTEM_MISMATCH` error — prevents category confusion attacks.
+- Normal SMS OTP purposes are validated and checked against the requested channel.
+- The normal repository enforces expiry, single use, and a maximum of five verification attempts before a 30-minute lock.
+- The normal repository rejects phones already present in `blocked_phones`; a legacy `UserRepo.generateOTP` path can add a phone there after five lifetime OTP requests. That global block and the newer per-challenge lock are separate controls.
+- National ID sessions are bound to the user, identity session, provider-returned phone, and purpose.
+- Password recovery enforces a rolling 3-hour cooldown; codes are valid for 5 minutes and verification attempts are bounded.
+- Password reset consumes a short-lived single-use token and revokes active user sessions.
+- Normal SMS delivery is attempted through the configured SMS manager. A provider acceptance or application log does not prove carrier delivery.
 
----
+## Development OTP console
 
-## 2. OTP Cryptography
+The old public `/api/dev/otp` peek, decrypt, and unblock routes are not registered. The current development console routes are under the authenticated `/api/admin/development/otp` group and are registered only when both `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true` are set. They require `development.otp.generate`.
 
-**File:** `backend/internal/security/otp_crypto.go`
+The service additionally requires a configured allowlist of test account IDs and confirms the database is isolated for development. Test OTP values are held in process memory, expire after five minutes, and are not included in history records. This console is separate from production OTP delivery and is not a production recovery mechanism.
 
-### AES-256-GCM Encryption
-```
-Key:      OTP_ENCRYPT_KEY (env) → base64 decode → 32 bytes
-Nonce:    12 bytes from crypto/rand
-Output:   hex(nonce || ciphertext || 16-byte GCM tag)
-Storage:  hex string in otp_codes.otp_hash
-```
+## Scope and remaining gaps
 
-```go
-func (o *OTPCrypto) EncryptOTP(plainCode string) (string, error)
-func (o *OTPCrypto) DecryptOTP(hexCipher string) (string, error)
-// Decryption failure: "OTP decryption failed — tampered or wrong key"
-```
+The SMS provider integration does not provide verified end-to-end delivery evidence. Legacy OTP paths remain in the codebase, so migration to one consistent challenge and delivery model is incomplete. The current implementation does not substantiate claims that all stored OTPs are encrypted, that phone blocking uses one universal policy, that admins can unblock phones through a current public route, or that delivery is guaranteed.
 
-### HMAC-SHA256 Hashing
-```go
-func (o *OTPCrypto) HashOTP(category, identifier, purpose, plainCode string) string
-// HMAC-SHA256(key, category|identifier|purpose|plainCode) → hex
-// Verification uses crypto/subtle.ConstantTimeCompare — timing-safe
-```
+## Source of truth
 
-### Identity Hashing
-```go
-func (o *OTPCrypto) HashIdentifier(namespace, value string) string
-// HMAC-SHA256(key, namespace:value) → hex
-// Use: hash National IDs for indexing without reversibility
-```
-
----
-
-## 3. OTP Rate Limiting and Blocking
-
-**File:** `backend/pkg/validations/otp_limiter.go`
-
-### Rate Limit Check
-```go
-CheckOTPLimit(ctx, db, phone string) (*OTPLimitStatus, error)
-```
-Counts recent OTP attempts per phone. Returns status indicating whether limit reached.
-
-### Attempt Recording
-```go
-RecordOTPAttempt(ctx, db, phone string, success bool) error
-```
-
-### Phone Blocking
-After excessive failures:
-- Phone added to `blocked_phones` table
-- All future OTP requests rejected immediately with reason
-- **Unblock (dev only):** `GET /api/dev/otp/unblock`
-- **Admin unblock:** `UnblockPhone(ctx, db, phone string) error`
-
-### OTP Purposes — Validation
-| Purpose | Channel | Allowed |
-|---------|---------|---------|
-| register | Normal SMS | ✅ |
-| login | Normal SMS | ✅ |
-| reset_password | Normal SMS | ✅ |
-| phone_change | Normal SMS | ✅ |
-| account_security | Normal SMS | ✅ |
-| nid_* | National ID | National ID channel only |
-
----
-
-## 4. OTP Delivery Security
-
-Delivery gateway controlled by DB setting `otp_gateway`:
-
-| Value | Behavior |
-|-------|---------|
-| `log` (default) | Code logged to server stdout (dev only visible) |
-| `sms` | Dispatched via SMSManager |
-| `email` | Sent to user's email via EmailSender |
-
-**Dev mode:** Always logs `code=******` to stdout (actual code masked in log, visible via `/api/dev/otp`)
-
-**Production concern:** If `gateway=log` or no EmailSender configured, admin OTP code is only visible in server logs — admin could be locked out without direct server access. **Recommendation: Inject SMSManager or EmailSender in production.**
-
----
-
-## 5. Dev-Mode OTP Inspection Endpoints
-
-Available only when `APP_ENV=development`:
-- `GET /api/dev/otp?phone=...` — view latest OTP code for a phone
-- `GET /api/dev/otp/decrypt?phone=...` — decrypt stored OTP
-- `GET /api/dev/otp/unblock?phone=...` — unblock a blocked phone
-
-These endpoints are **not compiled out** but gated by `cfg.DevMode` check in route registration:
-```go
-if d.Config != nil && d.Config.DevMode {
-    api.Get("/dev/otp", ...)
-    api.Get("/dev/otp/unblock", ...)
-    api.Get("/dev/otp/decrypt", ...)
-}
-```
-
----
-
-## 6. Known Limitations
-
-| Limitation | Severity |
-|-----------|---------|
-| No OTP delivery SLA or retry logic | Medium |
-| SMS delivery confirmation not fully traced | Medium |
-| OTP code length is 6 digits — relatively short | Low |
-| No OTP delivery audit with phone-masked logs | Low |
+- Normal and National ID services: `backend/internal/service/otp_dual_service.go`
+- Normal and National ID repositories: `backend/internal/repository/otp_dual_repo.go`
+- Recovery policy: `backend/internal/repository/recovery_repo.go`
+- Development console controls: `backend/internal/config/config.go`, `backend/cmd/api/routes.go`, `backend/internal/service/development_otp_service.go`
+- Legacy email OTP implementation: `backend/internal/service/auth_service.go`, `backend/internal/repository/user_repo.go`

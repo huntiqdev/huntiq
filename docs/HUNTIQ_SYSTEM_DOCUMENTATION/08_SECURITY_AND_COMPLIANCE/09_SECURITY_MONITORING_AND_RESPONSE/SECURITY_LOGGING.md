@@ -1,6 +1,6 @@
 # Security Logging
 
-**Source:** `backend/internal/database/migrations/006_admin_logs.sql`, `backend/internal/database/migrations/032_audit_log_tables.sql`
+**Source:** `backend/internal/database/migrations/005_admin_logs.sql`, `backend/internal/database/migrations/032_audit_log_tables.sql`
 
 ## Logging Architecture
 
@@ -26,7 +26,7 @@ Application logs are unstructured plain text. There is no structured JSON loggin
 
 ## Database Audit Tables
 
-### admin_logs (migration `006_admin_logs.sql`)
+### admin_logs (migration `005_admin_logs.sql`)
 
 Stores admin action history:
 - Admin user ID
@@ -51,7 +51,7 @@ General-purpose audit log for significant platform events:
 - Setting changes (also tracked in settings change log)
 - Product status changes
 
-### Admin Notifications (migration `007_admin_notifications.sql`)
+### Admin Notifications (migration `006_admin_notifications.sql`)
 
 Internal notification system for admins. Used for:
 - New abuse reports

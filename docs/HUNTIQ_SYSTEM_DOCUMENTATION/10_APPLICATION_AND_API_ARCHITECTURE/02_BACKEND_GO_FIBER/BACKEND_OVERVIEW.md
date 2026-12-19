@@ -1,95 +1,58 @@
 # Backend Overview
 
-**Source:** `backend/cmd/api/main.go`, `backend/go.mod`
+**Source:** `backend/go.mod`, `backend/cmd/api/main.go`, `backend/cmd/api/routes.go`, and backend package tree
 
-## Technology Stack
+**Review date:** 2026-12-19  
+**Sources:** `backend/go.mod`, `backend/cmd/api/main.go`, package tree, and route registration.
 
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| Language | Go | 1.26 |
-| Web framework | Fiber | v2.52.16 |
-| Database driver | pgx | v5.12.0 |
-| Auth | golang-jwt/jwt | v5.3.1 |
-| WebAuthn | go-webauthn/webauthn | v0.18.2 |
-| Cryptography | golang.org/x/crypto | v0.58.0 |
-| Cache client | go-redis | v9.23.0 |
+## Technology
 
-## Application Entry Point
+| Component | Current source declaration |
+|---|---|
+| Language | Go 1.26.0 (`backend/go.mod`) |
+| HTTP framework | Fiber v2.52.16 |
+| Database | PostgreSQL through pgx v5 |
+| Cache client | go-redis v9 |
+| AI runtime | Go service with a supervised Python engine; external model use depends on configuration |
 
-**File:** `backend/cmd/api/main.go`
+Dependency versions should be read from `go.mod`; this summary intentionally avoids duplicating patch versions.
 
-The main function:
-1. Loads `.env` file (development) via `godotenv`
-2. Loads configuration via `config.Load()`
-3. Initializes the PostgreSQL connection pool (`pgxpool.New`)
-4. Runs database migrations (`database.RunMigrations`)
-5. Initializes all repositories
-6. Initializes all services (including AI supervisor startup)
-7. Initializes all handlers
-8. Creates the Fiber app with configuration
-9. Registers all routes via `registerRoutes(app, deps)`
-10. Starts the HTTP server on `APP_PORT` (default: 8080)
+## Startup and Request Flow
 
-## Package Structure
-
-```
-backend/
-├── cmd/
-│   ├── api/
-│   │   ├── main.go               Entry point
-│   │   ├── routes.go             All route registrations (394 routes)
-│   │   └── master_e2e_test.go    (deleted)
-│   ├── admin-recovery/
-│   │   └── main.go               Admin account recovery CLI
-│   └── seed/
-│       └── main.go               Database seeding CLI
-│
-├── internal/
-│   ├── ai/                       AI subsystem (service, tools, types, python supervisor)
-│   ├── cache/                    Redis cache layer
-│   ├── config/                   Environment configuration
-│   ├── database/                 DB connection, migrations, seed
-│   ├── fpa/                      Financial Planning and Analysis module
-│   ├── handler/                  HTTP request handlers (29 handler types)
-│   ├── middleware/               Auth, CSRF, rate limiting, geo-block
-│   ├── models/                   Data model structs
-│   ├── repository/               Database query layer
-│   └── service/                  Business logic layer
-│
-└── ai/
-    ├── script.py                 Python AI engine
-    └── policy.json               AI domain policy
-```
-
-## Layer Architecture
+`backend/cmd/api/main.go` loads configuration, establishes PostgreSQL connectivity, runs the checked-in migration runner, initializes repositories/services/handlers, registers routes, and starts the Fiber server. Startup success does not prove that production migrations or external providers are available.
 
 ```mermaid
 flowchart LR
-  REQ["HTTP Request"]
-  MW["Middleware Chain<br/>(OptionalAuth → maintenance → geo-block → CSRF → limiters)"]
-  H["Handler<br/>parse + validate"]
-  SVC["Service<br/>business logic"]
-  REPO["Repository<br/>handwritten SQL (pgx)"]
-  DB[("PostgreSQL")]
-  AISVC["AIService"]
-  PY["Python AI Engine"]
-  GEM["Gemini API"]
-  REQ --> MW --> H --> SVC --> REPO --> DB
-  SVC -.-> AISVC --> PY --> GEM
+  CLIENT[Browser or API client] --> MW[Global and route middleware]
+  MW --> H[HTTP handler]
+  H --> S[Service and domain rules]
+  S --> R[Repository and SQL]
+  R --> DB[(PostgreSQL)]
+  S -. optional AI workflow .-> AI[AI service and Python runtime]
+  AI -. configured provider only .-> EXT[External model provider]
+  classDef client fill:#dbeafe,stroke:#2563eb,color:#111827
+  classDef app fill:#dcfce7,stroke:#16a34a,color:#111827
+  classDef data fill:#f3e8ff,stroke:#7e22ce,color:#111827
+  classDef external fill:#ffedd5,stroke:#ea580c,color:#111827
+  class CLIENT client
+  class MW,H,S,R,AI app
+  class DB data
+  class EXT external
 ```
 
-| Layer | Responsibility |
-|-------|---------------|
-| Middleware | Auth, CSRF, rate limiting, geo-block, maintenance mode |
-| Handler | Request parsing, validation, response serialization |
-| Service | Business logic, orchestration |
-| Repository | SQL queries, database interaction |
-| AI Service | AI orchestration (classify → search → chat) |
+## Package Map
 
-## Admin Recovery CLI
+| Package or directory | Responsibility |
+|---|---|
+| `backend/cmd/api` | API startup and route registration |
+| `backend/cmd/admin-recovery` | Admin account recovery CLI |
+| `backend/cmd/seed` | Database seeding command |
+| `backend/internal/handler` | HTTP request parsing and response mapping |
+| `backend/internal/service` | Business rules and orchestration |
+| `backend/internal/repository` | PostgreSQL queries and persistence |
+| `backend/internal/middleware` | Authentication, authorization, CSRF, rate limiting, and request policy |
+| `backend/internal/models` | Domain and transport data structures |
+| `backend/internal/database` | Connection, migrations, and seed support |
+| `backend/internal/ai` and `backend/ai` | AI orchestration and Python runtime/policy |
 
-`backend/cmd/admin-recovery/main.go` is a standalone CLI for recovering admin accounts when the web portal is inaccessible. Used for emergency operations.
-
-## Seed CLI
-
-`backend/cmd/seed/main.go` seeds the database with initial data: category hierarchy, location hierarchy, platform settings, and initial admin accounts.
+There is no `cmd/api/master_e2e_test.go`; current tests are located beside packages under `backend/internal`. Current route details are maintained in the [API master register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/API_MASTER_REGISTER.md). See the [testing inventory](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/02_TESTING_ARCHITECTURE/UNIT_TESTING.md) for current test scope.

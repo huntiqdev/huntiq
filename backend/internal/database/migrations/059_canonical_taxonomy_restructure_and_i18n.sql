@@ -17,7 +17,6 @@
 --      & entity_relationships (#16 + cross-discovery paths), category_redirects, & attribute rules
 -- ============================================================================
 
-BEGIN;
 
 CREATE TEMP TABLE _v2_taxonomy_sync (
     id INTEGER PRIMARY KEY,
@@ -20691,73 +20690,114 @@ SET target_category_id = 1020001,
     notes = 'Freelance graphic design & brand identity gigs (SYS_GIG)'
 WHERE id = 16 AND source_entity_id = 17;
 
-INSERT INTO entity_relationships (source_entity_id, target_category_id, relationship_type, confidence_score, metadata, notes, status)
-SELECT v.src, v.cat, v.rel, v.conf, '{}'::jsonb, v.notes, 'ACTIVE'
-FROM (VALUES
-    (17, 2626, 'DISCOVERABLE_THROUGH', 0.95, 'Discoverable in Services -> Graphic Design Services (SYS_SRV)'),
-    (15, 1500, 'DISCOVERABLE_THROUGH', 1.00, 'Direct Solar Inverters branch'),
-    (15, 1201, 'DISCOVERABLE_THROUGH', 0.95, 'Solar power backup for construction & buildings'),
-    (15, 4,    'USED_IN_INDUSTRY',     0.90, 'Solar water pumping & off-grid agricultural power')
-) AS v(src, cat, rel, conf, notes)
-WHERE EXISTS (SELECT 1 FROM canonical_entities WHERE id = v.src)
-  AND EXISTS (SELECT 1 FROM category_hierarchy WHERE id = v.cat AND is_active = true)
-  AND NOT EXISTS (
-      SELECT 1 FROM entity_relationships er
-      WHERE er.source_entity_id = v.src AND er.target_category_id = v.cat AND er.relationship_type = v.rel
-  );
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM canonical_entities) THEN
+    INSERT INTO entity_relationships (source_entity_id, target_category_id, relationship_type, confidence_score, metadata, notes, status)
+    SELECT v.src, v.cat, v.rel, v.conf, '{}'::jsonb, v.notes, 'ACTIVE'
+    FROM (VALUES
+        (17, 2626, 'DISCOVERABLE_THROUGH', 0.95, 'Discoverable in Services -> Graphic Design Services (SYS_SRV)'),
+        (15, 1500, 'DISCOVERABLE_THROUGH', 1.00, 'Direct Solar Inverters branch'),
+        (15, 1201, 'DISCOVERABLE_THROUGH', 0.95, 'Solar power backup for construction & buildings'),
+        (15, 4,    'USED_IN_INDUSTRY',     0.90, 'Solar water pumping & off-grid agricultural power')
+    ) AS v(src, cat, rel, conf, notes)
+    WHERE EXISTS (SELECT 1 FROM canonical_entities WHERE id = v.src)
+      AND EXISTS (SELECT 1 FROM category_hierarchy WHERE id = v.cat AND is_active = true)
+      AND NOT EXISTS (
+          SELECT 1 FROM entity_relationships er
+          WHERE er.source_entity_id = v.src AND er.target_category_id = v.cat AND er.relationship_type = v.rel
+      );
+    END IF;
+    END IF;
+END $$;
 
 -- Ensure ALL consolidated SYS_SRV roots inherit the 6 core Service attributes cleanly
-INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
-SELECT r_id, attr.id, false, true, attr.ord
-FROM (VALUES
-    (781),(873),(1033),(1084),(1303),(1605),(1697),(2405),(2451),(2661),(2966),(3161),(3309),(1020253),(1020266)
-) AS srv_roots(r_id)
-CROSS JOIN (
-    SELECT id, CASE slug
-        WHEN 'profession' THEN 1 WHEN 'employment_type' THEN 2 WHEN 'experience_years' THEN 3
-        WHEN 'salary_range' THEN 4 WHEN 'service_mode' THEN 5 WHEN 'application_method' THEN 6 END AS ord
-    FROM attribute_definitions
-    WHERE slug IN ('profession','employment_type','experience_years','salary_range','service_mode','application_method')
-) AS attr
-WHERE EXISTS (SELECT 1 FROM category_hierarchy WHERE id = r_id)
-ON CONFLICT (category_id, attribute_id) DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
+    SELECT r_id, attr.id, false, true, attr.ord
+    FROM (VALUES
+        (781),(873),(1033),(1084),(1303),(1605),(1697),(2405),(2451),(2661),(2966),(3161),(3309),(1020253),(1020266)
+    ) AS srv_roots(r_id)
+    CROSS JOIN (
+        SELECT id, CASE slug
+            WHEN 'profession' THEN 1 WHEN 'employment_type' THEN 2 WHEN 'experience_years' THEN 3
+            WHEN 'salary_range' THEN 4 WHEN 'service_mode' THEN 5 WHEN 'application_method' THEN 6 END AS ord
+        FROM attribute_definitions
+        WHERE slug IN ('profession','employment_type','experience_years','salary_range','service_mode','application_method')
+    ) AS attr
+    WHERE EXISTS (SELECT 1 FROM category_hierarchy WHERE id = r_id)
+    ON CONFLICT (category_id, attribute_id) DO NOTHING;
+    END IF;
+    END IF;
+END $$;
 
 -- Ensure Agriculture & Food roots also inherit Brand / Quality Grade / Delivery / Size attributes cleanly
-INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
-SELECT r_id, attr.id, false, true, attr.ord
-FROM (VALUES (4),(1814),(1201),(2579),(608),(827),(3002)) AS prod_roots(r_id)
-CROSS JOIN (
-    SELECT id, CASE slug WHEN 'brand' THEN 1 WHEN 'model' THEN 2 WHEN 'color' THEN 3 WHEN 'size' THEN 4 WHEN 'material' THEN 5 END AS ord
-    FROM attribute_definitions
-    WHERE slug IN ('brand','model','color','size','material')
-) AS attr
-WHERE EXISTS (SELECT 1 FROM category_hierarchy WHERE id = r_id)
-ON CONFLICT (category_id, attribute_id) DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
+    SELECT r_id, attr.id, false, true, attr.ord
+    FROM (VALUES (4),(1814),(1201),(2579),(608),(827),(3002)) AS prod_roots(r_id)
+    CROSS JOIN (
+        SELECT id, CASE slug WHEN 'brand' THEN 1 WHEN 'model' THEN 2 WHEN 'color' THEN 3 WHEN 'size' THEN 4 WHEN 'material' THEN 5 END AS ord
+        FROM attribute_definitions
+        WHERE slug IN ('brand','model','color','size','material')
+    ) AS attr
+    WHERE EXISTS (SELECT 1 FROM category_hierarchy WHERE id = r_id)
+    ON CONFLICT (category_id, attribute_id) DO NOTHING;
+    END IF;
+    END IF;
+END $$;
 
-INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
-SELECT r_id, ad.id, false, true, 6
-FROM (VALUES (4),(1814)) AS ag_roots(r_id)
-JOIN attribute_definitions ad ON ad.slug = 'crop_grade'
-WHERE EXISTS (SELECT 1 FROM category_hierarchy WHERE id = r_id)
-ON CONFLICT (category_id, attribute_id) DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
+    SELECT r_id, ad.id, false, true, 6
+    FROM (VALUES (4),(1814)) AS ag_roots(r_id)
+    JOIN attribute_definitions ad ON ad.slug = 'crop_grade'
+    WHERE EXISTS (SELECT 1 FROM category_hierarchy WHERE id = r_id)
+    ON CONFLICT (category_id, attribute_id) DO NOTHING;
+    END IF;
+    END IF;
+END $$;
 
-INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
-SELECT 2121, ad.id, false, true, CASE ad.slug
-    WHEN 'brand' THEN 1 WHEN 'model' THEN 2 WHEN 'size' THEN 3
-    WHEN 'service_mode' THEN 4 WHEN 'availability' THEN 5 WHEN 'organization_name' THEN 6 END
-FROM attribute_definitions ad
-WHERE ad.slug IN ('brand','model','size','service_mode','availability','organization_name')
-  AND EXISTS (SELECT 1 FROM category_hierarchy WHERE id = 2121)
-ON CONFLICT (category_id, attribute_id) DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_attributes (category_id, attribute_id, is_required, is_inherited, display_order)
+    SELECT 2121, ad.id, false, true, CASE ad.slug
+        WHEN 'brand' THEN 1 WHEN 'model' THEN 2 WHEN 'size' THEN 3
+        WHEN 'service_mode' THEN 4 WHEN 'availability' THEN 5 WHEN 'organization_name' THEN 6 END
+    FROM attribute_definitions ad
+    WHERE ad.slug IN ('brand','model','size','service_mode','availability','organization_name')
+      AND EXISTS (SELECT 1 FROM category_hierarchy WHERE id = 2121)
+    ON CONFLICT (category_id, attribute_id) DO NOTHING;
+    END IF;
+    END IF;
+END $$;
 
 -- Sync ALL category_attributes into classification_attribute_rules so GetEffectiveAttributes works on EVERY branch!
-INSERT INTO classification_attribute_rules (placement_id, concept_id, attribute_id, is_required, is_inherited, display_order)
-SELECT ca.category_id, cp.concept_id, ca.attribute_id, ca.is_required, ca.is_inherited, ca.display_order
-FROM category_attributes ca
-JOIN classification_placements cp ON cp.id = ca.category_id
-ON CONFLICT (placement_id, attribute_id) DO UPDATE SET
-    is_required = EXCLUDED.is_required,
-    is_inherited = EXCLUDED.is_inherited,
-    display_order = EXCLUDED.display_order;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO classification_attribute_rules (placement_id, concept_id, attribute_id, is_required, is_inherited, display_order)
+    SELECT ca.category_id, cp.concept_id, ca.attribute_id, ca.is_required, ca.is_inherited, ca.display_order
+    FROM category_attributes ca
+    JOIN classification_placements cp ON cp.id = ca.category_id
+    ON CONFLICT (placement_id, attribute_id) DO UPDATE SET
+        is_required = EXCLUDED.is_required,
+        is_inherited = EXCLUDED.is_inherited,
+        display_order = EXCLUDED.display_order;
+    END IF;
+    END IF;
+END $$;
 
-COMMIT;

@@ -11,7 +11,187 @@
 --       Reversible: set is_active = true to restore any category.
 -- ============================================================================
 
-BEGIN;
+
+-- ============================================================================
+-- CLASSIFICATION ENGINE SCHEMA (fresh-database bootstrap)
+-- These tables are virtual projections / companion tables for the canonical
+-- category_hierarchy taxonomy. No standalone concept rows; concepts = categories.
+-- ============================================================================
+
+-- Support columns the concept view projects from category_hierarchy.
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS status VARCHAR(30) NOT NULL DEFAULT 'active';
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS version INT NOT NULL DEFAULT 1;
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS created_by INT;
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS updated_by INT;
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS is_leaf BOOLEAN;
+ALTER TABLE category_hierarchy ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS classification_schemes (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(60) NOT NULL UNIQUE,
+    name_en VARCHAR(200) NOT NULL,
+    name_am TEXT, name_om TEXT, name_ti TEXT,
+    description TEXT, icon VARCHAR(100),
+    status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
+    version INT NOT NULL DEFAULT 1,
+    revision INT NOT NULL DEFAULT 1,
+    is_system BOOLEAN NOT NULL DEFAULT FALSE,
+    rules JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_by INT, updated_by INT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS classification_scheme_assignments (
+    category_id INT PRIMARY KEY REFERENCES category_hierarchy(id) ON DELETE CASCADE,
+    scheme_id   INT NOT NULL REFERENCES classification_schemes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS classification_relationship_types (
+    code VARCHAR(60) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    description TEXT,
+    is_directed BOOLEAN NOT NULL DEFAULT TRUE,
+    inverse_type_code VARCHAR(60),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS classification_relationships (
+    id SERIAL PRIMARY KEY,
+    source_concept_id INT NOT NULL,
+    target_concept_id INT NOT NULL,
+    relationship_type_code VARCHAR(60) NOT NULL
+        REFERENCES classification_relationship_types(code) ON DELETE RESTRICT,
+    context_scheme_id INT REFERENCES classification_schemes(id) ON DELETE SET NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_by INT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Alias table: standalone physical rows, not a view.
+CREATE TABLE IF NOT EXISTS classification_aliases (
+    id SERIAL PRIMARY KEY,
+    concept_id INT NOT NULL REFERENCES category_hierarchy(id) ON DELETE CASCADE,
+    alias VARCHAR(200) NOT NULL,
+    language VARCHAR(8) NOT NULL DEFAULT 'en',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (concept_id, alias)
+);
+CREATE INDEX IF NOT EXISTS idx_classification_aliases_alias ON classification_aliases(alias);
+
+-- Attribute rules: physical table alongside category_attributes.
+CREATE TABLE IF NOT EXISTS classification_attribute_rules (
+    id SERIAL PRIMARY KEY,
+    placement_id INT NOT NULL REFERENCES category_hierarchy(id) ON DELETE CASCADE,
+    concept_id   INT REFERENCES category_hierarchy(id) ON DELETE CASCADE,
+    attribute_id INT NOT NULL REFERENCES attribute_definitions(id) ON DELETE CASCADE,
+    is_required   BOOLEAN NOT NULL DEFAULT FALSE,
+    is_inherited  BOOLEAN NOT NULL DEFAULT FALSE,
+    display_order INT NOT NULL DEFAULT 0,
+    override_validation_rules JSONB,
+    override_unit VARCHAR(60),
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (placement_id, attribute_id)
+);
+CREATE INDEX IF NOT EXISTS idx_classification_attr_rules_placement ON classification_attribute_rules(placement_id);
+CREATE INDEX IF NOT EXISTS idx_classification_attr_rules_attr_id   ON classification_attribute_rules(attribute_id);
+
+-- classification_placements: virtual view over category_hierarchy per scheme assignment.
+CREATE OR REPLACE FUNCTION category_materialized_path(cat_id INT) RETURNS text
+LANGUAGE sql STABLE AS $$
+    WITH RECURSIVE chain AS (
+        SELECT id, parent_id FROM category_hierarchy WHERE id = cat_id
+        UNION ALL
+        SELECT c.id, c.parent_id FROM category_hierarchy c
+        JOIN chain k ON c.id = k.parent_id
+    )
+    SELECT '/' || string_agg(id::text, '/' ORDER BY id DESC) || '/'
+    FROM chain;
+$$;
+
+CREATE OR REPLACE VIEW classification_placements AS
+SELECT ch.id,
+       COALESCE(csa.scheme_id, 1)                     AS scheme_id,
+       ch.id                                          AS concept_id,
+       ch.parent_id                                   AS parent_placement_id,
+       'CATEGORY'::varchar                            AS role,
+       NULL::varchar                                  AS display_name_override,
+       ch.slug,
+       ch.display_order,
+       COALESCE(ch.is_leaf,
+           NOT EXISTS (SELECT 1 FROM category_hierarchy c2 WHERE c2.parent_id = ch.id)) AS is_leaf,
+       ch.is_active,
+       CASE WHEN ch.is_active THEN 'PUBLISHED' ELSE 'ARCHIVED' END AS status,
+       category_materialized_path(ch.id)              AS path,
+       ch.level                                       AS depth,
+       ch.created_by,
+       ch.updated_by,
+       ch.created_at,
+       ch.updated_at
+FROM category_hierarchy ch
+LEFT JOIN classification_scheme_assignments csa ON csa.category_id = ch.id;
+
+-- Concepts compatibility view: each category IS a concept.
+CREATE OR REPLACE VIEW classification_concepts AS
+SELECT ch.id,
+       ch.slug           AS code,
+       ch.name_en        AS canonical_name,
+       ch.name_en,
+       COALESCE(ch.name_am,'') AS name_am,
+       COALESCE(ch.name_om,'') AS name_om,
+       COALESCE(ch.name_ti,'') AS name_ti,
+       COALESCE(ch.description,'') AS description,
+       'CATEGORY'::varchar AS concept_type,
+       ch.status,
+       NULL::integer       AS brand_id,
+       ch.metadata,
+       ch.version,
+       ch.created_by,
+       ch.updated_by,
+       ch.created_at,
+       ch.updated_at
+FROM category_hierarchy ch;
+
+-- FK from products.placement_id to canonical taxonomy identity.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_name='products' AND column_name='placement_id')
+       AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='products_placement_id_fkey') THEN
+        ALTER TABLE products
+          ADD CONSTRAINT products_placement_id_fkey
+          FOREIGN KEY (placement_id) REFERENCES category_hierarchy(id) ON DELETE SET NULL;
+    END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_products_placement ON products(placement_id) WHERE placement_id IS NOT NULL;
+
+-- Baseline schemes (idempotent; seed data follows after taxonomy load).
+INSERT INTO classification_schemes (code, name_en, description, is_system)
+VALUES
+    ('SYS_PROD','Physical Products','Sale and rent of physical goods',TRUE),
+    ('SYS_SRV', 'Services',          'Professional and commercial services',TRUE),
+    ('SYS_EMP', 'Employment',         'Job and career opportunities',TRUE),
+    ('SYS_GIG', 'Gigs',               'Short-term freelance engagements',TRUE),
+    ('SYS_MED', 'Health',             'Medical and health listings',TRUE),
+    ('SYS_OPP', 'Opportunities',      'Tenders and business opportunities',TRUE),
+    ('SYS_PRM', 'Premium Announcements','Premium announcement placements',TRUE)
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO classification_relationship_types (code, name, is_directed, inverse_type_code)
+VALUES
+    ('same_as',    'Same concept',    FALSE, NULL),
+    ('broader',    'Broader concept', TRUE,  'narrower'),
+    ('narrower',   'Narrower concept',TRUE,  'broader'),
+    ('related_to', 'Related concept', FALSE, NULL),
+    ('part_of',    'Part of',         TRUE,  'has_part'),
+    ('has_part',   'Has part',        TRUE,  'part_of')
+ON CONFLICT (code) DO NOTHING;
+
+
 
 -- 1. Deactivate all "Specialized & Custom" synthetic categories
 UPDATE category_hierarchy
@@ -67,7 +247,6 @@ BEGIN
     RAISE NOTICE 'Remaining active roots: %', remaining_roots;
 END $$;
 
-COMMIT;
 
 
 -- 057_popular_root_categories_display_order.sql
@@ -179,147 +358,152 @@ END;
 $$;
 
 -- 2. Seed High-Frequency Ethiopian Commercial Category Aliases
-INSERT INTO category_aliases (category_id, alias, language)
-VALUES
-    -- Electronics & Phones (Category 21)
-    (21, 'phone', 'en'),
-    (21, 'phones', 'en'),
-    (21, 'mobile', 'en'),
-    (21, 'mobiles', 'en'),
-    (21, 'smartphone', 'en'),
-    (21, 'smartphones', 'en'),
-    (21, 'cellphone', 'en'),
-    (21, 'cellphones', 'en'),
-    (21, 'tablet', 'en'),
-    (21, 'tablets', 'en'),
-    (21, 'ipad', 'en'),
-    (21, 'iphone', 'en'),
-    (21, 'samsung', 'en'),
-    (21, 'ስልክ', 'am'),
-    (21, 'ስልኮች', 'am'),
-    (21, 'ስማርትፎን', 'am'),
-    (21, 'ስማርትፎኖች', 'am'),
-    (21, 'ሞባይል', 'am'),
-    (21, 'ታብሌት', 'am'),
-    (21, 'bilbila', 'or'),
-    (21, 'bilbilootaa', 'or'),
-    (21, 'ስልኪ', 'ti'),
-    (21, 'ስልክታት', 'ti'),
-
-    -- Vehicles & Automotive (Category 76 / 5)
-    (76, 'car', 'en'),
-    (76, 'cars', 'en'),
-    (76, 'vehicle', 'en'),
-    (76, 'vehicles', 'en'),
-    (76, 'automobile', 'en'),
-    (76, 'automobiles', 'en'),
-    (76, 'motorcycle', 'en'),
-    (76, 'motorcycles', 'en'),
-    (76, 'bajaj', 'en'),
-    (76, 'truck', 'en'),
-    (76, 'trucks', 'en'),
-    (76, 'መኪና', 'am'),
-    (76, 'መኪኖች', 'am'),
-    (76, 'ተሽከርካሪ', 'am'),
-    (76, 'ተሽከርካሪዎች', 'am'),
-    (76, 'ባጃጅ', 'am'),
-    (76, 'ሞተርሳይክል', 'am'),
-    (76, 'konkolaataa', 'or'),
-    (76, 'መኪናታት', 'ti'),
-
-    -- Property & Accommodation (Category 60 / 1)
-    (60, 'property', 'en'),
-    (60, 'house', 'en'),
-    (60, 'houses', 'en'),
-    (60, 'apartment', 'en'),
-    (60, 'apartments', 'en'),
-    (60, 'condo', 'en'),
-    (60, 'condos', 'en'),
-    (60, 'condominium', 'en'),
-    (60, 'villa', 'en'),
-    (60, 'villas', 'en'),
-    (60, 'real estate', 'en'),
-    (60, 'land', 'en'),
-    (60, 'plot', 'en'),
-    (60, 'ቤት', 'am'),
-    (60, 'ቤቶች', 'am'),
-    (60, 'ኮንዶሚኒየም', 'am'),
-    (60, 'ቪላ', 'am'),
-    (60, 'አፓርታማ', 'am'),
-    (60, 'ቦታ', 'am'),
-    (60, 'መሬት', 'am'),
-    (60, 'mana', 'or'),
-    (60, 'ገዛ', 'ti'),
-    (60, 'ገዛውቲ', 'ti'),
-
-    -- Computers & Laptops (Category 18)
-    (18, 'laptop', 'en'),
-    (18, 'computer', 'en'),
-    (18, 'macbook', 'en'),
-    (18, 'desktop', 'en'),
-    (18, 'monitor', 'en'),
-    (18, 'ኮምፒውተር', 'am'),
-    (18, 'ላፕቶፕ', 'am'),
-    (18, 'ዴስክቶፕ', 'am'),
-    (18, 'kompiitara', 'or'),
-
-    -- Clothing & Fashion (Category 15)
-    (15, 'clothes', 'en'),
-    (15, 'clothing', 'en'),
-    (15, 'shoes', 'en'),
-    (15, 'dress', 'en'),
-    (15, 'suit', 'en'),
-    (15, 'jacket', 'en'),
-    (15, 'አልባሳት', 'am'),
-    (15, 'ቀሚስ', 'am'),
-    (15, 'የሀበሻ ቀሚስ', 'am'),
-    (15, 'ጫማ', 'am'),
-    (15, 'ጃኬት', 'am'),
-    (15, 'ሱፍ', 'am'),
-    (15, 'uffata', 'or'),
-    (15, 'ክዳን', 'ti'),
-
-    -- Books & Education (Category 9)
-    (9, 'book', 'en'),
-    (9, 'books', 'en'),
-    (9, 'textbook', 'en'),
-    (9, 'dictionary', 'en'),
-    (9, 'መጽሐፍ', 'am'),
-    (9, 'መጽሐፍት', 'am'),
-    (9, 'መዝገበ ቃላት', 'am'),
-    (9, 'ትምህርት', 'am'),
-    (9, 'kitaaba', 'or'),
-    (9, 'መጽሓፍ', 'ti'),
-
-    -- Furniture & Home (Category 31)
-    (31, 'furniture', 'en'),
-    (31, 'sofa', 'en'),
-    (31, 'bed', 'en'),
-    (31, 'table', 'en'),
-    (31, 'chair', 'en'),
-    (31, 'wardrobe', 'en'),
-    (31, 'ፈርኒቸር', 'am'),
-    (31, 'ሶፋ', 'am'),
-    (31, 'አልጋ', 'am'),
-    (31, 'ወንበር', 'am'),
-    (31, 'ጠረጴዛ', 'am'),
-    (31, 'ቁምሳጥን', 'am'),
-    (31, 'teessoo', 'or'),
-    (31, 'ኮፍመቻ', 'ti'),
-
-    -- Tools & Equipment (Category 71)
-    (71, 'tool', 'en'),
-    (71, 'tools', 'en'),
-    (71, 'drill', 'en'),
-    (71, 'grinder', 'en'),
-    (71, 'generator', 'en'),
-    (71, 'pump', 'en'),
-    (71, 'መሳሪያ', 'am'),
-    (71, 'መሳሪያዎች', 'am'),
-    (71, 'ማሽነሪ', 'am'),
-    (71, 'meeshaalee', 'or'),
-    (71, 'መሳርሒ', 'ti')
-ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_aliases (category_id, alias, language)
+    VALUES
+        -- Electronics & Phones (Category 21)
+        (21, 'phone', 'en'),
+        (21, 'phones', 'en'),
+        (21, 'mobile', 'en'),
+        (21, 'mobiles', 'en'),
+        (21, 'smartphone', 'en'),
+        (21, 'smartphones', 'en'),
+        (21, 'cellphone', 'en'),
+        (21, 'cellphones', 'en'),
+        (21, 'tablet', 'en'),
+        (21, 'tablets', 'en'),
+        (21, 'ipad', 'en'),
+        (21, 'iphone', 'en'),
+        (21, 'samsung', 'en'),
+        (21, 'ስልክ', 'am'),
+        (21, 'ስልኮች', 'am'),
+        (21, 'ስማርትፎን', 'am'),
+        (21, 'ስማርትፎኖች', 'am'),
+        (21, 'ሞባይል', 'am'),
+        (21, 'ታብሌት', 'am'),
+        (21, 'bilbila', 'or'),
+        (21, 'bilbilootaa', 'or'),
+        (21, 'ስልኪ', 'ti'),
+        (21, 'ስልክታት', 'ti'),
+    
+        -- Vehicles & Automotive (Category 76 / 5)
+        (76, 'car', 'en'),
+        (76, 'cars', 'en'),
+        (76, 'vehicle', 'en'),
+        (76, 'vehicles', 'en'),
+        (76, 'automobile', 'en'),
+        (76, 'automobiles', 'en'),
+        (76, 'motorcycle', 'en'),
+        (76, 'motorcycles', 'en'),
+        (76, 'bajaj', 'en'),
+        (76, 'truck', 'en'),
+        (76, 'trucks', 'en'),
+        (76, 'መኪና', 'am'),
+        (76, 'መኪኖች', 'am'),
+        (76, 'ተሽከርካሪ', 'am'),
+        (76, 'ተሽከርካሪዎች', 'am'),
+        (76, 'ባጃጅ', 'am'),
+        (76, 'ሞተርሳይክል', 'am'),
+        (76, 'konkolaataa', 'or'),
+        (76, 'መኪናታት', 'ti'),
+    
+        -- Property & Accommodation (Category 60 / 1)
+        (60, 'property', 'en'),
+        (60, 'house', 'en'),
+        (60, 'houses', 'en'),
+        (60, 'apartment', 'en'),
+        (60, 'apartments', 'en'),
+        (60, 'condo', 'en'),
+        (60, 'condos', 'en'),
+        (60, 'condominium', 'en'),
+        (60, 'villa', 'en'),
+        (60, 'villas', 'en'),
+        (60, 'real estate', 'en'),
+        (60, 'land', 'en'),
+        (60, 'plot', 'en'),
+        (60, 'ቤት', 'am'),
+        (60, 'ቤቶች', 'am'),
+        (60, 'ኮንዶሚኒየም', 'am'),
+        (60, 'ቪላ', 'am'),
+        (60, 'አፓርታማ', 'am'),
+        (60, 'ቦታ', 'am'),
+        (60, 'መሬት', 'am'),
+        (60, 'mana', 'or'),
+        (60, 'ገዛ', 'ti'),
+        (60, 'ገዛውቲ', 'ti'),
+    
+        -- Computers & Laptops (Category 18)
+        (18, 'laptop', 'en'),
+        (18, 'computer', 'en'),
+        (18, 'macbook', 'en'),
+        (18, 'desktop', 'en'),
+        (18, 'monitor', 'en'),
+        (18, 'ኮምፒውተር', 'am'),
+        (18, 'ላፕቶፕ', 'am'),
+        (18, 'ዴስክቶፕ', 'am'),
+        (18, 'kompiitara', 'or'),
+    
+        -- Clothing & Fashion (Category 15)
+        (15, 'clothes', 'en'),
+        (15, 'clothing', 'en'),
+        (15, 'shoes', 'en'),
+        (15, 'dress', 'en'),
+        (15, 'suit', 'en'),
+        (15, 'jacket', 'en'),
+        (15, 'አልባሳት', 'am'),
+        (15, 'ቀሚስ', 'am'),
+        (15, 'የሀበሻ ቀሚስ', 'am'),
+        (15, 'ጫማ', 'am'),
+        (15, 'ጃኬት', 'am'),
+        (15, 'ሱፍ', 'am'),
+        (15, 'uffata', 'or'),
+        (15, 'ክዳን', 'ti'),
+    
+        -- Books & Education (Category 9)
+        (9, 'book', 'en'),
+        (9, 'books', 'en'),
+        (9, 'textbook', 'en'),
+        (9, 'dictionary', 'en'),
+        (9, 'መጽሐፍ', 'am'),
+        (9, 'መጽሐፍት', 'am'),
+        (9, 'መዝገበ ቃላት', 'am'),
+        (9, 'ትምህርት', 'am'),
+        (9, 'kitaaba', 'or'),
+        (9, 'መጽሓፍ', 'ti'),
+    
+        -- Furniture & Home (Category 31)
+        (31, 'furniture', 'en'),
+        (31, 'sofa', 'en'),
+        (31, 'bed', 'en'),
+        (31, 'table', 'en'),
+        (31, 'chair', 'en'),
+        (31, 'wardrobe', 'en'),
+        (31, 'ፈርኒቸር', 'am'),
+        (31, 'ሶፋ', 'am'),
+        (31, 'አልጋ', 'am'),
+        (31, 'ወንበር', 'am'),
+        (31, 'ጠረጴዛ', 'am'),
+        (31, 'ቁምሳጥን', 'am'),
+        (31, 'teessoo', 'or'),
+        (31, 'ኮፍመቻ', 'ti'),
+    
+        -- Tools & Equipment (Category 71)
+        (71, 'tool', 'en'),
+        (71, 'tools', 'en'),
+        (71, 'drill', 'en'),
+        (71, 'grinder', 'en'),
+        (71, 'generator', 'en'),
+        (71, 'pump', 'en'),
+        (71, 'መሳሪያ', 'am'),
+        (71, 'መሳሪያዎች', 'am'),
+        (71, 'ማሽነሪ', 'am'),
+        (71, 'meeshaalee', 'or'),
+        (71, 'መሳርሒ', 'ti')
+    ON CONFLICT DO NOTHING;
+    END IF;
+END $$;
 
 
 -- ============================================================================
@@ -764,97 +948,102 @@ $function$;
 
 
 -- 3. Seed authoritative aliases for common colloquial terms, Ethiopian Latin/Amharic, and key categories
-INSERT INTO category_aliases (category_id, alias, language)
-VALUES
-    -- Phones (Category 9 & 1425)
-    (9, 'phone', 'en'),
-    (9, 'phones', 'en'),
-    (9, 'mobile phone', 'en'),
-    (9, 'mobile phones', 'en'),
-    (9, 'cellphone', 'en'),
-    (9, 'cellphones', 'en'),
-    (9, 'smartphone', 'en'),
-    (9, 'smartphones', 'en'),
-    (9, 'silk', 'en'),
-    (9, 'ስልክ', 'am'),
-    (9, 'ስልኮች', 'am'),
-    (9, 'ሞባይል', 'am'),
-    (9, 'ስማርትፎን', 'am'),
-    (9, 'bilbila', 'om'),
-    (9, 'ቴሌፎን', 'am'),
-
-    -- Cars / Vehicles (Category 14 & 2)
-    (14, 'car', 'en'),
-    (14, 'cars', 'en'),
-    (14, 'automobile', 'en'),
-    (14, 'automobiles', 'en'),
-    (14, 'auto', 'en'),
-    (14, 'motor car', 'en'),
-    (14, 'sedan', 'en'),
-    (14, 'sedans', 'en'),
-    (14, 'vitz', 'en'),
-    (14, 'toyota', 'en'),
-    (14, 'mekena', 'en'),
-    (14, 'mekina', 'en'),
-    (14, 'መኪና', 'am'),
-    (14, 'መኪኖች', 'am'),
-    (14, 'ተሽከርካሪ', 'am'),
-    (14, 'konkolaataa', 'om'),
-
-    -- Electronics (Category 1)
-    (1, 'electronics', 'en'),
-    (1, 'electronic', 'en'),
-    (1, 'electronic devices', 'en'),
-    (1, 'ኤሌክትሮኒክስ', 'am'),
-    (1, 'ኤሌክትሮኒክ', 'am'),
-
-    -- Construction (Category 1201)
-    (1201, 'construction', 'en'),
-    (1201, 'construction equipment', 'en'),
-    (1201, 'building materials', 'en'),
-    (1201, 'cement', 'en'),
-    (1201, 'rebar', 'en'),
-    (1201, 'ግንባታ', 'am'),
-    (1201, 'የግንባታ እቃዎች', 'am'),
-    (1201, 'ኮንስትራክሽን', 'am'),
-    (1201, 'ijaarsa', 'om'),
-
-    -- Drills & Power Tools (Category 3623 & 2376)
-    (3623, 'drill', 'en'),
-    (3623, 'drills', 'en'),
-    (3623, 'cordless drill', 'en'),
-    (3623, 'power drill', 'en'),
-    (3623, 'መሰርሰሪያ', 'am'),
-    (3623, 'ድሪል', 'am'),
-    (2376, 'power drills', 'en'),
-    (2376, 'industrial drill', 'en'),
-    (2376, 'የኃይል መሰርሰሪያ', 'am'),
-
-    -- Computers & Laptops (Category 10)
-    (10, 'computer', 'en'),
-    (10, 'computers', 'en'),
-    (10, 'laptop', 'en'),
-    (10, 'laptops', 'en'),
-    (10, 'pc', 'en'),
-    (10, 'desktop', 'en'),
-    (10, 'ኮምፒውተር', 'am'),
-    (10, 'ላፕቶፕ', 'am'),
-
-    -- Real Estate / Property (Category 3)
-    (3, 'house', 'en'),
-    (3, 'houses', 'en'),
-    (3, 'home', 'en'),
-    (3, 'homes', 'en'),
-    (3, 'apartment', 'en'),
-    (3, 'apartments', 'en'),
-    (3, 'condo', 'en'),
-    (3, 'condominium', 'en'),
-    (3, 'rent house', 'en'),
-    (3, 'ቤት', 'am'),
-    (3, 'ቤቶች', 'am'),
-    (3, 'ኪራይ ቤት', 'am'),
-    (3, 'ኮንዶሚኒየም', 'am')
-ON CONFLICT (category_id, alias) DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
+    INSERT INTO category_aliases (category_id, alias, language)
+    VALUES
+        -- Phones (Category 9 & 1425)
+        (9, 'phone', 'en'),
+        (9, 'phones', 'en'),
+        (9, 'mobile phone', 'en'),
+        (9, 'mobile phones', 'en'),
+        (9, 'cellphone', 'en'),
+        (9, 'cellphones', 'en'),
+        (9, 'smartphone', 'en'),
+        (9, 'smartphones', 'en'),
+        (9, 'silk', 'en'),
+        (9, 'ስልክ', 'am'),
+        (9, 'ስልኮች', 'am'),
+        (9, 'ሞባይል', 'am'),
+        (9, 'ስማርትፎን', 'am'),
+        (9, 'bilbila', 'om'),
+        (9, 'ቴሌፎን', 'am'),
+    
+        -- Cars / Vehicles (Category 14 & 2)
+        (14, 'car', 'en'),
+        (14, 'cars', 'en'),
+        (14, 'automobile', 'en'),
+        (14, 'automobiles', 'en'),
+        (14, 'auto', 'en'),
+        (14, 'motor car', 'en'),
+        (14, 'sedan', 'en'),
+        (14, 'sedans', 'en'),
+        (14, 'vitz', 'en'),
+        (14, 'toyota', 'en'),
+        (14, 'mekena', 'en'),
+        (14, 'mekina', 'en'),
+        (14, 'መኪና', 'am'),
+        (14, 'መኪኖች', 'am'),
+        (14, 'ተሽከርካሪ', 'am'),
+        (14, 'konkolaataa', 'om'),
+    
+        -- Electronics (Category 1)
+        (1, 'electronics', 'en'),
+        (1, 'electronic', 'en'),
+        (1, 'electronic devices', 'en'),
+        (1, 'ኤሌክትሮኒክስ', 'am'),
+        (1, 'ኤሌክትሮኒክ', 'am'),
+    
+        -- Construction (Category 1201)
+        (1201, 'construction', 'en'),
+        (1201, 'construction equipment', 'en'),
+        (1201, 'building materials', 'en'),
+        (1201, 'cement', 'en'),
+        (1201, 'rebar', 'en'),
+        (1201, 'ግንባታ', 'am'),
+        (1201, 'የግንባታ እቃዎች', 'am'),
+        (1201, 'ኮንስትራክሽን', 'am'),
+        (1201, 'ijaarsa', 'om'),
+    
+        -- Drills & Power Tools (Category 3623 & 2376)
+        (3623, 'drill', 'en'),
+        (3623, 'drills', 'en'),
+        (3623, 'cordless drill', 'en'),
+        (3623, 'power drill', 'en'),
+        (3623, 'መሰርሰሪያ', 'am'),
+        (3623, 'ድሪል', 'am'),
+        (2376, 'power drills', 'en'),
+        (2376, 'industrial drill', 'en'),
+        (2376, 'የኃይል መሰርሰሪያ', 'am'),
+    
+        -- Computers & Laptops (Category 10)
+        (10, 'computer', 'en'),
+        (10, 'computers', 'en'),
+        (10, 'laptop', 'en'),
+        (10, 'laptops', 'en'),
+        (10, 'pc', 'en'),
+        (10, 'desktop', 'en'),
+        (10, 'ኮምፒውተር', 'am'),
+        (10, 'ላፕቶፕ', 'am'),
+    
+        -- Real Estate / Property (Category 3)
+        (3, 'house', 'en'),
+        (3, 'houses', 'en'),
+        (3, 'home', 'en'),
+        (3, 'homes', 'en'),
+        (3, 'apartment', 'en'),
+        (3, 'apartments', 'en'),
+        (3, 'condo', 'en'),
+        (3, 'condominium', 'en'),
+        (3, 'rent house', 'en'),
+        (3, 'ቤት', 'am'),
+        (3, 'ቤቶች', 'am'),
+        (3, 'ኪራይ ቤት', 'am'),
+        (3, 'ኮንዶሚኒየም', 'am')
+    ON CONFLICT (category_id, alias) DO NOTHING;
+    END IF;
+END $$;
 
 
 -- ============================================================================
@@ -1069,5 +1258,5 @@ DROP TABLE IF EXISTS referral_fraud_evaluations CASCADE;
 -- 3. Ensure performance indexes for normalized cross-category discovery
 CREATE INDEX IF NOT EXISTS idx_classif_rel_source ON classification_relationships (source_concept_id);
 CREATE INDEX IF NOT EXISTS idx_classif_rel_target ON classification_relationships (target_concept_id);
-CREATE INDEX IF NOT EXISTS idx_classif_rel_type ON classification_relationships (relationship_type_id);
+CREATE INDEX IF NOT EXISTS idx_classif_rel_type ON classification_relationships (relationship_type_code);
 CREATE INDEX IF NOT EXISTS idx_classif_rel_status ON classification_relationships (status);

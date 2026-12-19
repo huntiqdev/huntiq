@@ -1,65 +1,23 @@
-# Listing Publication
+# Listing Review and Publication
 
 **Document ID:** 03/01/LISTING_PUBLICATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; new listings enter pending review and an admin review path exists. Automatic AI publication and queue turnaround guarantees are not implemented by this flow.
 
-## Publication Flow
+## Create and Review States
 
-A listing is "published" when it transitions from DRAFT or PENDING_REVIEW to ACTIVE status and becomes visible in search and browse results.
+ProductService validates a seller submission and ProductRepo inserts it with status pending. The public product query returns approved, available, unexpired listings from active sellers. There is no clean-path automatic transition from seller submission to public approval in the create service.
 
-## Automatic Publication (Clean Path)
+An admin can list pending products and review a pending or rejected product through the admin product review endpoint. The route requires the pending permission and the admin middleware's scope checks. The review action accepts an approved or rejected status with notes.
 
-For listings that pass all automated checks:
+## Approval Effects
 
-1. Seller submits the listing creation or updates a draft.
-2. Backend validates all required fields.
-3. Backend runs the AI content policy check via `backend/internal/ai/service.go` (using policy in `backend/ai/policy.json`).
-4. If the policy check passes: listing status is set to `ACTIVE`, `published_at` is recorded, `expires_at` is set.
-5. Listing is indexed in the search layer.
-6. Seller receives confirmation.
+Approval sets the product status to approved, records reviewer state, marks fee_paid true, clears fee-payment-pending state, and starts the listing clock. The fee_paid update is an administrative approval/waiver behavior; it is not evidence of a provider payment. Rejection stores the review result and notes; sellers can correct and resubmit through the seller update path.
 
-**Time from submission to publication:** Near-instant (under 2 seconds for a clean listing).
+## Create-Time Content Checks
 
-## Moderation-Held Path
+The current create/update service has a prohibited-content term check and validation rules. It does not call the AI service or route a policy flag into review. Failed prohibited-term checks return an error to the seller instead of creating an AI-held review record.
 
-For listings that trigger content policy flags:
+No fixed publication SLA, SMS confirmation guarantee, or public search-index rebuild service is established here.
 
-1. Same steps 1–3.
-2. The AI policy check returns a flag (prohibited category, suspicious content, etc.).
-3. Listing status is set to `PENDING_REVIEW`.
-4. Listing is not visible publicly.
-5. The listing enters the admin moderation queue.
-6. An operations sub-role admin reviews the listing.
-7. If approved: status → ACTIVE, published normally.
-8. If rejected: status → REJECTED, seller notified with reason.
-
-**Time from submission to publication:** Depends on admin queue turnaround. Target: 24 hours.
-
-## Content Policy Triggers
-
-Listings may be held for review if they:
-- Are in a category associated with regulated goods (weapons, pharmaceuticals, etc.)
-- Contain keywords on the prohibited terms list
-- Have description patterns matching known fraud templates
-- Include images that fail safe-image checks
-- Are from a user account with elevated fraud risk score
-
-## Admin Moderation
-
-Handler: `backend/internal/handler/admin_operations_handler.go`
-
-The admin moderation interface shows:
-- Listing title, description, images, category, price
-- The specific policy flag that triggered the hold
-- The seller's account history and trust score
-- Quick action buttons: Approve / Reject / Request Changes
-
-## Publication Audit
-
-Publication events are logged:
-- Auto-published: logged with timestamp and AI policy check result
-- Admin-approved: logged with admin ID, review notes, timestamp
-- Admin-rejected: logged with admin ID, rejection reason, timestamp
-
-Sellers can view the publication status of their listings in their seller dashboard.
+Source anchors: backend/internal/service/product_service.go, backend/internal/repository/product_repo.go, backend/internal/handler/admin_handler.go, backend/cmd/api/routes.go, and migrations 027/051.

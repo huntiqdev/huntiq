@@ -1,79 +1,29 @@
-# Telebirr Integration
+# Telebirr Integration Status
 
-**Document ID:** 05/02/TELEBIRR_INTEGRATION  
-**Pillar:** 05 — Financial and Payment System  
-**Status:** DEMO_MODE
+**Document ID:** DOC-05-02-TB  
+**Review date:** 2026-12-18  
+**Implementation status:** `BLOCKED` for production payments
 
-## Overview
+## Current state
 
-Telebirr is Ethio Telecom's mobile money service — the most widely used mobile payment platform in Ethiopia. HUNTIQ integrates Telebirr for membership upgrade payments and listing fee payments.
+HUNTIQ has Telebirr provider types, configuration fields, routes, and service boundaries. The current `TelebirrAdapter` and legacy `TelebirrService` deliberately return a pending-integration error for health checks, initiation, verification, and webhooks. Configuration values alone do not enable genuine payment processing. No merchant credentials, official integration specification, provider callback verification, or end-to-end settlement were verified.
 
-**Current Status: DEMO MODE** — The integration is coded and deployed but runs against a simulator. No real money is transferred in the current deployment.
+The development `demo_mock` adapter is a separate test simulator. Its records and decisions are explicitly test-only and move no money. It is not a Telebirr sandbox unless the provider independently confirms that environment.
 
-## Integration Architecture
+## Implemented boundaries
 
-```
-User (browser/mobile) → HUNTIQ Backend → Telebirr API
-                           ↑                  |
-                           |                  ↓
-                      HUNTIQ DB ←── Telebirr Callback
-```
+| Component | Current behavior |
+|---|---|
+| Provider selection | `PaymentService.resolveAdapter()` can construct the Telebirr adapter from server-side provider settings. |
+| Telebirr adapter | Fails closed with `ErrTelebirrIntegrationPending`; does not create a checkout URL, verify an order, or accept a callback as proof. |
+| Legacy `/api/telebirr/*` routes | Order creation and callback handling return unavailable while the official integration is pending; status/list routes expose only stored data. |
+| Development simulator | Uses `demo_mock`, is rejected in production mode, and has separate test-account/database/permission gates. |
+| Entitlement activation | Must follow verified production payment or an explicit authorized entitlement decision; internal references are not proof. |
 
-## Payment Initiation
+Sources: `backend/internal/payment/telebirr_adapter.go`, `backend/internal/service/telebirr_service.go`, `backend/internal/service/payment_service.go`, `backend/internal/payment/demo_adapter.go`, `backend/internal/handler/telebirr_handler.go`, and routes in `backend/cmd/api/routes.go`.
 
-**Handler:** `backend/internal/handler/telebirr_handler.go`
+## Production prerequisites
 
-1. User selects payment option on HUNTIQ
-2. HUNTIQ backend creates a pending transaction record
-3. HUNTIQ backend sends a payment request to Telebirr API:
-   - Amount in ETB
-   - Reference ID (HUNTIQ transaction ID)
-   - Customer phone number
-   - Callback URL
-4. Telebirr returns a redirect URL or USSD code
-5. User is redirected to Telebirr to complete payment
-6. In demo mode: payment is auto-approved with a simulated callback
+Production use remains blocked until HUNTIQ has an approved official merchant flow, merchant-issued credentials and keys, provider-specific request signing, authenticated callback and server-side query verification, amount/currency/order binding, replay protection, idempotent state transitions, reconciliation, and end-to-end tests against the provider's supported test environment. No provider endpoint or signing scheme is specified here because none was verified for HUNTIQ.
 
-## Payment Callback
-
-**Endpoint:** `POST /api/payments/telebirr/callback`  
-**Handler:** `backend/internal/handler/telebirr_handler.go`
-
-When payment is completed (or failed), Telebirr sends a POST request to this endpoint with:
-- Transaction status (success/failure)
-- Telebirr reference number
-- Amount
-- Timestamp
-- Signature (HMAC for authenticity verification)
-
-**Callback processing:**
-1. Verify the HMAC signature using the shared secret
-2. Look up the HUNTIQ transaction by reference ID
-3. If status == success: mark transaction as confirmed; trigger business action (tier upgrade, listing fee credit)
-4. If status == failure: mark transaction as failed; notify user
-
-## Telebirr Configuration
-
-Environment variables required:
-```
-TELEBIRR_APP_ID=
-TELEBIRR_APP_KEY=
-TELEBIRR_PUBLIC_KEY=
-TELEBIRR_BASE_URL=
-TELEBIRR_CALLBACK_URL=
-TELEBIRR_DEMO_MODE=true
-```
-
-## Idempotency
-
-Callback handlers must be idempotent — if Telebirr sends the same callback twice (a common occurrence), the second callback must not create a duplicate transaction or trigger the business action twice.
-
-Implementation: check if the transaction is already in `confirmed` state before processing. If confirmed: return 200 OK without any further action.
-
-## Activation for Production
-
-To activate real Telebirr payments:
-1. Obtain production Telebirr API credentials from Ethio Telecom
-2. Update environment variables with production values
-3. Set `TELEBIRR_DEMO_MODE=false`
-4. Test with a small real payment before going live
+Do not set production payment mode or communicate that a payment was accepted based only on an internal order ID, submitted reference, adapter configuration, or a successful development simulator decision. See [payment verification](PAYMENT_VERIFICATION.md), [payment lifecycle](PAYMENT_LIFECYCLE.md), and the [payment/OTP audit matrix](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/PAYMENT_AND_OTP_EXISTING_VS_MISSING_MATRIX.md).

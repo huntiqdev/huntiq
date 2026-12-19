@@ -1,67 +1,58 @@
-# Business Logic
+# Business Logic Boundaries in the Backend
 
-**Source:** `backend/internal/service/`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** `backend/internal/service/`, `backend/internal/repository/`, `backend/cmd/api/routes.go`, migrations 022, 037, 060, and 073–077
 
-## Core Business Rules
+This page summarizes current backend behavior. It does not replace the business rules and implementation status registers. A route, database record, status value, or provider adapter is not by itself evidence that an end-to-end business capability is complete.
 
-### Listing Fee Gate
+## Listings and listing fees
 
-Sellers must pay a listing fee before their product goes live. The service layer enforces:
-1. Product created → status `pending`, fee_paid = false
-2. Seller submits listing fee (`POST /api/seller/listing-fee`)
-3. Admin verifies fee (`PUT /api/admin/fee-payments/:id/verify`)
-4. Product status → `approved`
+- Seller-created listings start in `pending` and require an administrator review before becoming public.
+- The service calculates listing-fee values from tier and platform settings. Sellers can submit payment-reference details for review; the stored reference is a claim, not provider evidence.
+- Product approval currently sets `fee_paid=true`, clears the pending-fee flag, and starts the listing clock. That database transition is not proof that money was received or reconciled. A separate fee-reference review path also exists.
+- Admin review can approve or reject pending/rejected listings. Rejection leaves the seller able to correct and resubmit.
 
-This creates a revenue stream and discourages fake listings.
+See [listing workflows](../../03_CORE_PLATFORM_AND_DISCOVERY/02_SELL_RENT_AND_ANNOUNCEMENTS/SELL_WORKFLOWS.md) and [payment verification](../../05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_VERIFICATION.md).
 
-### Moderation Queue
+## Buyer and seller enquiries
 
-All new listings enter `pending` status. The `ProductService.CreateProduct()` always sets `status = 'pending'`. Admin review via `PUT /api/admin/products/:id/review` transitions to `approved` or `rejected`.
+- Buyer interest is stored as an `order_requests` record. Authenticated buyer contact data is taken from the account; self-ordering and listing tier requirements are checked.
+- Sellers can update an enquiry through statuses such as `contacted`, `accepted`, `declined`, `completed`, `closed`, and `cancelled`.
+- `completed` is a seller declaration. It does not prove a completed sale, rent, service delivery, payment, or broker fee. No 48-hour lead expiry is established by this flow.
 
-No listing is visible to the public without admin approval.
+## Agreement reports and transactions
 
-### Seller Tier Progression
+`POST /api/transactions` creates a seller-submitted record in `transactions` with `tx_scope='reported_agreement'`, pending status, unverified agreement status, and zero broker fee and seller proceeds. An administrator can close or cancel it. The legacy admin input `completed` maps to `closed`; it does not mark a sale complete.
 
-Sellers upgrade through `normal → gold → premium` tiers:
-- `normal`: Basic listing quota
-- `gold`: Expanded quota, access to transaction history and order management
-- `premium`: Maximum quota, all features
+Migrations 037 and 060 retain a trigger that can create an internal `referral_events` record for completed `platform`-scope transactions. This migration-defined behavior is distinct from the reported-agreement path and from a fee charged by HUNTIQ on a marketplace sale. Deployment state is unverified.
 
-The `RequireSellerTier("gold")` middleware checks the seller's current tier before allowing access to tier-gated endpoints.
+## Membership and entitlements
 
-### Referral Commission System
+- The progressive tier order is `normal → gold → premium → ultra`; skip transitions are rejected in the membership service.
+- The current upgrade workflow creates an upgrade record and payment order using plan prices from the database. Entitlement activation depends on an authoritative verified-payment/fulfillment path.
+- The development payment simulator is available only under explicit development flags, an allowlisted test account, and an isolated development database. It moves no money.
+- Telebirr and CBE production adapters fail closed pending official provider integration and end-to-end verification. Payment references entered by users are claims; the investigation flow requires separate evidence and review.
+- Legacy seller and buyer upgrade-request workflows also permit administrative decisions. Approval may update membership state and can create a pending internal referral reward; the reward is not a marketplace broker fee or evidence of an external payout.
 
-The referral system creates commissions through the following chain:
-1. User A refers User B (via referral link/code)
-2. User B registers and uses the platform
-3. When User B completes a qualifying action (transaction, tier upgrade), User A earns a commission
-4. Commission stored in `referral_commissions` table
-5. User A can withdraw via `POST /api/seller/referral/withdraw`
+See [membership and billing](../../05_FINANCIAL_AND_PAYMENT_SYSTEM/03_SUBSCRIPTION_AND_MEMBERSHIP_BILLING.md) and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).
 
-Self-referral is prevented by the service layer.
+## Referral and withdrawal records
 
-### Membership Upgrade Orchestration
+Eligible membership-upgrade approvals can create pending referral commission events. Referral eligibility checks include inviter state and buyer tier. A worker confirms eligible events after the holding period. Users can request withdrawal and administrators can review the request and record a paid status/reference. The paid marker is an internal record; this flow does not call or verify an external bank transfer.
 
-The `MembershipService` orchestrates the complete upgrade flow:
-1. User initiates upgrade → `upgrade_requests` record created
-2. Payment checkout → payment order created
-3. Payment webhook received → payment verified
-4. Upgrade confirmed → `users.seller_tier` updated
-5. User notified via notification system
+## Ultra workspaces
 
-### ULTRA Enterprise Logic
+`UltraService` contains workspace, domain, staff, API-key, webhook, CRM, payment-request, delivery-integration, and automation-rule record operations. These endpoints and records do not establish that custom domains are served, webhooks are delivered, payments are processed, deliveries are fulfilled, or automation rules are executed end to end. See the [Ultra status](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).
 
-ULTRA is an enterprise workspace tier (not in the `seller_tier` ENUM). `UltraService` manages:
-- Workspace creation and configuration
-- Custom domain verification (CNAME records)
-- Staff management and access control
-- API key lifecycle
-- Webhook configuration
-- CRM customer management
-- Automation rule management
+## Administration and approvals
 
-The ULTRA workspace model allows businesses to operate with custom branding and API access while remaining within HUNTIQ's platform.
+The approval service stores high-risk approval requests and decisions with separation-of-duties checks. It does not automatically execute the requested domain action. Current domain handlers must separately consume an approval where that integration has been implemented; refund processing is one such path. A central task assignment, SLA, or notification engine is not implemented.
 
-### Canonical Entity System
+## Authoritative references
 
-Migration `055` introduced canonical entities — master representations of real-world items (e.g., "Toyota Vitz" is a canonical entity that may appear across multiple categories: Vehicles, Auto Parts, Car Rentals). The service layer ensures that products are linked to canonical entities when creating listings, enabling cross-category discovery.
+- [Business rules and constraints](../../01_BUSINESS_AND_PRODUCT_ARCHITECTURE/05_BUSINESS_RULES_AND_CONSTRAINTS.md)
+- [Implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md)
+- [Transaction lifecycle](../../05_FINANCIAL_AND_PAYMENT_SYSTEM/06_TRANSACTION_MANAGEMENT/TRANSACTION_LIFECYCLE.md)
+- [Referral and commission rules](../../05_FINANCIAL_AND_PAYMENT_SYSTEM/05_BROKER_COMMISSION/COMMISSION_RULES.md)

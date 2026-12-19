@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { ReferralCard } from '@/components/referral/ReferralCard';
 import { CapabilityActivationModal } from '@/components/auth/CapabilityActivationModal';
 import { ImageCropperModal } from '@/components/ui/ImageCropperModal';
+import { ContactPrivacyCard } from '@/components/shared/ContactPrivacyCard';
 import PasswordStrength, { validatePasswordStrength } from '@/components/forms/PasswordStrength';
 
 const TIER_CONFIG = {
@@ -420,6 +421,8 @@ export default function BuyerProfilePage() {
           </div>
         </div>
       </div>
+
+      <ContactPrivacyCard />
 
       {/* Referral */}
       <ReferralCard role="buyer" />

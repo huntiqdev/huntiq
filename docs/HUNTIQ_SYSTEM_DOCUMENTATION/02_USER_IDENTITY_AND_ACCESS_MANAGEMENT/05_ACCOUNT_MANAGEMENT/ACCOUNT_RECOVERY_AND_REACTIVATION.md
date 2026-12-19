@@ -2,61 +2,22 @@
 
 **Document ID:** 02/05/ACCOUNT_RECOVERY_AND_REACTIVATION  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; credential recovery and an administrator-reviewed appeal path exist. Phone unblocking and dormant-account reactivation are not established as user-facing workflows.
 
-## Recovery vs. Reactivation
+## Credential Recovery
 
-**Recovery** refers to restoring access to an account where the user has lost credentials (forgotten password, lost phone). See `02_AUTHENTICATION/ACCOUNT_RECOVERY.md` for credential recovery.
+Password recovery by phone OTP is documented in 02_AUTHENTICATION/ACCOUNT_RECOVERY.md. It is distinct from appealing a suspension or account restriction.
 
-**Reactivation** refers to restoring an account that has been suspended or restricted due to a policy or security event. This document covers reactivation.
+## Account Appeals
 
-## Reactivation After Suspension
+POST /api/appeals accepts user_id, appeal_type, reason, and optional product/document/evidence references. An authenticated caller's account ID overrides a supplied user ID; an unauthenticated submission must identify an existing user. Duplicate pending appeals can be rejected.
 
-### Appeal Submission
+Admin appeal routes require the appeals permission. Review records an approval decision, notes, and action_taken. When an approved appeal concerns a ban or deactivation, the repository can reactivate the user, clear deactivation state, and restore suspended/revoked capabilities. For a listing-rejection appeal, it can approve the referenced rejected listing. The appeal outcome depends on the appeal type and approved action; it is not a universal account-reinstatement guarantee.
 
-A suspended user can submit an appeal via the designated appeal endpoint. The appeal must include:
-- The user's account phone number or account ID
-- A written explanation responding to the stated suspension reason
-- Any supporting information the user wishes to provide
+## Administrative Reactivation
 
-**Endpoint:** `POST /api/appeals` (accessible without authentication)
+Seller activation/deactivation is available through the sellers-permission route and requires national admin scope. Deactivation requires a reason and revokes active seller sessions. A separate membership account-status route also exists for administrators with sellers, trust_safety, or operations permission.
 
-### Appeal Review
+The current route tree does not expose a phone-unblock endpoint. The existence of a repository unblock method does not prove an administrator can invoke it over HTTP. No configurable one-hour automatic reactivation period or dormant-account reactivation policy was found.
 
-The appeal is routed to the governance portal queue. A governance sub-role admin reviews:
-1. The original suspension reason and evidence
-2. The user's appeal response
-3. Any additional investigation context from the security team
-
-**Review timeline:** Recommended within 72 hours of appeal submission.
-
-### Reactivation Decision
-
-If the appeal is upheld:
-1. Admin marks the suspension as resolved with reason `appeal_upheld`.
-2. Account status is set to `ACTIVE`.
-3. Paused listings are reactivated.
-4. The user is notified via SMS.
-5. The reactivation and reason are recorded in the audit log.
-
-If the appeal is denied:
-1. Admin records the denial reason.
-2. User is notified via SMS.
-3. If this is a repeated violation, the admin may escalate to a permanent ban.
-
-### Reactivation After Phone Block
-
-If only the phone was blocked (OTP abuse) and the account was not fully suspended:
-1. Admin reviews the abuse logs.
-2. If the block appears to be due to legitimate user error (not an attack): admin unblocks via `backend/internal/handler/admin_sub_security_handler.go`.
-3. User is notified and can retry OTP verification.
-
-### Automatic Reactivation
-
-For automated temporary blocks (e.g., temporary login lockout after too many wrong passwords), the system automatically lifts the block after a cooling-off period (configurable, default 1 hour). This does not require admin action.
-
-## Dormant Account Reactivation
-
-**Status:** NOT_IMPLEMENTED — There is currently no defined policy for reactivating accounts that have been dormant (no activity for a long period). Dormant accounts remain in ACTIVE status unless a cleanup policy is defined.
-
-Future recommendation: Implement a dormant account notice → confirmation flow after X months of inactivity, with admin-configurable thresholds.
+Source anchors: backend/cmd/api/routes.go, backend/internal/handler/buyer_handler.go, backend/internal/handler/admin_operations_handler.go, backend/internal/handler/admin_handler.go, backend/internal/handler/membership_handler.go, backend/internal/repository/admin_operations_repo.go, and backend/internal/repository/admin_sub_security_repo.go.

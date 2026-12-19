@@ -1,26 +1,27 @@
-# DOC-02-02-03 | Password Management
-**Document ID:** DOC-02-02-03 | **Pillar:** 02 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10
+# Password and PIN Management
 
-## PIN Policy (Marketplace Users)
-6-digit numeric PIN with strict rules (see `DOC-08-04-02`).  
-Stored: bcrypt hash, cost 12, in `users.password_hash`.
+**Document ID:** DOC-02-02-03  
+**Pillar:** 02 — User Identity and Access Management  
+**Status:** PARTIALLY_IMPLEMENTED; password hashing, change, and reset paths exist. Validation differs between endpoints and should be treated as a known policy inconsistency.
 
-## Admin Password Policy
-8+ characters, uppercase + lowercase + digit.  
-Stored: bcrypt hash, cost 12.
+## Stored Credentials
 
-## Change Password Flow
-1. Verify current password
-2. Validate new PIN/password against policy
-3. Hash new password with bcrypt
-4. Update `users.password_hash`
-5. Revoke all existing refresh token families via `RevokeAllUserSessions`
-6. User must log in again on all devices
+`security.HashPassword` hashes credentials with bcrypt cost 12; plaintext credentials are not returned by the user model. Marketplace registration and authenticated password change use `ValidateAccountPassword`, which requires a six-digit numeric PIN and checks it against the account phone.
 
-## Recovery
-See `ACCOUNT_RECOVERY.md` for forgot-password and emergency recovery flows.
+## Change and Recovery Paths
 
-## Security Notes
-- Password never logged (not even masked)
-- `RandomPassword()` uses `crypto/rand` — panics on entropy failure (intentional CWE-338 prevention)
-- bcrypt cost 12 ≈ 400ms per hash — brute force infeasible
+Authenticated change-password handlers verify the current credential, apply the account-PIN validator with the user's phone, hash the new PIN, and call the configured atomic password-update/session-revocation operation. Password reset uses OTP or a short-lived reset authorization token, then updates the credential and requests session revocation.
+
+## Validation Inconsistency
+
+The general `ValidatePassword` helper accepts either (a) a six-digit numeric value passing the PIN pattern checks without a phone argument, or (b) a password of at least eight characters with uppercase, lowercase, and a digit. Admin provisioning/reset and some unified reset handlers call this helper. Consequently, those paths can accept a six-digit numeric PIN without checking it against the account phone. Role-specific marketplace change/reset paths use the stricter phone-aware validator.
+
+Do not describe all administrator credentials as requiring eight characters until this shared-validator behavior is resolved. `ValidateAccountPassword`/`ValidatePassword` enforce format rules; this page does not claim the six-digit PIN space is brute-force infeasible.
+
+## Source Anchors
+
+- bcrypt hashing: `backend/internal/security/password.go`
+- PIN and general password validation: `backend/pkg/validations/password.go`
+- Change/reset operations and session revocation: `backend/internal/service/auth_service.go`
+- Password endpoints: `backend/cmd/api/routes.go`, `backend/internal/handler/auth_handler.go`, `backend/internal/handler/admin_handler.go`, `backend/internal/handler/admin_governance_handler.go`
+- Atomic password/session repository operation: `backend/internal/repository/session_repo.go`

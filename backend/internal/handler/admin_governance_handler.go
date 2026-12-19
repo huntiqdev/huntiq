@@ -3,13 +3,15 @@ package handlers
 import (
 	"fmt"
 	"github.com/gofiber/fiber/v2"
+	"github.com/your-org/used-tools-marketplace/internal/middleware"
 	"github.com/your-org/used-tools-marketplace/internal/models"
+	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 	"github.com/your-org/used-tools-marketplace/pkg/response"
 	"github.com/your-org/used-tools-marketplace/pkg/validations"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
-	apperrors "github.com/your-org/used-tools-marketplace/pkg/errors"
 )
 
 func (h *AdminHandler) GetMe(c *fiber.Ctx) error {
@@ -38,46 +40,34 @@ func (h *AdminHandler) GetMe(c *fiber.Ctx) error {
 }
 
 // GET /api/admin/me/permissions — any admin fetches their own permissions
-// Normal admins use this on login to load their page access list.
-// Super admins get an empty list (they have all access by default).
+// Every administrator receives the effective page permissions resolved from
+// explicit database overrides and their current role baseline.
 func (h *AdminHandler) GetMyPermissions(c *fiber.Ctx) error {
 	adminID, err := mustUserID(c)
 	if err != nil {
 		return err
 	}
-	role := adminRole(c)
-	if role == models.RolePlatformOwner || role == models.LegacyRoleSuper {
-		// Platform Owner / Super admins have all permissions by default
+	if authMethod, _ := c.Locals("adminAuthMethod").(string); authMethod == "bootstrap" {
 		return response.OK(c, fiber.Map{
-			"permissions":       []string{},
-			"is_super":          true,
-			"is_platform_owner": true,
-			"admin_role":        role,
+			"permissions":                 []string{},
+			"is_super":                    false,
+			"is_platform_owner":           false,
+			"requires_passkey_enrollment": true,
+			"admin_role":                  adminRole(c),
 		})
 	}
 	perms, err := h.svc.GetAdminPermissions(c.Context(), adminID)
 	if err != nil {
 		return response.InternalError(c, err)
 	}
-	merged := make(map[string]bool)
-	for _, p := range perms {
-		merged[p] = true
-	}
-	// Automatically grant domain baseline permissions mapped to the administrator's enterprise role
-	if domainPerms, ok := models.RoleDomainPermissions[role]; ok {
-		for p := range domainPerms {
-			merged[p] = true
-		}
-	}
-	effectivePerms := make([]string, 0, len(merged))
-	for p := range merged {
-		effectivePerms = append(effectivePerms, p)
-	}
+	role := adminRole(c)
+	isSuper := role == models.RolePlatformOwner || role == models.LegacyRoleSuper
 	return response.OK(c, fiber.Map{
-		"permissions":       effectivePerms,
-		"is_super":          false,
-		"is_platform_owner": false,
-		"admin_role":        role,
+		"permissions":                 perms,
+		"is_super":                    isSuper,
+		"is_platform_owner":           role == models.RolePlatformOwner,
+		"admin_role":                  role,
+		"requires_passkey_enrollment": false,
 	})
 }
 
@@ -94,18 +84,19 @@ func (h *AdminHandler) ListAdmins(c *fiber.Ctx) error {
 
 // ValidEthiopianRegions enumerates the 9 national regional states and 2 chartered cities
 var ValidEthiopianRegions = map[string]bool{
-	"ALL":                true,
-	"Addis Ababa":        true,
-	"Dire Dawa":          true,
-	"Oromia":             true,
-	"Amhara":             true,
-	"Tigray":             true,
-	"Somali":             true,
-	"Afar":               true,
-	"Benishangul-Gumuz":  true,
-	"Southern Nations":   true,
-	"Gambela":            true,
-	"Harari":             true,
+	"ALL":               true,
+	"Addis Ababa":       true,
+	"Dire Dawa":         true,
+	"Oromia":            true,
+	"Amhara":            true,
+	"Tigray":            true,
+	"Somali":            true,
+	"Afar":              true,
+	"Benishangul-Gumuz": true,
+	"Southern Nations":  true,
+	"Gambela":           true,
+	"Harari":            true,
+	"Sidama":            true,
 }
 
 // DepartmentRoleHierarchy defines which lead roles can provision sub-admins within their domain
@@ -157,15 +148,19 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 		return err
 	}
 	callerRole := adminRole(c)
+	isPlatformOwner := callerRole == models.RolePlatformOwner || callerRole == models.LegacyRoleSuper
 
 	var body struct {
-		Name        string `json:"name"`
-		Phone       string `json:"phone"`
-		Email       string `json:"email"`
-		Password    string `json:"password"`
-		AdminRole   string `json:"admin_role"`
-		ScopeType   string `json:"scope_type"`   // 'national' or 'regional'
-		ScopeRegion string `json:"scope_region"` // 'Addis Ababa', 'Dire Dawa', 'Oromia', etc.
+		Name            string     `json:"name"`
+		Phone           string     `json:"phone"`
+		Email           string     `json:"email"`
+		Password        string     `json:"password"`
+		AdminRole       string     `json:"admin_role"`
+		ScopeType       string     `json:"scope_type"`   // 'national' or 'regional'
+		ScopeRegion     string     `json:"scope_region"` // 'Addis Ababa', 'Dire Dawa', 'Oromia', etc.
+		LocationIDs     []int      `json:"location_ids"`
+		ScopeValidUntil *time.Time `json:"scope_valid_until"`
+		Permissions     []string   `json:"permissions"`
 	}
 	if err := c.BodyParser(&body); err != nil {
 		return response.BadRequest(c, "invalid request body")
@@ -195,6 +190,9 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 	if _, ok := models.RoleDomainPermissions[role]; !ok && role != models.LegacyRoleNormal {
 		return response.BadRequest(c, "invalid admin_role: must be a recognized enterprise administrative role")
 	}
+	if body.Permissions != nil && !isPlatformOwner {
+		return response.Forbidden(c, "only a Platform Owner can set custom administrator permissions")
+	}
 
 	// Sub-Admin Delegation Check:
 	// Platform Owner and Super Admin can create any admin role.
@@ -216,20 +214,53 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 		}
 	}
 
-	// Validate Jurisdictional Scope
+	// Inherit a restricted creator's jurisdiction; a department role by itself
+	// never widens the administrator's geographic authority.
 	scopeType := strings.ToLower(strings.TrimSpace(body.ScopeType))
+	scope := middleware.AdminScopeFromContext(c)
+	if !isPlatformOwner {
+		if !scope.HasGrant(time.Now()) {
+			return response.Forbidden(c, "your geographic assignment does not allow administrator provisioning")
+		}
+		if scope.ScopeType == "regional" {
+			if len(scope.LocationIDs) > 0 {
+				return response.Forbidden(c, "city-scoped administrators cannot delegate geographic assignments")
+			}
+			if len(body.LocationIDs) > 0 {
+				return response.Forbidden(c, "only a platform owner can assign city scopes")
+			}
+			if scopeType != "" && scopeType != "regional" {
+				return response.Forbidden(c, "a regional administrator cannot create a national administrator")
+			}
+			requestedRegion := models.NormalizeRegionName(body.ScopeRegion)
+			if requestedRegion != "" && requestedRegion != models.NormalizeRegionName(scope.ScopeRegion) {
+				return response.Forbidden(c, "the new administrator must remain within your assigned region")
+			}
+			scopeType = "regional"
+			body.ScopeRegion = scope.ScopeRegion
+		}
+		if scope.ValidUntil != nil && (body.ScopeValidUntil == nil || body.ScopeValidUntil.After(*scope.ValidUntil)) {
+			body.ScopeValidUntil = scope.ValidUntil
+		}
+	}
 	if scopeType == "" {
-		scopeType = "national"
+		if len(body.LocationIDs) > 0 {
+			scopeType = "regional"
+		} else {
+			scopeType = "national"
+		}
 	}
 	if scopeType != "national" && scopeType != "regional" {
 		return response.BadRequest(c, "invalid scope_type: must be 'national' or 'regional'")
 	}
 
-	scopeRegion := strings.TrimSpace(body.ScopeRegion)
-	if scopeType == "national" || scopeRegion == "" {
+	scopeRegion := models.NormalizeRegionName(strings.TrimSpace(body.ScopeRegion))
+	if scopeType == "national" {
+		scopeRegion = "ALL"
+	} else if len(body.LocationIDs) > 0 {
 		scopeRegion = "ALL"
 	} else {
-		if !ValidEthiopianRegions[scopeRegion] {
+		if !models.IsCanonicalRegion(scopeRegion, false) {
 			return response.BadRequest(c, fmt.Sprintf("invalid scope_region '%s': must be one of the 9 Ethiopian regions or 2 chartered cities", scopeRegion))
 		}
 	}
@@ -239,7 +270,15 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 		parentAdminID = &callerID
 	}
 
-	id, err := h.svc.CreateAdmin(c.Context(), body.Name, body.Phone, body.Email, body.Password, role, scopeType, scopeRegion, parentAdminID)
+	if body.ScopeValidUntil != nil && !body.ScopeValidUntil.After(time.Now()) {
+		return response.BadRequest(c, "scope_valid_until must be in the future")
+	}
+	var id int
+	if body.Permissions != nil {
+		id, err = h.svc.CreateAdminWithPermissions(c.Context(), body.Name, body.Phone, body.Email, body.Password, role, scopeType, scopeRegion, parentAdminID, body.LocationIDs, body.ScopeValidUntil, body.Permissions)
+	} else {
+		id, err = h.svc.CreateAdmin(c.Context(), body.Name, body.Phone, body.Email, body.Password, role, scopeType, scopeRegion, parentAdminID, body.LocationIDs, body.ScopeValidUntil)
+	}
 	if err != nil {
 		errMsg := err.Error()
 		if strings.Contains(errMsg, "users_phone_role_key") ||
@@ -271,9 +310,27 @@ func (h *AdminHandler) CreateAdmin(c *fiber.Ctx) error {
 			"admin_role":      role,
 			"scope_type":      scopeType,
 			"scope_region":    scopeRegion,
+			"location_ids":    body.LocationIDs,
 			"parent_admin_id": parentAdminID,
 		},
 	})
+}
+
+// GET /api/admin/role-permission-defaults
+// Exposes the canonical backend role defaults to the Platform Owner provisioning UI.
+func (h *AdminHandler) GetAdminRolePermissionDefaults(c *fiber.Ctx) error {
+	roles := make(map[string][]string, len(models.RoleDomainPermissions)+1)
+	for role, permissionSet := range models.RoleDomainPermissions {
+		permissions := make([]string, 0, len(permissionSet))
+		for permission := range permissionSet {
+			permissions = append(permissions, permission)
+		}
+		sort.Strings(permissions)
+		roles[role] = permissions
+	}
+	roles[models.LegacyRoleNormal] = append([]string(nil), models.DefaultAdminPermissions...)
+	sort.Strings(roles[models.LegacyRoleNormal])
+	return response.OK(c, fiber.Map{"roles": roles})
 }
 
 // PUT /api/admin/admins/:id/role
@@ -303,7 +360,7 @@ func (h *AdminHandler) UpdateAdminRole(c *fiber.Ctx) error {
 	if body.AdminRole == models.RolePlatformOwner || body.AdminRole == models.LegacyRoleSuper {
 		return response.BadRequest(c, "Platform Owner promotion requires direct server bootstrap authorization")
 	}
-	if err := h.svc.UpdateAdminRole(c.Context(), id, body.AdminRole); err != nil {
+	if err := h.svc.UpdateAdminRole(c.Context(), id, callerID, body.AdminRole); err != nil {
 		return response.BadRequest(c, err.Error())
 	}
 	h.svc.InsertAdminLog(c.Context(), models.AdminLog{
@@ -329,17 +386,10 @@ func (h *AdminHandler) DeleteAdmin(c *fiber.Ctx) error {
 	if id == callerID {
 		return response.BadRequest(c, "cannot delete yourself")
 	}
-	if err := h.svc.DeleteAdmin(c.Context(), id); err != nil {
-		// "super admins cannot be deleted" is a client logic error, not a server fault
+	if err := h.svc.DeleteAdmin(c.Context(), id, callerID); err != nil {
+		// Governance rejections are client logic errors, not server faults.
 		return response.BadRequest(c, err.Error())
 	}
-	h.svc.InsertAdminLog(c.Context(), models.AdminLog{
-		AdminID:      callerID,
-		TargetUserID: &id,
-		Action:       "ADMIN_DELETED",
-		Notes:        fmt.Sprintf("Deleted administrator id=%d", id),
-		IPAddress:    c.IP(),
-	})
 	return response.OK(c, fiber.Map{"message": "admin deleted"})
 }
 
@@ -351,7 +401,7 @@ func (h *AdminHandler) GetAdminPermissions(c *fiber.Ctx) error {
 	}
 	perms, err := h.svc.GetAdminPermissions(c.Context(), id)
 	if err != nil {
-		// Service returns an error for super admins
+		// Return the target administrator's effective permissions.
 		return response.BadRequest(c, err.Error())
 	}
 	if perms == nil {
@@ -375,11 +425,14 @@ func (h *AdminHandler) SetAdminPermissions(c *fiber.Ctx) error {
 	if body.Permissions == nil {
 		body.Permissions = []string{}
 	}
-	if err := h.svc.SetAdminPermissions(c.Context(), id, body.Permissions); err != nil {
+	callerID, err := mustUserID(c)
+	if err != nil {
+		return err
+	}
+	if err := h.svc.SetAdminPermissions(c.Context(), id, callerID, body.Permissions); err != nil {
 		// "super admins cannot be set" is a client logic error, not a server fault
 		return response.BadRequest(c, err.Error())
 	}
-	callerID, _ := mustUserID(c)
 	h.svc.InsertAdminLog(c.Context(), models.AdminLog{
 		AdminID:      callerID,
 		TargetUserID: &id,

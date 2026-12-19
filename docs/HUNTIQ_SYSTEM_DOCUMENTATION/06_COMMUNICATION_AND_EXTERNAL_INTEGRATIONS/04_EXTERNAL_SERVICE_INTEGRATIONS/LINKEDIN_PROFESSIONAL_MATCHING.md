@@ -1,22 +1,21 @@
-# DOC-06-04-03 | LinkedIn Professional Matching
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# LinkedIn Professional Matching
 
-## Current State
-LinkedIn professional matching is NOT implemented. No LinkedIn API calls, job matching algorithms, or professional profile synchronization exist.
+**Document ID:** DOC-06-04-03  
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED  
+**Reviewed:** 2026-12-19
 
-## Background
-HUNTIQ's employment (SYS_EMP) and gig (SYS_GIG) classification systems could benefit from professional matching. The taxonomy includes LinkedIn-specific categories ("LinkedIn B2B Lead Generation").
+## Current state
 
-## Proposed Future Architecture (P3)
-Consent-based professional opportunity matching:
-1. User grants LinkedIn data consent (explicit opt-in)
-2. Import: skills, work history, education (with user permission)
-3. AI matching: compare professional profile against SYS_EMP/SYS_GIG listings
-4. Recommendations: show relevant job/gig opportunities based on skills
+HUNTIQ has no LinkedIn data import, LinkedIn API integration, or matching algorithm that compares an individual's LinkedIn profile with job or gig opportunities. No reusable professional-profile feature was found in the inspected backend; see [Professional Profiles](../../02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/07_ORGANIZATION_AND_PROFESSIONAL_ACCOUNTS/PROFESSIONAL_PROFILES.md).
 
-## Consent Requirements
-- Explicit opt-in per data type
-- Revocable at any time
-- Data minimization: import only what's needed for matching
-- LinkedIn terms of service compliance required
-- GDPR-equivalent consent for Ethiopian users
+The SYS_EMP and SYS_GIG systems and their listing attributes are part of HUNTIQ's classification and opportunity workflows. A LinkedIn-related SYS_GIG category and seller-entered listing URLs do not imply professional matching.
+
+## Future proposal
+
+Any future matching feature would need an approved profile model, explicit data-use consent, a documented matching rule, user controls for imported data, retention and deletion behavior, and confirmation that the provider permits the proposed data access. These requirements are proposals; no import or matching behavior is implemented.
+
+## Evidence inspected
+
+- LinkedIn URL handling is limited to product/listing social links in `ProductForm.tsx` and product persistence.
+- No LinkedIn OAuth or profile-matching routes, handlers, services, or API client were found in the inspected source.

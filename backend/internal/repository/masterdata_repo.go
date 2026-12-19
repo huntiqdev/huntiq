@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -583,7 +582,6 @@ func (r *MasterDataRepo) UpsertCategoryBatch(ctx context.Context, nodes []models
 func (r *MasterDataRepo) GetMasterDataStatus(ctx context.Context) (*models.MasterDataStatus, error) {
 	status := &models.MasterDataStatus{
 		SupportedLangs: []string{"en", "am", "om", "ti"},
-		LastImportAt:   time.Now(),
 	}
 
 	var locCount, activeLocs int

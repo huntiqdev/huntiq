@@ -10,6 +10,8 @@ import { identityApi } from './identity';
 import { organizationApi } from './organization';
 import { paymentApi } from './payment';
 import { membershipApi, ultraApi } from './membership';
+import { contactApi } from './contact';
+export * from './contact';
 export { ApiError, fetchAPI, API_URL, COOKIE_SESSION_TOKEN };
 export type { PublicPaymentSettings, CategoryIntentData, CategoryChildChip, CategoryIntentCandidate, IntentQuickFilters } from './public';
 export * from './classification';
@@ -31,6 +33,7 @@ export const api = {
   ...organizationApi,
   ...paymentApi,
   ...membershipApi,
+  ...contactApi,
   ultra: ultraApi,
   // Generic methods for direct API calls
   get: <T>(endpoint: string, options?: RequestInit) => fetchAPI<T>(endpoint, { ...options, method: 'GET' }),

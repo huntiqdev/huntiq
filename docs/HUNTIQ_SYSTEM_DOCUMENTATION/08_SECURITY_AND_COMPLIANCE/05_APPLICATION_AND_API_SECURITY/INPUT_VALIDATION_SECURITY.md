@@ -20,24 +20,15 @@ if req.Message == "" {
 }
 ```
 
-**String length limits:** Applied to user-submitted text fields (titles, descriptions, names) to prevent database overflow and DoS via large payloads.
-
-**Numeric range validation:** Price fields validated as non-negative. Category IDs validated as positive integers.
-
-**Enum validation:** Fields like `condition` and `listing_type` are validated against known values (`new`, `used`, `sale`, `rent`).
+Handlers perform field-specific string, numeric, and enum checks where implemented. Validation rules differ by endpoint; this page does not claim universal limits for every user-submitted field.
 
 **File upload validation:**
-- Maximum file size enforced by `MAX_UPLOAD_MB` configuration (default: 20 MB)
-- MIME type validated against allowlist
-- Magic byte validation to prevent type spoofing
+- Upload route currently passes a fixed 20 MB limit to the handler; the `MAX_UPLOAD_MB` config value is not wired into it.
+- JPEG, PNG, and WebP signatures are checked from file bytes. The handler does not rely on a MIME allowlist supplied by the client.
 
 ## OTP Input Validation
 
-OTP codes are validated before the AES decryption step:
-- Format: numeric digits only
-- Length: fixed expected length
-- Expiry: timestamp comparison against stored expiry
-- Attempt counting: excessive failures trigger phone blocking (migration `045_otp_security_and_phone_blocking.sql`)
+OTP validation depends on the flow. Normal SMS OTPs are purpose-bound, compared against a stored hash, and checked for expiry, single use, and attempt limits by `DualOTPRepo`. Legacy email OTP paths use the legacy OTP crypto/repository implementation. Password recovery uses its own session, cooldown, expiry, and attempt policy. Do not describe every OTP as decrypted or as applying one global phone-block rule.
 
 ## AI Input Validation
 
@@ -58,7 +49,7 @@ The classifier in Python additionally handles extremely long messages — they m
 | Control | Status |
 |---------|--------|
 | JSON schema validation (OpenAPI spec enforcement) | ❌ Not implemented |
-| Request body size limit at middleware level | ⚠️ Relies on Fiber defaults |
+| Request body size limit | Implemented in Fiber config at 22 MiB |
 | Unicode normalization before storage | ❌ Not implemented |
 | Duplicate submission prevention (idempotency keys) | ❌ Not implemented for most endpoints |
 

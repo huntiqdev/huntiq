@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,6 +31,15 @@ type PaymentRepo struct {
 
 func NewPaymentRepo(db *pgxpool.Pool) *PaymentRepo {
 	return &PaymentRepo{db: db}
+}
+
+func (r *PaymentRepo) IsDevelopmentDatabase(ctx context.Context) (bool, error) {
+	var name string
+	if err := r.db.QueryRow(ctx, `SELECT current_database()`).Scan(&name); err != nil {
+		return false, err
+	}
+	name = strings.ToLower(strings.TrimSpace(name))
+	return strings.HasSuffix(name, "_dev") || strings.HasSuffix(name, "_development") || strings.HasSuffix(name, "_test"), nil
 }
 
 func (r *PaymentRepo) CreateOrder(ctx context.Context, o *models.PaymentOrder) error {
@@ -67,7 +78,8 @@ func (r *PaymentRepo) GetOrderByOrderID(ctx context.Context, orderID string) (*m
 		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
 		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
 		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
-		       p.fulfillment_status
+		       p.fulfillment_status, p.simulator_tx_id, p.simulator_display_reference,
+		       p.user_submitted_reference, p.settlement_reference, p.verification_source
 		FROM payment_orders p
 		LEFT JOIN users u ON p.user_id = u.id
 		LEFT JOIN products pr ON p.product_id = pr.id
@@ -84,7 +96,8 @@ func (r *PaymentRepo) GetOrderByID(ctx context.Context, id int) (*models.Payment
 		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
 		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
 		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
-		       p.fulfillment_status
+		       p.fulfillment_status, p.simulator_tx_id, p.simulator_display_reference,
+		       p.user_submitted_reference, p.settlement_reference, p.verification_source
 		FROM payment_orders p
 		LEFT JOIN users u ON p.user_id = u.id
 		LEFT JOIN products pr ON p.product_id = pr.id
@@ -104,7 +117,8 @@ func (r *PaymentRepo) scanOrderRow(row pgx.Row) (*models.PaymentOrder, error) {
 		&o.Title, &o.Status, &o.PayerPhone, &o.ProviderTxID, &o.CheckoutURL,
 		&rawCbBytes, &metaBytes, &o.IsDemo, &o.OTPVerified,
 		&o.OTPVerifiedAt, &o.VerifiedAt, &o.FailureReason, &o.CreatedAt, &o.UpdatedAt,
-		&o.FulfillmentStatus,
+		&o.FulfillmentStatus, &o.SimulatorTxID, &o.SimulatorDisplayReference,
+		&o.UserSubmittedReference, &o.SettlementReference, &o.VerificationSource,
 	)
 	if err != nil {
 		return nil, err
@@ -331,7 +345,8 @@ func (r *PaymentRepo) ListOrders(ctx context.Context, f PaymentOrderFilter) ([]m
 		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
 		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
 		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
-		       p.fulfillment_status
+		       p.fulfillment_status, p.simulator_tx_id, p.simulator_display_reference,
+		       p.user_submitted_reference, p.settlement_reference, p.verification_source
 		FROM payment_orders p
 		LEFT JOIN users u ON p.user_id = u.id
 		LEFT JOIN products pr ON p.product_id = pr.id
@@ -360,7 +375,8 @@ func (r *PaymentRepo) ListOrders(ctx context.Context, f PaymentOrderFilter) ([]m
 			&o.Title, &o.Status, &o.PayerPhone, &o.ProviderTxID, &o.CheckoutURL,
 			&rawCbBytes, &metaBytes, &o.IsDemo, &o.OTPVerified,
 			&o.OTPVerifiedAt, &o.VerifiedAt, &o.FailureReason, &o.CreatedAt, &o.UpdatedAt,
-			&o.FulfillmentStatus,
+			&o.FulfillmentStatus, &o.SimulatorTxID, &o.SimulatorDisplayReference,
+			&o.UserSubmittedReference, &o.SettlementReference, &o.VerificationSource,
 		); err != nil {
 			return nil, 0, err
 		}
@@ -376,6 +392,226 @@ func (r *PaymentRepo) ListOrders(ctx context.Context, f PaymentOrderFilter) ([]m
 	}
 
 	return list, total, nil
+}
+
+func (r *PaymentRepo) ListDevelopmentPaymentOrders(ctx context.Context, testUserIDs []int, search, status string, limit int) ([]models.PaymentOrder, int, error) {
+	if len(testUserIDs) == 0 {
+		return []models.PaymentOrder{}, 0, nil
+	}
+	isolated, err := r.IsDevelopmentDatabase(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !isolated {
+		return nil, 0, errors.New("development payment simulator requires an isolated database")
+	}
+	mode, err := r.GetGlobalOperatingMode(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	if mode != "demo" {
+		return nil, 0, errors.New("development payment simulator is disabled in production mode")
+	}
+	if limit <= 0 || limit > 100 {
+		limit = 50
+	}
+	search = strings.TrimSpace(search)
+	status = strings.ToUpper(strings.TrimSpace(status))
+
+	where := `p.user_id = ANY($1::int[]) AND p.provider = 'demo_mock' AND p.environment = 'demo' AND p.is_demo = TRUE AND p.order_type = 'tier_upgrade'`
+	args := []interface{}{testUserIDs}
+	if search != "" {
+		args = append(args, "%"+search+"%")
+		where += fmt.Sprintf(` AND (p.order_id ILIKE $%d OR u.name ILIKE $%d OR u.phone ILIKE $%d OR p.user_id::text ILIKE $%d OR p.simulator_tx_id ILIKE $%d OR p.simulator_display_reference ILIKE $%d)`, len(args), len(args), len(args), len(args), len(args), len(args))
+	}
+	if status != "" && status != "ALL" {
+		args = append(args, status)
+		where += fmt.Sprintf(" AND p.status = $%d", len(args))
+	}
+	var total int
+	if err := r.db.QueryRow(ctx, `SELECT COUNT(*) FROM payment_orders p LEFT JOIN users u ON u.id=p.user_id WHERE `+where, args...).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+	args = append(args, limit)
+	query := fmt.Sprintf(`
+		SELECT p.id, p.order_id, p.user_id, COALESCE(u.name, ''), COALESCE(u.phone, ''),
+		       p.provider, p.environment, p.order_type, p.target_tier, p.user_role,
+		       p.duration_days, p.product_id, COALESCE(pr.title, ''), p.amount, p.currency,
+		       p.title, p.status, p.payer_phone, p.provider_tx_id, p.checkout_url,
+		       p.raw_callback, p.verification_metadata, p.is_demo, p.otp_verified,
+		       p.otp_verified_at, p.verified_at, p.failure_reason, p.created_at, p.updated_at,
+		       p.fulfillment_status, p.simulator_tx_id, p.simulator_display_reference,
+		       p.user_submitted_reference, p.settlement_reference, p.verification_source
+		FROM payment_orders p
+		LEFT JOIN users u ON p.user_id=u.id
+		LEFT JOIN products pr ON p.product_id=pr.id
+		WHERE %s
+		ORDER BY p.created_at DESC
+		LIMIT $%d`, where, len(args))
+	rows, err := r.db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	orders := make([]models.PaymentOrder, 0)
+	for rows.Next() {
+		order, scanErr := r.scanOrderRow(rows)
+		if scanErr != nil {
+			return nil, 0, scanErr
+		}
+		orders = append(orders, *order)
+	}
+	return orders, total, rows.Err()
+}
+
+// DecideDevelopmentPayment makes an immutable, audited test decision and, for
+// approval, activates the test entitlement in the same transaction.
+func (r *PaymentRepo) DecideDevelopmentPayment(
+	ctx context.Context,
+	orderID string,
+	testUserIDs []int,
+	actorAdminID int,
+	action, reason, displayReference, correlationID string,
+) error {
+	action = strings.ToLower(strings.TrimSpace(action))
+	if action != "approve" && action != "reject" && action != "expire" {
+		return errors.New("action must be approve, reject, or expire")
+	}
+	reason = strings.TrimSpace(reason)
+	if reason == "" || len(reason) > 1000 {
+		return errors.New("a decision reason of 1 to 1000 characters is required")
+	}
+	displayReference = strings.TrimSpace(displayReference)
+	if len(displayReference) > 128 || strings.ContainsAny(displayReference, "\r\n\x00") {
+		return errors.New("display reference is invalid")
+	}
+	correlationID = strings.TrimSpace(correlationID)
+	if correlationID == "" || len(correlationID) > 64 {
+		return errors.New("correlation ID is required")
+	}
+	if actorAdminID <= 0 || len(testUserIDs) == 0 {
+		return errors.New("development payment authorization is not configured")
+	}
+
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	var databaseName, operatingMode string
+	if err := tx.QueryRow(ctx, `SELECT current_database()`).Scan(&databaseName); err != nil {
+		return err
+	}
+	databaseName = strings.ToLower(strings.TrimSpace(databaseName))
+	if !strings.HasSuffix(databaseName, "_dev") && !strings.HasSuffix(databaseName, "_development") && !strings.HasSuffix(databaseName, "_test") {
+		return errors.New("development payment simulator requires an isolated database")
+	}
+	if err := tx.QueryRow(ctx, `SELECT COALESCE((SELECT value FROM platform_settings WHERE key='payment_operating_mode'), 'demo')`).Scan(&operatingMode); err != nil {
+		return err
+	}
+	if operatingMode == "production" {
+		return errors.New("development payment simulator is disabled in production mode")
+	}
+
+	var order models.PaymentOrder
+	var providerTxID *string
+	var upgradeTransactionID *int
+	if err := tx.QueryRow(ctx, `
+		SELECT id, order_id, user_id, provider, environment, order_type, target_tier,
+		       user_role, duration_days, status, is_demo, provider_tx_id, upgrade_transaction_id
+		FROM payment_orders WHERE order_id=$1 FOR UPDATE`, orderID).Scan(
+		&order.ID, &order.OrderID, &order.UserID, &order.Provider, &order.Environment,
+		&order.OrderType, &order.TargetTier, &order.UserRole, &order.DurationDays,
+		&order.Status, &order.IsDemo, &providerTxID, &upgradeTransactionID,
+	); err != nil {
+		return err
+	}
+	allowed := false
+	for _, id := range testUserIDs {
+		if id == order.UserID {
+			allowed = true
+			break
+		}
+	}
+	if !allowed || order.Provider != "demo_mock" || order.Environment != models.PaymentEnvDemo || !order.IsDemo || order.OrderType != models.OrderTypeTierUpgrade || order.TargetTier == nil || providerTxID != nil || upgradeTransactionID == nil {
+		return errors.New("payment order is outside the configured simulator scope")
+	}
+	if order.Status != models.PaymentStatusCreated && order.Status != models.PaymentStatusPending {
+		return errors.New("payment order is no longer pending a simulator decision")
+	}
+
+	decision := map[string]string{"approve": "approved", "reject": "rejected", "expire": "expired"}[action]
+	nextStatus := map[string]string{"approve": models.PaymentStatusSuccessful, "reject": models.PaymentStatusFailed, "expire": models.PaymentStatusExpired}[action]
+	var simulatorTxID *string
+	if action == "approve" {
+		bytes := make([]byte, 16)
+		if _, err := rand.Read(bytes); err != nil {
+			return fmt.Errorf("generate simulator transaction reference: %w", err)
+		}
+		value := "SIM-" + strings.ToUpper(hex.EncodeToString(bytes))
+		simulatorTxID = &value
+	}
+	var displayRef *string
+	if displayReference != "" {
+		displayRef = &displayReference
+	}
+	_, err = tx.Exec(ctx, `
+		UPDATE payment_orders
+		SET status=$1, simulator_tx_id=$2, simulator_display_reference=$3,
+		    verification_source='development_simulator',
+		    failure_reason=CASE WHEN $4='approved' THEN NULL ELSE $5 END,
+		    verified_at=CASE WHEN $4='approved' THEN NOW() ELSE verified_at END,
+		    updated_at=NOW()
+		WHERE id=$6`, nextStatus, simulatorTxID, displayRef, decision, reason, order.ID)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `
+		INSERT INTO payment_simulator_decisions
+			(payment_order_id, order_id, action, simulator_tx_id, display_reference, reason, actor_admin_id, correlation_id)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+		order.ID, order.OrderID, decision, simulatorTxID, displayRef, reason, actorAdminID, correlationID)
+	if err != nil {
+		return err
+	}
+	upgradeStatus := map[string]string{"approve": "successful", "reject": "failed", "expire": "expired"}[action]
+	var upgradeFailureReason interface{}
+	if action != "approve" {
+		upgradeFailureReason = reason
+	}
+	upgradeResult, err := tx.Exec(ctx, `
+		UPDATE transactions
+		SET status=$1, failure_reason=$2, completed_at=CASE WHEN $1='successful' THEN NOW() ELSE completed_at END, updated_at=NOW()
+		WHERE id=$3 AND tx_scope='upgrade' AND payment_order_id=$4 AND status='awaiting_payment'`,
+		upgradeStatus, upgradeFailureReason, *upgradeTransactionID, order.OrderID)
+	if err != nil {
+		return err
+	}
+	if upgradeResult.RowsAffected() != 1 {
+		return errors.New("linked membership upgrade is not awaiting a simulator decision")
+	}
+	if action == "approve" {
+		if err := activateTierEntitlementTx(ctx, tx, order.UserID, order.UserRole, *order.TargetTier, order.DurationDays, order.OrderID, true); err != nil {
+			return err
+		}
+	}
+	actorID, targetUserID := actorAdminID, order.UserID
+	if err := WriteAuditTx(ctx, tx, AuditEvent{
+		Domain:       "payment_simulator",
+		Action:       decision,
+		ActorUserID:  &actorID,
+		TargetUserID: &targetUserID,
+		EntityType:   "payment_order",
+		EntityUID:    order.OrderID,
+		Status:       "simulated",
+		Details: map[string]interface{}{
+			"simulated": true, "action": decision, "reason": reason,
+			"display_reference": displayReference, "correlation_id": correlationID,
+		},
+	}); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 // ── Provider Configuration Management ─────────────────────────────────────────
@@ -572,12 +808,20 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if err := activateTierEntitlementTx(ctx, tx, userID, userRole, targetTier, durationDays, orderID, false); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func activateTierEntitlementTx(ctx context.Context, tx pgx.Tx, userID int, userRole, targetTier string, durationDays int, orderID string, simulated bool) error {
+	_ = userRole
 	shouldFulfill, err := beginPaymentFulfillment(ctx, tx, orderID)
 	if err != nil {
 		return err
 	}
 	if !shouldFulfill {
-		return tx.Commit(ctx)
+		return nil
 	}
 
 	targetTierLower := strings.ToLower(strings.TrimSpace(targetTier))
@@ -592,8 +836,10 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 	var curMem, curTier, curBuyer string
 	var curExpiresAt *time.Time
 	err = tx.QueryRow(ctx, `
-		SELECT COALESCE(membership_tier, 'normal'), COALESCE(tier::varchar, 'normal'),
-		       COALESCE(buyer_tier::varchar, 'normal'), COALESCE(membership_expires_at, tier_expires_at, buyer_tier_expires_at)
+		SELECT CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::varchar, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::varchar, 'normal') END,
+		       COALESCE(membership_expires_at, tier_expires_at, buyer_tier_expires_at)
 		FROM users WHERE id = $1 FOR UPDATE`, userID).Scan(&curMem, &curTier, &curBuyer, &curExpiresAt)
 	if err != nil {
 		return fmt.Errorf("user not found: %w", err)
@@ -630,7 +876,11 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 		return fmt.Errorf("failed to update membership tier: %w", err)
 	}
 
-	_ = WriteAuditTx(ctx, tx, AuditEvent{
+	reason := fmt.Sprintf("Payment verified order: %s", orderID)
+	if simulated {
+		reason = fmt.Sprintf("TEST ONLY simulator approval: %s", orderID)
+	}
+	if err := WriteAuditTx(ctx, tx, AuditEvent{
 		Domain:       "user_tier",
 		Action:       "tier_changed",
 		TargetUserID: &userID,
@@ -638,21 +888,32 @@ func (r *PaymentRepo) ActivateTier(ctx context.Context, userID int, userRole, ta
 			"tier_type":     "membership",
 			"old_tier":      effCurrent,
 			"new_tier":      targetTierLower,
-			"reason":        fmt.Sprintf("Payment verified order: %s", orderID),
+			"reason":        reason,
+			"simulated":     simulated,
 			"duration_days": durationDays,
 			"expires_at":    expiresAt,
 		},
-	})
+	}); err != nil {
+		return err
+	}
 
-	_, _ = tx.Exec(ctx, `
+	title := "Membership Upgraded!"
+	message := fmt.Sprintf("Congratulations! Your HUNTIQ membership has been upgraded to %s for %d days.", strings.ToUpper(targetTierLower), durationDays)
+	if simulated {
+		title = "TEST ONLY: Membership Demo Activated"
+		message = fmt.Sprintf("TEST ONLY — your demo HUNTIQ membership is now %s for %d days. No payment was made.", strings.ToUpper(targetTierLower), durationDays)
+	}
+	if _, err := tx.Exec(ctx, `
 		INSERT INTO notifications (user_id, title, message, type)
-		VALUES ($1, 'Membership Upgraded!', $2, 'tier_upgrade')
-	`, userID, fmt.Sprintf("Congratulations! Your HUNTIQ membership has been upgraded to %s for %d days.", strings.ToUpper(targetTierLower), durationDays))
+		VALUES ($1, $2, $3, 'tier_upgrade')
+	`, userID, title, message); err != nil {
+		return err
+	}
 
 	if err := completePaymentFulfillment(ctx, tx, orderID); err != nil {
 		return err
 	}
-	return tx.Commit(ctx)
+	return nil
 }
 
 // ActivateListingFee marks the product listing fee as paid and notifies the seller.

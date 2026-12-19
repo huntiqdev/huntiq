@@ -19,7 +19,7 @@ type Claims struct {
 	SellerPreference string   `json:"seller_preference,omitempty"`
 	Capabilities     []string `json:"capabilities,omitempty"`
 	SessionID        int      `json:"session_id,omitempty"`
-	SessionToken     string   `json:"session_token,omitempty"`
+	AuthSessionID    string   `json:"auth_session_id,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -76,6 +76,10 @@ func GenerateJWTWithCapabilities(userID int, role, adminRole, buyerTier, sellerP
 }
 
 func GenerateJWTWithProfile(userID int, name, phone, role, adminRole, buyerTier, sellerPreference string, capabilities []string, secret string) (string, error) {
+	return GenerateJWTWithProfileAndSession(userID, name, phone, role, adminRole, buyerTier, sellerPreference, capabilities, "", secret)
+}
+
+func GenerateJWTWithProfileAndSession(userID int, name, phone, role, adminRole, buyerTier, sellerPreference string, capabilities []string, authSessionID, secret string) (string, error) {
 	now := time.Now()
 	if len(capabilities) == 0 {
 		if role == "seller" {
@@ -116,6 +120,7 @@ func GenerateJWTWithProfile(userID int, name, phone, role, adminRole, buyerTier,
 		MembershipTier:   tier,
 		SellerPreference: sellerPreference,
 		Capabilities:     capabilities,
+		AuthSessionID:    authSessionID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(now.Add(15 * time.Minute)), // 15m enterprise access token
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -126,15 +131,15 @@ func GenerateJWTWithProfile(userID int, name, phone, role, adminRole, buyerTier,
 }
 
 // GenerateAdminJWT creates a token for an administrator bound to a specific server session ID.
-func GenerateAdminJWT(userID int, adminRole string, sessionID int, sessionToken, secret string) (string, error) {
+func GenerateAdminJWT(userID int, adminRole string, sessionID int, authSessionID, secret string) (string, error) {
 	now := time.Now()
 	claims := Claims{
-		UserID:       userID,
-		Role:         "admin",
-		AdminRole:    adminRole,
-		Capabilities: []string{"buyer", "seller", "admin"},
-		SessionID:    sessionID,
-		SessionToken: sessionToken,
+		UserID:        userID,
+		Role:          "admin",
+		AdminRole:     adminRole,
+		Capabilities:  []string{"buyer", "seller", "admin"},
+		SessionID:     sessionID,
+		AuthSessionID: authSessionID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(now.Add(12 * time.Hour)),
 			IssuedAt:  jwt.NewNumericDate(now),

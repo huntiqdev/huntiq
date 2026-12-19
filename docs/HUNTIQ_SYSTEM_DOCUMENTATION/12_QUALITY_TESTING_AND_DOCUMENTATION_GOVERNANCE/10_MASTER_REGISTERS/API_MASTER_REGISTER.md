@@ -1,37 +1,23 @@
 # API Master Register
 
-**Source:** `backend/cmd/api/routes.go`; detailed tables in `10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/`
+**Review date:** 2026-12-19  
+**Source:** `backend/cmd/api/routes.go` and handler route-registration methods. No fixed total is maintained.
 
-## Register Summary
+This index groups route families; it is not a generated OpenAPI contract. Exact method, path, middleware, and conditional registration must be checked against source. A route registration proves neither integration availability nor successful business behavior.
 
-Total registered routes: **~394** across **29 handler types**, all under the single `/api` prefix on the Go Fiber server (port 8080 default). This register indexes them by family; the full endpoint table with per-route handlers lives in `ENDPOINT_REGISTER.md` in Pillar 10.
+| Family | Prefix or examples | Common access posture | Important limitation |
+|---|---|---|---|
+| Public catalog and discovery | `/api/products`, `/categories`, `/classification`, `/locations`, `/attributes`, `/banners` | Public or optional auth, with route-specific limits | Listing visibility and seed-data coverage need runtime verification. |
+| Auth and identity | `/api/auth/*`, `/api/identity/*`, legacy buyer/seller flows | Mixed public/authenticated; OTP/rate-limit gates | Provider delivery and full recovery flow are not production-verified. |
+| Seller and buyer | `/api/seller/*`, `/api/buyer/*`, `/api/orders` | Authenticated role-specific group or public/optional auth on selected order path | Enquiry is not a transaction or settlement. |
+| Membership and contact privacy | `/api/membership/*`, `/api/entitlements/me`, `/api/contact-*` | Mixed, owner-scoped | Paid entitlements depend on verified payment; migration rollout unverified. |
+| Payments and finance | `/api/payments/*`, `/api/wallet/*`, `/api/transactions` | Mixed; owner/admin permission gates | Telebirr/CBE production adapters fail closed; simulator is development-only. |
+| Admin authentication and governance | `/api/admin/passkeys/*`, `/api/admin/approvals*`, `/api/admin/approval-policies` | Passkey/session/scope plus action permission | Approval record does not execute its target operation. |
+| Admin operations | `/api/admin/*` | Passkey session, scope/geographic authorization, route-specific permission/portal checks | Regional coverage is limited and fails closed elsewhere. |
+| Payment investigation | `/api/admin/payments/verification-cases*` | Finance investigation/verification permissions | Human evidence workflow; no automated provider query is connected. |
+| Development test tools | `/api/admin/development/otp*`, `/api/admin/development/payments*` | Conditionally registered; development flags, passkey, test database/account and permission gates | Not production OTP access or payment proof. |
+| Ultra and organizations | `/api/ultra/*`, `/api/organizations/*` | Authenticated plus ownership/workspace checks | Route presence does not establish every planned enterprise feature is fulfilled. |
+| AI | `/api/ai/chat`, `/translate`, `/health` | Optional/none as registered; rate-limited where configured | Runtime provider configuration and response quality unverified. |
+| Upload | `/api/upload/*` | Authenticated with upload validation/limits | Production object storage and malware scanning not established. |
 
-## Family Register
-
-| # | Family | Route Count (approx.) | Auth Posture | Key Gate |
-|---|--------|----------------------|--------------|----------|
-| 1 | Public catalog (products, categories, classification, entity, locations, attributes, banners, public settings, fee options) | ~60 | Public / OptionalAuth | searchLimiter on product browse (60/min/IP) |
-| 2 | Orders and public mutations (orders, reports, appeals, contact) | 4 | OptionalAuth + publicLimiter | 10/min/IP |
-| 3 | AI (chat, translate, health) | 3 | Optional/none | 30/min/IP; CSRF-exempt chat/translate |
-| 4 | Unified auth (login/register/refresh/logout/forgot/reset, capabilities, demand) | ~13 | Mixed | authLimiter 10/min (120 dev) |
-| 5 | OTP auth (send/verify/login) | 3 | Public | otpLimiter 10/min (50 dev) |
-| 6 | Legacy portal auth (seller/buyer/admin login families) | ~15 | Public | authLimiter |
-| 7 | Admin passkeys/sessions (login/register/reauth/list/revoke/logout, dual-path aliases) | ~16 | Mixed; management gated by admin role | RequireRole("admin") |
-| 8 | Identity/NIDP (verify, status, callback, OTP verify, phone reconciliation) | 5 | RequireAuth (callback exempt) | otpLimiter on OTP paths |
-| 9 | Membership/entitlements (plans, upgrades, display name, badge visibility) | 8 | Mixed | — |
-| 10 | ULTRA workspaces (workspaces + domains/staff/keys/webhooks/payment-requests/delivery/CRM/automations/audit) | ~20 | RequireAuth | workspace scoping |
-| 11 | Organizations (register, me, members CRUD) | 6 | RequireAuth | — |
-| 12 | Seller portal (listings CRUD, attributes, fees, tiers, orders/transactions at gold, profile, notifications, referral set, verification docs, refunds) | ~25 | RequireAuth + role seller | RequireSellerTier("gold") on orders/transactions |
-| 13 | Buyer portal (profile, orders, tier upgrades, notifications, referral set, refunds) | ~14 | RequireAuth + role buyer | — |
-| 14 | Payments (pricing, requirements, checkout, order status, verify, demo simulate, webhooks, membership OTP) | 10 | Mixed | webhook paths CSRF/geo exempt |
-| 15 | Telebirr (webhook, order create/status/list) | 4 | Mixed | — |
-| 16 | Wallet/referrals (wallet, ledger, token-link, click tracking) | 4 | RequireAuth | referralLimiter on accepts |
-| 17 | Transactions (create) | 1 | RequireAuth + role seller | authLimiter |
-| 18 | Uploads (image, image-url) | 2 | RequireAuth | uploadLimiter 20/hour/user |
-| 19 | Admin console (account, devices, products/moderation, sellers, locations+hierarchy, analytics, transactions, profit, finance/FPA, fee payments, settings, user actions, system health, notifications, categories+hierarchy) | ~90+ | RequireAuth + role admin | per-route RequirePermission / RequireAnyPermission / platform-owner / platform-admin gates |
-| 20 | Dev OTP inspection | 3 | Registered only when `APP_ENV=development` | none beyond registration gate |
-
-## Register Rules
-
-- Route additions/removals must update this family table, the Pillar 10 endpoint register, and the changelog in the same change.
-- Auth posture wording must match the middleware actually applied in `routes.go`, never an intended design.
+See [Pillar 10 Endpoint Register](../../10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/ENDPOINT_REGISTER.md) for endpoint summaries and route source notes. Update that register when routes or middleware change.

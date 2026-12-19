@@ -25,7 +25,7 @@ Concurrency safety in HUNTIQ rests on specific code mechanisms rather than load-
 
 ## Load Testing Status
 
-No load tests exist in the repository; the deleted suites were functional, not performance-oriented. No measured throughput, latency percentiles, or saturation points exist for any endpoint.
+No load or performance test suite was found in the current repository. The 18 Go test files cover selected functional and database cases; they do not establish throughput, latency percentiles, or saturation points. No measured capacity result is available for any endpoint.
 
 ## Recommended Load-Test Plan (When Performed)
 

@@ -1,6 +1,6 @@
 # Audit and Accountability
 
-**Source:** `backend/internal/database/migrations/032_audit_log_tables.sql`, `backend/internal/database/migrations/006_admin_logs.sql`, `backend/cmd/api/routes.go`
+**Source:** `backend/internal/database/migrations/032_audit_log_tables.sql`, `backend/internal/database/migrations/005_admin_logs.sql`, `backend/cmd/api/routes.go`
 
 ## Audit Log Coverage
 
@@ -8,7 +8,7 @@ HUNTIQ implements audit logging at the database level for high-value operations.
 
 ### Admin Action Audit
 
-Every significant admin action is recorded in the `admin_logs` table (migration `006_admin_logs.sql`):
+Every significant admin action is recorded in the `admin_logs` table (migration `005_admin_logs.sql`):
 - Product approval and rejection
 - User warning and ban
 - Setting changes

@@ -1,141 +1,76 @@
-# DOC-000 | HUNTIQ System Documentation — Master Index
+# HUNTIQ System Documentation — Master Index
 
 **Document ID:** DOC-000  
-**Version:** 2.0  
-**Created:** 2026-12-10  
-**Status:** ACTIVE  
-**Coverage:** Evidence-based. Every claim traceable to actual source code, DB schema, or verified configuration.
+**Review date:** 2026-12-19
+**Scope:** Checked-in source and documented requirements; production state is outside this repository review.
 
----
+## Current system summary
 
-## What is HUNTIQ?
+HUNTIQ is a listing and central-broker enquiry platform for sale, rental, service, employment, and announcement opportunities. The application records listings, enquiries, membership/payment workflow records, and administrative decisions. An enquiry or declared transaction outcome does not establish settlement of the underlying buyer–seller transaction. HUNTIQ must not be described as an escrow or goods-checkout marketplace.
 
-HUNTIQ is an **Ethiopian multi-purpose central broker marketplace** connecting buyers, sellers, landlords, renters, service providers, employers, and opportunity seekers across all Ethiopian regions. It is not a transaction guarantor — it creates and facilitates connections between parties. The platform supports:
+The repository contains a Go 1.26/Fiber v2 API, a Next.js 16 App Router frontend, and PostgreSQL migrations through 077. Six named administration consoles and the Finance workspace are implemented within one application and identity system. This is a source-state summary; it does not assert live deployment, migration application, provider credentials, or production readiness.
 
-- **Sell** — physical and digital goods
-- **Rent** — properties, vehicles, equipment
-- **Announce** — services, jobs, gigs, tenders, health, opportunities
+The documentation tree passes structural and link validation, but the full source-level Markdown audit is still in progress. The [current audit report](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/FINAL_COMPLETENESS_REPORT.md) records retained files that have not yet been individually source-verified.
 
-**Technology stack:** Go 1.26 / Fiber v2 · Next.js 16.4.6 · PostgreSQL · Gemini AI · Telebirr
+### Capability status snapshot
 
----
+| Capability | Current status | Evidence and limit |
+|---|---|---|
+| User accounts, password login, OTP flows, recovery, and session authority | `PARTIALLY_IMPLEMENTED` | Go auth services, middleware, and migrations 023/045/068; provider delivery and all account workflows are not production-verified. |
+| Listings, category/classification, location, and search | `PARTIALLY_IMPLEMENTED` | Handlers, services, repositories, migrations, and frontend routes exist; full workflow and data coverage are not runtime-verified. |
+| Buyer/seller enquiries and broker workflow | `PARTIALLY_IMPLEMENTED` | `order_requests` and related handlers exist; enquiry records are not proof of completed or paid transactions. |
+| Broker transaction fees and seller payouts | `NOT_IMPLEMENTED` | Current seller agreement reports remain unverified and store zero broker fee and seller proceeds; referral rewards are separate. |
+| Membership entitlements | `PARTIALLY_IMPLEMENTED` | Tier and entitlement code exists; genuine paid activation depends on verified payment evidence. |
+| User account deletion and erasure | `NOT_IMPLEMENTED` | Current route/service review found no complete self-service deletion and retention workflow. |
+| Development payment simulator | `IMPLEMENTED` for isolated test behavior | Development-only routes and test-account restrictions exist; it moves no money and cannot prove production payment. |
+| Telebirr and CBE production payment | `BLOCKED` | Adapters fail closed pending official merchant integration and end-to-end verification. |
+| AfroMessage SMS | `PARTIALLY_IMPLEMENTED` | Provider adapter and configuration exist; connectivity, merchant account, and delivery were not verified. |
+| Admin authentication, permissions, geographic scopes, and approvals | `PARTIALLY_IMPLEMENTED` | Source and migrations 066–073 include these controls; database rollout, browser ceremonies, and complete scope/approval coverage remain unverified. |
+| AI assistant and Gemini integration | `PARTIALLY_IMPLEMENTED` | Go/Python integration exists; runtime credentials, external service behavior, and production controls were not verified. |
+| LinkedIn login, WebSocket messaging, automated backups and observability pipelines | `NOT_IMPLEMENTED` or `UNVERIFIED` as scoped in the status register | Interfaces, route names, or planned documents do not prove a working integration. |
 
-## Stage 1 Reconnaissance Finding
+For detailed feature evidence and gaps, see the [implementation status register](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md), [integration register](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/EXTERNAL_INTEGRATION_REGISTER.md), and [final audit report](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/FINAL_COMPLETENESS_REPORT.md).
 
-> **Historical record:** at documentation start, all 350 markdown files were empty; this documentation was built from scratch against actual source code. See `00_EXISTING_DOCUMENTATION_RECONNAISSANCE.md` for the original audit. **As of the completion and visual-upgrade passes, all 351 documents carry substantive content and the tree-wide validator passes.**
+## Documentation map
 
----
+| # | Pillar | Index |
+|---|---|---|
+| 01 | Business and Product Architecture | [Domain index](01_BUSINESS_AND_PRODUCT_ARCHITECTURE/00_DOMAIN_INDEX.md) |
+| 02 | User Identity and Access Management | [Domain index](02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/00_DOMAIN_INDEX.md) |
+| 03 | Core Platform and Discovery | [Domain index](03_CORE_PLATFORM_AND_DISCOVERY/00_DOMAIN_INDEX.md) |
+| 04 | Central Broker and Opportunity System | [Domain index](04_CENTRAL_BROKER_AND_OPPORTUNITY_SYSTEM/00_DOMAIN_INDEX.md) |
+| 05 | Financial and Payment System | [Domain index](05_FINANCIAL_AND_PAYMENT_SYSTEM/00_DOMAIN_INDEX.md) |
+| 06 | Communication and External Integrations | [Domain index](06_COMMUNICATION_AND_EXTERNAL_INTEGRATIONS/00_DOMAIN_INDEX.md) |
+| 07 | AI and Intelligence | [Domain index](07_AI_AND_INTELLIGENCE/00_DOMAIN_INDEX.md) |
+| 08 | Security and Compliance | [Domain index](08_SECURITY_AND_COMPLIANCE/00_DOMAIN_INDEX.md) |
+| 09 | Data and Database Architecture | [Domain index](09_DATA_AND_DATABASE_ARCHITECTURE/00_DOMAIN_INDEX.md) |
+| 10 | Application and API Architecture | [Domain index](10_APPLICATION_AND_API_ARCHITECTURE/00_DOMAIN_INDEX.md) |
+| 11 | Infrastructure and Operations | [Domain index](11_INFRASTRUCTURE_AND_OPERATIONS/00_DOMAIN_INDEX.md) |
+| 12 | Quality, Testing and Documentation Governance | [Domain index](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/00_DOMAIN_INDEX.md) |
 
-## Documentation Structure
+## Authoritative references
 
-### Root Files
-| File | Purpose |
-|------|---------|
-| `00_MASTER_INDEX.md` | This file — navigation hub |
-| `00_DOCUMENTATION_README.md` | How to use, update, and validate this documentation |
-| `00_SYSTEM_GLOSSARY.md` | Canonical terms and definitions |
-| `00_EXISTING_DOCUMENTATION_RECONNAISSANCE.md` | Stage 1 audit findings |
+| Topic | Source of truth |
+|---|---|
+| Business requirements | [Functional requirements](01_BUSINESS_AND_PRODUCT_ARCHITECTURE/04_BUSINESS_REQUIREMENTS.md) and [business rules](01_BUSINESS_AND_PRODUCT_ARCHITECTURE/05_BUSINESS_RULES_AND_CONSTRAINTS.md) |
+| Non-functional requirements | [NFR specification](01_BUSINESS_AND_PRODUCT_ARCHITECTURE/13_NON_FUNCTIONAL_REQUIREMENTS.md) |
+| API routes | [Endpoint register](10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/ENDPOINT_REGISTER.md); registrations in `backend/cmd/api/routes.go` |
+| Schema and migrations | [Schema register](09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/COMPLETE_SCHEMA_REGISTER.md); SQL files in `backend/internal/database/migrations/` |
+| Security controls | [Security control register](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/SECURITY_CONTROL_REGISTER.md) and [security audit](08_SECURITY_AND_COMPLIANCE/SECURITY_AUDIT_AND_REMEDIATION_STATUS.md) |
+| Current gaps and contradictions | [Documentation gap register](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/11_DOCUMENTATION_VALIDATION/DOCUMENTATION_GAP_REGISTER.md) and [contradiction register](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/11_DOCUMENTATION_VALIDATION/CONTRADICTION_REGISTER.md) |
+| All Markdown files | [Full document inventory](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/DOCUMENT_INVENTORY.md) |
 
-### 12 System Pillars
+## Architecture diagrams
 
-| # | Pillar | Files | Status |
-|---|--------|-------|--------|
-| 01 | [Business and Product Architecture](01_BUSINESS_AND_PRODUCT_ARCHITECTURE/00_DOMAIN_INDEX.md) | 14 | ✅ Complete |
-| 02 | [User Identity and Access Management](02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/00_DOMAIN_INDEX.md) | 28 | ✅ Complete |
-| 03 | [Core Platform and Discovery](03_CORE_PLATFORM_AND_DISCOVERY/00_DOMAIN_INDEX.md) | 35 | ✅ Complete |
-| 04 | [Central Broker and Opportunity System](04_CENTRAL_BROKER_AND_OPPORTUNITY_SYSTEM/00_DOMAIN_INDEX.md) | 19 | ✅ Complete |
-| 05 | [Financial and Payment System](05_FINANCIAL_AND_PAYMENT_SYSTEM/00_DOMAIN_INDEX.md) | 22 | ✅ Complete |
-| 06 | [Communication and External Integrations](06_COMMUNICATION_AND_EXTERNAL_INTEGRATIONS/00_DOMAIN_INDEX.md) | 20 | ✅ Complete |
-| 07 | [AI and Intelligence](07_AI_AND_INTELLIGENCE/00_DOMAIN_INDEX.md) | 20 | ✅ Complete |
-| 08 | [Security and Compliance](08_SECURITY_AND_COMPLIANCE/00_DOMAIN_INDEX.md) | 44 | ✅ Complete |
-| 09 | [Data and Database Architecture](09_DATA_AND_DATABASE_ARCHITECTURE/00_DOMAIN_INDEX.md) | 18 | ✅ Complete |
-| 10 | [Application and API Architecture](10_APPLICATION_AND_API_ARCHITECTURE/00_DOMAIN_INDEX.md) | 36 | ✅ Complete |
-| 11 | [Infrastructure and Operations](11_INFRASTRUCTURE_AND_OPERATIONS/00_DOMAIN_INDEX.md) | 21 | ✅ Complete |
-| 12 | [Quality, Testing and Governance](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/00_DOMAIN_INDEX.md) | 58 | ✅ Complete |
+| Subject | Document |
+|---|---|
+| System topology and trust boundaries | [System architecture](10_APPLICATION_AND_API_ARCHITECTURE/01_SYSTEM_ARCHITECTURE.md) |
+| Backend request and middleware flow | [Middleware architecture](10_APPLICATION_AND_API_ARCHITECTURE/02_BACKEND_GO_FIBER/MIDDLEWARE_ARCHITECTURE.md) |
+| Admin authentication, scopes, and approvals | [Administration implementation report](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/ADMINISTRATION_ARCHITECTURE_IMPLEMENTATION_REPORT.md) |
+| Data entities and lifecycle | [ERD and data flows](09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/ERD_AND_DATA_FLOWS.md) |
+| Payment lifecycle | [Payment lifecycle](05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_LIFECYCLE.md) |
+| Security trust boundaries | [Threat model](08_SECURITY_AND_COMPLIANCE/03_THREAT_MODEL_AND_RISK_REGISTER.md) |
 
----
+## Review notes
 
-## Quick Reference — Key Numbers
-
-| Metric | Value | Source |
-|--------|-------|--------|
-| DB tables | 61 | `information_schema.tables` |
-| DB views | 22 | `information_schema.views` |
-| DB triggers | 20 | `information_schema.triggers` |
-| DB functions (business) | ~15 | migrations |
-| Migrations | 65 | `backend/internal/database/migrations/` |
-| Backend handler files | 34 (28 handler structs) | `backend/internal/handler/` |
-| Backend services | 33 | `backend/internal/service/` |
-| Repositories | 43 | `backend/internal/repository/` |
-| API routes | ~394 | `backend/cmd/api/routes.go` |
-| Frontend pages | 78 | `frontend/src/app/` |
-| Frontend components | 67 | `frontend/src/components/` |
-| Classification systems | 7 | `SYS_PROD/SRV/EMP/GIG/MED/OPP/PRM` |
-| Canonical categories | 20,528 | `seed.go` → `expectedMasterCategoryCount` |
-| Location nodes | 417 | `seed.go` → `expectedMasterLocationCount` |
-| Admin enterprise roles | 30 (6 departments; + `moderator` alias and legacy `super`/`normal` constants) | `backend/internal/models/passkey.go` |
-| Platform setting keys | 35 | `platform_settings` table |
-| Background workers | 4 jobs + shared job logger (expiry, unverified-user cleanup, OTP cleanup, commission confirmation; tickers 1h/6h) | `backend/internal/worker/`, started in `cmd/api/main.go` |
-| Go dependencies | 9 direct | `backend/go.mod` |
-| Supported languages | 4 | en, am, or, ti |
-
----
-
-## Implementation Status Legend
-
-| Symbol | Meaning |
-|--------|---------|
-| ✅ ACTIVE | Fully implemented, source-verified |
-| ⚠️ PARTIAL | Partially implemented — gaps documented |
-| 🔵 PLANNED | Defined in architecture, not yet built |
-| 🔴 DEPRECATED | Was implemented, now abandoned |
-| ❓ UNVERIFIED | Cannot confirm from available source |
-| 🚫 NOT FOUND | Specifically searched, not found |
-
----
-
-## How to Navigate
-
-**Find a parameter:** `12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/MASTER_PARAMETER_REGISTER.md`  
-**Find a technology:** `12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/TECHNOLOGY_MASTER_REGISTER.md`  
-**Find an API endpoint:** `10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/ENDPOINT_REGISTER.md`  
-**Find a DB table:** `09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/TABLE_CATALOG.md`  
-**Find a security control:** `12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/SECURITY_CONTROL_REGISTER.md`  
-**Find a contradiction:** `12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/11_DOCUMENTATION_VALIDATION/CONTRADICTION_REGISTER.md`
-
----
-
-## Architecture Atlas — Key Diagrams
-
-Entry points into the most important visualizations maintained inside existing documents (Mermaid, rendered by any GitHub/GitLab-style Markdown viewer):
-
-| Subject | Diagram | Document |
-|---------|---------|----------|
-| End-to-end system topology | Flowchart (users → CDN → frontend/backend → datastores/AI/Gemini) | [P10 System Architecture](10_APPLICATION_AND_API_ARCHITECTURE/01_SYSTEM_ARCHITECTURE.md) |
-| Request/middleware pipeline | Flowchart (global middleware chain + route gates) | [P10 Middleware Architecture](10_APPLICATION_AND_API_ARCHITECTURE/02_BACKEND_GO_FIBER/MIDDLEWARE_ARCHITECTURE.md) |
-| Backend layering | Flowchart (handler → service → repository → PostgreSQL) | [P10 Backend Overview](10_APPLICATION_AND_API_ARCHITECTURE/02_BACKEND_GO_FIBER/BACKEND_OVERVIEW.md) |
-| OTP login flow | Sequence diagram (client → API → OTP store → JWT/session) | [P02 OTP Authentication](02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/02_AUTHENTICATION/OTP_AUTHENTICATION.md) |
-| Session lifecycle | State diagram (token states through refresh/rotation/revocation) | [P02 Session Lifecycle](02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/06_SESSION_AND_DEVICE_MANAGEMENT/SESSION_LIFECYCLE.md) |
-| AI request pipeline | Sequence diagram (classify → DB grounding → Gemini → response assembly) | [P07 AI Architecture](07_AI_AND_INTELLIGENCE/01_AI_ARCHITECTURE.md) |
-| AI classification decision path | Flowchart (fast paths → domain gates → parameter extraction) | [P07 Intelligent Classification](07_AI_AND_INTELLIGENCE/05_INTELLIGENT_CLASSIFICATION.md) |
-| Core entity relationships | ER diagram (users/products/category/location/orders/transactions) | [P09 ERD and Data Flows](09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/ERD_AND_DATA_FLOWS.md) |
-| Listing / order / transaction lifecycles | State diagrams | [P09 ERD and Data Flows](09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/ERD_AND_DATA_FLOWS.md) |
-| Payment lifecycle | State diagram (order/payment/verification states incl. demo posture) | [P05 Payment Lifecycle](05_FINANCIAL_AND_PAYMENT_SYSTEM/02_PAYMENT_PROCESSING/PAYMENT_LIFECYCLE.md) |
-| Security trust boundaries | Flowchart with trust-boundary zones | [P08 Threat Model](08_SECURITY_AND_COMPLIANCE/03_THREAT_MODEL_AND_RISK_REGISTER.md) |
-| Deployment topology | Flowchart (proxy → Go API + Next.js → PostgreSQL/Redis/AI-engine/Gemini) | [P11 Infrastructure Overview](11_INFRASTRUCTURE_AND_OPERATIONS/01_INFRASTRUCTURE_OVERVIEW.md) |
-
----
-
-## Known Issues Cross-Reference
-
-> Documentation of discovered application defects. These are records, not repairs.
-
-| Issue | Severity | Location |
-|-------|----------|---------|
-| 5 admin pages have no page-level auth guard | Critical | `ADMIN_ISSUES.md` (repo root) |
-| `hr_director` and `finance_director` blocked by frontend, allowed by backend | Medium | Pillar 02 / Pillar 08 |
-| `vip_account_director` blocked by frontend, allowed by backend | Medium | Pillar 02 / Pillar 08 |
-| `/admin/dashboard` shows hardcoded fake data for all roles | Medium | Pillar 10 / Pillar 08 |
-| 90 location zones have no GPS bounding box | Low | Pillar 03 |
-| AI component has hardcoded i18n error messages (not in JSON) | Low | Pillar 07 |
-| `ValidatePortalAccess()` split between service and middleware | Low | Pillar 02 / Pillar 08 |
+The [reconnaissance reports](00_EXISTING_DOCUMENTATION_RECONNAISSANCE.md) and Pillar 12 reports record earlier snapshots and are not live system telemetry. Do not reuse historical route/table totals or account lists as current facts. Mermaid diagrams were checked for fences and recognized diagram headers; renderer output was not independently verified. See the [final report](12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/FINAL_COMPLETENESS_REPORT.md) for validation results and remaining unknowns.

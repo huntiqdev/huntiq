@@ -24,6 +24,30 @@ func NewMembershipRepo(db *pgxpool.Pool) *MembershipRepo {
 	return &MembershipRepo{db: db}
 }
 
+func (r *MembershipRepo) IsDevelopmentDatabase(ctx context.Context) (bool, error) {
+	var name string
+	if err := r.db.QueryRow(ctx, `SELECT current_database()`).Scan(&name); err != nil {
+		return false, err
+	}
+	name = strings.ToLower(strings.TrimSpace(name))
+	return strings.HasSuffix(name, "_dev") || strings.HasSuffix(name, "_development") || strings.HasSuffix(name, "_test"), nil
+}
+
+func (r *MembershipRepo) GetPaymentOperatingMode(ctx context.Context) (string, error) {
+	var mode string
+	err := r.db.QueryRow(ctx, `SELECT value FROM platform_settings WHERE key='payment_operating_mode'`).Scan(&mode)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "demo", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if strings.EqualFold(strings.TrimSpace(mode), "production") {
+		return "production", nil
+	}
+	return "demo", nil
+}
+
 func (r *MembershipRepo) GetUpgradeByIdempotencyKey(ctx context.Context, userID int, key string) (*models.MembershipUpgradeTransaction, error) {
 	if strings.TrimSpace(key) == "" {
 		return nil, pgx.ErrNoRows
@@ -96,7 +120,9 @@ func (r *MembershipRepo) CreateUpgradeWithOrder(ctx context.Context, u *models.M
 	// Lock the user row to guarantee single concurrent upgrade check per user
 	var liveMemTier, liveTier, liveBuyerTier string
 	err = tx.QueryRow(ctx, `
-		SELECT COALESCE(membership_tier,'normal'), COALESCE(tier::text,'normal'), COALESCE(buyer_tier::text,'normal')
+		SELECT CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END
 		FROM users WHERE id = $1 FOR UPDATE`, u.UserID).Scan(&liveMemTier, &liveTier, &liveBuyerTier)
 	if err != nil {
 		return fmt.Errorf("account not found")
@@ -288,7 +314,9 @@ func (r *MembershipRepo) ApplyVerifiedPaymentAndUpgrade(ctx context.Context, ord
 	var liveMemTier, liveTier, liveBuyerTier, idStatus string
 	var legalName *string
 	err = tx.QueryRow(ctx, `
-		SELECT COALESCE(membership_tier,'normal'), COALESCE(tier::text,'normal'), COALESCE(buyer_tier::text,'normal'),
+		SELECT CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END,
 		       COALESCE(identity_verification_status,'unverified'), legal_name
 		FROM users
 		WHERE id = $1

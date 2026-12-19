@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -17,6 +16,7 @@ type AppDeps struct {
 	Config                *config.Config
 	MW                    *middleware.Middleware
 	ProductHandler        *handlers.ProductHandler
+	ContactPrivacyHandler *handlers.ContactPrivacyHandler
 	LocationHandler       *handlers.LocationHandler
 	CategoryHandler       *handlers.CategoryHandler
 	AttributeHandler      *handlers.AttributeHandler
@@ -24,7 +24,7 @@ type AppDeps struct {
 	AuthHandler           *handlers.AuthHandler
 	AdminAuthHandler      *handlers.AdminAuthHandler
 	AdminHandler          *handlers.AdminHandler
-	AdminHierarchyHandler *handlers.AdminHierarchyHandler
+	AdminApprovalHandler  *handlers.AdminApprovalHandler
 	SellerHandler         *handlers.SellerHandler
 	BuyerHandler          *handlers.BuyerHandler
 	TransactionHandler    *handlers.TransactionHandler
@@ -154,6 +154,23 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 		},
 	})
 
+	contactLimiter := limiter.New(limiter.Config{
+		Max:        10,
+		Expiration: 1 * time.Minute,
+		KeyGenerator: func(c *fiber.Ctx) string {
+			if id, ok := c.Locals("userID").(int); ok {
+				return fmt.Sprintf("contact:%d", id)
+			}
+			return "contact:" + c.IP()
+		},
+		LimitReached: func(c *fiber.Ctx) error {
+			return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
+				"success": false,
+				"error":   "contact request rate limit reached — please wait a minute",
+			})
+		},
+	})
+
 	uploadLimiter := limiter.New(limiter.Config{
 		Max:        20,
 		Expiration: 1 * time.Hour,
@@ -225,6 +242,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Get("/locations/tree", d.LocationHandler.GetLocationTree)
 	api.Get("/locations/children", d.LocationHandler.ListChildren)
 	api.Get("/locations/search-hierarchy", d.LocationHandler.SearchHierarchy)
+	api.Get("/locations/cities", d.LocationHandler.SearchCities)
 	api.Get("/banners", d.BannerHandler.ListPublic)
 	api.Get("/public/payment-settings", d.AdminHandler.GetPublicPaymentSettings)
 	api.Get("/public/settings", d.AdminHandler.GetPublicSettings)
@@ -248,13 +266,6 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Post("/ai/chat", aiLimiter, d.MW.OptionalAuth, d.AIHandler.Chat)
 	api.Post("/ai/translate", aiLimiter, d.MW.OptionalAuth, d.AIHandler.Translate)
 	api.Get("/ai/health", d.AIHandler.Health)
-
-	// Dev Mode OTP Inspection (Strictly guarded by h.devMode and Config.DevMode)
-	if d.Config != nil && d.Config.DevMode {
-		api.Get("/dev/otp", d.AuthHandler.DevPeekOTP)
-		api.Get("/dev/otp/unblock", d.AuthHandler.DevUnblockPhone)
-		api.Get("/dev/otp/decrypt", d.AuthHandler.DevDecryptOTP)
-	}
 
 	// ── Auth & Capabilities ──────────────────────────────────────────────────
 	api.Post("/auth/otp/send", otpLimiter, d.AuthHandler.SendOTP)
@@ -285,6 +296,13 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Get("/entitlements/me", d.MW.RequireAuth, d.MembershipHandler.GetMyEntitlements)
 	api.Put("/profile/display-name", d.MW.RequireAuth, d.MembershipHandler.UpdateDisplayName)
 	api.Put("/membership/badge-visibility", d.MW.RequireAuth, d.MembershipHandler.SetBadgeVisibility)
+	api.Get("/contact-preferences", d.MW.RequireAuth, d.ContactPrivacyHandler.GetPreferences)
+	api.Put("/contact-preferences", d.MW.RequireAuth, d.ContactPrivacyHandler.SetPreferences)
+	api.Post("/contact-requests", d.MW.RequireAuth, contactLimiter, d.ContactPrivacyHandler.RequestPhone)
+	api.Get("/contact-requests/incoming", d.MW.RequireAuth, d.ContactPrivacyHandler.Incoming)
+	api.Get("/contact-requests/mine", d.MW.RequireAuth, d.ContactPrivacyHandler.Mine)
+	api.Put("/contact-requests/:id/decision", d.MW.RequireAuth, contactLimiter, d.ContactPrivacyHandler.Resolve)
+	api.Get("/contact-requests/:id/phone", d.MW.RequireAuth, contactLimiter, d.ContactPrivacyHandler.Phone)
 	api.Post("/membership/upgrades", d.MW.RequireAuth, d.MembershipHandler.InitiateUpgrade)
 	api.Get("/membership/upgrades", d.MW.RequireAuth, d.MembershipHandler.ListMyUpgrades)
 	api.Post("/membership/upgrades/:uid/cancel", d.MW.RequireAuth, d.MembershipHandler.CancelUpgrade)
@@ -342,19 +360,19 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Post("/admin/auth/passkey/login/begin", d.AdminAuthHandler.BeginLogin)
 	api.Post("/admin/passkeys/login/finish", d.AdminAuthHandler.FinishLogin)
 	api.Post("/admin/auth/passkey/login/verify", d.AdminAuthHandler.FinishLogin)
-	api.Post("/admin/passkeys/register/begin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.BeginRegistration)
-	api.Post("/admin/auth/passkey/register/begin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.BeginRegistration)
-	api.Post("/admin/passkeys/register/finish", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.FinishRegistration)
-	api.Post("/admin/auth/passkey/register/verify", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.FinishRegistration)
-	api.Get("/admin/passkeys", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.ListPasskeys)
-	api.Get("/admin/auth/passkey/list", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.ListPasskeys)
-	api.Delete("/admin/passkeys/:id", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.RevokePasskey)
-	api.Delete("/admin/auth/passkey/:id", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.RevokePasskey)
-	api.Post("/admin/reauth/begin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.BeginReauth)
-	api.Post("/admin/reauth/finish", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.FinishReauth)
-	api.Post("/admin/auth/reauth", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.ReauthPassword)
-	api.Post("/admin/logout", d.AdminAuthHandler.Logout)
-	api.Post("/admin/auth/session/revoke", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.RevokeSessionEndpoint)
+	api.Post("/admin/passkeys/register/begin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.BeginRegistration)
+	api.Post("/admin/auth/passkey/register/begin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.BeginRegistration)
+	api.Post("/admin/passkeys/register/finish", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.FinishRegistration)
+	api.Post("/admin/auth/passkey/register/verify", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.FinishRegistration)
+	api.Get("/admin/passkeys", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.ListPasskeys)
+	api.Get("/admin/auth/passkey/list", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.ListPasskeys)
+	api.Delete("/admin/passkeys/:id", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.RevokePasskey)
+	api.Delete("/admin/auth/passkey/:id", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.RevokePasskey)
+	api.Post("/admin/reauth/begin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.BeginReauth)
+	api.Post("/admin/reauth/finish", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.FinishReauth)
+	api.Post("/admin/auth/reauth", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.ReauthPassword)
+	api.Post("/admin/logout", d.MW.RequireAuth, middleware.RequireRole("admin"), d.AdminAuthHandler.Logout)
+	api.Post("/admin/auth/session/revoke", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminAuthHandler.RevokeSessionEndpoint)
 
 	// ── Seller Routes ────────────────────────────────────────────────────────
 	seller := api.Group("/seller", d.MW.RequireAuth, middleware.RequireRole("seller"))
@@ -400,6 +418,8 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	api.Get("/payments/upgrade-requirements", d.MW.RequireAuth, d.PaymentHandler.GetUpgradeRequirements)
 	api.Post("/payments/checkout", d.MW.RequireAuth, d.PaymentHandler.Checkout)
 	api.Get("/payments/orders/:orderId", d.MW.RequireAuth, d.PaymentHandler.GetOrder)
+	api.Post("/payments/orders/:orderId/verification-reference", d.MW.RequireAuth, d.PaymentHandler.SubmitPaymentReference)
+	api.Get("/payments/orders/:orderId/verification-reference", d.MW.RequireAuth, d.PaymentHandler.GetMyPaymentVerificationCase)
 	api.Post("/payments/verify/:orderId", d.MW.RequireAuth, d.PaymentHandler.VerifyOrder)
 	api.Post("/payments/demo/simulate", d.MW.RequireAuth, d.PaymentHandler.SimulateDemoOutcome)
 	api.Post("/payments/webhook/:provider", d.PaymentHandler.Webhook)
@@ -436,15 +456,35 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	buyer.Post("/refunds", d.BuyerHandler.CreateRefundRequest)
 
 	// ── Admin Routes ─────────────────────────────────────────────────────────
-	admin := api.Group("/admin", d.MW.RequireAuth, middleware.RequireRole("admin"))
+	// Keep self-permission discovery available to the restricted first-passkey
+	// enrollment session; the handler returns no permissions for that session.
+	api.Get("/admin/me/permissions", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.AdminHandler.GetMyPermissions)
+	admin := api.Group("/admin", d.MW.RequireAuth, middleware.RequireRole("admin"), d.MW.RequireAdminPasskeySession, d.MW.RequireAdminScope, d.MW.RequireAdminGeographicAuthorization)
 	admin.Get("/me", d.AdminHandler.GetMe)
-	admin.Get("/me/permissions", d.AdminHandler.GetMyPermissions)
 	admin.Put("/password", d.AdminHandler.ChangePassword)
+	if d.Config != nil && d.Config.DevMode && d.Config.EnableDevelopmentOTPConsole {
+		admin.Get("/development/test-accounts", d.MW.RequirePermission("development.otp.generate"), d.AuthHandler.ListDevelopmentTestAccounts)
+		admin.Post("/development/otp", d.MW.RequirePermission("development.otp.generate"), d.AuthHandler.GenerateDevelopmentOTP)
+		admin.Get("/development/otp", d.MW.RequirePermission("development.otp.generate"), d.AuthHandler.GetDevelopmentOTP)
+		admin.Get("/development/otp/history", d.MW.RequirePermission("development.otp.generate"), d.AuthHandler.ListDevelopmentOTPHistory)
+		admin.Delete("/development/otp/:userID", d.MW.RequirePermission("development.otp.generate"), d.AuthHandler.InvalidateDevelopmentOTP)
+	}
+	if d.Config != nil && d.Config.DevMode && d.Config.EnableDevelopmentPaymentSimulator {
+		admin.Get("/development/payments", d.MW.RequirePermission("development.payment.approve"), d.PaymentHandler.AdminListDevelopmentPayments)
+		admin.Post("/development/payments/:orderID/decision", d.MW.RequirePermission("development.payment.approve"), d.PaymentHandler.AdminDecideDevelopmentPayment)
+	}
 
 	// Multi-Computer Device Identity Governance
 	admin.Get("/devices", d.AdminAuthHandler.ListDevices)
 	admin.Post("/devices/register", d.AdminAuthHandler.RegisterDevice)
 	admin.Delete("/devices/:id", d.AdminAuthHandler.RevokeDevice)
+
+	// Central high-risk approval records. Domain actions still validate and
+	// consume the approval in their own transactional handler before execution.
+	admin.Get("/approval-policies", d.MW.RequireAnyPermission("admin.approvals.view", "admin.approvals.request"), d.AdminApprovalHandler.Policies)
+	admin.Get("/approvals", d.MW.RequireAnyPermission("admin.approvals.view", "admin.approvals.request"), d.AdminApprovalHandler.List)
+	admin.Post("/approvals", d.MW.RequirePermission("admin.approvals.request"), d.AdminApprovalHandler.Create)
+	admin.Post("/approvals/:id/decisions", d.MW.RequirePermission("admin.approvals.decide"), d.AdminApprovalHandler.Decide)
 
 	admin.Get("/products/pending", d.MW.RequirePermission("pending"), d.AdminHandler.ListPending)
 	admin.Get("/products", d.MW.RequirePermission("products"), d.AdminHandler.ListAllProducts)
@@ -565,23 +605,17 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 		models.RoleOperationsAdmin, models.RolePlatformAdmin,
 		models.RoleFinanceDirector, models.RoleVIPAccountDirector,
 	), d.AdminHandler.CreateAdmin)
+	admin.Get("/role-permission-defaults", middleware.RequirePlatformOwner, d.AdminHandler.GetAdminRolePermissionDefaults)
 	admin.Put("/admins/:id/role", middleware.RequirePlatformOwner, d.AdminHandler.UpdateAdminRole)
+	admin.Put("/admins/:id/scope", middleware.RequirePlatformOwner, d.AdminHandler.UpdateAdminScope)
 	admin.Delete("/admins/:id", middleware.RequirePlatformOwner, d.AdminHandler.DeleteAdmin)
 	admin.Get("/admins/:id/permissions", middleware.RequirePlatformOwner, d.AdminHandler.GetAdminPermissions)
 	admin.Put("/admins/:id/permissions", middleware.RequirePlatformOwner, d.AdminHandler.SetAdminPermissions)
 
 	// ── Admin Hierarchy & Regional Scoping ────────────────────────────────────
-	admin.Post("/hierarchy/create", d.AdminHierarchyHandler.CreateSubAdmin)
-	admin.Post("/hierarchy/suspend", d.AdminHierarchyHandler.SuspendAdmin)
-	admin.Post("/hierarchy/reactivate/:targetId", d.AdminHierarchyHandler.ReactivateAdmin)
-	admin.Get("/hierarchy/subordinates", d.AdminHierarchyHandler.GetSubordinates)
-	admin.Get("/hierarchy/tree", d.AdminHierarchyHandler.GetHierarchyTree)
-	admin.Get("/hierarchy/regions", d.AdminHierarchyHandler.GetMyRegions)
-	admin.Get("/hierarchy/regions/:region/admins", d.AdminHierarchyHandler.GetRegionAdmins)
-	admin.Get("/hierarchy/regions/:region/check", d.AdminHierarchyHandler.CheckRegionPermission)
-	admin.Put("/hierarchy/regions", d.AdminHierarchyHandler.UpdateAdminRegions)
-	admin.Get("/hierarchy/history", d.AdminHierarchyHandler.GetCreationHistory)
-	admin.Get("/hierarchy/level", d.AdminHierarchyHandler.GetMyLevel)
+	admin.Get("/hierarchy/regions", d.AdminHandler.GetMyAdminScope)
+	admin.Get("/hierarchy/regions/:region/check", d.AdminHandler.CheckMyRegionScope)
+	admin.Put("/hierarchy/regions", middleware.RequirePlatformOwner, d.AdminHandler.UpdateAdminScope)
 
 	admin.Get("/banners", d.MW.RequirePermission("banners"), d.BannerHandler.ListAll)
 	admin.Post("/banners", d.MW.RequirePermission("banners"), d.BannerHandler.Create)
@@ -589,8 +623,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	admin.Delete("/banners/:id", d.MW.RequirePermission("banners"), d.BannerHandler.Delete)
 
 	admin.Get("/logs", d.MW.RequireAnyPermission("logs"), d.AdminHandler.ListAdminLogs)
-	admin.Get("/otp-logs", d.MW.RequireAnyPermission("otp_logs"), d.AuthHandler.ListOTPLogs)
-	admin.Get("/activity-logs", d.MW.RequireAnyPermission("logs", "otp_logs"), d.AuthHandler.ListActivityLogs)
+	admin.Get("/activity-logs", d.MW.RequireAnyPermission("logs"), d.AuthHandler.ListActivityLogs)
 
 	// ── Enterprise Sub-Security Separation & Real-Time Telemetry ──────────────
 	admin.Get("/security/telemetry/me", d.AdminHandler.GetSecurityTelemetryMe)
@@ -649,7 +682,7 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 
 	admin.Get("/refunds", d.MW.RequirePermission("refunds"), d.AdminHandler.ListRefundRequests)
 	admin.Put("/refunds/:id/review", d.MW.RequirePermission("refunds"), d.AdminHandler.ReviewRefundRequest)
-	admin.Put("/refunds/:id/processed", d.MW.RequirePermission("refunds"), d.AdminHandler.MarkRefundProcessed)
+	admin.Put("/refunds/:id/processed", d.MW.RequirePermission("finance.refunds.execute"), d.AdminHandler.MarkRefundProcessed)
 
 	admin.Get("/appeals", d.MW.RequirePermission("appeals"), d.AdminHandler.ListAccountAppeals)
 	admin.Put("/appeals/:id/review", d.MW.RequirePermission("appeals"), d.AdminHandler.ReviewAccountAppeal)
@@ -662,9 +695,11 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	admin.Get("/payments/orders", d.MW.RequireAnyPermission("finance", "transactions"), d.PaymentHandler.AdminListOrders)
 	admin.Get("/payments/orders/:id", d.MW.RequireAnyPermission("finance", "transactions"), d.PaymentHandler.AdminGetOrderDetail)
 	admin.Get("/payments/providers", d.MW.RequireAnyPermission("finance", "settings"), d.PaymentHandler.AdminGetProviders)
+	admin.Get("/payments/verification-cases", d.MW.RequireAnyPermission("finance.payment.investigate", "finance.payment.verify"), d.PaymentHandler.AdminListPaymentVerificationCases)
+	admin.Post("/payments/verification-cases/:caseID/evidence", d.MW.RequirePermission("finance.payment.investigate"), d.PaymentHandler.AdminRecordPaymentVerificationEvidence)
+	admin.Post("/payments/verification-cases/:caseID/decision", d.MW.RequirePermission("finance.payment.verify"), d.PaymentHandler.AdminDecidePaymentVerificationCase)
 	admin.Put("/payments/providers/:code", middleware.RequirePlatformOwner, d.PaymentHandler.AdminUpdateProvider)
 	admin.Post("/payments/switch-mode", middleware.RequirePlatformOwner, d.PaymentHandler.AdminSwitchOperatingMode)
-	admin.Get("/sms/test-otp", d.MW.RequirePermission("otp_logs"), d.PaymentHandler.AdminTestOTP)
 
 	// ── Membership Plans, Entitlements, Upgrade & Identity Governance ──────
 	admin.Get("/membership/plans", d.MW.RequireAnyPermission("settings", "finance", "seller_upgrades", "buyer_upgrades"), d.MembershipHandler.AdminListPlans)
@@ -674,7 +709,4 @@ func registerRoutes(app *fiber.App, d *AppDeps) {
 	admin.Get("/membership/identity-sessions", d.MW.RequireAnyPermission("seller_verification", "trust_safety", "operations"), d.MembershipHandler.AdminListIdentitySessions)
 	admin.Put("/membership/accounts/:id/status", d.MW.RequireAnyPermission("sellers", "trust_safety", "operations"), d.MembershipHandler.AdminSetAccountStatus)
 
-	if d.Config.DevMode {
-		log.Println("ℹ️  DEV MODE active: synthetic test OTP lookups restricted to authenticated admins via /api/admin/otp-logs")
-	}
 }

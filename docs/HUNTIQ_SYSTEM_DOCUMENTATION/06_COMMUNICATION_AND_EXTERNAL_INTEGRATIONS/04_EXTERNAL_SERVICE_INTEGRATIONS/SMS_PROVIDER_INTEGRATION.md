@@ -1,28 +1,21 @@
-# DOC-06-04-05 | SMS Provider Integration
-**Pillar:** 06 | **Status:** PARTIALLY_IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/internal/service/sms_service.go`, `backend/internal/models/sms.go`
+# SMS Provider Integration
 
-## Architecture
-SMSManager abstracts provider selection. Multiple providers can be configured in `provider_configs` DB table.
+**Pillar:** 06  
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED`
 
-## Provider Selection
-Active provider flagged in DB (`is_default=true`). Daily limits tracked (`daily_limit`, `daily_sent`).
+## Current implementation
 
-## Configuration
-Per-provider: `provider_code`, `provider_name`, `api_endpoint`, `sender_id`, `credentials` (jsonb), `daily_limit`
+`SMSManager.SendOTPMessage` normalizes an Ethiopian phone number, records a masked delivery attempt, selects the active SMS provider configuration, dispatches through a provider implementation, and updates the delivery log. It supports an AfroMessage adapter when the active provider code and server configuration select it. The adapter uses server-side `AFROMESSAGE_API_KEY`, `AFROMESSAGE_IDENTIFIER_ID`, and `AFROMESSAGE_SENDER` values. The Ethio Telecom SMS adapter currently returns an integration-pending error; unknown providers also fail unavailable.
 
-## OTP Gateway Setting
-`platform_settings.otp_gateway = "sms"` to enable SMS delivery.
-Default `"log"` = OTPs only appear in server logs.
+An `SMSDeliveryResult` of `queued` is not a handset delivery receipt. No external connectivity, merchant account, production credentials, delivery callback, or retry schedule was verified. `SMSDeliveryLog` stores a masked phone, purpose, provider, status, error category, and optional provider reference.
 
-## Delivery Audit
-`SMSDeliveryLog`: masked phone, purpose, provider, status, error_category, retry_count
+## Configuration and operations
 
-## Production Setup
-1. Configure active SMS provider in `provider_configs` table or via platform settings
-2. Set `otp_gateway = sms`
-3. Set `sender_id` to HUNTIQ's registered sender ID
-4. Test with `GET /admin/sms/test-otp` (admin endpoint)
+Provider selection depends on an active `provider_configs` row with provider kind/code and a non-empty configured endpoint. Credentials are not documented here; use the deployment secret store. The AfroMessage implementation uses its provider code path and environment-backed credentials. Do not assume the configuration JSON itself is passed to the provider.
 
-## Admin Monitoring
-`GET /admin/sms/logs` — delivery audit. Useful for diagnosing OTP delivery failures.
+The admin API exposes SMS delivery logs under the admin permission boundary. Do not use a production administrator console to retrieve real OTP values. Development OTP inspection is a distinct feature, conditionally registered only in development and guarded by test-account/database and permission checks.
+
+## Failure and verification
+
+If a provider is unavailable or rejects the request, delivery fails and the OTP remains subject to its server-side expiry and attempt limits. Verify delivery only with a provider-confirmed result. Test phone normalization, audit masking, error handling, expiry, replay, and deployment isolation with synthetic identities.

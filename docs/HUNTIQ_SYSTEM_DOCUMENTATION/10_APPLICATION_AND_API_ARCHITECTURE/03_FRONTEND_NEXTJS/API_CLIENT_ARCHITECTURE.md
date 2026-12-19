@@ -1,91 +1,21 @@
 # API Client Architecture
 
-**Source:** `frontend/src/`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** IMPLEMENTED with a shared fetch wrapper and domain API modules; some components also call `fetch` directly.  
+**Sources:** `frontend/src/lib/api/core.ts`, `frontend/src/lib/api/`, `frontend/next.config.js`, `frontend/src/app/api/`
 
-## API Client Design
+## URL Routing
 
-HUNTIQ's frontend uses native `fetch()` without a dedicated API client library. There is no Axios, ky, or generated OpenAPI client.
+Browser calls through the shared client use same-origin `/api`. Next.js rewrites proxy API and upload paths in non-Vercel deployments using `BACKEND_URL` (default `http://localhost:8080`). When `VERCEL` is set, `next.config.js` returns no rewrites; no Vercel routing file is checked in, so production API routing is unverified. Server-side API calls use `BACKEND_URL`, then `INTERNAL_API_URL`, then `http://127.0.0.1:8080` as the base. The `src/app/api/auth/session` route manages frontend authentication cookies, and `src/app/api/backend/[...path]` is a separate proxy route; not every `/api/*` path is implemented by that handler.
 
-## Base URL Configuration
+## Shared Fetch Behavior
 
-**Previous bug (documented):** The core API client (`src/core.ts` or similar) was returning `/api/backend` as the base URL. Next.js rewrites were configured for `/api/backend/something`, causing 404 errors. Fixed by changing the base URL to `/api`.
+`fetchAPI` and `fetchAPIWithMeta` use native `fetch`, include credentials, and unwrap the shared `{success,data}` response envelope when present. They preserve metadata where requested and raise `ApiError` with message, code, and status. Domain modules under `src/lib/api/` group calls; some components bypass them with direct fetch calls.
 
-The correct base URL is `/api` — Next.js rewrites proxy `/api/*` to the Go backend.
+The wrapper adds the readable `huntiq_csrf` cookie value to mutating browser requests, retries network failures and selected 408/429/5xx statuses up to two times, attempts one cookie-based refresh after eligible 401 responses, and redirects on selected auth/maintenance responses. Retries can repeat a request, so endpoint idempotency still matters.
 
-## API Call Pattern
+## Authentication Boundary
 
-All API calls follow this pattern:
+Normal browser sessions use HttpOnly cookies managed through `/api/auth/session`; the user profile is cached separately in local storage. The shared client can also attach a bearer token when a caller supplies one. Refresh uses cookies with credentials and a CSRF header where available. Do not describe the primary browser session token as stored in local storage.
 
-```typescript
-const response = await fetch('/api/products', {
-    method: 'GET',
-    headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-        'X-CSRF-Token': csrfToken,
-    },
-})
-
-if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Request failed')
-}
-
-const data = await response.json()
-```
-
-## CSRF Token Management
-
-Mutating requests (POST, PUT, DELETE) require the `X-CSRF-Token` header matching the `huntiq_csrf` cookie. The frontend reads the CSRF token from the cookie and includes it in all state-changing requests.
-
-## Authentication
-
-JWT access tokens are stored client-side (localStorage or cookie). The token is included in the `Authorization: Bearer <token>` header for authenticated API calls.
-
-Token refresh is handled by calling `POST /api/auth/refresh` before the access token expires.
-
-## Error Handling
-
-Failed API responses are handled at the call site:
-
-```typescript
-try {
-    const data = await apiCall(...)
-    // success path
-} catch (err) {
-    setError(err instanceof Error ? err.message : 'An error occurred')
-}
-```
-
-There is no global error handler or interceptor.
-
-## Loading State Pattern
-
-Each API-dependent component manages its own loading state:
-
-```typescript
-const [loading, setLoading] = useState(true)
-const [error, setError] = useState<string | null>(null)
-const [data, setData] = useState<T | null>(null)
-
-useEffect(() => {
-    setLoading(true)
-    fetchData()
-        .then(setData)
-        .catch(err => setError(err.message))
-        .finally(() => setLoading(false))
-}, [dependencies])
-```
-
-## Next.js API Proxy
-
-Next.js rewrites in `next.config.js` proxy `/api/*` requests to the Go backend:
-
-```js
-rewrites: async () => [{
-    source: '/api/:path*',
-    destination: 'http://localhost:8080/api/:path*',
-}]
-```
-
-This allows the frontend to call `/api/products` without hardcoding the backend URL, enabling seamless deployment where the backend URL changes between environments.
+The exact proxy, cookie, trusted-origin, and backend URL behavior depends on deployment configuration. Verify those settings in the target environment.

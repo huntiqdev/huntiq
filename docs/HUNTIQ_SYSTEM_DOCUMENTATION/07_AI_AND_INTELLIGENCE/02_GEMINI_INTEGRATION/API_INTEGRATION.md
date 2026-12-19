@@ -1,65 +1,24 @@
 # Gemini API Integration
 
-**Source:** `backend/ai/script.py`, `backend/internal/ai/python_process.go`, `backend/internal/config/config.go`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Integration Pattern
+**Sources:** `backend/ai/script.py`, `backend/internal/ai/python_process.go`, `backend/internal/config/config.go`
 
-HUNTIQ integrates with Google Gemini via the Python standard library only — no third-party SDKs. All Gemini API calls are made from `backend/ai/script.py` using `urllib.request`, which is part of Python's standard library.
+## Provider client
 
-The script.py file header states: *"Uses ONLY Python Standard Library (no third-party dependencies)."*
+`GeminiClient` uses Python's standard library `urllib.request` to call Google's `generateContent` REST endpoint over HTTPS. Chat and translation use this client. No third party Python Gemini SDK is used in this path.
 
-This means the Gemini integration has no dependency on `google-generativeai`, `langchain`, or any other Python package. The HTTP calls are made directly to the Gemini REST endpoint.
+`GEMINI_API_KEY` is passed from Go to the Python process environment when nonempty. The Python request places the key in the provider URL query parameter. Error sanitization replaces the configured key in error text before logging, but this is not a general-purpose secret scrubber.
 
-## Authentication
+## Model selection and retries
 
-The Gemini API key is passed to the Python subprocess via the environment variable `GEMINI_API_KEY`. The Go supervisor injects it at process start:
+`GEMINI_MODEL` defaults to `gemini-3.5-flash`. The client considers the configured model followed by `gemini-3.5-flash`, `gemini-3.5-flash-lite`, and `gemini-flash-latest`, then attempts no more than the first two unique candidates. Current provider support for those identifiers is not established by this source review.
 
-```go
-// From python_process.go
-env := os.Environ()
-if p.geminiKey != "" {
-    env = append(env, "GEMINI_API_KEY="+p.geminiKey)
-}
-cmd.Env = env
-```
+The Python client timeout is 8 seconds per attempt. The Go supervisor allows up to 25 seconds for a Python request.
 
-The key is never written to disk, logged, or transmitted to the frontend.
+## Classification and chat
 
-## Model Selection
+`/classify` runs local Python rules; it does not call Gemini. For allowed chat requests, Go may fetch listing cards and always builds a trend summary before calling Python `/chat`. If `GEMINI_API_KEY` is absent, certain social intents use local replies. Other allowed chat intents produce a local fallback when the Gemini call fails.
 
-The model is controlled by the `GEMINI_MODEL` environment variable. It is passed to the Python process both as a CLI argument (`--gemini-model`) and as an environment variable (`GEMINI_MODEL`).
-
-Default value in `config.go`: `gemini-3.5-flash`
-
-```go
-GeminiModel: getEnv("GEMINI_MODEL", "gemini-3.5-flash"),
-```
-
-The `policy.json` documents `gemini-1.5-flash` as the intended model. The actual model in production depends on the `GEMINI_MODEL` environment variable set at deployment.
-
-## Request Flow (Classify → Chat)
-
-Gemini is called **only for chat completion** (step 6 of the pipeline). The classification step (`/classify`) is handled entirely by Python-native logic (regex, keyword scoring, language markers) without any Gemini API call. This is explicitly configured in `policy.json`:
-
-```json
-"classification_policy": {
-    "gemini_classifier_call": false
-}
-```
-
-This means classification has zero external API latency.
-
-## Internal Token Security
-
-The Python HTTP server validates every request against the `X-Internal-Token` header using the random token generated at Go startup. Any request without the correct token is rejected. This prevents any other process on the same machine from accessing the AI engine.
-
-## Fallback on Gemini Failure
-
-If the `/chat` call to the Python engine returns an error, and `classifyRes.InstantReply` is non-empty, the Go service returns the instant reply with `FallbackUsed: true`. This covers:
-
-- Gemini API key missing or invalid
-- Gemini API quota exceeded
-- Network timeout to Google
-- Python subprocess crash
-
-If no instant reply is available and Gemini fails, the Go service returns an error to the caller.
+The `/api/ai/chat` and `/api/ai/translate` routes use optional authentication and a limit of 30 requests per minute per IP. Presence of client code and environment variable support does not establish live provider availability or configured credentials.

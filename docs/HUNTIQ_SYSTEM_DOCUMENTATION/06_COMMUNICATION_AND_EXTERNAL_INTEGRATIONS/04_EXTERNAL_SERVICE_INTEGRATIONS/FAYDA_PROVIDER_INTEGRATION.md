@@ -1,18 +1,18 @@
 # DOC-06-04-04 | Fayda Provider Integration
-**Pillar:** 06 | **Status:** PARTIALLY_IMPLEMENTED (unavailable) | **Reviewed:** 2026-12-10
+**Document ID:** DOC-06-04-04 | **Pillar:** 06 | **Status:** PARTIALLY_IMPLEMENTED; PROVIDER OPERATION UNVERIFIED | **Reviewed:** 2026-12-19
 
-## Canonical Specification
-See `02_USER_IDENTITY.../04_IDENTITY_VERIFICATION/FAYDA_INTEGRATION.md` for the full technical specification.
+## Canonical specification
 
-## Integration Summary
-- Provider: Ethiopian NIDP (National Identity Program) — MOSIP-based eKYC
-- Status: `platform_settings.nidp_provider_mode = unavailable`
-- Adapter: `OfficialEthiopianNIDPAdapter` in `backend/internal/service/nidp_service.go`
-- Webhook: `POST /api/identity/callback`
+See [Identity Verification: Fayda / National ID Provider Integration](../../02_USER_IDENTITY_AND_ACCESS_MANAGEMENT/04_IDENTITY_VERIFICATION/FAYDA_INTEGRATION.md) for the full current-state flow and limitations.
 
-## Configuration Required for Activation
-`NIDP_ENABLED=true`, `NIDP_ENDPOINT`, `NIDP_CLIENT_ID`, `NIDP_CLIENT_SECRET`, `NIDP_WEBHOOK_SECRET`
+## Implementation summary
 
-## Failure Mode
-When unavailable: `InitiateVerification()` returns `{Status: "unavailable"}`.
-KYC upgrade flow gracefully handles this — users cannot upgrade to Gold/Premium without KYC when required.
+- Runtime adapter: `OfficialEthiopianNIDPAdapter` in `backend/internal/service/nidp_service.go`.
+- Authenticated initiation: `POST /api/identity/verify`.
+- Signed callback: `POST /api/identity/callback`.
+- Configuration: `NIDP_ENABLED`, `NIDP_ENDPOINT`, `NIDP_CLIENT_ID`, `NIDP_CLIENT_SECRET`, `NIDP_WEBHOOK_SECRET`, and `NIDP_TIMEOUT_SEC`; the enable flag defaults to false in `backend/internal/config/config.go`.
+- When disabled or missing required settings, initiation records an unavailable identity session and does not approve it.
+
+Migration `053_master_account_membership_national_id_and_ultra.sql` seeds `platform_settings.nidp_provider_mode` with `unavailable`, but the adapter's runtime configuration is read from environment-backed config. The seed value alone does not establish active provider mode or deployed connectivity.
+
+Provider authorization, live credentials, endpoint compatibility, and end-to-end production operation have not been verified. A configured adapter is not evidence of a successful provider integration.

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { isWebAuthnSupported, isPlatformAuthenticatorAvailable, performPasskeyAuthentication } from '@/lib/webauthn';
+import { isWebAuthnSupported, performPasskeyAuthentication } from '@/lib/webauthn';
 import { Spinner } from '@/components/ui/Spinner';
 import {
   Fingerprint,
@@ -19,7 +19,6 @@ import {
   Server,
   Users,
 } from 'lucide-react';
-import Link from 'next/link';
 
 export interface AdminPortalLoginProps {
   portal: 'executive' | 'platform' | 'security' | 'operations' | 'moderation' | 'support' | 'staff';
@@ -110,15 +109,14 @@ export function AdminPortalLogin({
   allowPasswordMfaFallback = false,
 }: AdminPortalLoginProps) {
   const router = useRouter();
-  const { user, login } = useAuth();
+  const { user, login, requiresPasskeyEnrollment } = useAuth();
 
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [biometricAvailable, setBiometricAvailable] = useState<boolean | null>(null);
-
-  // Authentication mode: defaults to password + MFA for universal accessibility and development ease
-  const [authMode, setAuthMode] = useState<'passkey' | 'password'>('password');
+  // Passkey is the normal admin login. Password + email OTP is reserved for
+  // first-time enrollment and cannot access the admin workspace.
+  const [authMode, setAuthMode] = useState<'passkey' | 'password'>('passkey');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpStep, setOtpStep] = useState(false);
@@ -128,15 +126,9 @@ export function AdminPortalLogin({
   useEffect(() => {
     // If already logged in as admin, redirect to authorized console
     if (user?.role === 'admin') {
-      router.replace(getTargetRoute(user.token));
+      router.replace(requiresPasskeyEnrollment ? '/admin/passkey-enrollment' : getTargetRoute(user.token));
     }
-  }, [user, router, portal]);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      isPlatformAuthenticatorAvailable().then((avail) => setBiometricAvailable(avail));
-    }
-  }, []);
+  }, [user, requiresPasskeyEnrollment, router, portal]);
 
   const handlePasskeyLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,6 +162,7 @@ export function AdminPortalLogin({
       // 3. Verify assertion on Go backend
       const verifyRes = await api.adminPasskeyLoginVerify({
         challenge_id: beginRes.challenge_id,
+        portal,
         response: credentialAssertion,
       });
 
@@ -178,14 +171,14 @@ export function AdminPortalLogin({
       }
 
       // 4. Set session token in AuthContext and cookie
-      await login(verifyRes.token, verifyRes.session_token);
+      await login(verifyRes.token);
 
       // 5. Navigate to authorized portal
       router.push(verifyRes.redirect_url || '/admin/dashboard');
     } catch (err: any) {
       console.error('Passkey authentication error:', err);
       if (err?.message?.includes('cancelled, timed out') || err?.name === 'NotAllowedError') {
-        setError('No passkey detected or authentication cancelled. Please switch to the "Password & MFA" tab above to sign in.');
+        setError('Passkey authentication was cancelled or unavailable. Retry with your registered passkey or use first-time setup if this account has no passkey yet.');
       } else {
         setError(err?.message || 'Authentication failed or access restricted. Please try again.');
       }
@@ -227,12 +220,8 @@ export function AdminPortalLogin({
     setLoading(true);
     try {
       const res = await api.adminLogin({ email: email.trim().toLowerCase(), password, portal });
-      if (res.token && res.is_super) {
-        await login(res.token, res.session_token);
-        router.push(getTargetRoute(res.token));
-      } else {
-        setOtpStep(true);
-      }
+      if (res.token) throw new Error('Direct password login is disabled. Use passkey authentication.');
+      setOtpStep(true);
     } catch (err: any) {
       setError(err?.message || 'Invalid credentials or access denied.');
     } finally {
@@ -246,8 +235,11 @@ export function AdminPortalLogin({
     setLoading(true);
     try {
       const res = await api.adminLoginVerifyOTP({ email: email.trim().toLowerCase(), code: otpCode.trim() });
-      await login(res.token, res.session_token);
-      router.push(getTargetRoute(res.token));
+      if (!res.requires_passkey_enrollment) {
+        throw new Error('The server did not authorize first-passkey enrollment. Sign in with your passkey.');
+      }
+      await login(res.token);
+      router.replace('/admin/passkey-enrollment');
     } catch (err: any) {
       setError(err?.message || 'Multi-factor verification code is invalid or expired.');
     } finally {
@@ -331,7 +323,7 @@ export function AdminPortalLogin({
               }`}
             >
               <Lock size={13} className={authMode === 'password' ? theme.accentText : ''} />
-              <span>Password & MFA</span>
+              <span>First-time setup</span>
             </button>
             <button
               type="button"
@@ -346,7 +338,7 @@ export function AdminPortalLogin({
               }`}
             >
               <Fingerprint size={14} className={authMode === 'passkey' ? theme.accentText : ''} />
-              <span>Passkey / Biometric</span>
+              <span>Passkey sign-in</span>
             </button>
           </div>
         )}
@@ -395,7 +387,7 @@ export function AdminPortalLogin({
               ) : (
                 <>
                   <Fingerprint size={20} />
-                  <span>Sign in with Passkey / Biometrics</span>
+                  <span>Sign in with passkey</span>
                   <ArrowRight size={16} className="opacity-70" />
                 </>
               )}
@@ -403,7 +395,7 @@ export function AdminPortalLogin({
           </form>
         )}
 
-        {/* Optional Password + MFA Fallback for Staff */}
+        {/* Password + email OTP can only create a restricted initial enrollment session. */}
         {allowPasswordMfaFallback && authMode === 'password' && !otpStep && (
           <form onSubmit={handlePasswordStep1} className="space-y-4">
             <div>
@@ -441,7 +433,7 @@ export function AdminPortalLogin({
               disabled={loading}
               className={`w-full py-3.5 rounded-xl text-white font-bold text-sm tracking-wide transition-all ${theme.primaryBtn} disabled:opacity-50 flex items-center justify-center gap-2`}
             >
-              {loading ? <Spinner /> : <span>Continue with Password</span>}
+              {loading ? <Spinner /> : <span>Verify identity for passkey setup</span>}
             </button>
           </form>
         )}
@@ -486,7 +478,7 @@ export function AdminPortalLogin({
                 className="text-xs text-zinc-400 hover:text-white font-semibold transition-colors inline-flex items-center gap-1.5"
               >
                 <Lock size={13} />
-                <span>Sign in with Staff Password & MFA instead</span>
+                <span>Set up a passkey for a new admin account</span>
               </button>
             ) : (
               <button
@@ -495,7 +487,7 @@ export function AdminPortalLogin({
                 className={`text-xs ${theme.accentText} hover:underline font-bold transition-colors inline-flex items-center gap-1.5`}
               >
                 <Fingerprint size={14} />
-                <span>Return to Passkey / Biometrics Authentication</span>
+                <span>Return to passkey sign-in</span>
               </button>
             )}
           </div>

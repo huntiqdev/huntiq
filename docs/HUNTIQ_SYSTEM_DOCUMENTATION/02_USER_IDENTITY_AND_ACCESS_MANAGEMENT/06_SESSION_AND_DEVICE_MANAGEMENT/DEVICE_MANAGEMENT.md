@@ -1,45 +1,28 @@
-# Device Management
+# Device and Session Records
 
 **Document ID:** 02/06/DEVICE_MANAGEMENT  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** PARTIAL
+**Status:** PARTIALLY_IMPLEMENTED
 
-## Current State
+## Marketplace accounts
 
-HUNTIQ's current device management implementation is minimal. Device-level tracking is not a primary feature of the Phase 1 implementation. The refresh token table does store the IP address at the time of issuance, which provides a basic signal for device/location awareness.
+Marketplace refresh-token rows record the issuing request's IP address and user agent. The marketplace API has logout and logout-all operations, but this audit found no customer-facing device registry, active-device list, trusted-device enrollment, new-device notification, or selective device-revocation endpoint.
 
-## What Is Tracked
+The active marketplace session is account-wide: a new login replaces the current `user_auth_sessions` authority. This is not a multi-device session list.
 
-For each refresh token (issued at login or refresh), the following are stored:
-- `user_id`
-- `token_hash`
-- `created_at`
-- `expires_at`
-- `ip_address` (the IP at time of issuance)
-- `user_agent` (optional — may be stored if the client sends it)
+## Administrator devices
 
-This provides a basic list of "active session origins" but is not a full device registry.
+Administrators have a separate authorized-workstation registry. The `/api/admin/devices` routes list registered devices, register a workstation, and revoke a device. Revocation terminates its associated active admin sessions. These routes are inside the admin route group, which requires an authenticated administrator with a passkey-bound session, admin scope, and geographic authorization.
 
-## What Is NOT Tracked (Gaps)
+The registry is backed by `admin_device_registrations`; admin sessions can carry a device ID. This workflow is for administrator workstations and does not create a marketplace-user device registry.
 
-- **Device fingerprint:** No persistent device identifier is generated or stored
-- **Device name/type:** Users cannot see "iPhone" or "Chrome on Windows" in a session list
-- **Trusted device list:** No concept of a pre-authorized device that skips OTP
-- **New device alerts:** Users are not notified when a login occurs from an unrecognized IP/device
-- **Device-specific revocation:** Users cannot selectively revoke access from a specific device (only all-devices revocation is available)
+## Data and implementation references
 
-## Future Device Management Requirements
+- Marketplace request metadata: `user_refresh_tokens.user_agent` and `ip_address`
+- Marketplace active authority: `user_auth_sessions`
+- Administrator device records: `admin_device_registrations` and `admin_sessions.device_id`
+- Routes: `backend/cmd/api/routes.go`
+- Admin handlers and service: `backend/internal/handler/admin_auth_handler.go`, `backend/internal/service/admin_auth_service.go`
+- Device schema: migration `044_admin_enterprise_infrastructure_and_governance.sql`
 
-A complete device management implementation would include:
-
-1. **Device Registry:** A `user_devices` table with: device_id, user_id, device_name, device_type, fingerprint, first_seen, last_seen, is_trusted.
-
-2. **New Device Alert:** When a login occurs from an IP or fingerprint not seen before for the user, send an SMS alert with a "Was this you?" prompt.
-
-3. **Device List in UI:** A settings page showing "Active sessions" with device name, location (derived from IP), and last active time. Each entry has a "Log out" button.
-
-4. **Trusted Device:** A device can be marked as trusted, which skips OTP for logins from that device (reduces friction for returning users on known devices).
-
-5. **Selective Revocation:** Revoke sessions from specific devices without affecting other devices.
-
-**Priority:** Medium. Useful for users who share devices or use the platform from multiple locations.
+No user-facing marketplace device-management screen or alert behavior is documented as implemented because none was found in the inspected routes and services.

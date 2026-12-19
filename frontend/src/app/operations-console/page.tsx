@@ -16,7 +16,7 @@ import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 
 export default function OperationsConsolePage() {
   const router = useRouter();
-  const { user, isPlatformOwner, isSuperAdmin, adminRole, loading: authLoading, logout } = useAuth();
+  const { user, loading: authLoading, logout, hasAdminPermission } = useAuth();
   
   const [activeTab, setActiveTab] = useState<'all' | 'inspections' | 'kyc' | 'disputes' | 'appeals'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -28,38 +28,47 @@ export default function OperationsConsolePage() {
   const [refunds, setRefunds] = useState<any[]>([]);
   const [appeals, setAppeals] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [dataErrors, setDataErrors] = useState<string[]>([]);
+  const canEnter = hasAdminPermission('operations') || hasAdminPermission('pending') ||
+    hasAdminPermission('seller_verification') || hasAdminPermission('appeals') || hasAdminPermission('refunds');
 
   useEffect(() => {
     if (!authLoading) {
-      const allowedRoles = [
-        'platform_owner', 'super', 'operations_admin',
-        'kyc_verification_officer', 'product_inspection_officer',
-        'dispute_refund_officer', 'appeals_officer'
-      ];
-      const isAllowed = isPlatformOwner || isSuperAdmin || (adminRole && allowedRoles.includes(adminRole));
-      if (!user || !isAllowed) {
+      if (!user || !canEnter) {
         router.replace('/operations-console/login');
       }
     }
-  }, [user, authLoading, isPlatformOwner, isSuperAdmin, adminRole, router]);
+  }, [user, authLoading, canEnter, router]);
 
   const fetchLiveOperationsData = async () => {
     if (!user?.token) return;
     try {
       setLoadingData(true);
-      const [prods, docs, refList, appList] = await Promise.all([
-        api.adminGetPending(user.token).catch(() => []),
-        api.adminGetVerificationDocuments('pending', user.token).then(r => r?.data || r || []).catch(() => []),
-        api.adminGetRefundRequests('pending', user.token).then(r => r?.data || r || []).catch(() => []),
-        api.adminGetAccountAppeals('pending', user.token).then(r => r?.data || r || []).catch(() => []),
+      const results = await Promise.allSettled([
+        api.adminGetPending(user.token),
+        api.adminGetVerificationDocuments('pending', user.token),
+        api.adminGetRefundRequests('pending', user.token),
+        api.adminGetAccountAppeals('pending', user.token),
       ]);
-
-      setPendingProducts(Array.isArray(prods) ? prods : []);
-      setKycDocs(Array.isArray(docs) ? docs : []);
-      setRefunds(Array.isArray(refList) ? refList : []);
-      setAppeals(Array.isArray(appList) ? appList : []);
-    } catch {
-      // Fallback
+      const labels = ['Pending listings', 'Verification documents', 'Refund requests', 'Account appeals'];
+      const errors: string[] = [];
+      const getRows = (index: number) => {
+        const result = results[index];
+        if (result.status === 'rejected') {
+          errors.push(`${labels[index]}: ${result.reason instanceof Error ? result.reason.message : 'request failed'}`);
+          return [];
+        }
+        const value = result.value as any;
+        const rows = Array.isArray(value) ? value : value?.data;
+        return Array.isArray(rows) ? rows : [];
+      };
+      setPendingProducts(getRows(0));
+      setKycDocs(getRows(1));
+      setRefunds(getRows(2));
+      setAppeals(getRows(3));
+      setDataErrors(errors);
+    } catch (err) {
+      setDataErrors([err instanceof Error ? err.message : 'Operational queues could not be loaded.']);
     } finally {
       setLoadingData(false);
       setIsRefreshing(false);
@@ -199,15 +208,22 @@ export default function OperationsConsolePage() {
           </div>
         )}
 
+        {dataErrors.length > 0 && (
+          <div role="alert" className="rounded-xl border border-amber-800/60 bg-amber-950/30 p-4 text-sm text-amber-200">
+            <p className="font-semibold">Some operational queues are unavailable</p>
+            <ul className="mt-2 list-inside list-disc space-y-1">{dataErrors.map((error) => <li key={error}>{error}</li>)}</ul>
+          </div>
+        )}
+
         {/* Live Database-Driven KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
             <div className="flex items-center justify-between text-zinc-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <span>Pending Inspections</span>
+              <span>Pending Listings</span>
               <Package size={16} className="text-amber-400" />
             </div>
             <div className="text-3xl font-black text-white">{pendingProducts.length}</div>
-            <div className="text-xs text-amber-400 mt-1 font-medium">Physical & spec verification queue</div>
+            <div className="text-xs text-amber-400 mt-1 font-medium">Listings awaiting a moderation decision</div>
           </div>
 
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">

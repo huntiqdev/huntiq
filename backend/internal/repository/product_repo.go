@@ -47,8 +47,10 @@ const sqlProductSelectCols = `
 	       p.status, p.availability_status, p.created_at, p.updated_at,
 	       p.expires_at,
 	       c.id, c.name, c.slug,
-	       l.id, l.region, l.zone, l.subcity, l.woreda,
-	       (CASE WHEN COALESCE(u.show_membership_badge, TRUE) THEN COALESCE(NULLIF(u.membership_tier,''), u.tier::text,'normal') ELSE 'normal' END) AS seller_tier,
+	       l.id, COALESCE(NULLIF(l.region, ''), city.name_en), l.zone, l.subcity, l.woreda,
+	       (CASE WHEN COALESCE(u.show_membership_badge, TRUE)
+	                   AND (u.membership_expires_at IS NULL OR u.membership_expires_at > NOW())
+	             THEN COALESCE(NULLIF(u.membership_tier,''), u.tier::text,'normal') ELSE 'normal' END) AS seller_tier,
 	       COALESCE(p.access_tier,'normal') AS required_buyer_tier,
 	       COALESCE(p.listing_type::text,'sale') AS listing_type,
 	       p.rental_price, p.rental_duration_value, p.rental_duration_unit,
@@ -70,6 +72,14 @@ const sqlProductSelectCols = `
 	FROM products p
 	LEFT JOIN categories c ON c.id = p.category_id
 	LEFT JOIN locations  l ON l.id = p.location_id
+	LEFT JOIN LATERAL (
+		SELECT h.name_en
+		FROM get_location_ancestors(p.location_hierarchy_id) a
+		JOIN location_hierarchy h ON h.id = a.id
+		WHERE a.location_type = 'city'
+		ORDER BY a.level DESC
+		LIMIT 1
+	) city ON TRUE
 	LEFT JOIN users      u ON u.id = p.seller_id`
 
 const sqlGetProductByID = `
@@ -80,8 +90,10 @@ const sqlGetProductByID = `
 	        COALESCE(p.kebele,''), COALESCE(p.specific_area,''), p.latitude, p.longitude,
 	        p.expires_at,
 	        c.id, c.name, c.slug,
-	        l.id, l.region, l.zone, l.subcity, l.woreda,
-	        (CASE WHEN COALESCE(u.show_membership_badge, TRUE) THEN COALESCE(NULLIF(u.membership_tier,''), u.tier::text,'normal') ELSE 'normal' END) AS seller_tier,
+	        l.id, COALESCE(NULLIF(l.region, ''), city.name_en), l.zone, l.subcity, l.woreda,
+	        (CASE WHEN COALESCE(u.show_membership_badge, TRUE)
+	                    AND (u.membership_expires_at IS NULL OR u.membership_expires_at > NOW())
+	              THEN COALESCE(NULLIF(u.membership_tier,''), u.tier::text,'normal') ELSE 'normal' END) AS seller_tier,
 	        COALESCE(p.access_tier,'normal') AS required_buyer_tier,
 	        COALESCE(u.is_active, true) AS seller_active,
 	        COALESCE(p.listing_type::text,'sale') AS listing_type,
@@ -106,6 +118,14 @@ const sqlGetProductByID = `
 	 FROM products p
 	 LEFT JOIN categories c ON c.id = p.category_id
 	 LEFT JOIN locations  l ON l.id = p.location_id
+	 LEFT JOIN LATERAL (
+		 SELECT h.name_en
+		 FROM get_location_ancestors(p.location_hierarchy_id) a
+		 JOIN location_hierarchy h ON h.id = a.id
+		 WHERE a.location_type = 'city'
+		 ORDER BY a.level DESC
+		 LIMIT 1
+	 ) city ON TRUE
 	 LEFT JOIN users      u ON u.id = p.seller_id
 	 WHERE p.id = $1
 	   AND (COALESCE(p.listing_type::text, 'sale') <> 'rent'
@@ -562,8 +582,10 @@ func (r *ProductRepo) ListApproved(ctx context.Context, f dto.ProductFilter) ([]
 			cat.Slug = *catSlug
 			p.Category = &cat
 		}
-		if locID != nil {
-			loc.ID = *locID
+		if locID != nil || locRegion != nil {
+			if locID != nil {
+				loc.ID = *locID
+			}
 			if locRegion != nil {
 				loc.Region = *locRegion
 			}
@@ -659,8 +681,10 @@ func (r *ProductRepo) GetByID(ctx context.Context, id int) (*models.Product, err
 		cat.Slug = *catSlug
 		p.Category = &cat
 	}
-	if locID != nil {
-		loc.ID = *locID
+	if locID != nil || locRegion != nil {
+		if locID != nil {
+			loc.ID = *locID
+		}
 		if locRegion != nil {
 			loc.Region = *locRegion
 		}
@@ -800,7 +824,7 @@ func (r *ProductRepo) GetUploadEligibility(ctx context.Context, sellerID int) (*
 		SELECT COALESCE(deleted_listings_count, 0),
 		       COALESCE(reupload_payment_required, false),
 		       COALESCE(paid_upload_credits, 0),
-		       COALESCE(tier::text, 'normal')
+			       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END
 		FROM users
 		WHERE id = $1
 	`, sellerID).Scan(&el.DeletedListingsCount, &el.ReuploadPaymentRequired, &el.PaidUploadCredits, &el.Tier)
@@ -836,35 +860,48 @@ func deleteProductAndLockReupload(
 	actorUserID *int,
 	actorRole string,
 	expectedSellerID *int,
+	scope *models.AdminScope,
 ) error {
+	if scope != nil && (scope.AdminID <= 0 || actorUserID == nil || *actorUserID != scope.AdminID) {
+		return errors.New("authenticated administrator identity does not match the geographic scope")
+	}
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if scope != nil {
+		var authorizedAdminID int
+		if err := tx.QueryRow(ctx, `
+			SELECT id FROM users
+			WHERE id=$1 AND role='admin' AND is_active=true
+			  AND scope_revoked_at IS NULL
+			  AND (scope_valid_until IS NULL OR scope_valid_until > NOW())
+			FOR SHARE`, scope.AdminID).Scan(&authorizedAdminID); err != nil {
+			return fmt.Errorf("administrator geographic assignment is no longer active: %w", err)
+		}
+	}
 
 	var sellerID int
 	var title, listingType, sellerTier string
 	var feePaid bool
+	where := `p.id=$1`
+	args := []interface{}{productID}
 	if expectedSellerID != nil {
-		err = tx.QueryRow(ctx, `
-			SELECT p.seller_id, COALESCE(p.title, ''), COALESCE(p.listing_type::text, 'sale'),
-			       COALESCE(p.fee_paid, false), COALESCE(u.tier::text, 'normal')
-			FROM products p
-			JOIN users u ON u.id = p.seller_id
-			WHERE p.id = $1 AND p.seller_id = $2
-			FOR UPDATE OF p
-		`, productID, *expectedSellerID).Scan(&sellerID, &title, &listingType, &feePaid, &sellerTier)
-	} else {
-		err = tx.QueryRow(ctx, `
-			SELECT p.seller_id, COALESCE(p.title, ''), COALESCE(p.listing_type::text, 'sale'),
-			       COALESCE(p.fee_paid, false), COALESCE(u.tier::text, 'normal')
-			FROM products p
-			JOIN users u ON u.id = p.seller_id
-			WHERE p.id = $1
-			FOR UPDATE OF p
-		`, productID).Scan(&sellerID, &title, &listingType, &feePaid, &sellerTier)
+		where += ` AND p.seller_id=$2`
+		args = append(args, *expectedSellerID)
 	}
+	if scope != nil {
+		predicate, scopeArgs := productScopePredicate(*scope, "p", len(args)+1)
+		where += ` AND ` + predicate
+		args = append(args, scopeArgs...)
+	}
+	query := `SELECT p.seller_id, COALESCE(p.title, ''), COALESCE(p.listing_type::text, 'sale'),
+		COALESCE(p.fee_paid, false),
+		CASE WHEN (u.membership_expires_at IS NOT NULL AND u.membership_expires_at <= NOW()) OR (u.tier_expires_at IS NOT NULL AND u.tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(u.tier::text, 'normal') END
+		FROM products p JOIN users u ON u.id=p.seller_id
+		WHERE ` + where + ` FOR UPDATE OF p`
+	err = tx.QueryRow(ctx, query, args...).Scan(&sellerID, &title, &listingType, &feePaid, &sellerTier)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return fmt.Errorf("product not found")
@@ -1083,8 +1120,12 @@ func (r *ProductRepo) GetByIDAndSeller(ctx context.Context, id, sellerID int) (*
 func (r *ProductRepo) SetAvailabilityStatus(ctx context.Context, id, sellerID int, status string) error {
 	tag, err := r.db.Exec(ctx, `UPDATE products SET availability_status=$1, updated_at=NOW()
 		WHERE id=$2 AND seller_id=$3 AND status='approved'`, status, id, sellerID)
-	if err != nil { return err }
-	if tag.RowsAffected() == 0 { return errors.New("approved listing not found") }
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return errors.New("approved listing not found")
+	}
 	return nil
 }
 

@@ -2,53 +2,25 @@
 
 **Document ID:** 04/06_BROKER_MATCHING  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; users can discover approved listings and initiate request workflows. Proactive broker matching is not established.
 
-## Matching Model
+## Current User-Initiated Flow
 
-HUNTIQ uses a **pull model** for broker matching: buyers discover listings through search/browse and then initiate a connection. The platform does not proactively push sellers' listings to buyers based on AI matching.
+The implemented discovery path is pull-based: a user browses or searches listings, opens a listing, and uses an available contact or request action. Product listing routes filter and rank approved listings; order/enquiry request creation is a separate operation. An enquiry or order request does not prove a completed sale, rental, or service delivery.
 
-A **push model** (AI-driven matching: "We found a buyer for your listing") is a future enhancement.
+Product ordering uses concrete repository rules documented in [search relevance](../03_CORE_PLATFORM_AND_DISCOVERY/04_SEARCH_AND_DISCOVERY/SEARCH_RELEVANCE.md). Those ranking signals help users discover listings; they do not create a broker-to-buyer match record by themselves.
 
-## Current Matching Mechanism
+## AI and Classification Boundary
 
-Matching happens through the discovery layer:
-1. Buyer searches with keywords, filters, and location
-2. Relevant listings are ranked by relevance score (see `SEARCH_RELEVANCE.md`)
-3. Buyer views listings that match their intent
-4. Buyer initiates a lead on the most relevant listing
+The classification API can classify listing input against the taxonomy and return suggested categories/subtypes. The source reviewed here does not establish that the product search endpoint expands buyer queries with the AI assistant, nor that the classifier automatically connects a buyer request to a seller. The conversational assistant can retrieve listing cards for a response; that remains a separate interaction described in [conversational listing suggestions](../07_AI_AND_INTELLIGENCE/07_RECOMMENDATION_INTELLIGENCE.md).
 
-The matching quality therefore depends entirely on:
-- The accuracy of the seller's category, description, and location tagging
-- The effectiveness of the search relevance algorithm
-- The clarity of the buyer's search query
+## Not Implemented or Unverified
 
-## AI-Assisted Matching (Partial)
+No verified saved-search-to-new-listing notification, reverse buyer/seller matching, or automated lead assignment is established by the routes and services reviewed for this page. Any future matching workflow needs explicit user intent, notification consent, ownership, expiry, and audit rules.
 
-The AI classification engine (`backend/internal/handler/classification_engine_handler.go`) improves matching indirectly by:
-- Helping sellers categorize their listings correctly during creation
-- Suggesting relevant categories for buyers during search
-- Expanding search queries to find semantically related listings
+## Source Anchors
 
-## Matching Signals
-
-| Signal | Source | Used for |
-|---|---|---|
-| Category match | Seller's category selection | Primary filter |
-| Location match | Seller's location tag | Proximity filter |
-| Price match | Seller's price | Range filter |
-| Keyword match | FTS on title/description | Relevance ranking |
-| Tier boost | Seller's membership tier | Rank boost |
-| Recency | Listing creation date | Freshness boost |
-
-## Future AI-Driven Push Matching
-
-A future push matching system would:
-1. When a buyer initiates a search with zero results, generate buyer intent profile
-2. Store the intent profile as a "buyer request"
-3. When a new listing is published that matches the saved request, notify the buyer
-4. This would be a "saved search with alerts" feature
-
-A more advanced version would proactively surface buyers to sellers when a new listing is posted (reverse matching), increasing lead velocity.
-
-**Status:** NOT_IMPLEMENTED — requires a saved search / alert subscription system.
+- Public product search and seller listing routes: `backend/cmd/api/routes.go`
+- Product query filters and ranking: `backend/internal/handler/product_handler.go`, `backend/internal/repository/product_repo.go`
+- Classification endpoint: `backend/internal/handler/classification_engine_handler.go`
+- Order/enquiry persistence: `backend/internal/repository/order_repo.go`

@@ -1,31 +1,19 @@
 # Tracing
 
-**Source:** `backend/cmd/api/main.go`, `backend/internal/ai/python_process.go`, request flow analysis
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** NOT_IMPLEMENTED in the reviewed application source; external tracing is unverified.  
+**Sources:** `backend/go.mod`, `backend/cmd/api/main.go`, `backend/cmd/api/routes.go`, `backend/internal/ai/`
 
 ## Current State
 
-Distributed tracing is **not implemented**. No OpenTelemetry, Jaeger, Zipkin, or equivalent instrumentation exists in either dependency manifest, and no trace context propagation occurs between layers.
+No OpenTelemetry or other tracing instrumentation, trace-context middleware, or checked-in collector configuration was found in the reviewed source. Go and Python logs therefore do not carry a shared trace identifier by default. No production tracing service was inspected.
 
-## Request Lifecycle as Manually Traceable Today
+## Request Path
 
-Although no trace IDs exist, the request path is deterministic and short enough to reason about end-to-end:
+A representative request can pass through the browser or Next.js server, the Fiber route and its global/route-specific middleware, then handler/service/repository code. AI requests can additionally cross from Go to the local Python HTTP service and, when configured and reachable, to Gemini. The exact path depends on route and deployment; the Python dependency is absent from the checked-in final backend container image.
 
-1. Browser → Next.js rewrite proxy → Go Fiber route with global middleware chain (OptionalAuth → maintenance → geo-block → CSRF).
-2. Route-level middleware (limiter and/or auth gates).
-3. Handler → service → repository (single process, single goroutine).
-4. Optional AI branch: `AIService` → loopback HTTP to the Python engine → Gemini HTTPS call and back.
-5. Response serialization back through the same call chain.
+Without trace context, latency and failures cannot be attributed consistently across those boundaries. AI response diagnostics are per-response fields and do not substitute for distributed spans.
 
-Failure diagnosis therefore relies on correlating client-visible symptoms (status codes, `latency_ms`, `fallback_used`, `tokens_used` on AI responses) with the plain-text log events documented in `APPLICATION_LOGGING.md`.
+## Evidence Needed
 
-## Correlation Gaps
-
-| Gap | Diagnostic Impact |
-|-----|-------------------|
-| No request IDs | Cannot tie a user-reported failure to specific log lines |
-| No span timings per layer | Cannot attribute AI latency between classify, DB search, and Gemini |
-| No cross-process trace context (Go → Python) | Engine-side events cannot be joined to the originating request |
-
-## Instrumentation Path (Future Work)
-
-Adding tracing is additive: a Fiber middleware creating/receiving W3C `traceparent`, wrapping repository calls and the two AI HTTP hops as spans, and emitting the same to a collector. The Python engine could echo the trace header into its `[HUNTIQ-AI]` log lines to close the cross-process gap without adding dependencies on its stdlib-only constraint.
+Any future tracing claim should identify instrumentation and propagators, sampled spans, redaction rules, collector/exporter, retention, and a verified end-to-end trace across the deployed components.

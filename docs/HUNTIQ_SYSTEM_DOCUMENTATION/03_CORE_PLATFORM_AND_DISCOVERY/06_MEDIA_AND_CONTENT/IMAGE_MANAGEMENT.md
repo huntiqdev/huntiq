@@ -1,58 +1,29 @@
-# Image Management
+# Listing Image Uploads
 
 **Document ID:** 03/06/IMAGE_MANAGEMENT  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED; STORAGE AND IMAGE PROCESSING ARE LIMITED
 
-## Overview
+## Upload flow
 
-Images are the most important trust and engagement signal for marketplace listings. HUNTIQ supports up to 10 images per listing and enforces format and size validation on upload.
+Authenticated clients upload one image at a time to `POST /api/upload/image` using the `image` multipart field. The backend checks file size and image signatures, writes a randomly named file to the configured local upload directory, and returns a URL. The listing form collects uploaded URLs and submits them with the product payload. Listing image-count limits are enforced separately by seller-tier service logic.
 
-## Upload Flow
+The route currently constructs the upload handler with a 20 MB limit. Although `MAX_UPLOAD_MB` is read into configuration with a 20 MB default, that config value is not passed to the handler in `main.go`; changing the environment variable does not change this route's limit. A non-positive handler argument would fall back to 5 MB. `UPLOAD_DIR` defaults to `./uploads`.
 
-1. The seller (or admin) selects image files in the listing creation/edit form.
-2. Frontend performs basic client-side validation (file type, file size).
-3. Frontend uploads each image individually to `POST /api/upload` with multipart form data.
-4. Backend handler (`backend/internal/handler/upload_handler.go`) validates the uploaded file.
-5. Valid images are stored in the configured media storage location.
-6. The backend returns the stored image URL.
-7. The seller's form collects the returned URLs and submits them with the listing payload.
+## Validations and limits
 
-## Upload Endpoint
+- Accepted file signatures: JPEG, PNG, and WebP.
+- No minimum or maximum image dimensions are checked by the upload handler.
+- No resizing, compression, EXIF stripping, or image-content moderation was found in the upload path.
+- The listing form submits image URLs; it does not encode a fixed ten-image limit. Backend image-count limits are tier-configured.
+- `POST /api/upload/image-url` is a separate authenticated URL-import path with its own fetch and redirect checks.
 
-**Endpoint:** `POST /api/upload`  
-**Auth required:** Yes (verified marketplace user)  
-**Handler:** `backend/internal/handler/upload_handler.go`
+## Implementation references
 
-## Validation Rules
+- Routes: `backend/cmd/api/routes.go`
+- Local file validation and writes: `backend/internal/handler/upload_handler.go`
+- Runtime size and directory settings: `backend/internal/config/config.go`
+- Tier image limits and listing image validation: `backend/internal/service/product_service.go`
+- Client upload flow: `frontend/src/components/seller/ProductForm.tsx`
 
-- **Accepted formats:** JPEG, PNG, WebP
-- **Maximum file size:** 5MB per image
-- **Minimum dimensions:** 400×300px (recommended; not strictly enforced)
-- **Maximum images per listing:** 10
-
-## Image Storage
-
-Images are stored in the backend's configured media storage. The storage backend is configured via environment variables. Depending on deployment:
-- **Local filesystem:** Development environments store images in a local directory
-- **Object storage (S3-compatible):** Production environments use object storage for scalability and durability
-
-The stored URL is a publicly accessible URL that can be embedded in listing cards and detail pages.
-
-## Image Ordering
-
-Images can be ordered within a listing. The first image is used as the thumbnail in listing cards. Sellers can reorder images in the listing edit interface.
-
-## Image Deletion
-
-When a listing is deleted, its associated images should be deleted from storage. The image URLs stored in the listing record are iterated over and each is deleted from the storage backend.
-
-**Status:** This cleanup is designed but may not be fully automated in all deletion paths. Manual image cleanup may be needed in some cases.
-
-## Profile Photo
-
-User profile photos follow the same upload flow but are stored with a different path prefix to separate them from listing images. Maximum file size for profile photos is 2MB.
-
-## Image Compression (Future)
-
-**Status:** NOT_IMPLEMENTED — The backend does not currently resize or compress images on upload. If a user uploads a 5MB phone photo (high resolution), it is stored and served at full size. Image optimization (resize to max 1200×900, compress to WebP) is a recommended future enhancement to reduce storage costs and improve page load performance on mobile connections.
+See [Media Storage](MEDIA_STORAGE.md) for the storage boundary. Durable object storage, CDN availability, and production backup behavior are not established by this upload implementation.

@@ -1,55 +1,27 @@
-# DOC-08-08-04 | Payment and Transaction Fraud
+# Payment and Transaction Fraud Controls
+**Pillar:** 08 — Security and Compliance  
+**Source:** payment service/adapters, verification workflow, and migrations 073–076.  
 
-**Document ID:** DOC-08-08-04 | **Pillar:** 08 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10  
-**Source:** `backend/internal/service/payment_service.go`, `backend/internal/service/referral_service.go`
+**Review date:** 2026-12-19  
+**Implementation status:** `PARTIALLY_IMPLEMENTED`
 
----
+## Business boundary
 
-## 1. Currency Tolerance Check
+The `transactions` table may record a party-declared marketplace outcome. It is not necessarily a provider payment receipt. Membership/listing-fee payment orders are separate records. HUNTIQ does not currently provide verified goods checkout, escrow, or seller payout.
 
-**Location:** `payment_service.go` → `validateProviderPayment()`
+## Current controls and gaps
 
-Tolerance = 0.1% (not 10%). If provider-reported amount deviates more than 0.1% from expected → payment rejected.  
-Constant: `SettingCurrencyTolerancePercent = "currency_tolerance_percent"`, default 0.1.
+| Risk | Existing evidence | Current limit |
+|---|---|---|
+| Forged provider callback | Telebirr and CBE services/adapters fail closed while provider integration is pending. | No production callback verification or provider settlement flow is implemented; do not claim an HMAC scheme. |
+| Fake payment reference | Migration 076 stores user claims separately from evidence and requires an investigator plus a different reviewer to verify a case. | Reviewers must inspect an external provider query or settlement record; HUNTIQ does not fetch it automatically. Migration/database execution is unverified. |
+| Test payment mistaken for real money | `demo_mock` is development-only and explicitly test-labeled; simulator decisions are stored separately and append-only. | Runtime test database/account isolation must be checked per environment. |
+| Duplicate or reused reference | Payment verification workflow normalizes claims and records first-claim/duplicate relationships. | Cross-provider reconciliation and provider event idempotency are not production-verified. |
+| Referral abuse | Referral and wallet code records qualifying activity and related states. | Self-referral, concurrent reward, reversal, and payout correctness are not comprehensively verified. |
+| Admin collusion or unauthorized decisions | Permission gates and high-risk approval records; migration 073 prevents requester self-decision and duplicate approver votes. | Only selected domain operations consume approvals. DB trigger behavior is unverified against PostgreSQL. |
 
-## 2. Demo Mode Protection
+## Required production behavior
 
-`payment_operating_mode = demo` (current live value):
-- `demo_mock` webhooks disabled from processing
-- Manual verify blocked for unconfigured providers
-- Orders recorded but no real money moves
+Keep production payment unavailable until the selected provider's official merchant API, credential/key lifecycle, callback and server-side query authentication, amount/currency/order binding, replay controls, reconciliation, and end-to-end tests are completed. Keep user claims, provider evidence, finance review, payment order state, and entitlement state distinct. Never grant paid access from an internal reference or development simulator.
 
-## 3. Idempotency
-
-`payment_provider_reference_claims` table prevents duplicate webhook processing.  
-`FulfillmentStatus == "completed"` check prevents double-fulfillment.
-
-## 4. Webhook Signature Verification
-
-Telebirr webhooks verified via HMAC-SHA256:
-```go
-func (s *TelebirrService) ComputeHMACSignature(payload []byte) string
-// expectedSig := s.ComputeHMACSignature(rawBody)
-// if !hmac.Equal([]byte(sig), []byte(expectedSig)) → reject
-```
-
-## 5. Referral Commission Fraud Prevention
-
-**Anti-pattern blocked:** Create fake upgrades → earn commission → get refund → keep commission  
-**Prevention:** Commission recorded as `pending` during holding period. Reversal possible before withdrawal.
-
-Normal buyers (tier=normal) generate **zero commission** for inviter — prevents fake account farms upgrading just to trigger commissions.
-
-## 6. Transaction Type: Declaration vs Verified Payment
-
-Transactions in `transactions` table represent seller-declared completions of marketplace orders, **not** verified payment receipts. Financial reconciliation happens separately via the payment_orders system for membership fees and listing fees only.
-
-This is by design — HUNTIQ is a broker, not a payment processor for goods.
-
-## 7. Missing Controls
-
-| Control | Priority |
-|---------|---------|
-| Automated payment anomaly detection | P2 |
-| Chargeback/dispute tracking linked to payment orders | P2 |
-| Duplicate listing fee detection | P2 |
+Sources: `backend/internal/payment/`, `backend/internal/service/payment_service.go`, payment verification services/handlers, migrations 073–076, and the [payment status report](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/12_FINAL_SYSTEM_AUDIT/PAYMENT_AND_OTP_PROMPT_B_IMPLEMENTATION_STATUS.md).

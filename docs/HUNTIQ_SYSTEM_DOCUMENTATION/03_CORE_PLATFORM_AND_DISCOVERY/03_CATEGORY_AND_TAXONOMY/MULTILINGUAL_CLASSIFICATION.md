@@ -1,53 +1,24 @@
-# Multilingual Classification
+# Multilingual Category Labels
 
 **Document ID:** 03/03/MULTILINGUAL_CLASSIFICATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; category labels and language-selectable tree/search APIs exist. Translation completeness and quality are not established by source code alone.
 
-## Overview
+## Stored Labels and Read APIs
 
-HUNTIQ's taxonomy is fully multilingual. Every category has names and labels in English (en), Amharic (am), Oromo (or), and Tigrinya (ti). The user's selected language determines which label is displayed in the category browser, breadcrumbs, and listing category display.
+The canonical category model stores localized labels, including English, Amharic, Oromo variants, and Tigrinya fields. `GET /api/categories/tree` and `GET /api/categories/search` accept a `lang` query parameter; category tree requests also accept a classification system and configurable depth. Actual fallback behavior is defined by the category service/repository and can vary by endpoint.
 
-## Language Coverage
+This describes category-label localization, not a claim that every product field, interface string, search query, or classification concept has complete translations in every language. Cross-language semantic search or automatic query translation is not established here.
 
-| Language | Code | Script | Required for Categories |
-|---|---|---|---|
-| English | en | Latin | Yes (primary) |
-| Amharic | am | Ethiopic (Ge'ez) | Yes |
-| Oromo | or | Latin | Recommended |
-| Tigrinya | ti | Ethiopic (Ge'ez) | Recommended |
+## Administration and Caching
 
-English and Amharic are the primary languages and all categories must have names in both. Oromo and Tigrinya names fall back to English if not provided.
+Category creation and updates are exposed through admin category routes protected by the `categories` permission. The category handler invalidates known category-tree cache keys after changes. This is ordinary category permission enforcement; the source does not require a special `hierarchy` sub-role.
 
-## Fallback Behavior
+The seeded data is repository content, but source presence does not certify translation quality. Native-speaker review and production label completeness remain unverified.
 
-When a category name is requested in a language and that language label is empty:
-1. Fall back to Amharic (if the requested language is not Amharic)
-2. Fall back to English if Amharic is also empty
-3. Use the slug if all language labels are empty (should not happen for seeded data)
+## Source Anchors
 
-## Multilingual Search
-
-When a user searches in Amharic, the search engine must match Amharic category names and listing content. When searching in Oromo, it uses Oromo labels.
-
-The search query is not automatically translated between languages — a user searching in Amharic gets Amharic-label matches. Cross-language synonym linking is handled through the synonyms/aliases system.
-
-## Translation Quality
-
-The initial category seed data translations were prepared by domain experts in Ethiopian commerce and language. The quality of Oromo and Tigrinya translations should be validated by native speakers during a taxonomy review pass.
-
-Admins with the hierarchy sub-role can edit any language label. Changes are immediately reflected in the UI (after cache invalidation).
-
-## Rendering Ethiopic Script
-
-Ethiopic (Ge'ez) script is used for both Amharic and Tigrinya. The Next.js frontend must render these correctly:
-- Use a font that supports Ethiopic Unicode block (U+1200–U+137F)
-- Use `lang="am"` or `lang="ti"` HTML attributes to assist screen readers
-- Do not right-align Ethiopic text (Ethiopic is left-to-right, same as English)
-- Ensure text does not overflow UI containers in Ethiopic script (longer character sequences)
-
-Multilingual strings for the UI are stored in `frontend/src/lib/language/am.json` (Amharic) and equivalent files.
-
-## Category Export for Translation
-
-The admin can export the full category list as a spreadsheet for external translation review. The import-back mechanism is not currently implemented in the admin UI; updates must be made through the category edit interface or directly via seed scripts.
+- Category read routes: `backend/cmd/api/routes.go`
+- Tree, search, admin update, and cache invalidation: `backend/internal/handler/category_handler.go`
+- Category model and label fallback: `backend/internal/service/category_hierarchy_service.go` and repository implementation
+- Canonical localized taxonomy: migrations `042_category_taxonomy_and_classification_engine.sql` and `059_canonical_taxonomy_restructure_and_i18n.sql`

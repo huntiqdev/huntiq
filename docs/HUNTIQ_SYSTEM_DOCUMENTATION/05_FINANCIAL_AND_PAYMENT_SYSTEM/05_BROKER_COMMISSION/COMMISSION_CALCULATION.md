@@ -1,20 +1,18 @@
-# DOC-05-05-02 | Commission Calculation
-**Document ID:** DOC-05-05-02 | **Pillar:** 05 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10
-**Source:** `backend/pkg/fees/calculator.go`
+# Broker Fee Calculation Helpers
 
-## Formula
-```
-BrokerFeeAmount = Price × (BrokerFeeRate / 100)  [rounded 2dp]
-SellerPayout    = Price − BrokerFeeAmount
-TotalCost (buyer) = Price + ListingFeeAmount
-```
+**Document ID:** DOC-05-05-02  
+**Pillar:** 05 — Financial and Payment System  
+**Review date:** 2026-12-19  
+**Status:** `IMPLEMENTED` within calculation scope
 
-## Example: Gold tier, ETB 10,000, 30 days
-```
-StartupFee=1.5%, WeeklyIncrement=0.15%
-BillableWeeks = ceil(30/7)−1 = 3
-ListingFee = 10000 × (1.5 + 3×0.15)% = 10000 × 1.95% = 195 ETB
-BrokerFee  = 10000 × 2% = 200 ETB
-SellerPayout = 10000 − 200 = 9,800 ETB
-BuyerTotal   = 10000 + 195 = 10,195 ETB
-```
+## Current behavior
+
+`backend/pkg/fees/calculator.go` and `backend/internal/service/fee_service.go` contain fee calculation helpers. For a non-negative amount, the broker fee helper applies a percentage rate and rounds the fee and seller remainder to two decimal places. A negative rate selects the configured fallback; a zero rate is a valid fee-free calculation.
+
+These helpers are not evidence that a marketplace sale fee is currently charged. `TransactionService.Create` records a seller-reported agreement without calculating a fee, and `TransactionRepo.CreateReportedAgreement` stores `broker_fee=0` and `seller_gets=0` while marking the report unverified.
+
+## Utility-only example
+
+For an amount of ETB 10,000 and a supplied 2% rate, the helper returns a calculated fee of ETB 200 and remainder of ETB 9,800. This is a calculation example only. The current reported-agreement workflow does not apply it, deduct funds, or create a seller payout.
+
+Listing-fee calculations are a separate path. See [listing fees](../04_LISTING_FEES.md) and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

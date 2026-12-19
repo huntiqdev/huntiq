@@ -1,42 +1,32 @@
 # Database Object Register
 
-**Source:** `backend/internal/database/migrations/001_schema.sql` through `065_broker_identity_availability_financial_integrity.sql`; Pillar 09 schema documents
+**Review date:** 2026-12-19  
+**Source:** SQL migrations in `backend/internal/database/migrations/` through 077. No live schema was queried.
 
-## Object Count Summary
+## Object register
 
-| Object Class | Count | Source |
-|--------------|-------|--------|
-| Tables | 61 stubs in migration 001, plus classification/payment/ULTRA/organization tables added by later migrations | 001 + 042–065 |
-| ENUM types | 10 core (`seller_tier`, `buyer_tier`, `admin_role`, `product_condition`, `product_status`, `transaction_status`, `order_status`, `admin_action`, `listing_type`, `rental_duration_unit`) + tier/membership types from 052–053 | 001, 052–053 |
-| Views | 22+ incl. backward-compatible `categories` view over `category_hierarchy` | 038 |
-| Triggers/functions | 20 triggers; ancestor/descendant recursive PL/pgSQL functions; query-understanding functions | 037–039 |
-| Extensions | pg_trgm, btree_gist, unaccent, uuid-ossp, ltree | 001 |
-| Migration files | 65 sequential (001–065), all recorded applied | migrations dir |
+| Object class | Source location | Current interpretation |
+|---|---|---|
+| Tables | Baseline and incremental migrations 001–077 | Includes user/session/admin, listings/taxonomy/location, enquiry/financial/payment, contact privacy, approval, payment investigation, and operations domains. Use the [table catalog](../../09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/TABLE_CATALOG.md) and SQL for exact objects. |
+| Enums and constrained values | Initial schema plus later `ALTER TYPE` and check constraints | Initial enum values are not a complete current list; later migrations extend or reshape status/role/tier values. |
+| Views | Migrations including 038 and later schema work | Definitions and compatibility views are migration-specific. Current live view set is unverified. |
+| Functions and triggers | Migrations 037 and later, including 073, 074, and 076 | Includes core data logic and append-only/self-approval protections. Current deployed trigger state is unverified. |
+| Indexes and constraints | Domain migrations and integrity migrations | Includes ownership, uniqueness, search, expiry, scope, and financial integrity rules; exact definitions are in SQL. |
+| Extensions | Baseline migration 001 | Extension creation is requested by the migration; actual installation/privilege is environment-specific. |
+| Migration ledger | `schema_migrations`, created/used by `migrate.go` | Applied filenames are tracked per target database. No live ledger was inspected. |
 
-## Table Register (Domain Grouped)
+## Data domains and ownership
 
-| Domain | Tables |
-|--------|--------|
-| Users/accounts | `users`, `user_capabilities`, `user_refresh_tokens`, `user_tier_history`, `user_warnings`, `user_activity_logs`, `upgrade_requests`, `buyer_tier_payments`, `invitation_requests` |
-| Admin/governance | `admin_permissions`, `admin_sessions`, `admin_passkeys`, `admin_auth_attempts`, `admin_auth_challenges`, `admin_reauth_tokens`, `admin_logs`, `admin_notifications` |
-| Listings | `products`, `product_images`, `product_attributes`, `attribute_definitions` |
-| Taxonomy/classification | `category_hierarchy`, `category_aliases`, `category_attributes`, `category_redirects`, `taxonomy_audit_logs` + classification/concept/placement tables (042–049, 059–064) + canonical entity tables (055) |
-| Locations | `location_hierarchy`, `locations` |
-| Commerce | `order_requests`, `transactions`, `refund_requests` |
-| Payments/wallet/referrals | unified payment and accounting tables (046), wallet ledger tables, `referral_commissions`, `referral_withdrawals` |
-| Financial planning | `financial_actuals`, `financial_assumptions`, `financial_audit_logs`, `financial_scenarios`, `financial_tax_rules` |
-| Communications | `notifications` |
-| Auth/security | `otp_codes`, `abuse_reports`, `account_appeals` |
-| Analytics/ops | `search_analytics`, `job_execution_log`, `platform_settings`, `settings_change_log`, `hero_banners`, `schema_migrations` |
-| Verification | `seller_verification_documents` |
-| Enterprise | organization tables; ULTRA workspace/domain/staff/key/webhook/CRM/automation/audit tables (052–053) |
+| Domain | Representative tables/records | Owner |
+|---|---|---|
+| Accounts and sessions | `users`, refresh/admin sessions, `user_auth_sessions`, passkeys, OTP records | Identity and access |
+| Listings and media | `products`, product images/attributes, verification documents | Marketplace |
+| Taxonomy and classification | Category, alias, attribute, scheme/concept/placement/crosswalk structures | Catalog and classification |
+| Locations | `location_hierarchy`, `locations`, `admin_location_assignments` | Location and admin governance |
+| Enquiries and declared outcomes | `order_requests`, `transactions` | Broker and marketplace |
+| Payments and finance | Payment orders, simulator decisions, verification cases/events, refund and wallet/FPA records | Finance/payment |
+| Contact privacy | `user_contact_preferences`, `contact_requests` | Contact privacy |
+| Admin governance | Permissions, logs, approval policies/requests/decisions, scopes | Administration/security |
+| Operations and notifications | Job execution, notifications, settings, search records | Operations and platform services |
 
-## Key Index Register (Highlights)
-
-| Index Family | Table | Definition |
-|--------------|-------|-----------|
-| Active-listing composites/partials | `products` | `(status, category_id, listing_type)`; price and recency partials scoped to approved rows (047, 057) |
-| Trigram GIN | `products.title`, `category_hierarchy.name_en` | similarity/LIKE acceleration (040) |
-| Full-text | product title/description tsvector | search ranking (027 + 040) |
-| Hierarchy lookups | `category_hierarchy`, `location_hierarchy` | parent_id B-tree; unique slug |
-| Uniqueness | users phone+role, emails where present; passkey credential_id; settings key; migration version | constraint-backed (001, 057) |
+Refer to [complete schema register](../../09_DATA_AND_DATABASE_ARCHITECTURE/03_SCHEMA_AND_ENTITY_ARCHITECTURE/COMPLETE_SCHEMA_REGISTER.md), [migration architecture](../../09_DATA_AND_DATABASE_ARCHITECTURE/06_MIGRATION_ARCHITECTURE.md), and the specific migration for exact columns, keys, checks, indexes, triggers, and lifecycle. Do not reuse historical object counts as current live counts.

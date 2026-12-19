@@ -1,30 +1,22 @@
 # End-to-End Testing
 
-**Source:** deletion history (`backend/cmd/api/master_e2e_test.go` and frontend test files removed); browser-driven sprint verification
+**Source:** current repository test inventory and `frontend/package.json`
 
-## Historical Coverage (Removed)
+**Review date:** 2026-12-19
 
-End-to-end verification previously existed in two layers: the backend master E2E suite (removed) and two frontend test files consumed by the `node --test tests/**/*.test.mjs` script hook that still remains declared in `frontend/package.json`. The tests directory contents were deleted; the script target itself is dormant.
+## Current State
 
-## E2E Verification Actually Practiced
+No automated browser E2E suite or frontend test/spec files were found in the current repository. The frontend npm test script does not currently correspond to discovered frontend tests. Manual browser checks mentioned in historical sprint notes are dated evidence and do not establish that those flows work in the current worktree.
 
-During feature sprints, end-to-end validation was performed manually in the browser against locally running full stacks (Next.js dev server + Go API + PostgreSQL + AI engine). Recorded examples include:
+The Go tests under `backend/internal` exercise selected package and database boundaries, but there is no assembled application E2E suite at `backend/cmd/api/master_e2e_test.go`. A passing Go test run must not be described as browser or full-stack verification.
 
-| Scenario Verified | Outcome Recorded |
-|-------------------|------------------|
-| Home page discovery flow (location gate → intent) | Defects found (3-hop journey, infinite render loop, tire-card ordering) then fixed and committed (`ea38c80`) |
-| GPS detection and hierarchy search | Wrong response key found (`resolved_levels` vs `matched_location`) and fixed (`cc6d14b`) |
-| Language selector and hero banner localization | Key misplacement (`nav` vs `ui`) and short-label defects found and fixed across all four JSON files (`dc3e51b`, `d1dd0e5`) |
-| Admin console navigation (including the non-existent `/admin/security-login` resolving to notFound) | Portal inventory documented; real passkey login confirmed at `/security-console/login` |
+## Recommended Critical Journeys
 
-## Restoring Automated E2E
+1. Register/sign in, recover account, and verify session replacement across two clients.
+2. Create a listing, classify it, attach location/media, and confirm its moderation state.
+3. Search and submit an enquiry; verify an enquiry is not recorded as a completed sale or payment.
+4. Submit a membership payment reference and verify it stays pending until the authorized independent-review workflow is completed.
+5. Exercise admin portal access using role, permission, and city-scope boundaries.
+6. Switch supported locales and check the main registration, listing, search, and membership flows.
 
-A minimal, high-signal automated E2E layer would script the same journeys the manual passes covered:
-
-1. Home → location select → intent select → product listing visible.
-2. Seller login → create-listing wizard (name-first classification) → pending state shown.
-3. Admin passkey login → pending product review → approve.
-4. AI chat: greeting fast path, out-of-domain rejection, search-with-listings response.
-5. Language switch per locale asserting translated hero/banner copy.
-
-Execution should reuse the dormant `node --test` frontend hook or adopt Playwright; either way, runs require the full local stack bootstrapped per run since no hosted E2E environment exists.
+When adding browser automation, use isolated test accounts/data and mock external providers. Record any manual run with date, commit, environment, and observed outcome; do not carry historical sprint claims forward as current results.

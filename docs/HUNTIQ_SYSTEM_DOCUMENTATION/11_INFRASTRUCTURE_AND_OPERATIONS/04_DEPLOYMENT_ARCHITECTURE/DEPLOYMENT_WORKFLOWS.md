@@ -1,36 +1,17 @@
 # Deployment Workflows
 
-**Source:** `backend/Dockerfile`, `.github/workflows/webpack.yml`, `backend/cmd/api/main.go`
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — CI build checks exist; automated deployment and production topology are unverified.  
+**Sources:** `backend/Dockerfile`, `.github/workflows/webpack.yml`, `backend/cmd/api/main.go`
 
-## Implemented Workflow: Manual/Platform Deployment
+## Checked-in CI
 
-The repository's concrete deployment mechanism is platform-driven (Docker image or platform build) with database migrations executed by the application itself:
+GitHub Actions validates migrations, runs Go tests and builds the API binary; it also runs frontend lint, typecheck, and build. The workflow does not publish artifacts or deploy them.
 
-1. Build the backend image from `backend/Dockerfile` (or run the binary directly).
-2. Provision environment variables for the tier.
-3. Start the Go process — startup sequence runs migrations before serving traffic, then boots the Python AI engine and probes its health endpoint.
-4. Deploy the frontend build behind the reverse proxy with `/api/*` routed to the Go port (8080) and everything else to the Next.js server.
-5. Post-deploy verification: `GET /api/ai/health`, a public catalog request (e.g., `/api/products`), and an authenticated login smoke check.
+## Runtime notes
 
-## Implemented Workflow: CI Build Check
+The backend Docker image contains the Go binary but not Python or the AI script/policy. API initialization logs a warning and continues if the Python AI supervisor cannot start. A deployment that requires AI must supply Python and the script/policy explicitly.
 
-GitHub Actions (`.github/workflows/webpack.yml`) builds the frontend webpack bundle on push, functioning as a compile gate only. It performs no deployment.
+Migration application and startup behavior are defined by the current database runner and API initialization code. The repository does not establish that 65 migrations are applied to a live database or that any current production schema matches the checked-in migration head. No committed production Compose/Kubernetes deployment or post-deploy smoke suite was found.
 
-## Database Change Workflow
-
-- Schema changes ship as new sequential migration files; the runner applies only versions absent from `schema_migrations`.
-- All 65 current versions are already recorded on the live database from the consolidation sprint; new deployments start from the same recorded state.
-
-## Not Implemented
-
-| Workflow Step | Status |
-|---------------|--------|
-| Automated CD (deploy on merge/tag) | ❌ |
-| Blue/green or canary rollouts | ❌ |
-| Orchestration manifests (K8s, Compose) committed in-repo | ❌ |
-| Automated post-deploy smoke suite | ❌ (manual checklist only) |
-| Migration gating before traffic switch | ⚠️ Migrations run during startup; long migrations delay readiness rather than being gated separately |
-
-## Rollout Ordering Rule
-
-Start the Go API before pointing public traffic at it: migrations and the AI subprocess boot complete only after process initialization, and the reverse proxy should not route requests to an instance that has not finished its startup sequence.
+Reverse proxy routing, environment provisioning, database backup, and traffic switching are deployment-specific. Verify them in the target environment before treating a release as operational.

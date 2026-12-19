@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -237,38 +238,55 @@ func RunMigrations(ctx context.Context, pool *pgxpool.Pool, customDir string) er
 		return fmt.Errorf("migration sequence validation errors: %v", valResult.Errors)
 	}
 
-	// Ensure schema_migrations table exists with auto-recovery
-	var lastErr error
-	for attempt := 1; attempt <= 3; attempt++ {
-		_, lastErr = pool.Exec(ctx, `
+	// Hold a session-level lock for the whole run. This serializes concurrent
+	// application starts while still allowing migrations that cannot run in a
+	// transaction (for example CREATE INDEX CONCURRENTLY).
+	conn, err := pool.Acquire(ctx)
+	if err != nil {
+		return fmt.Errorf("acquire migration connection: %w", err)
+	}
+	defer conn.Release()
+	const migrationLockID int64 = 0x48554e544951
+	if _, err := conn.Exec(ctx, `SELECT pg_advisory_lock($1)`, migrationLockID); err != nil {
+		return fmt.Errorf("lock migration runner: %w", err)
+	}
+	defer func() {
+		unlockCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if _, err := conn.Exec(unlockCtx, `SELECT pg_advisory_unlock($1)`, migrationLockID); err != nil {
+			log.Printf("[HUNTIQ DB] Warning: release migration lock: %v", err)
+		}
+	}()
+
+	// Ensure the migration ledger exists before reading it.
+	if _, err := conn.Exec(ctx, `
 			CREATE TABLE IF NOT EXISTS schema_migrations (
 				version VARCHAR(255) PRIMARY KEY,
 				applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 			);
-		`)
-		if lastErr == nil {
-			break
-		}
-		log.Printf("[HUNTIQ DB] Warning: schema_migrations init attempt %d failed: %v, retrying...", attempt, lastErr)
-		time.Sleep(time.Duration(attempt) * 500 * time.Millisecond)
-	}
-	if lastErr != nil {
-		return fmt.Errorf("initialize schema_migrations: %w", lastErr)
+		`); err != nil {
+		return fmt.Errorf("initialize schema_migrations: %w", err)
 	}
 
-	rows, err := pool.Query(ctx, `SELECT version FROM schema_migrations;`)
+	rows, err := conn.Query(ctx, `SELECT version FROM schema_migrations;`)
 	if err != nil {
 		return fmt.Errorf("query applied migrations: %w", err)
 	}
-	defer rows.Close()
 
 	applied := make(map[string]bool)
 	for rows.Next() {
 		var v string
-		if err := rows.Scan(&v); err == nil {
-			applied[v] = true
+		if err := rows.Scan(&v); err != nil {
+			rows.Close()
+			return fmt.Errorf("scan applied migration: %w", err)
 		}
+		applied[v] = true
 	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return fmt.Errorf("read applied migrations: %w", err)
+	}
+	rows.Close()
 
 	entries, err := os.ReadDir(migrationsDir)
 	if err != nil {
@@ -302,17 +320,27 @@ func RunMigrations(ctx context.Context, pool *pgxpool.Pool, customDir string) er
 		var execErr error
 		for attempt := 1; attempt <= 3; attempt++ {
 			if IsNonTransactionalStatement(sqlContent) {
-				_, execErr = pool.Exec(ctx, sqlContent)
+				_, execErr = conn.Exec(ctx, sqlContent, pgx.QueryExecModeSimpleProtocol)
+				if execErr == nil {
+					if _, ledgerErr := conn.Exec(ctx, `INSERT INTO schema_migrations (version, applied_at) VALUES ($1, NOW())`, filename); ledgerErr != nil {
+						return fmt.Errorf("migration %s ran but its ledger entry could not be recorded: %w", filename, ledgerErr)
+					}
+				}
 			} else {
-				tx, err := pool.Begin(ctx)
+				tx, err := conn.Begin(ctx)
 				if err != nil {
 					execErr = err
 				} else {
-					if _, err := tx.Exec(ctx, sqlContent); err != nil {
+					if _, err := tx.Exec(ctx, sqlContent, pgx.QueryExecModeSimpleProtocol); err != nil {
 						_ = tx.Rollback(ctx)
 						execErr = err
 					} else {
-						execErr = tx.Commit(ctx)
+						if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations (version, applied_at) VALUES ($1, NOW())`, filename); err != nil {
+							_ = tx.Rollback(ctx)
+							execErr = err
+						} else {
+							execErr = tx.Commit(ctx)
+						}
 					}
 				}
 			}
@@ -326,7 +354,6 @@ func RunMigrations(ctx context.Context, pool *pgxpool.Pool, customDir string) er
 			return fmt.Errorf("migration %s failed: %w", filename, execErr)
 		}
 
-		_, _ = pool.Exec(ctx, `INSERT INTO schema_migrations (version, applied_at) VALUES ($1, NOW()) ON CONFLICT (version) DO NOTHING`, filename)
 		log.Printf("[HUNTIQ DB]   ✓ %s applied", filename)
 	}
 

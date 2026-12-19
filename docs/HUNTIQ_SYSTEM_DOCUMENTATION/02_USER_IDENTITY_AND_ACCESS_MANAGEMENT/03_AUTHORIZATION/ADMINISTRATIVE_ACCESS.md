@@ -2,81 +2,34 @@
 
 **Document ID:** 02/03/ADMINISTRATIVE_ACCESS  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; backend role, permission, geographic-scope, and session checks are present. Production deployment configuration and live administrator assignments are not verified here.
 
-## Overview
+## Identity and Authentication
 
-Admin access is entirely separate from marketplace user access. Admin accounts cannot be created by self-registration — they must be provisioned by a super admin. Admin sessions are server-validated, not purely stateless.
+Administrators use rows in the shared `users` table with `role = 'admin'`, an `admin_role`, and permission records in `admin_permissions`. Marketplace registration does not create administrator access. Administrator provisioning is restricted to named privileged roles in the admin API and service layer.
 
-## Admin Account Structure
+The source registers email/password plus email-OTP login routes and WebAuthn passkey routes. Administrator sessions are stored server-side. After a passkey has been enrolled, the session middleware requires passkey authentication for the protected admin route group; bootstrap sessions are limited to passkey setup routes. The login and recovery code paths should be reviewed alongside [authentication security](../../08_SECURITY_AND_COMPLIANCE/04_IDENTITY_AND_ACCESS_SECURITY/AUTHENTICATION_SECURITY.md) before relying on a production policy.
 
-Each admin account contains:
-- `admin_id` (UUID)
-- `username` (not phone-based; dedicated admin username)
-- `password_hash` (bcrypt)
-- `sub_roles` (array of 32 possible sub-role codes)
-- `portal_access` (which of the 6 portals they can access)
-- `created_by` (admin ID of the creator)
-- `is_super_admin` (boolean)
-- `is_active` (boolean)
-- `last_login`
+## Authorization Layers
 
-## Admin Login
+The `/api/admin` route group applies authentication, the `admin` account role, an active passkey-bound admin session, geographic-scope loading, and a geographic authorization guard. Individual routes add named permission checks such as `products`, `categories`, `locations`, `trust_safety`, or `admin.approvals.decide`. Some operations also enforce a specific `admin_role` in middleware or the handler.
 
-**Endpoint:** `POST /api/admin/auth/login`  
-**Handler:** `backend/internal/handler/admin_auth_handler.go`
+Role defaults are defined in `backend/internal/models/user.go`. Explicit `admin_permissions` rows override role defaults, including explicit revocations. Portal checks exist in backend middleware for some routes and are also represented in the frontend. A portal label does not by itself prove that every route is restricted to that portal.
 
-1. Admin submits username and password.
-2. Backend looks up admin by username.
-3. Backend verifies password against bcrypt hash.
-4. Backend creates a server-side session record with: session_id, admin_id, IP address, expiry timestamp.
-5. Backend issues an admin JWT with `role: "admin"`, `sub_roles: [...]`, `session_id: "..."`.
-6. Admin JWT is returned in the response.
+Geographic scope is loaded from current database state. The middleware rejects administrators without an active scope grant. Regional scope is only authorized for routes listed as safely scoped; other admin routes are blocked by the geographic authorization guard until their handlers apply appropriate data filters.
 
-The session_id in the JWT allows the middleware to validate the server-side session on each request.
+## Session and Audit Boundaries
 
-## Admin Middleware
+Admin requests validate the server-side `admin_sessions` record and bind it to the shared active-session authority. Role and account-active state are read from the live user record during authentication middleware, so a stale role claim alone does not grant access. The admin session revocation route is `POST /api/admin/security/sessions/:id/revoke`; it revokes an administrative session and writes an admin log entry.
 
-The admin middleware (`backend/internal/middleware/`) performs these checks for every admin API call:
+Some provisioning, permission, approval, security, and financial actions write audit records. This page does not claim complete audit coverage for every administrator action. Session duration and idle timeout come from stored/configured session values; no universal fixed duration is asserted here.
 
-1. Validate admin JWT signature and expiry.
-2. Extract `session_id` from JWT claims.
-3. Look up the session record in the database.
-4. If not found: session was revoked; return `401 Unauthorized`.
-5. If found but `last_activity` is too old: session expired due to inactivity; return `401`.
-6. Update `last_activity` timestamp.
-7. Check sub-role against the endpoint's required sub-role.
+## Source Anchors
 
-## Admin Session Properties
-
-| Property | Value |
-|---|---|
-| Session TTL | Configurable; default 8 hours from creation |
-| Inactivity timeout | 2 hours without activity |
-| Concurrent sessions | 1 per admin account |
-| Session storage | Database table `admin_sessions` |
-| Revocable | Yes — immediately via database delete |
-
-## Admin Recovery
-
-If a super admin account is locked or credentials are lost:
-
-**Tool:** `backend/cmd/admin-recovery/main.go`
-
-This CLI tool connects directly to the database and resets the super admin credentials. It must be run on the server and requires direct database access credentials. Its use is logged in the system.
-
-## Admin Activity Logging
-
-All admin actions that modify data are logged to an admin audit table with:
-- `admin_id` (who performed the action)
-- `action` (what was done)
-- `resource_type` and `resource_id` (what it was done to)
-- `reason` (required for destructive actions)
-- `timestamp`
-- `ip_address`
-
-This log cannot be edited through the admin portal. It is queryable by governance sub-role admins.
-
-## IP-Based Restrictions (Recommended Future)
-
-Currently, the admin portal does not enforce IP allowlisting. It is recommended to restrict admin portal access to known office IP ranges or a VPN as a future security enhancement.
+- Route group and per-route checks: `backend/cmd/api/routes.go`
+- JWT/session, passkey, permission, and geographic middleware: `backend/internal/middleware/middleware.go`
+- Role defaults and permission keys: `backend/internal/models/user.go`
+- Role and permission persistence: `backend/internal/repository/admin_governance_repo.go`
+- Admin passkey/session model: `backend/internal/models/passkey.go`
+- Admin session revocation handler: `backend/internal/handler/admin_sub_security_handler.go`
+- Admin role enum changes: migrations `001_schema.sql` and `071_admin_role_enum_values.sql`

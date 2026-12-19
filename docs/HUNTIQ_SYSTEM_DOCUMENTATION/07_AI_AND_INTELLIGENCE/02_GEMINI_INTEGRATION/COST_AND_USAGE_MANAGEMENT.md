@@ -1,71 +1,21 @@
 # Cost and Usage Management
 
-**Source:** `backend/ai/policy.json`, `backend/internal/ai/service.go`, `backend/cmd/api/routes.go`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Token Usage Tracking
+**Sources:** `backend/internal/ai/service.go`, `backend/internal/ai/types.go`, `backend/cmd/api/routes.go`, `backend/ai/script.py`
 
-Every `ChatResponse` returned to the frontend includes `tokens_used int`. The Python engine populates this field from the Gemini API response metadata. This field is forwarded to the frontend verbatim and can be used for dashboard monitoring or cost estimation.
+## Controls present in code
 
-Out-of-domain rejections and social fast-paths (greetings, goodbyes, etc.) return `tokens_used: 0` because they never reach the Gemini API.
+- Chat and translation share an IP keyed limiter of 30 requests per minute.
+- Local classification rejects selected out-of-domain patterns without a Gemini call.
+- The Python client sends at most four prior history entries to Gemini (`history[-4:]`).
+- Gemini requests set `maxOutputTokens` to 1024 and use a per-attempt timeout of 8 seconds.
+- The client attempts at most two unique model identifiers per request.
+- `tokens_used` is copied from Gemini `usageMetadata.totalTokenCount` when returned. Local replies and error fallbacks report zero.
 
-## Rate Limiting
+## What is not provided
 
-The primary cost control mechanism is an IP-level rate limiter on the Go API layer:
+`tokens_used` and `latency_ms` are response fields, not evidence of a stored usage ledger. No per-user budget, billing dashboard, time-series aggregation, or alerting pipeline was found in the reviewed AI path. A configured Gemini key and the associated provider costs have not been verified in a deployment.
 
-```go
-// From routes.go
-aiLimiter := limiter.New(limiter.Config{
-    Max:        30,
-    Expiration: 1 * time.Minute,
-    KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
-})
-api.Post("/api/ai/chat", aiLimiter, ...)
-api.Post("/api/ai/translate", aiLimiter, ...)
-```
-
-Each IP can send at most **30 AI requests per minute**. Requests beyond this return HTTP 429 with a localized error message.
-
-## Classification-First Cost Avoidance
-
-The classifier runs locally (pure Python, no Gemini API call) and gates every request before it reaches Gemini. This means:
-
-- Greetings, goodbyes, compliments, acknowledgements → `instant_reply` returned with zero Gemini calls
-- Out-of-domain requests (math, science, programming, trivia) → rejected with zero Gemini calls
-- Privacy-protection requests → returned with zero Gemini calls
-
-The intent categories that bypass Gemini are defined in `service.go`:
-
-```go
-func isFastDeterministicIntent(intent string) bool {
-    switch intent {
-    case "GREETING", "COMPLIMENT", "APPRECIATION", "ACKNOWLEDGEMENT", "GOODBYE", "CAPABILITY_QUESTION", "USER_PRIVACY_PROTECTION":
-        return true
-    }
-    return false
-}
-```
-
-## Context Window Limitation
-
-`policy.json` sets `max_history_turns: 4`. Conversation history older than 4 turns is not sent to Gemini, capping per-request token cost regardless of session length.
-
-`session_isolated_context: true` and `retain_permanent_chat_transcripts: false` mean no persistent session data is stored. Each new browser session starts fresh.
-
-## No Automatic Retraining
-
-```json
-"trend_policy": {
-    "automatic_model_retraining": false
-}
-```
-
-HUNTIQ does not fine-tune or retrain the Gemini model. All marketplace intelligence comes from live database queries (product search, trend aggregation) injected as context at inference time, not from model weights.
-
-## Production Cost Controls (Recommended)
-
-The following controls are supported by the architecture but require deployment configuration:
-
-1. Set `GEMINI_MODEL=gemini-1.5-flash` (confirmed in `policy.json`) for the lowest cost-per-token flash model.
-2. Set a Gemini API budget alert in Google Cloud Console.
-3. Monitor `tokens_used` in application logs to identify unusually expensive queries.
-4. Consider implementing per-user daily token budgets at the Go layer for authenticated sessions.
+The `conversation_policy` section in `policy.json` declares a four-turn bound and no permanent transcript retention. The four-entry limit is also applied directly in the Python client. The reviewed Go AI service does not store chat transcripts, but the caller supplies history on each request; frontend retention behavior is outside this backend finding.

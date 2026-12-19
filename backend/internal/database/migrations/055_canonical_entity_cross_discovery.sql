@@ -215,6 +215,7 @@ DECLARE
   r text[];
 
 BEGIN
+    IF EXISTS (SELECT 1 FROM category_hierarchy) THEN
   FOREACH r SLICE 1 IN ARRAY relations LOOP
     v_ent := _get_entity_id(r[1]);
     v_cat := _get_cat_id(r[2]);
@@ -240,6 +241,7 @@ BEGIN
   END LOOP;
 
   RAISE NOTICE 'Cross-category entity_relationships seeded successfully.';
+    END IF;
 END $$;
 
 -- ============================================================================

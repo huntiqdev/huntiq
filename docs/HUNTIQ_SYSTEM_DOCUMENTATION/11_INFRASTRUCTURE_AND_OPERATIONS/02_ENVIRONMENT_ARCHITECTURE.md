@@ -9,7 +9,7 @@ The codebase distinguishes exactly two application environment postures, selecte
 | Aspect | Development | Production |
 |--------|-------------|-----------|
 | Selector | `APP_ENV=development` | unset or any other value |
-| Dev OTP endpoints (`/api/dev/otp*`) | Registered | Not registered (404) |
+| Development OTP console | Registered only with `DEV_OTP_CONSOLE_ENABLED=true`, authenticated admin routes, permission, test-account allowlist, and isolated DB | Not registered |
 | Auth rate limit | 120/min/IP | 10/min/IP |
 | OTP rate limit | 50/min/IP | 10/min/IP |
 | CSRF cookie `Secure` flag | off | on |
@@ -29,9 +29,9 @@ There is no dedicated staging tier defined in the repository; a staging deployme
 | Concern | Development | Production Expectation |
 |---------|-------------|-----------------------|
 | DB SSL | `DB_SSLMODE=disable` | `require` or `verify-full` |
-| Migrations | Applied on boot | Applied on boot; all 65 versions pre-recorded on existing databases |
+| Migrations | Applied on boot | Applied on boot by the migration runner; applied-version state is database-specific and must be verified for the target deployment |
 | Seed data | `cmd/seed` run on demand | Seed only bootstrap-critical rows (admins, settings) |
-| Payment mode | Telebirr demo simulation available | Live credentials required; absent credentials fail closed |
+| Payment mode | Development payment simulator available only behind test isolation and feature flags | Provider integrations fail closed where required credentials or provider support are unavailable; do not infer live processing from a `demo` setting |
 
 ## Environment Promotion Path
 

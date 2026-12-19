@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/your-org/used-tools-marketplace/internal/models"
@@ -78,6 +79,27 @@ func (h *LocationHandler) SearchHierarchy(c *fiber.Ctx) error {
 		return response.InternalError(c, err)
 	}
 	return response.OKList(c, results)
+}
+
+// GET /api/locations/cities?q=...&lang=...&limit=...
+func (h *LocationHandler) SearchCities(c *fiber.Ctx) error {
+	q := strings.TrimSpace(c.Query("q"))
+	if len(q) > 100 {
+		q = q[:100]
+	}
+	limit := c.QueryInt("limit", 12)
+	if limit <= 0 || limit > 50 {
+		limit = 12
+	}
+	lang := c.Query("lang", "en")
+	if lang != "en" && lang != "am" && lang != "or" && lang != "om" && lang != "ti" {
+		lang = "en"
+	}
+	cities, err := h.svc.SearchCities(c.Context(), q, lang, limit)
+	if err != nil {
+		return response.InternalError(c, err)
+	}
+	return response.OKList(c, cities)
 }
 
 // ── Admin Hierarchy Management Endpoints ─────────────────────────────────────

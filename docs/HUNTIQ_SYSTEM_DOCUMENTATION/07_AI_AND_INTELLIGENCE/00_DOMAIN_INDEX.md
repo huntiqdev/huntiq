@@ -1,38 +1,42 @@
 # Pillar 07 — AI and Intelligence: Domain Index
 
-**Source:** `backend/internal/ai/`, `backend/ai/script.py`, `backend/ai/policy.json`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Overview
+**Code sources:** `backend/internal/ai/`, `backend/ai/script.py`, `backend/ai/policy.json`
 
-HUNTIQ's AI subsystem is a purpose-built marketplace intelligence engine. It is not a general-purpose chatbot. Its scope is strictly bounded to Ethiopian marketplace commerce: product search, pricing advice, broker model explanation, and multilingual interaction in English, Amharic (am), Tigrinya (ti), and Afaan Oromo (or).
+## Scope
 
-The engine is architecturally split between a Go orchestrator (`internal/ai/`) and a Python execution engine (`backend/ai/script.py`). The Go layer handles request lifecycle, database queries, and response assembly. The Python layer handles language detection, domain classification, and Gemini API calls.
+The AI API combines a Go request handler and database tools with a supervised Python HTTP process. Python performs local language detection, rule based intent checks, parameter extraction, and optional Gemini calls. The Go service supplies approved listing cards and aggregate marketplace signals.
 
-## Documents in This Pillar
+The source code for Gemini integration is present, but the checked-in backend Dockerfile does not include Python, `backend/ai/script.py`, or `backend/ai/policy.json`. The API logs a warning and continues if Python cannot start, so the default container image does not provide a working AI engine. Deployment credentials and provider reachability are also unverified.
 
-| File | Description |
-|------|-------------|
-| `01_AI_ARCHITECTURE.md` | End-to-end architecture: Go supervisor + Python engine |
-| `02_GEMINI_INTEGRATION/` | Gemini API integration, model config, request/response flow |
-| `03_PROMPT_AND_CONTEXT_ENGINEERING/` | Context construction, prompt architecture, versioning |
-| `04_AI_GOVERNANCE/` | Safety, privacy, domain restrictions, hallucination prevention |
-| `05_INTELLIGENT_CLASSIFICATION.md` | Domain classification and intent routing logic |
-| `06_SEMANTIC_MATCHING.md` | Semantic search term extraction |
-| `07_RECOMMENDATION_INTELLIGENCE.md` | Trend-based marketplace recommendations |
-| `08_MULTILINGUAL_AI.md` | Four-language detection and localized responses |
-| `09_AI_MONITORING_AND_EVALUATION.md` | Health check endpoint, latency tracking |
-| `10_AI_FAILURE_HANDLING.md` | Fallback strategies and error recovery |
+## Documents
 
-## Implementation Status
+| File | Coverage |
+|---|---|
+| `01_AI_ARCHITECTURE.md` | Go/Python request path and process boundary |
+| `02_GEMINI_INTEGRATION/` | Provider calls, model selection, usage fields, and failure paths |
+| `03_PROMPT_AND_CONTEXT_ENGINEERING/` | Database context, prompt construction, and policy file status |
+| `04_AI_GOVERNANCE/` | Implemented checks and their limits |
+| `05_INTELLIGENT_CLASSIFICATION.md` | Rule based routing and extraction |
+| `06_SEMANTIC_MATCHING.md` | Query cleanup and listing search |
+| `07_RECOMMENDATION_INTELLIGENCE.md` | Listing cards and aggregate signals |
+| `08_MULTILINGUAL_AI.md` | Language heuristics and translation behavior |
+| `09_AI_MONITORING_AND_EVALUATION.md` | Health route and returned diagnostics |
+| `10_AI_FAILURE_HANDLING.md` | Fallbacks and operational failure modes |
 
-| Feature | Status |
-|---------|--------|
-| Domain classification (Python) | ✅ Implemented |
-| Gemini chat via Python subprocess | ✅ Implemented |
-| Four-language detection | ✅ Implemented |
-| Product search augmentation | ✅ Implemented |
-| Trend summary injection | ✅ Implemented |
-| Translation endpoint | ✅ Implemented |
-| AI health endpoint | ✅ Implemented |
-| Automatic model retraining | ❌ Not implemented (policy: `automatic_model_retraining: false`) |
-| WebSocket streaming | ❌ Not implemented |
+## Implementation status
+
+| Capability | Source status |
+|---|---|
+| Python classification and parameter extraction | Implemented as deterministic rules and heuristics |
+| Gemini chat and translation client | Implemented; live provider operation unverified |
+| English, Amharic, Tigrinya, and Afaan Oromo handling | Detection and prompt paths implemented; quality not measured here |
+| Approved listing lookup and aggregate trend context | Implemented through Go repositories |
+| Translation fallback | Implemented; returns the original text in each language field when translation fails |
+| Health endpoint | Implemented |
+| Persistent AI evaluation metrics or automatic retraining | No implementation found in the reviewed AI path |
+| Streaming responses | No implementation found |
+
+`policy.json` includes many desired behaviors. The presence of a policy value does not by itself mean the runtime enforces it; see the governance and prompt documents.

@@ -1,55 +1,21 @@
-# Recommendation Rules
+# Recommendations and Discovery Ranking
 
 **Document ID:** 03/07/RECOMMENDATION_RULES  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** PARTIAL
+**Status:** UNVERIFIED as a personalized recommendation feature; source confirms listing search ranking and popular-category data, not the previously described recommendation queries.
 
-## Purpose
+## Verified Discovery Behavior
 
-Recommendation rules define how HUNTIQ suggests listings to users beyond their explicit search queries. Good recommendations increase session engagement, lead initiation rates, and time-on-platform.
+`GET /api/products` and `/api/products/search` accept sorting through `sort_by` (or compatibility parameter `sort`). The product repository implements newest, price ascending/descending, views, nearest, and default/trending-style ranking. Default ranking combines seller-tier ordering with engagement values (`view_count * 2 + contact_count * 5`) and recency; search results first compare title exact/prefix/substring matches. The `views` sort prioritizes view count. `nearest` uses coordinates when they are supplied.
 
-## Current Implementation
+These are list ordering rules, not personalized recommendations. The repository has a separate popular-categories query exposed through `GET /api/categories/popular`.
 
-Rule-based recommendations are partially implemented. The current rules are:
+## Not Established by This Source Review
 
-### Rule 1: Same Category, Same Location
-When viewing a listing, show other active listings in the same category and approximate location.
+The inspected route set did not establish a listing-to-listing recommendation endpoint or the previously documented “same category/location,” “same seller,” or curated tier-boosted home feed contracts. Collaborative filtering, user-history personalization, and embedding-based similar-item recommendations also remain unverified. Frontend placements should be traced independently before describing them as active product behavior.
 
-```sql
-SELECT * FROM listings
-WHERE category_id = :category_id
-  AND location_id IN (SELECT id FROM locations WHERE path LIKE :location_path || '%')
-  AND id != :current_listing_id
-  AND status = 'active'
-ORDER BY created_at DESC
-LIMIT 8;
-```
+## Source Anchors
 
-### Rule 2: Same Seller
-When viewing a listing, show other active listings from the same seller.
-
-```sql
-SELECT * FROM listings
-WHERE user_id = :seller_id
-  AND id != :current_listing_id
-  AND status = 'active'
-ORDER BY created_at DESC
-LIMIT 4;
-```
-
-### Rule 3: Home Page Featured Listings
-The home page shows a curated set of recently published, tier-boosted listings. This is not personalized — all users see the same selection based on tier boost and recency.
-
-## Missing Recommendation Capabilities
-
-The following recommendation approaches are **NOT_IMPLEMENTED**:
-
-**Collaborative filtering:** "Users who viewed this also viewed..." requires tracking user browsing sessions and computing co-view patterns. Requires significant data volume to work well.
-
-**User history-based recommendations:** Surfacing listings relevant to a user's past searches and leads. Requires search history logging.
-
-**Content-based filtering:** Finding listings semantically similar to viewed listings using AI embeddings. Requires vector embeddings and pgvector.
-
-## Recommendation Diversity
-
-**Status:** NOT_IMPLEMENTED — Current recommendations do not enforce diversity (they may show 8 very similar listings). Future recommendation logic should ensure variety in price range, seller, and sub-category.
+- Listing routes and accepted sort parameters: `backend/cmd/api/routes.go`, `backend/internal/handler/product_handler.go`
+- Search/list ranking and query ordering: `backend/internal/repository/product_repo.go` (`ListApproved`)
+- Popular category route: `backend/internal/handler/product_handler.go` (`PopularCategories`)

@@ -1,48 +1,16 @@
 # Prompt Versioning
 
-**Source:** `backend/ai/policy.json`, `backend/ai/script.py`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Current Versioning State
+**Sources:** `backend/ai/policy.json`, `backend/ai/script.py`
 
-As of the current codebase, the AI system does not implement formal prompt versioning with named versions, A/B testing, or rollback capabilities. The prompt logic is embedded in `script.py` and the policy in `policy.json`.
+## Current state
 
-**Policy version:** `policy.json → policy_version: "2.0"`
+The prompt text is embedded in `build_system_instruction` in `script.py`. The policy file has `policy_version: "2.0"`, and the loader logs that value when it loads a policy file. This is a policy metadata version, not a prompt registry or evidence of versioned deployments.
 
-This version number is logged at startup:
-```python
-logger.info("Loaded policy from %s (v%s)", policy_path, loaded.get("policy_version", "1.0"))
-```
+No named prompt variants, database backed prompt store, A/B assignment, shadow comparison, rollback workflow, or hot reload were found in the reviewed AI code. Updating the Python prompt requires updating the source artifact used by the deployed service. The source alone does not establish which revision is deployed.
 
-## Policy-Driven Prompt Control
+## Policy caveat
 
-The closest thing to versioned prompt management is the `policy.json` file. It controls prompt behavior without code changes:
-
-| Policy Section | Controls |
-|---------------|---------|
-| `domain_identity` | System identity text |
-| `allowed_domains` | 28 whitelisted marketplace domains |
-| `allowed_intents` | 22 recognized intent types |
-| `classification_policy` | Whether to call Gemini for classification |
-| `conversation_policy` | History turns, session isolation |
-| `response_policy` | Language preservation, canned-greeting prevention |
-| `product_data_policy` | Facts vs. estimates rules |
-| `recommendation_policy` | How to structure recommendations |
-
-Changing `policy.json` changes prompt behavior without deploying new Go code.
-
-## Prompt Evolution History
-
-| Version | Changes |
-|---------|---------|
-| v1.0 | Initial basic marketplace assistant |
-| v2.0 | Added `USER_PRIVACY_PROTECTION` intent; added 4-language support; added `classification_policy.gemini_classifier_call: false`; added trend injection; expanded allowed domains to 28 |
-
-## Recommended Future Improvements
-
-The following improvements are architecturally possible but not yet implemented:
-
-1. **Named prompt variants** — store prompt templates in a database table, select by `prompt_version` config key.
-2. **Shadow testing** — run two prompt versions in parallel, compare response quality before promoting.
-3. **Hot reload** — reload `policy.json` on `SIGHUP` without restarting the Python process.
-
-None of these are implemented in the current codebase.
+`policy.json` is loaded, but most declared behavior flags are not read as runtime controls. The Python classifier and prompt builder contain their own logic. Review the code paths when assessing whether a policy statement is enforced.

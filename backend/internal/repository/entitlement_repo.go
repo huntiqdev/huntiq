@@ -193,9 +193,20 @@ func (r *EntitlementRepo) GetUserSnapshot(ctx context.Context, userID int) (*Use
 		       legal_name_verified_at,
 		       COALESCE(identity_verification_status, 'unverified'),
 		       identity_provider_reference,
-		       COALESCE(membership_tier, 'normal'),
-		       COALESCE(tier::text, 'normal'),
-		       COALESCE(buyer_tier::text, 'normal'),
+		       CASE
+		         WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal'
+		         ELSE COALESCE(membership_tier, 'normal')
+		       END,
+		       CASE
+		         WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW())
+		              OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal'
+		         ELSE COALESCE(tier::text, 'normal')
+		       END,
+		       CASE
+		         WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW())
+		              OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal'
+		         ELSE COALESCE(buyer_tier::text, 'normal')
+		       END,
 		       COALESCE(show_membership_badge, TRUE),
 		       is_active,
 		       COALESCE(is_banned, FALSE),

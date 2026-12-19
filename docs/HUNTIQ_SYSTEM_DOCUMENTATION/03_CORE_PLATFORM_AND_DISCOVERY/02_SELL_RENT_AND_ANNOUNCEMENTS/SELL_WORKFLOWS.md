@@ -1,57 +1,22 @@
-# Sell Workflows
+# Product Listing and Sell Enquiry Workflow
 
-**Document ID:** 03/02/SELL_WORKFLOWS  
+**Document ID:** DOC-03-02-SELL  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED`
 
-## Overview
+## Create a listing
 
-The sell workflow covers the lifecycle of a product listing from creation through to a completed broker-mediated sale. Products are classified under SYS_PROD.
+The seller page at `frontend/src/app/seller/product/new/page.tsx` uses the shared `ProductForm`. It supports `sale`, `rent`, and `announce` listing types. The product service validates category and location inputs, listing type, image limits, seller entitlements, and rental-specific fields; it calculates and stores listing-fee values. A created product starts with `status='pending'` and may require moderation or other workflow before public availability.
 
-## Seller Journey
+The form can request classification through the classification API. Suggested classifications are a UI aid; users can select a category, and taxonomy validation remains server-side. See `frontend/src/components/seller/ProductForm.tsx` and `backend/internal/service/product_service.go`.
 
-### Step 1: Create a Sell Listing
-Seller navigates to the listing creation page (`frontend/src/app/seller/product/new/page.tsx`). They:
-- Select "Sell" as the listing type
-- Choose SYS_PROD classification
-- Navigate the taxonomy to find the appropriate product category
-- Fill in title, description, price, condition (new/used/refurbished), location
-- Upload images
-- Set any category-specific attributes (e.g., brand, model, size, color)
+## Buyer enquiry
 
-### Step 2: AI Classification Suggestion
-As the seller types the title and description, the classification engine suggests relevant categories from the 20,528-node taxonomy. The seller accepts or overrides the suggestion.
+Interested users can submit `POST /api/orders`. The listing owner reviews requests through seller order routes. This records an enquiry and response status. A seller may separately submit an agreement report through `POST /api/transactions`; the report is stored as pending and unverified.
 
-### Step 3: Listing Goes Live
-After passing validation and content checks, the listing appears in search results and category browse pages for buyers.
+## Completion boundary
 
-### Step 4: Receive a Lead
-When a buyer initiates a connection, the seller receives a notification. The seller views the lead details and decides to accept or reject.
+An order-request status of `completed` or a seller agreement report does not verify a sale, delivery, or payment. The report flow does not set the listing to sold, calculate broker fees or seller proceeds, or create a referral commission. HUNTIQ does not provide goods checkout, escrow, or a seller settlement flow.
 
-### Step 5: Accept Lead and Complete Sale
-If the seller accepts, contact details are exchanged. The sale is completed off-platform (physical exchange or delivery). The seller marks the transaction as "completed" on HUNTIQ.
-
-### Step 6: Commission Event
-When the seller marks the transaction complete, a commission event is recorded. The commission is charged based on the listing's category, price, and the seller's membership tier.
-
-### Step 7: Listing Disposition
-After marking a sale complete, the seller can:
-- Mark the listing as "sold" (removes from active listings, optionally shows as sold)
-- Keep it active if they have more stock
-- Duplicate it to create a new listing for the same item
-
-## Buy Side of the Workflow
-
-See `BUYER_AND_SELLER.md` for the buyer's perspective in the same transaction.
-
-## SYS_PROD-Specific Fields
-
-| Field | Required | Notes |
-|---|---|---|
-| price | Yes | ETB; "negotiable" toggle |
-| condition | Yes | new, used, refurbished |
-| brand | Category-dependent | |
-| model | Category-dependent | |
-| quantity | Optional | For bulk listings |
-| delivery_available | Optional | Whether seller can deliver |
-| delivery_range | Optional | Location-based delivery radius |
+See [buyer and seller workflows](BUYER_AND_SELLER.md), [broker business rules](../../04_CENTRAL_BROKER_AND_OPPORTUNITY_SYSTEM/13_BROKER_BUSINESS_RULES.md), and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

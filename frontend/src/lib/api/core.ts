@@ -36,6 +36,21 @@ export const API_URL = getApiBaseUrl();
 // Guard against multiple concurrent 401 redirects causing a redirect loop.
 let lastRedirect = 0;
 
+function clearCachedAuthAndNotifyTabs() {
+  try {
+    localStorage.removeItem('huntiq_token');
+    localStorage.removeItem('huntiq_user');
+    localStorage.setItem('huntiq_logged_out', 'true');
+    localStorage.setItem('huntiq_auth_event', String(Date.now()));
+    sessionStorage.clear();
+  } catch {}
+  try {
+    const channel = new BroadcastChannel('huntiq-auth');
+    channel.postMessage({ type: 'session-revoked' });
+    channel.close();
+  } catch {}
+}
+
 // Parse a JWT payload without verifying the signature (client-side only).
 function parseJWTPayload(token: string): { exp?: number } | null {
   try {
@@ -83,19 +98,33 @@ export async function tryRefreshToken(): Promise<boolean> {
   isRefreshing = true;
   refreshPromise = (async () => {
     try {
-      const csrf = getCSRFToken();
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
+      const refresh = async (): Promise<boolean> => {
+        const csrf = getCSRFToken();
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (csrf) headers['X-CSRF-Token'] = csrf;
+        const res = await fetch(resolveApiUrl('/auth/refresh'), {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+        });
+        return res.ok;
       };
-      if (csrf) {
-        headers['X-CSRF-Token'] = csrf;
+
+      const lockManager = (typeof navigator !== 'undefined'
+        ? (navigator as Navigator & { locks?: { request: <T>(name: string, callback: () => Promise<T>) => Promise<T> } }).locks
+        : undefined);
+      if (lockManager) {
+        return await lockManager.request('huntiq-auth-refresh', async () => {
+          // Another tab may already have rotated the shared HttpOnly cookie.
+          const current = await fetch(resolveApiUrl('/auth/me'), {
+            credentials: 'include',
+            cache: 'no-store',
+          }).catch(() => null);
+          if (current?.ok) return true;
+          return refresh();
+        });
       }
-      const res = await fetch(resolveApiUrl('/auth/refresh'), {
-        method: 'POST',
-        credentials: 'include',
-        headers,
-      });
-      return res.ok;
+      return await refresh();
     } catch {
       return false;
     } finally {
@@ -212,6 +241,7 @@ export async function fetchAPIWithMeta<T, M = any>(endpoint: string, options?: R
 
           if (typeof window !== 'undefined' && Date.now() - lastRedirect > 5000) {
             lastRedirect = Date.now();
+            clearCachedAuthAndNotifyTabs();
             await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
             const path = window.location.pathname;
             if (path.startsWith('/admin')) window.location.replace('/admin/login');

@@ -220,6 +220,10 @@ export const publicApi = {
     const q = parentId !== undefined ? `?parent_id=${parentId}&lang=${encodeURIComponent(lang)}` : `?lang=${encodeURIComponent(lang)}`;
     return fetchAPI<any[]>(`/locations/children${q}`).then(r => r ?? []);
   },
+  searchCities: (query = '', lang = 'en', limit = 12, signal?: AbortSignal) => {
+    const params = new URLSearchParams({ q: query, lang, limit: String(limit) });
+    return fetchAPI<any[]>(`/locations/cities?${params.toString()}`, signal ? { signal } : undefined).then(r => r ?? []);
+  },
   searchLocationHierarchy: (query: string, lang = 'en') =>
     fetchAPI<any[]>(`/locations/search-hierarchy?q=${encodeURIComponent(query)}&lang=${encodeURIComponent(lang)}`).then(r => r ?? []),
 };

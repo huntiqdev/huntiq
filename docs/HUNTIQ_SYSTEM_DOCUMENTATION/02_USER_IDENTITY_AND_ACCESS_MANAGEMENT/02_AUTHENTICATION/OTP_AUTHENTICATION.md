@@ -1,52 +1,42 @@
-# DOC-02-02-04 | OTP Authentication
-**Document ID:** DOC-02-02-04 | **Pillar:** 02 | **Status:** IMPLEMENTED | **Reviewed:** 2026-12-10
+# OTP Authentication
 
-## OTP Purposes
+**Pillar:** 02 — User Identity and Access Management  
+**Status:** PARTIALLY_IMPLEMENTED  
+**Last reviewed:** 2026-12-19  
+**Sources:** `backend/internal/service/auth_service.go`, `backend/internal/service/otp_dual_service.go`, `backend/internal/repository/otp_dual_repo.go`, `backend/internal/repository/recovery_repo.go`, `backend/cmd/api/routes.go`
 
-| Purpose | Channel | Trigger |
-|---------|---------|---------|
-| register | Normal SMS | Auto-sent on registration |
-| login | Normal SMS | POST /api/auth/otp/send |
-| reset_password | Normal SMS | POST /api/auth/forgot-password |
-| phone_change | Normal SMS | Account security flow |
-| account_security | Normal SMS | Security-sensitive operations |
-| nid_* | National ID | Fayda KYC upgrade flow |
+## Current OTP paths
 
-## Strict Channel Separation
-Normal SMS OTP cannot be used for National ID purposes and vice versa.  
-Error returned: `OTP_SYSTEM_MISMATCH`.
+| Path | Current behavior | Storage and limits |
+|------|------------------|--------------------|
+| Normal account SMS OTP | Used for supported registration, login, phone change, and account security flows | The API injects `DualOTPRepo`; normal SMS OTPs are purpose-bound and hash-backed. The repository enforces expiry and verification-attempt limits. |
+| National ID verification OTP | Bound to an identity-provider session and its returned phone | Stored as a separate National ID OTP session. Normal account purposes cannot use this channel. The official provider is unavailable until configured and authorized. |
+| Password recovery | Separate phone recovery workflow | `verification_sessions` with `session_kind='password_recovery'`; a rolling 3-hour request cooldown, 5-minute OTP window, and bounded verification attempts. A successful OTP produces a short-lived single-use reset token. |
+| Admin email OTP | Used by admin authentication and recovery paths | Uses the legacy email OTP repository path. Do not assume its storage or delivery implementation is identical to normal SMS OTP. |
 
-## OTP Lifecycle
+The application still contains legacy OTP code alongside the newer paths. Claims that every OTP uses one repository, one delivery provider, or one storage format are inaccurate.
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as AuthHandler/AuthService
-    participant D as otp_codes (AES-256)
-    participant G as Gateway (otp_gateway: log/sms/email)
-    C->>A: POST /api/auth/otp/send (phone, purpose)
-    A->>A: CheckOTPLimit(phone) → blocked_phones gate
-    A->>D: store encrypted 6-digit code + expiry
-    A->>G: deliver code
-    C->>A: POST /api/auth/otp/verify (code)
-    A->>D: decrypt → constant-time compare → mark used
-    A-->>C: otp_verified=true → JWT/session issued
-    Note over D: OTP cleanup worker purges verified/expired rows older than 7 days
-```
+## Normal account flow
 
-1. Generated: `crypto/rand` → 6 digits
-2. Stored: AES-256-GCM encrypted (or HMAC-SHA256 for NID)
-3. Delivered: via gateway (log/sms/email from `otp_gateway` DB setting)
-4. Verified: decrypt → constant-time compare
-5. Used: marked as used, `otp_verified=true` on user
-6. Cleanup: expired OTPs removed by background worker
+1. The client requests an OTP through the relevant authentication route.
+2. The service validates the phone and purpose, creates a challenge through `DualOTPRepo`, and sends it through the configured SMS manager when available.
+3. The client submits the code and the same purpose; verification enforces expiry, single-use state, and attempt limits.
+4. National ID purposes are rejected by the normal SMS path and handled by the provider-bound identity flow.
 
-## Rate Limiting
-`CheckOTPLimit()` per phone. After threshold: `blocked_phones` table.  
-Concurrency-safe via DB-level atomic operations.
+SMS delivery configuration does not establish successful carrier delivery. Current integration evidence does not support an end-to-end delivery guarantee.
 
-## Dev Tools
-- `GET /api/dev/otp?phone=...` — view latest OTP
-- `GET /api/dev/otp/decrypt?phone=...` — decrypt stored code
-- `GET /api/dev/otp/unblock?phone=...` — remove phone block
-All gated by `cfg.DevMode`.
+## Development OTP console
+
+The former public `/api/dev/otp`, `/api/dev/otp/decrypt`, and `/api/dev/otp/unblock` interfaces are not current routes. The current console is registered only when both `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true` are set. It is under authenticated admin routes and requires `development.otp.generate`.
+
+The service also requires an allowlisted development test account and verifies that the database is isolated for development. Generated test codes are held in process memory, use the hash-backed OTP repository for verification, expire after five minutes, and are omitted from history records. This facility is for isolated development use only.
+
+## Source of truth
+
+- Normal and National ID service boundaries: `backend/internal/service/otp_dual_service.go`
+- Normal challenge persistence and verification: `backend/internal/repository/otp_dual_repo.go`
+- Recovery cooldown, OTP, and reset-token flow: `backend/internal/repository/recovery_repo.go`
+- Development console gating: `backend/internal/config/config.go`, `backend/cmd/api/routes.go`, and `backend/internal/service/development_otp_service.go`
+- Admin email OTP: `backend/internal/repository/user_repo.go` and `backend/internal/service/auth_service.go`
+
+The legacy `UserRepo.generateOTP` path can add a phone to `blocked_phones` after five lifetime OTP requests. The newer normal SMS repository rejects already-blocked phones and separately locks a challenge for 30 minutes after five failed verifications. These are distinct limits; the legacy path is not the sole OTP implementation.

@@ -1,45 +1,27 @@
 # Location Validation
 
-**Document ID:** 03/05/LOCATION_VALIDATION  
+**Document ID:** DOC-03-05-LOCATION-VALIDATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** `backend/internal/service/product_service.go`, `backend/internal/repository/location_hierarchy_repo.go`, `backend/internal/service/location_service.go`, `backend/internal/service/geocoding/geocoding.go`, location routes in `backend/cmd/api/routes.go`
 
-## Validation Rules
+## Listing location validation
 
-Location inputs are validated at the backend before acceptance.
+- The canonical location field is a positive integer `location_hierarchy_id`, not a UUID. The repository requires the row to exist, be active, not deprecated, and have a supported offering type: `region`, `zone`, `city`, `subcity`, `woreda`, or `kebele`.
+- Legacy clients can still provide legacy location fields/IDs resolved against the separate `locations` structure. Canonical and legacy identifiers are distinct and are not automatically reconciled.
+- Product create requires a usable location from the canonical ID, legacy ID, or region value. Canonical hierarchy-only listings are supported in the current source.
+- Latitude and longitude must be supplied together. Each value must be finite and within the global coordinate range: latitude -90..90, longitude -180..180. Product input validation does not enforce an Ethiopia-only bounding box or verify that coordinates fall inside the selected location.
+- Migration 068 adds a `NOT VALID` coordinate-pair database constraint. The migration file exists; its application and validation state in any live database are unknown.
 
-### Location ID Validation
-- Must be a valid UUID
-- Must correspond to an existing record in the `locations` table
-- The corresponding location node must have `is_active = true`
-- The referenced node must be within Ethiopia (all nodes in the seed data are, but this prevents injection of custom IDs)
+## Reverse geocoding
 
-### GPS Coordinate Validation
-When GPS coordinates are provided:
-- `gps_lat` must be between -90 and 90
-- `gps_lon` must be between -180 and 180
-- Both must be provided together (lat without lon or vice versa is rejected)
-- Coordinates must fall within Ethiopia's geographic bounding box (approximately: lat 3.4–15.0, lon 33.0–48.0)
+`POST /api/locations/reverse-geocode` requires latitude and longitude in valid global ranges. The service first tries matching the checked-in location hierarchy by stored coordinate/bounding-box data and may fall back to OpenStreetMap Nominatim when local confidence is low. Results depend on available location data and the external fallback; the endpoint does not guarantee a match or prove the supplied coordinates belong to a listing's selected city.
 
-If the GPS coordinates are provided but fall outside Ethiopia's bounding box, the backend:
-1. Rejects the GPS coordinates with a warning
-2. Accepts the `location_id` (administrative hierarchy choice) without the GPS coordinates
+## Administrative location routes
 
-### Location Level Requirements
-- Minimum precision for a listing: Zone level (Level 2)
-- Region-only tags (Level 1) are allowed but not recommended and may be shown differently in search results (less prominent)
-- Kebele-level precision is optional but appreciated for local marketplace items
+The `locations` permission gates the legacy `/api/admin/locations` routes and the canonical `/api/admin/location-hierarchy` list/detail/create/update/delete/import routes. The hierarchy has a separate test-geocode route. Do not assume the older removed `admin_hierarchy`/`admin_regions` service is present or that a location permission implies city-level data scoping.
 
-## Admin Location Validation
+## Privacy and remaining gaps
 
-When an admin modifies a location node (name change, bounding box update), the admin hierarchy UI validates:
-- The new bounding box is a valid rectangle (min < max for both lat and lon)
-- The bounding box roughly contains the named location (checked against known centroid)
-- The name is not empty in English and Amharic
-
-## GPS Coordinate Use in Reverse Geocoding Validation
-
-The reverse geocoding endpoint (`POST /api/locations/reverse-geocode`) validates GPS coordinates and returns the matched location node. The response includes:
-- Matched location ID and full path (kebele → woreda → zone → region)
-- Confidence level (high if the point is well inside the bounding box, low if near a boundary)
-- If no bounding box matches: returns null location (invalid/outside Ethiopia)
+Public product responses redact exact coordinates and precise locality fields according to the current privacy path. Coordinate-to-city plausibility checks, profile city, multi-city service coverage, location proposals/approval, and virtual city-based staff assignment are not established. See [city-first implementation status](CITY_FIRST_LOCATION_AUDIT_AND_IMPLEMENTATION.md) and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

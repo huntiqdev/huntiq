@@ -30,7 +30,7 @@ Rules: dependencies point strictly downward (handler→service→repository); re
 
 ## External Service Dependencies
 
-Gemini API (AI), Telebirr (payments, demo mode), Chapa/CBE webhook stubs, NIDP/Fayda (unavailable provider), reverse proxy/CDN (TLS), PostgreSQL (required), Redis (optional).
+Gemini API (AI); Telebirr and CBE payment adapter boundaries (both fail closed pending official provider integration); NIDP/Fayda (unavailable provider); reverse proxy/CDN (TLS); PostgreSQL (required); Redis (optional). A webhook path or demo setting does not establish a working external payment integration.
 
 ## Library Dependency Anchors
 
@@ -41,7 +41,7 @@ Go direct modules anchor Fiber/pgx/JWT/WebAuthn/crypto/redis/godotenv/uuid/sync 
 | Upstream Failure | Downstream Effect |
 |------------------|-------------------|
 | PostgreSQL unavailable | All API requests degrade; config still boots (failures at query time) |
-| Redis unavailable (when configured) | Cache/limiter storage affected; app designed to run without Redis |
+| Redis unavailable (when configured) | Cache falls back to in-memory; route limiters remain process-local and are not backed by this cache |
 | Python engine crash | AI chat/translate fail (health remains probeable); no auto-restart until Go restart |
 | Gemini failure | AI falls back to instant replies when available; otherwise endpoint error |
 | Telebirr credentials absent | Payment flows fail closed |

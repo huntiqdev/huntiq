@@ -1,17 +1,11 @@
-# DOC-06-02-05 | Notification Preferences
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# Notification Preferences
 
-## Current State
-No user notification preferences system exists. All notifications are delivered without opt-out.
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED for notification-channel preferences in the reviewed source.  
+**Sources:** `backend/internal/models/contact.go`, `backend/internal/handler/contact_privacy_handler.go`, `backend/cmd/api/routes.go`
 
-## Current Behavior
-- In-app notifications: always delivered to notifications table
-- SMS OTPs: always sent (no opt-out for security-critical OTPs)
-- Admin notifications: platform-wide or role-targeted, no per-admin preference
+No user setting for notification categories, email frequency, push delivery, or transactional SMS opt-out was found. OTP transport is selected through `otp_gateway`; that is a platform setting, not a per-user preference.
 
-## Future Requirement (P3)
-Allow users to configure:
-- Email notification frequency (immediate/daily/weekly/never)
-- SMS notification types (OTP only / also transactional)
-- Push notification categories (new messages, order updates, tier changes)
-Stored in `users.notification_preferences` JSONB column (proposed).
+The separate contact preference API controls phone visibility and phone-access requests. It does not control notification delivery. No `users.notification_preferences` implementation was found.
+
+Any future notification preferences need a separate approved design for security-critical OTP messages, transactional notices, and optional marketing messages.

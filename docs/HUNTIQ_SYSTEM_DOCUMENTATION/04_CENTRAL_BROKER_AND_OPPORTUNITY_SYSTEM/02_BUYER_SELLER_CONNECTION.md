@@ -1,84 +1,26 @@
-# Buyer-Seller Connection
+# Buyer-Seller Enquiry
 
-**Document ID:** 04/02_BUYER_SELLER_CONNECTION  
+**Document ID:** DOC-04-02  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED`
 
-## Connection Initiation
+## Create an enquiry
 
-A buyer-seller connection (lead) is initiated when a buyer clicks "Connect" or "Contact Seller" on a listing detail page.
+The current route is `POST /api/orders` (`backend/cmd/api/routes.go`). It uses optional authentication and the `SellerHandler.CreateOrder` handler. The request is validated by `SellerService.CreateOrderRequest`; when a user is authenticated, the account profile supplies the buyer identity. For anonymous requests, name and phone are required. Self-ordering and buyer-tier eligibility checks are applied in the service.
 
-**Endpoint:** `POST /api/leads`  
-**Auth required:** Yes (verified buyer)  
-**Handler:** `backend/internal/handler/buyer_handler.go`
+The persisted record is an `order_requests` row. The exact request and response shape is maintained in the [API endpoint register](../10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/ENDPOINT_REGISTER.md) and the handler/DTO source; older `/api/leads` examples on this page are obsolete and removed.
 
-### Request Payload
-```json
-{
-  "listing_id": "uuid",
-  "message": "I am interested in this item. Is it still available?"
-}
-```
+## Seller response
 
-The `message` is optional. Including a personalized message increases lead acceptance rates.
+An authenticated seller with the required tier can list requests through `GET /api/seller/orders` and update a request through `PUT /api/seller/orders/:id`. The service accepts the status values defined in `SellerService.UpdateOrderStatus`; the repository enforces request ownership. A status such as `completed` is a recorded workflow declaration, not proof of a completed sale or payment.
 
-## Seller Notification
+The listing detail and contact-privacy paths determine what contact information is public or owner-approved. Do not assume that every accepted request automatically reveals a phone number; see [contact and connection rules](07_CONTACT_AND_CONNECTION_RULES.md).
 
-After lead creation:
-1. The seller is notified via SMS: "You have a new connection request for your listing [title]."
-2. The lead appears in the seller's lead inbox on the platform.
+## Boundaries
 
-## Seller Response
+- The application records interest and response state; it does not provide checkout or escrow for the underlying goods.
+- Seller-reported agreement records use a separate endpoint and remain pending/unverified. They do not trigger broker fees or seller payouts.
+- SMS delivery, a 48-hour expiry job, review prompts, and automatic listing closure are not established by these order routes.
 
-The seller logs into their dashboard and reviews the pending lead. They see:
-- The buyer's display name and profile
-- The buyer's membership tier and verification badges
-- The buyer's optional introductory message
-- The specific listing the buyer is interested in
-
-**Endpoint:** `POST /api/leads/:lead_id/respond`  
-**Auth required:** Yes (listing owner)  
-**Handler:** `backend/internal/handler/seller_handler.go`
-
-### Accept Response
-```json
-{ "action": "accept" }
-```
-
-Upon acceptance:
-- Lead status → `accepted`
-- The seller's phone number and/or contact email is released to the buyer
-- The buyer is notified via SMS
-- Commission rate is locked
-
-### Reject Response
-```json
-{
-  "action": "reject",
-  "reason": "item_no_longer_available"
-}
-```
-
-Standard rejection reasons:
-- `item_no_longer_available` — item was sold
-- `not_a_good_fit` — seller declines for undisclosed reason
-- `price_negotiation_failed` — buyer's perceived price is too low
-
-## Lead Expiry
-
-If the seller does not respond within 48 hours (configurable), the lead automatically expires:
-- Status → `expired`
-- Buyer is notified
-- No commission is charged
-
-## Completed Transaction
-
-After contact is exchanged and the transaction happens off-platform, the seller marks the lead as completed:
-
-**Endpoint:** `POST /api/leads/:lead_id/complete`  
-**Auth required:** Yes (listing owner)
-
-Upon completion:
-- Lead status → `completed`
-- Commission event is recorded
-- Both parties may be prompted to rate the experience (future feature)
+See the [broker architecture](01_BROKER_ARCHITECTURE.md), [business rules](13_BROKER_BUSINESS_RULES.md), and [API register](../10_APPLICATION_AND_API_ARCHITECTURE/04_API_ARCHITECTURE/ENDPOINT_REGISTER.md).

@@ -1,27 +1,30 @@
 # Cross-Document Validation
 
-**Source:** the full documentation tree under `docs/HUNTIQ_SYSTEM_DOCUMENTATION/`
+**Source:** `validate_docs.py`, current implementation/status registers, and documentation tree
 
-## Validation Performed
+**Review date:** 2026-12-19  
+**Scope:** repository Markdown, the 12 documentation pillars, and source references used by current-state registers.
 
-The completed documentation set was cross-checked for internal consistency using these rules:
+## Current Validation Results
 
-| Check | Method | Result |
-|-------|--------|--------|
-| Route facts agree everywhere | Endpoint counts, auth gates, limiter values compared across Pillar 10 API documents, Pillar 08 security docs, and the Pillar 12 API master register | Consistent (~394 routes, 29 handlers, limiter families match) |
-| Parameter values agree | Env defaults, policy values, limiter ceilings compared across the configuration register, master parameter register, Pillar 10 config doc, Pillar 07 AI docs | Consistent except the recorded Gemini model drift (contradiction C-01, logged) |
-| Schema facts agree | Table/enum/view/trigger counts compared across Pillar 09 documents and the database object register | Consistent (61 tables, 22+ views, 20 triggers, 65 migrations) |
-| Implementation status agree | Status markers compared across pillar indexes, implementation status register, integration register | Consistent; stubs (Chapa/CBE/NIDP) and gaps (monitoring/backups/tests) marked uniformly |
-| Known defects consistent | The three defects appear identically in Pillar 02/08/11/12 registers | Consistent (BR-21/22/23 phrasing) |
-| Cross-references resolve | Relative references between documents follow the real tree structure (12 pillars, registers/audit merged into pillar 12) | Verified against directory layout |
-| Terminology stable | Single term per concept enforced (listing, pillar, tier, workspace, engine) | Enforced during final write pass |
+| Check | Evidence and result |
+|---|---|
+| Documentation structure and inventory | `validate_docs.py` scans repository Markdown files, validates non-empty content, required document metadata, pillar structure, and relative links/anchors. Final counts are recorded in the [document inventory](../12_FINAL_SYSTEM_AUDIT/DOCUMENT_INVENTORY.md) and [audit report](../12_FINAL_SYSTEM_AUDIT/FINAL_COMPLETENESS_REPORT.md). |
+| Implementation status | Current capability claims are summarized in the implementation status register. Historical reconnaissance and pre-change matrices are explicitly dated; production and external-provider claims remain subject to live verification. |
+| Database state | Migration files are inspected through version 076. The deployed database's migration ledger, schema, and data are not verified by repository documentation checks. |
+| Routes and API behavior | Route references are source-checked and indexed in the API register. Static registration does not prove each endpoint's runtime behavior. |
+| Tests and build evidence | Only commands recorded in the dated final audit count as executed. Package tests, static checks, frontend checks, and database-backed tests have different scopes. |
+| Mermaid | Fenced diagrams and Mermaid headers are checked. Rendering is not validated by the Python documentation validator. |
+| External providers | Telebirr/CBE production behavior and SMS delivery are not verified without provider credentials and sandbox/live evidence. |
 
-## Validation Principles Applied
+## Consistency Rules
 
-1. Numbers repeated in multiple documents were traced to a single source anchor (routes.go, config.go, policy.json, migrations, package manifests) and copied verbatim.
-2. Where a second document summarizes a fact, it links to the detailed owner document instead of restating divergent values.
-3. Contradictions that could not be resolved by tracing were registered in the contradiction register rather than silently resolved.
+1. Requirements and business rules link to the authoritative requirement and rule registers rather than duplicating changing details.
+2. API and database claims use the master registers and implementation source as their authority; avoid repeating unstable route or object counts.
+3. Historical reports retain their original observation date and cannot override current status registers.
+4. `IMPLEMENTED` requires evidence of the implemented behavior; an interface, route, migration, or configuration field alone is insufficient.
+5. Unknown production state remains `UNVERIFIED`, and unavailable provider dependencies remain `BLOCKED` where they prevent the required capability.
 
-## Residual Risk
+## Limitations
 
-Documentation was authored against the current branch state; any code change after this set's completion can reintroduce divergence until the change discipline (`08_DOCUMENTATION_STANDARDS.md`) is followed. The validator script remains the automated floor for structural validation.
+The automated check validates repository structure, links, anchors, metadata, and Mermaid fence/header form. It does not render diagrams, connect to production PostgreSQL, call payment/SMS providers, or prove every route and business path at runtime. Those limits are reported explicitly in the dated final audit.

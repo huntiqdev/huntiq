@@ -2,54 +2,21 @@
 
 **Document ID:** 03/07/RELATED_LISTINGS  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** PARTIAL
+**Status:** NOT_IMPLEMENTED as a listing-detail recommendation component
 
-## Purpose
+## Current state
 
-Related listings appear on a listing's detail page to give buyers alternatives to consider. This reduces bounce rate (users leaving without initiating any lead) and increases the chance of a successful match.
+The inspected product detail page does not implement the category/price/location-ranked related-listings carousel described in the earlier version. No dedicated related-listings route or repository query was found.
 
-## Current Related Listings Logic
+HUNTIQ does expose `GET /api/categories/:id/related`, which returns related categories from active `classification_relationships`. This supports category discovery and is not a list of recommended products. Product search also uses configured entity-to-category relationships to widen category visibility; this is a search filter behavior, not a detail-page recommendation feed.
 
-The related listings section on a listing detail page shows up to 8 listings selected by:
+## Future proposal
 
-1. **Same category:** Other listings in the same leaf category
-2. **Location proximity:** Listings in the same zone or region as the current listing
-3. **Similar price range:** ±50% of the current listing's price
-4. **Active status only:** Only active listings are shown
+A related-listings component would need documented candidate rules, eligibility filters, sort order, category boundaries, and evidence that it is rendered on the product page. Until those pieces exist, no fixed result count, price range, layout, or ranking criteria are specified.
 
-The query combines these filters with an OR for category and an AND for location:
+## Implementation references
 
-```sql
-SELECT l.* FROM listings l
-WHERE l.category_id = :category_id  -- same category
-  AND l.id != :listing_id           -- not the current listing
-  AND l.status = 'active'
-  AND l.price BETWEEN :min_price AND :max_price
-ORDER BY 
-  (CASE WHEN l.location_id = :location_id THEN 2 ELSE 1 END) DESC, -- same location first
-  l.created_at DESC
-LIMIT 8;
-```
-
-## Related Listings for SYS_EMP/SYS_GIG
-
-For job and gig listings, related listings are other jobs in the same field:
-- Same industry category
-- Same city/region
-- Similar experience requirements (if declared as attribute)
-
-## Cross-Category Related Listings
-
-**Status:** NOT_IMPLEMENTED — Cross-category related listings (e.g., showing phone case listings on a smartphone listing page) would require the semantic relationship graph described in `SEMANTIC_RELATIONSHIPS.md`. This is a future enhancement.
-
-## Related Listings Display
-
-Related listings are displayed as a horizontal scroll carousel on mobile and a 4-column grid on desktop. Each entry shows:
-- Thumbnail image
-- Title (truncated to 2 lines)
-- Price
-- Location (zone level)
-
-## Performance
-
-The related listings query uses existing indexes on `category_id`, `location_id`, `status`, `price`, and `created_at`. The query should be fast for typical category sizes. For very popular categories with thousands of listings, adding an index on the combined `(category_id, status, created_at)` improves performance.
+- Related category endpoint: `backend/internal/handler/category_handler.go`
+- Related category query: `backend/internal/repository/category_hierarchy_repo.go`
+- Product detail page: `frontend/src/app/products/[id]/page.tsx`
+- Search relationship behavior: `backend/internal/repository/product_repo.go`

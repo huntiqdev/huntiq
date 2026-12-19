@@ -1,28 +1,21 @@
 # Parameter Coverage Report
 
-**Source:** parameter registers under `10_MASTER_REGISTERS/`
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
+**Status:** IN_PROGRESS — register coverage and runtime wiring have not been exhaustively reconciled.  
+**Review date:** 2026-12-19
 
-## Coverage Assessment
+## Current Assessment
 
-Coverage is assessed by checking that every parameter-bearing surface of the platform has a register owner, using the class-by-class table below.
+| Parameter surface | Review state | Known boundary |
+|---|---|---|
+| Process environment | Partially reviewed | Config parsing does not prove all values affect runtime; `MAX_UPLOAD_MB` is parsed but not connected to the upload handler's 20 MB argument. |
+| Database-managed settings | Unverified as a complete set | Readers and caches vary by setting; no live database values were queried. |
+| AI policy | Partially reviewed | Some declarations are finite policy inputs; the file is not a general runtime enforcement layer and does not select the model. |
+| Route limits | Source values reviewed | Eight route-local limiter instances; they are process-local and are not distributed through Redis. |
+| Timeouts/resource limits | Partially reviewed | Values exist in config/code; full source-to-consumer coverage is outstanding. |
+| Schema values/constraints | Migration files reviewed through 078 | Intended migration state only; deployed schema was not inspected. |
+| Frontend/build settings | Package/config sources reviewed | Deployment-specific backend URL/proxy behavior remains unverified. |
 
-| Parameter Surface | Register Owner | Coverage Status |
-|-------------------|-----------------|-----------------|
-| Process environment (`config.go`) | Configuration register §A/§B; master parameter register | ✅ All required and optional variables present with defaults/effects |
-| Database-managed settings | Configuration register §C | ✅ Maintenance/payment-mode/public surfaces recorded |
-| AI policy (`policy.json`) | Configuration register §D | ✅ Languages, domains/intents lists, conversation/data/security policy groups, version |
-| Rate limits and dev relaxations | Master parameter register (limits section) | ✅ All 7 families incl. upload/referral user-keyed variants |
-| Supervisor/engine budgets | Master parameter register (AI section) | ✅ Startup/health/request/shutdown timeouts and context caps |
-| Database schema value domains | Database object register | ✅ ENUM memberships, constraint bounds documented |
-| Storage paths/limits | Master parameter register (storage section) | ✅ Upload dir and size cap |
-| Payments/enterprise credentials and modes | Configuration register; master parameter register | ✅ Telebirr set, derived URLs, demo mode key, ULTRA CNAME |
-| Frontend build/runtime parameters | Configuration register §F | ✅ Script set, loopback binding |
-| Test-time configuration posture | Configuration register (NewTestConfig behavior documented) | ✅ Ephemeral secrets, reduced pool, dev posture |
+## Remaining Reconciliation
 
-## Uncovered Parameter Candidates (None Found, With Method Statement)
-
-The audit enumerated parameter origins as: env reads in `config.go`, policy JSON keys, limiter constructor literals in `routes.go`, timeout/budget constants in `python_process.go`/`service.go`, schema ENUM/CHECK definitions in migrations, and npm script definitions in `package.json`. Each origin class maps to a register section above; no origin class was left without an owner.
-
-## Known Drift Entry
-
-Exactly one parameter carries a documented dual-value drift (`GEMINI_MODEL` default: `gemini-3.5-flash` in `config.go` vs `gemini-1.5-flash` in `policy.json`). It is covered in all relevant registers with the drift note rather than silently normalized — the approved handling for contradiction C-01.
+Compare every setting/register row with its reader, consumer, default, environment, and reload behavior. Include environment reads outside central config, code literals, policy/file loaders, database settings, migration constraints, and frontend/server build configuration. A complete-coverage verdict is withheld until this comparison is reproducible and missing or unwired values are resolved or explicitly recorded.

@@ -1,19 +1,16 @@
-# DOC-06-03-02 | Real-Time Events
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# Real-Time Events
 
-## Current State
-No real-time event system. Frontend polls for notifications.
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED for server-pushed real-time events in the reviewed source.  
+**Sources:** notification routes in `backend/cmd/api/routes.go`; backend/frontend source search for WebSocket, SSE, and EventSource implementations
 
-## Events That Would Benefit from Real-Time Delivery
-| Event | Current | Proposed |
-|-------|---------|---------|
-| New order request | Polling | WebSocket push |
-| Order status change | Polling | WebSocket push |
-| New message | N/A | WebSocket push |
-| Tier upgrade complete | N/A | WebSocket push |
-| Admin session revoked | N/A | WebSocket disconnect |
-| Maintenance mode activated | N/A | WebSocket broadcast |
+Notification APIs allow clients to fetch and mark in-app records as read. This is request/response delivery; it does not establish continuous polling or event push. No implemented event bus, WebSocket broker, or server-sent event endpoint was found.
 
-## Future Design
-Events emitted via internal event bus → WebSocket broker → connected clients.
-Server-Sent Events (SSE) as lighter alternative to full WebSocket.
+| Event | Current evidence |
+|---|---|
+| Order-request updates | Persisted workflow and in-app notification records; fetched through HTTP APIs |
+| Admin notifications | Persisted records and permission-gated HTTP APIs |
+| Direct messages | No live chat workflow established |
+| Push to disconnected devices | No delivery mechanism found |
+
+A future real-time design should be documented separately after an implementation is approved.

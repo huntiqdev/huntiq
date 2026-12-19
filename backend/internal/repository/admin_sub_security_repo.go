@@ -185,16 +185,16 @@ func (r *AdminRepo) GetAdminSecurityTelemetry(ctx context.Context, adminID int, 
 func (r *AdminRepo) ListActiveAdminSessions(ctx context.Context) ([]ActiveAdminSession, error) {
 	query := `
 		SELECT s.id, s.user_id, u.name, COALESCE(u.email, ''), COALESCE(u.admin_role::text, 'normal'),
-		       s.portal, COALESCE(s.ip_address, '127.0.0.1'),
-		       COALESCE(s.geo_location, 'Ethiopia / Addis Ababa Metro'),
-		       COALESCE(s.device_id, 'UNKNOWN'),
-		       COALESCE(d.metadata->>'device_name', 'Standard Terminal'),
-		       COALESCE(s.shift_code, u.default_shift, 'DAY_SHIFT'),
-		       COALESCE(s.workstation_code, u.assigned_workstation, 'WS-CORE-01'),
-		       COALESCE(w.facility_location, 'Addis Ababa HQ Command Center'),
-		       COALESCE(d.metadata->>'browser', 'Web Browser'),
-		       COALESCE(d.metadata->>'os', 'Workstation'),
-		       COALESCE(d.is_trusted, true),
+		       s.portal, COALESCE(s.ip_address, ''),
+		       COALESCE(s.geo_location, ''),
+		       COALESCE(s.device_id, ''),
+		       COALESCE(d.metadata->>'device_name', ''),
+		       COALESCE(s.shift_code, u.default_shift, ''),
+		       COALESCE(s.workstation_code, u.assigned_workstation, ''),
+		       COALESCE(w.facility_location, ''),
+		       COALESCE(d.metadata->>'browser', ''),
+		       COALESCE(d.metadata->>'os', ''),
+		       COALESCE(d.is_trusted, false),
 		       s.last_active_at, s.idle_timeout_seconds, s.absolute_expires_at
 		FROM admin_sessions s
 		JOIN users u ON s.user_id = u.id

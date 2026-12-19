@@ -1,93 +1,21 @@
 # WebAuthn and Passkey Security
 
-**Source:** `backend/go.mod` (go-webauthn/webauthn v0.18.2), `backend/cmd/api/routes.go`, `backend/internal/database/migrations/007_admin_passkeys.sql`
+**Pillar:** 08 — Security and Compliance  
+**Status:** IMPLEMENTED in source for administrator authentication; live deployment and browser verification are unverified.  
+**Sources:** `backend/internal/security/webauthn.go`, `backend/internal/service/admin_auth_service.go`, `backend/internal/handler/admin_auth_handler.go`, `backend/cmd/api/routes.go`, migration `008_admin_passkeys.sql`
 
-## Overview
+## Scope and verification
 
-WebAuthn (Web Authentication) is used exclusively for the **admin portal** authentication. It is not used for seller, buyer, or public user accounts. Passkeys are hardware-bound credentials stored on admin users' devices (security keys, biometric authenticators, platform authenticators).
+The WebAuthn manager is used for admin passkeys. It configures an RP ID and allowed origins from application configuration, requires user verification, and prefers no attestation. The application verifies registration and assertion challenges through the WebAuthn library. A non-increasing positive authenticator sign counter is flagged as a potential clone/replay and the login is rejected.
 
-## Library
+Admin passkey login creates a server-side admin session, returns a session-bound JWT, and sets an `HttpOnly`, `SameSite=Lax` session cookie. Session max age is selected by the handler according to admin role/portal. This documentation does not establish the browser authenticator type, hardware binding, synchronized-passkey behavior, or deployed RP configuration.
 
-```
-github.com/go-webauthn/webauthn v0.18.2
-```
+## Routes and bootstrap
 
-The `go-webauthn` library implements the W3C WebAuthn Level 2 specification.
+Legacy and newer route aliases are registered for begin/finish login, registration, listing, and revocation. Login routes are public entry points protected by challenge/assertion verification and throttling. Registration and management routes require authenticated admin access. A restricted bootstrap session is permitted to enroll the first passkey; subsequent privileged requests require a passkey-authenticated admin session.
 
-## Admin Authentication Flow
+`/api/admin/devices` is a separate authorized workstation registry. It is not the WebAuthn credential list. Revoking a registered workstation also terminates its associated admin sessions.
 
-### Registration
+## Storage
 
-1. `POST /api/admin/auth/passkey/register/begin` — requires `RequireAuth` + `RequireRole("admin")`
-   - Server generates a registration challenge
-   - Returns `CredentialCreationOptions` to the frontend
-2. `POST /api/admin/auth/passkey/register/verify` — completes registration
-   - Frontend sends the signed attestation
-   - Server verifies and stores the passkey in `admin_passkeys` table
-
-### Login
-
-1. `POST /api/admin/passkeys/login/begin` — public endpoint
-   - Server generates an authentication challenge
-   - Returns `CredentialRequestOptions`
-2. `POST /api/admin/passkeys/login/finish` — completes login
-   - Frontend sends the signed assertion
-   - Server verifies signature against stored credential public key
-   - On success, issues admin session JWT
-
-### Passkey Management
-
-| Endpoint | Purpose |
-|---------|---------|
-| `GET /api/admin/passkeys` | List registered passkeys |
-| `DELETE /api/admin/passkeys/:id` | Revoke a passkey |
-| `POST /api/admin/reauth/begin` | Begin passkey re-authentication |
-| `POST /api/admin/reauth/finish` | Complete passkey re-authentication |
-
-### Dual-Path Routes
-
-Each WebAuthn endpoint has two URL paths (legacy + new naming):
-
-| Legacy | New |
-|--------|-----|
-| `/admin/passkeys/login/begin` | `/admin/auth/passkey/login/begin` |
-| `/admin/passkeys/login/finish` | `/admin/auth/passkey/login/verify` |
-| `/admin/passkeys/register/begin` | `/admin/auth/passkey/register/begin` |
-| `/admin/passkeys/register/finish` | `/admin/auth/passkey/register/verify` |
-| `/admin/passkeys` | `/admin/auth/passkey/list` |
-| `/admin/passkeys/:id` | `/admin/auth/passkey/:id` |
-
-Both paths are registered in `routes.go` for backward compatibility.
-
-## Device Management
-
-Admin users can register multiple passkeys (one per device). The device management endpoints allow listing and revoking registered devices:
-
-| Endpoint | Purpose |
-|---------|---------|
-| `GET /api/admin/devices` | List registered admin devices |
-| `POST /api/admin/devices/register` | Register a new device |
-| `DELETE /api/admin/devices/:id` | Revoke a device |
-
-## Database Schema
-
-**Migration:** `007_admin_passkeys.sql`
-
-The `admin_passkeys` table stores:
-- Credential ID (unique identifier for the authenticator)
-- Public key (CBOR-encoded COSE public key)
-- Sign count (replay attack prevention)
-- Admin user association
-- Registration timestamp
-- Device description
-
-The `fxamacker/cbor/v2` library (v2.9.4) handles CBOR encoding/decoding for WebAuthn credential data.
-
-## Security Properties
-
-| Property | Description |
-|---------|------------|
-| Phishing resistance | Passkeys are bound to the RP ID (domain); cannot be used on phishing sites |
-| Replay prevention | Sign counter increments; server rejects stale assertions |
-| Hardware binding | Passkey private key never leaves the authenticator |
-| Multi-factor | Passkey inherently provides possession + (biometric or PIN) |
+Migration `008_admin_passkeys.sql` extends `admin_passkeys` with credential ID, public key, sign count, clone warning, authenticator metadata, timestamps, and revocation fields. The exact deployed schema and behavior have not been checked against a live database.

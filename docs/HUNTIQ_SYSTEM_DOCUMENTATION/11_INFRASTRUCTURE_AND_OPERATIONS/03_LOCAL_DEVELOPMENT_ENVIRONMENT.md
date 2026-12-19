@@ -33,7 +33,7 @@ The dev server proxies `/api/*` requests to the Go backend via Next.js rewrites,
 
 ## Development-Only Behaviors
 
-- `/api/dev/otp`, `/api/dev/otp/unblock`, `/api/dev/otp/decrypt` are registered only under `APP_ENV=development` for OTP inspection during testing.
+- The development OTP console is registered only when both `APP_ENV=development` and `DEV_OTP_CONSOLE_ENABLED=true` are set. It is under authenticated admin routes and also requires permission, allowlisted test accounts, and an isolated development database. The former public `/api/dev/otp*` routes are removed.
 - Relaxed auth (120/min) and OTP (50/min) rate limits support automated local flows.
 - CORS permits `http://localhost:*` and loopback IP origins in addition to `ALLOW_ORIGIN`.
 

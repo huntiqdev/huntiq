@@ -24,7 +24,7 @@ Use `backend/cmd/admin-recovery` to reset/recover the admin outside the web port
 
 ### RB-04: Enable Maintenance Mode
 
-Set the maintenance platform setting via the admin settings endpoints (`PUT /api/admin/settings` or the reason-required variant). `RequireNoMaintenance` then returns 503 for API traffic; webhook/callback paths stay exempted so payment verification continues.
+Set the maintenance platform setting via the admin settings endpoints (`PUT /api/admin/settings` or the reason-required variant). `RequireNoMaintenance` then returns 503 for covered API traffic. Some webhook/callback paths may be exempt from general middleware, but that exemption does not authenticate the provider or make payment verification operational; Telebirr/CBE adapters currently fail closed.
 
 ### RB-05: Emergency User Ban
 
@@ -32,15 +32,15 @@ Set the maintenance platform setting via the admin settings endpoints (`PUT /api
 
 ### RB-06: Repopulate Taxonomy/Master Data
 
-Run `backend/cmd/seed` to restore category hierarchy, ET location tree, platform settings, and bootstrap admin accounts from `internal/database/loccatdata/` seed files.
+Use `backend/cmd/seed` only after reviewing its current behavior and confirming the target is an isolated or explicitly approved database. It can mutate shared taxonomy/location/settings data; do not treat it as a read-only recovery command or assume it only recreates missing rows.
 
 ### RB-07: Verify Schema State
 
-Query `schema_migrations`; the expected head equals the release's migration set (65 versions, 001–065). Unapplied versions are applied automatically on next boot by `migrate.go`.
+Compare the target database's `schema_migrations` ledger with the migration manifest for the deployed release. The checked-in repository currently includes migrations through 077; this does not establish that any environment applied them. The API startup invokes the migration runner, so follow the deployment's reviewed migration procedure rather than starting an application against an unverified database.
 
-### RB-08: Payment Flow Verification (Demo Mode)
+### RB-08: Development Payment Simulator Verification (Test Only)
 
-Confirm payment operating mode in platform settings; exercise `POST /api/payments/demo/simulate` and webhook verification endpoints; Telebirr flows fail closed when credentials are absent — do not treat that as a code defect.
+The public `POST /api/payments/demo/simulate` route returns `410 Gone`. The development simulator is available only when `APP_ENV=development` and `PAYMENT_SIMULATOR_ENABLED=true`, through permission-protected admin development-payment routes, and must use isolated test accounts/database. Do not use simulator outcomes as payment evidence. Telebirr and CBE adapters fail closed; a registered webhook path is not a verified provider integration.
 
 ### RB-09: Settings Change with Accountability
 

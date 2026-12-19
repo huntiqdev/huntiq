@@ -102,6 +102,7 @@ func main() {
 
 	// Repositories
 	productRepo := repository.NewProductRepo(db)
+	contactPrivacyRepo := repository.NewContactPrivacyRepo(db)
 	categoryRepo := repository.NewCategoryRepo(db)
 	categoryHierarchyRepo := repository.NewCategoryHierarchyRepo(db)
 	attributeRepo := repository.NewAttributeRepo(db)
@@ -111,7 +112,7 @@ func main() {
 	userRepo := repository.NewUserRepo(db).WithOTPCrypto(otpCrypto)
 	txRepo := repository.NewTransactionRepo(db)
 	adminRepo := repository.NewAdminRepo(db)
-	adminHierarchyRepo := repository.NewAdminHierarchyRepo(db)
+	adminApprovalRepo := repository.NewAdminApprovalRepo(db)
 	sellerRepo := repository.NewSellerRepo(db)
 	bannerRepo := repository.NewBannerRepo(db)
 	referralRepo := repository.NewReferralRepo(db)
@@ -163,7 +164,9 @@ func main() {
 	productSvc := service.NewProductService(productRepo, categoryRepo, locationRepo, userRepo).
 		WithBackendBase(cfg.AppBaseURL).
 		WithAttributeRepo(attributeRepo).
-		WithCategoryHierarchyRepo(categoryHierarchyRepo)
+		WithCategoryHierarchyRepo(categoryHierarchyRepo).
+		WithLocationHierarchyRepo(locationHierarchyRepo)
+	contactPrivacySvc := service.NewContactPrivacyService(contactPrivacyRepo)
 	locationSvc := service.NewLocationService(locationRepo).WithHierarchy(locationHierarchyRepo)
 	categoryHierarchySvc := service.NewCategoryHierarchyService(categoryHierarchyRepo)
 	classificationSvc := service.NewClassificationService(classificationRepo).
@@ -171,15 +174,16 @@ func main() {
 		WithEntityRepo(entityRepo).
 		WithAttributeRepo(attributeRepo)
 	attributeSvc := service.NewAttributeService(attributeRepo)
-	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret).WithDevMode(cfg.DevMode).WithOTPCrypto(otpCrypto)
+	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret).WithDevMode(cfg.DevMode)
 	sessionSvc := service.NewSessionService(sessionRepo, userRepo, cfg.JWTSecret, cfg.DevMode)
-	authSvc.WithSessionRevoker(sessionSvc.RevokeAllUserSessions)
+	authSvc.WithPasswordUpdater(sessionSvc.UpdatePasswordAndRevokeAll)
 	txSvc := service.NewTransactionService(txRepo, productRepo, userRepo)
 	adminSvc := service.NewAdminService(adminRepo)
-	adminHierarchySvc := service.NewAdminHierarchyService(adminHierarchyRepo)
+	adminApprovalSvc := service.NewAdminApprovalService(adminApprovalRepo, adminSvc.HasPermission)
 	sellerSvc := service.NewSellerService(sellerRepo)
 	ledgerSvc := service.NewLedgerService(ledgerRepo)
-	smsMgr := service.NewSMSManager(smsRepo, cfg.DevMode)
+	smsMgr := service.NewSMSManager(smsRepo).
+		WithAfroMessageCredentials(cfg.AfroMessageAPIKey, cfg.AfroMessageIdentifierID, cfg.AfroMessageSender)
 	referralTokenSvc := service.NewReferralTokenService(referralTokenRepo, ledgerSvc)
 	telebirrCfg := &service.TelebirrConfig{
 		AppID:       cfg.TelebirrAppID,
@@ -202,12 +206,19 @@ func main() {
 	masterDataSvc := service.NewMasterDataService(masterDataRepo)
 	sellerSvc.WithIdentityService(identitySvc)
 	paymentSvc := service.NewPaymentService(paymentRepo, userRepo, smsMgr, cfg.FrontendURL).
-		WithIdentityService(identitySvc)
+		WithIdentityService(identitySvc).
+		WithDevelopmentSimulator(cfg.DevMode, cfg.EnableDevelopmentPaymentSimulator, cfg.DevelopmentTestAccountIDs)
 	entitySvc := service.NewEntityService(entityRepo)
 
 	// Master Account, Dual-OTP, Entitlements, Official NIDP, Progressive Membership & ULTRA Services
 	entitlementRepo := repository.NewEntitlementRepo(db)
 	dualOTPRepo := repository.NewDualOTPRepo(db, otpCrypto)
+	developmentOTPSvc := service.NewDevelopmentOTPService(
+		dualOTPRepo,
+		userRepo,
+		cfg.DevMode && cfg.EnableDevelopmentOTPConsole,
+		cfg.DevelopmentTestAccountIDs,
+	)
 	nidpRepo := repository.NewNIDPRepo(db)
 	membershipRepo := repository.NewMembershipRepo(db)
 	ultraRepo := repository.NewUltraRepo(db)
@@ -251,24 +262,27 @@ func main() {
 		log.Fatalf("WebAuthn initialization failed: %v", err)
 	}
 	adminAuthSvc := service.NewAdminAuthService(adminPasskeyRepo, userRepo, adminRepo, waManager, cfg.JWTSecret)
+	adminAuthSvc.WithActiveSessionCreator(sessionSvc.CreateAdminAuthSession)
+	adminAuthSvc.WithActiveSessionRevoker(sessionSvc.RevokeAllUserSessions)
 	adminSvc.WithSessionRevoker(func(ctx context.Context, userID int, reason string) error {
 		isActiveMu.Lock()
 		delete(isActiveCache, userID)
 		isActiveMu.Unlock()
 		return adminAuthSvc.RevokeAllSessions(ctx, userID, reason)
 	})
-	authSvc.WithSessionCreator(func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, error) {
-		rawToken, sess, err := adminAuthSvc.CreateAdminSessionWithDevice(ctx, userID, portal, ip, ua, deviceID)
+	authSvc.WithSessionCreator(func(ctx context.Context, userID int, portal, ip, ua, deviceID string) (string, int, string, error) {
+		rawToken, sess, err := adminAuthSvc.CreateAdminBootstrapSessionWithDevice(ctx, userID, portal, ip, ua, deviceID)
 		if err != nil {
-			return "", 0, err
+			return "", 0, "", err
 		}
-		return rawToken, sess.ID, nil
-	})
+		return rawToken, sess.ID, sess.AuthSessionIDHash, nil
+	}).WithAdminPasskeyChecker(adminAuthSvc.HasActivePasskeys)
 
 	// Middleware
 	mw := middleware.New(cfg.JWTSecret).
 		WithSessionValidator(adminAuthSvc.ValidateSession).
 		WithAdminSessionValidator(adminAuthSvc.ValidateSessionByID).
+		WithActiveSessionValidator(sessionSvc.ValidateActiveSession).
 		WithReauthValidator(adminAuthSvc.VerifyReauth).
 		WithIsActiveChecker(func(userID int) (bool, error) {
 			isActiveMu.Lock()
@@ -320,6 +334,11 @@ func main() {
 			defer cancel()
 			return adminSvc.HasPermission(ctx, adminID, permission)
 		}).
+		WithAdminScopeLoader(func(ctx context.Context, adminID int) (models.AdminScope, error) {
+			ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+			defer cancel()
+			return adminSvc.GetAdminScope(ctx, adminID)
+		}).
 		WithMaintenanceChecker(func() (bool, error) {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()
@@ -330,17 +349,22 @@ func main() {
 	defer appCache.Close()
 
 	// Handlers
-	productHandler := handlers.NewProductHandler(productSvc, authSvc).WithSearchLogger(searchRepo).WithCategoryHierarchy(categoryHierarchySvc).WithCache(appCache)
+	productHandler := handlers.NewProductHandler(productSvc, authSvc).WithSearchLogger(searchRepo).WithCategoryHierarchy(categoryHierarchySvc).WithCache(appCache).WithContactPrivacy(contactPrivacySvc)
+	contactPrivacyHandler := handlers.NewContactPrivacyHandler(contactPrivacySvc)
 	locationHandler := handlers.NewLocationHandler(locationSvc)
 	categoryHandler := handlers.NewCategoryHandler(categoryHierarchySvc).WithClassificationService(classificationSvc).WithCache(appCache).WithAdminLogger(func(ctx context.Context, adminID int, action, notes string) {
 		adminSvc.InsertAdminLog(ctx, models.AdminLog{AdminID: adminID, Action: action, Notes: notes})
 	})
 	attributeHandler := handlers.NewAttributeHandler(attributeSvc).WithProductService(productSvc)
-	authHandler := handlers.NewAuthHandler(authSvc, db).WithSessionService(sessionSvc).WithAdminService(adminSvc).WithDevMode(cfg.DevMode)
+	authHandler := handlers.NewAuthHandler(authSvc, db).
+		WithSessionService(sessionSvc).
+		WithAdminService(adminSvc).
+		WithDevMode(cfg.DevMode).
+		WithDevelopmentOTPService(developmentOTPSvc)
 	adminAuthHandler := handlers.NewAdminAuthHandler(adminAuthSvc, authSvc, adminSvc, !cfg.DevMode)
 	txHandler := handlers.NewTransactionHandler(txSvc)
 	adminHandler := handlers.NewAdminHandler(adminSvc, authSvc).WithCategoryRepo(categoryRepo).WithProductRepo(productRepo)
-	adminHierarchyHandler := handlers.NewAdminHierarchyHandler(adminHierarchySvc)
+	adminApprovalHandler := handlers.NewAdminApprovalHandler(adminApprovalSvc)
 	sellerHandler := handlers.NewSellerHandler(sellerSvc).WithAdminService(adminSvc)
 	bannerHandler := handlers.NewBannerHandler(bannerRepo)
 	buyerHandler := handlers.NewBuyerHandler(authSvc).WithAdminService(adminSvc)
@@ -453,6 +477,7 @@ func main() {
 		Config:                cfg,
 		MW:                    mw,
 		ProductHandler:        productHandler,
+		ContactPrivacyHandler: contactPrivacyHandler,
 		LocationHandler:       locationHandler,
 		CategoryHandler:       categoryHandler,
 		AttributeHandler:      attributeHandler,
@@ -460,7 +485,7 @@ func main() {
 		AuthHandler:           authHandler,
 		AdminAuthHandler:      adminAuthHandler,
 		AdminHandler:          adminHandler,
-		AdminHierarchyHandler: adminHierarchyHandler,
+		AdminApprovalHandler:  adminApprovalHandler,
 		SellerHandler:         sellerHandler,
 		BuyerHandler:          buyerHandler,
 		TransactionHandler:    txHandler,

@@ -94,6 +94,16 @@ func (r *AdminPasskeyRepo) ListPasskeysByUserID(ctx context.Context, userID int)
 	return list, rows.Err()
 }
 
+func (r *AdminPasskeyRepo) HasActivePasskeys(ctx context.Context, userID int) (bool, error) {
+	const query = `SELECT EXISTS (
+		SELECT 1 FROM admin_credentials
+		WHERE credential_kind = 'passkey' AND user_id = $1 AND revoked_at IS NULL
+	)`
+	var exists bool
+	err := r.db.QueryRow(ctx, query, userID).Scan(&exists)
+	return exists, err
+}
+
 // GetPasskeyByCredentialID looks up a credential by its raw binary ID
 func (r *AdminPasskeyRepo) GetPasskeyByCredentialID(ctx context.Context, credentialID []byte) (*models.PasskeyCredential, error) {
 	query := `
@@ -213,8 +223,8 @@ func (r *AdminPasskeyRepo) CreateSession(ctx context.Context, s *models.AdminSes
 	query := `
 		INSERT INTO admin_sessions (
 			session_token_hash, user_id, portal, role, device_id, ip_address, user_agent,
-			last_active_at, idle_timeout_seconds, absolute_expires_at, created_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), $8, $9, NOW())
+			authentication_method, last_active_at, idle_timeout_seconds, absolute_expires_at, created_at
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), $9, $10, NOW())
 		RETURNING id, created_at, last_active_at
 	`
 	return r.db.QueryRow(ctx, query,
@@ -225,6 +235,7 @@ func (r *AdminPasskeyRepo) CreateSession(ctx context.Context, s *models.AdminSes
 		s.DeviceID,
 		s.IPAddress,
 		s.UserAgent,
+		s.AuthenticationMethod,
 		s.IdleTimeoutSeconds,
 		s.AbsoluteExpiresAt,
 	).Scan(&s.ID, &s.CreatedAt, &s.LastActiveAt)
@@ -235,7 +246,7 @@ func (r *AdminPasskeyRepo) GetSessionByTokenHash(ctx context.Context, tokenHash 
 	query := `
 		SELECT id, session_token_hash, user_id, portal, role, COALESCE(device_id, ''), ip_address, user_agent,
 		       last_active_at, idle_timeout_seconds, absolute_expires_at, revoked_at,
-		       COALESCE(revocation_reason, ''), created_at
+		       COALESCE(revocation_reason, ''), created_at, COALESCE(auth_session_id_hash, ''), authentication_method
 		FROM admin_sessions
 		WHERE session_token_hash = $1 AND revoked_at IS NULL
 	`
@@ -255,6 +266,8 @@ func (r *AdminPasskeyRepo) GetSessionByTokenHash(ctx context.Context, tokenHash 
 		&s.RevokedAt,
 		&s.RevocationReason,
 		&s.CreatedAt,
+		&s.AuthSessionIDHash,
+		&s.AuthenticationMethod,
 	)
 	if err != nil {
 		return nil, err
@@ -281,7 +294,8 @@ func (r *AdminPasskeyRepo) GetSessionByID(ctx context.Context, sessionID int) (*
 	query := `
 		SELECT id, session_token_hash, user_id, portal, role, COALESCE(device_id, ''),
 		       ip_address, user_agent, last_active_at, idle_timeout_seconds,
-		       absolute_expires_at, revoked_at, COALESCE(revocation_reason, ''), created_at
+		       absolute_expires_at, revoked_at, COALESCE(revocation_reason, ''), created_at,
+		       COALESCE(auth_session_id_hash, ''), authentication_method
 		FROM admin_sessions
 		WHERE id = $1 AND revoked_at IS NULL
 	`
@@ -301,6 +315,8 @@ func (r *AdminPasskeyRepo) GetSessionByID(ctx context.Context, sessionID int) (*
 		&s.RevokedAt,
 		&s.RevocationReason,
 		&s.CreatedAt,
+		&s.AuthSessionIDHash,
+		&s.AuthenticationMethod,
 	)
 	if err != nil {
 		return nil, err

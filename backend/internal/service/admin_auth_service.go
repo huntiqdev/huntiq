@@ -17,11 +17,13 @@ import (
 
 // AdminAuthService coordinates administrative authentication, passkeys, sessions, and zero-trust controls
 type AdminAuthService struct {
-	passkeyRepo *repository.AdminPasskeyRepo
-	userRepo    *repository.UserRepo
-	adminRepo   *repository.AdminRepo
-	waManager   *security.WebAuthnManager
-	jwtSecret   string
+	passkeyRepo          *repository.AdminPasskeyRepo
+	userRepo             *repository.UserRepo
+	adminRepo            *repository.AdminRepo
+	waManager            *security.WebAuthnManager
+	jwtSecret            string
+	activeSessionCreator func(ctx context.Context, userID int, expiresAt time.Time, adminSessionID int) (string, error)
+	activeSessionRevoker func(ctx context.Context, userID int, reason string) error
 }
 
 // NewAdminAuthService creates a new instance of AdminAuthService
@@ -39,6 +41,16 @@ func NewAdminAuthService(
 		waManager:   waManager,
 		jwtSecret:   jwtSecret,
 	}
+}
+
+func (s *AdminAuthService) WithActiveSessionCreator(creator func(context.Context, int, time.Time, int) (string, error)) *AdminAuthService {
+	s.activeSessionCreator = creator
+	return s
+}
+
+func (s *AdminAuthService) WithActiveSessionRevoker(revoker func(context.Context, int, string) error) *AdminAuthService {
+	s.activeSessionRevoker = revoker
+	return s
 }
 
 // GenerateRandomToken generates a cryptographically secure hex token
@@ -282,39 +294,60 @@ func (s *AdminAuthService) FinishPasskeyLogin(
 	ipAddress string,
 	userAgent string,
 	parsedAssertion *protocol.ParsedCredentialAssertionData,
-) (string, int, *models.User, error) {
+) (string, int, string, *models.User, error) {
+	user, err := s.VerifyPasskeyAssertion(ctx, challengeStr, portal, parsedAssertion)
+	if err != nil {
+		return "", 0, "", nil, err
+	}
+	rawSessionToken, session, err := s.CreateAdminSession(ctx, user.ID, portal, ipAddress, userAgent)
+	if err != nil {
+		return "", 0, "", nil, fmt.Errorf("create session: %w", err)
+	}
+	return rawSessionToken, session.ID, session.AuthSessionIDHash, user, nil
+}
+
+func (s *AdminAuthService) VerifyPasskeyAssertion(ctx context.Context, challengeStr, portal string, parsedAssertion *protocol.ParsedCredentialAssertionData) (*models.User, error) {
 	challengeRecord, err := s.passkeyRepo.GetAndConsumeChallenge(ctx, challengeStr)
 	if err != nil {
-		return "", 0, nil, fmt.Errorf("invalid challenge: %w", err)
+		return nil, fmt.Errorf("invalid challenge: %w", err)
+	}
+	if challengeRecord.Portal != portal {
+		return nil, errors.New("authentication portal does not match the issued challenge")
+	}
+	if challengeRecord.CeremonyType != "authentication" {
+		return nil, errors.New("challenge is not an authentication ceremony")
 	}
 
 	credID := parsedAssertion.RawID
 	passkey, err := s.passkeyRepo.GetPasskeyByCredentialID(ctx, credID)
 	if err != nil {
-		return "", 0, nil, errors.New("unrecognized passkey credential")
+		return nil, errors.New("unrecognized passkey credential")
 	}
 
 	user, err := s.userRepo.GetByID(ctx, passkey.UserID)
 	if err != nil {
-		return "", 0, nil, errors.New("administrator not found")
+		return nil, errors.New("administrator not found")
 	}
 	if user.Role != "admin" || !user.IsActive {
-		return "", 0, nil, errors.New("administrator account is inactive or disabled")
+		return nil, errors.New("administrator account is inactive or disabled")
+	}
+	if challengeRecord.UserID != nil && *challengeRecord.UserID != user.ID {
+		return nil, errors.New("passkey does not match challenge account")
 	}
 
 	// Portal alignment check
 	if err := ValidatePortalAccess(user.AdminRole, portal); err != nil {
-		return "", 0, nil, err
+		return nil, err
 	}
 
 	sessionData, err := security.DeserializeSessionData(challengeRecord.SessionData)
 	if err != nil {
-		return "", 0, nil, fmt.Errorf("deserialize session: %w", err)
+		return nil, fmt.Errorf("deserialize session: %w", err)
 	}
 
 	userCreds, err := s.passkeyRepo.ListPasskeysByUserID(ctx, user.ID)
 	if err != nil {
-		return "", 0, nil, err
+		return nil, err
 	}
 
 	adapter := &security.WebAuthnUserAdapter{
@@ -324,32 +357,38 @@ func (s *AdminAuthService) FinishPasskeyLogin(
 
 	verifiedCred, err := s.waManager.FinishLogin(adapter, *sessionData, parsedAssertion)
 	if err != nil {
-		return "", 0, nil, fmt.Errorf("assertion verification failed: %w", err)
+		return nil, fmt.Errorf("assertion verification failed: %w", err)
 	}
 
 	// Signature counter rollback / clone check
 	if verifiedCred.Authenticator.SignCount > 0 && verifiedCred.Authenticator.SignCount <= passkey.SignCount {
 		_ = s.passkeyRepo.FlagPasskeyCloneWarning(ctx, passkey.CredentialID)
-		return "", 0, nil, errors.New("security warning: potential authenticator cloning or replay detected")
+		return nil, errors.New("security warning: potential authenticator cloning or replay detected")
 	}
 
-	_ = s.passkeyRepo.UpdatePasskeySignCount(ctx, passkey.CredentialID, verifiedCred.Authenticator.SignCount)
-
-	rawSessionToken, session, err := s.CreateAdminSession(ctx, user.ID, portal, ipAddress, userAgent)
-	if err != nil {
-		return "", 0, nil, fmt.Errorf("create session: %w", err)
+	if err := s.passkeyRepo.UpdatePasskeySignCount(ctx, passkey.CredentialID, verifiedCred.Authenticator.SignCount); err != nil {
+		return nil, fmt.Errorf("update authenticator counter: %w", err)
 	}
-
-	return rawSessionToken, session.ID, user, nil
+	return user, nil
 }
 
-// CreateAdminSession creates a server-side session for an administrator (from passkey or password login)
+// CreateAdminSession creates a server-side session for a passkey-authenticated administrator.
 func (s *AdminAuthService) CreateAdminSession(ctx context.Context, userID int, portal, ipAddress, userAgent string) (string, *models.AdminSession, error) {
 	return s.CreateAdminSessionWithDevice(ctx, userID, portal, ipAddress, userAgent, "")
 }
 
 // CreateAdminSessionWithDevice creates a server-side session explicitly bound to an authorized hardware device
 func (s *AdminAuthService) CreateAdminSessionWithDevice(ctx context.Context, userID int, portal, ipAddress, userAgent, deviceID string) (string, *models.AdminSession, error) {
+	return s.createAdminSessionWithDevice(ctx, userID, portal, ipAddress, userAgent, deviceID, "passkey")
+}
+
+// CreateAdminBootstrapSessionWithDevice creates a restricted session used only
+// to enroll the first passkey after password and email OTP verification.
+func (s *AdminAuthService) CreateAdminBootstrapSessionWithDevice(ctx context.Context, userID int, portal, ipAddress, userAgent, deviceID string) (string, *models.AdminSession, error) {
+	return s.createAdminSessionWithDevice(ctx, userID, portal, ipAddress, userAgent, deviceID, "bootstrap")
+}
+
+func (s *AdminAuthService) createAdminSessionWithDevice(ctx context.Context, userID int, portal, ipAddress, userAgent, deviceID, authenticationMethod string) (string, *models.AdminSession, error) {
 	user, err := s.userRepo.GetByID(ctx, userID)
 	if err != nil || user == nil || !user.IsActive || user.Role != "admin" {
 		return "", nil, errors.New("administrator account inactive or unauthorized")
@@ -366,22 +405,38 @@ func (s *AdminAuthService) CreateAdminSessionWithDevice(ctx context.Context, use
 	tokenHash := security.HashToken(rawSessionToken)
 
 	session := &models.AdminSession{
-		SessionTokenHash:   tokenHash,
-		UserID:             user.ID,
-		Portal:             portal,
-		Role:               user.AdminRole,
-		DeviceID:           deviceID,
-		IPAddress:          ipAddress,
-		UserAgent:          userAgent,
-		IdleTimeoutSeconds: idleTimeout,
-		AbsoluteExpiresAt:  time.Now().Add(absLifetime),
+		SessionTokenHash:     tokenHash,
+		AuthenticationMethod: authenticationMethod,
+		UserID:               user.ID,
+		Portal:               portal,
+		Role:                 user.AdminRole,
+		DeviceID:             deviceID,
+		IPAddress:            ipAddress,
+		UserAgent:            userAgent,
+		IdleTimeoutSeconds:   idleTimeout,
+		AbsoluteExpiresAt:    time.Now().Add(absLifetime),
 	}
 
 	if err := s.passkeyRepo.CreateSession(ctx, session); err != nil {
 		return "", nil, fmt.Errorf("create session: %w", err)
 	}
+	if s.activeSessionCreator == nil {
+		_ = s.passkeyRepo.RevokeSession(ctx, session.ID, "active_session_authority_unavailable")
+		return "", nil, errors.New("active session authority is not configured")
+	}
+	authSessionIDHash, err := s.activeSessionCreator(ctx, user.ID, session.AbsoluteExpiresAt, session.ID)
+	if err != nil {
+		_ = s.passkeyRepo.RevokeSession(ctx, session.ID, "active_session_replacement_failed")
+		return "", nil, fmt.Errorf("replace active account session: %w", err)
+	}
+	session.AuthSessionIDHash = authSessionIDHash
 
 	return rawSessionToken, session, nil
+}
+
+// HasActivePasskeys reports whether the administrator already has a usable passkey.
+func (s *AdminAuthService) HasActivePasskeys(ctx context.Context, userID int) (bool, error) {
+	return s.passkeyRepo.HasActivePasskeys(ctx, userID)
 }
 
 // RegisterDevice registers an authorized computer/workstation for an administrator
@@ -427,8 +482,8 @@ func (s *AdminAuthService) RevokeDevice(ctx context.Context, deviceID string, us
 }
 
 // GenerateAdminJWT creates a token for an administrator bound to a specific server session ID
-func (s *AdminAuthService) GenerateAdminJWT(userID int, adminRole string, sessionID int, sessionToken string) (string, error) {
-	return security.GenerateAdminJWT(userID, adminRole, sessionID, sessionToken, s.jwtSecret)
+func (s *AdminAuthService) GenerateAdminJWT(userID int, adminRole string, sessionID int, authSessionIDHash string) (string, error) {
+	return security.GenerateAdminJWT(userID, adminRole, sessionID, authSessionIDHash, s.jwtSecret)
 }
 
 // ValidateSessionByID validates a session by primary key ID and ensures user matches and is active
@@ -575,11 +630,20 @@ func (s *AdminAuthService) RevokeSession(ctx context.Context, sessionToken, reas
 	if err != nil {
 		return nil // Already revoked or absent
 	}
-	return s.passkeyRepo.RevokeSession(ctx, session.ID, reason)
+	if err := s.passkeyRepo.RevokeSession(ctx, session.ID, reason); err != nil {
+		return err
+	}
+	if s.activeSessionRevoker != nil {
+		return s.activeSessionRevoker(ctx, session.UserID, reason)
+	}
+	return nil
 }
 
 // RevokeAllSessions invalidates all active sessions for a user
 func (s *AdminAuthService) RevokeAllSessions(ctx context.Context, userID int, reason string) error {
+	if s.activeSessionRevoker != nil {
+		return s.activeSessionRevoker(ctx, userID, reason)
+	}
 	return s.passkeyRepo.RevokeAllUserSessions(ctx, userID, reason)
 }
 

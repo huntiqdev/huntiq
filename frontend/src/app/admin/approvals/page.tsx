@@ -1,45 +1,20 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
 import {
-  KeyRound,
   CheckCircle2,
   XCircle,
   RefreshCw,
-  Search,
-  Phone,
   ShieldCheck,
-  Clock,
-  Copy,
-  Check,
   AlertCircle,
-  Filter,
-  DollarSign,
   UserCheck,
   TrendingUp,
   Tag,
-  ArrowRight,
-  ShieldAlert,
-  Unlock,
 } from 'lucide-react';
-
-interface OTPLogItem {
-  id: number;
-  phone: string;
-  email?: string;
-  code_encrypted?: string;
-  plain_code?: string;
-  code?: string;
-  purpose: string;
-  user_type: string;
-  attempts: number;
-  is_verified: boolean;
-  expires_at: string;
-  created_at: string;
-}
+import type { AdminApprovalPolicy, AdminApprovalRequest } from '@/lib/api/admin';
 
 interface FeePaymentClaim {
   product_id: number;
@@ -68,17 +43,9 @@ interface UpgradeRequest {
   created_at: string;
 }
 
-export default function AdminDevApprovalsPage() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'otp' | 'listing_fees' | 'seller_upgrades' | 'buyer_upgrades'>('otp');
-
-  // ── OTP State ──
-  const [otpLogs, setOtpLogs] = useState<OTPLogItem[]>([]);
-  const [loadingOtp, setLoadingOtp] = useState(false);
-  const [otpSearchPhone, setOtpSearchPhone] = useState('');
-  const [otpStatusFilter, setOtpStatusFilter] = useState<'all' | 'pending' | 'verified' | 'expired'>('all');
-  const [copiedOtpId, setCopiedOtpId] = useState<number | null>(null);
-  const [unblockingPhone, setUnblockingPhone] = useState<string | null>(null);
+export default function AdminApprovalsPage() {
+  const { user, hasAdminPermission } = useAuth();
+  const [activeTab, setActiveTab] = useState<'high_risk' | 'listing_fees' | 'seller_upgrades' | 'buyer_upgrades'>('high_risk');
 
   // ── Manual Payment Approvals State ──
   const [feeClaims, setFeeClaims] = useState<FeePaymentClaim[]>([]);
@@ -87,6 +54,17 @@ export default function AdminDevApprovalsPage() {
   const [buyerUpgrades, setBuyerUpgrades] = useState<UpgradeRequest[]>([]);
   const [loadingUpgrades, setLoadingUpgrades] = useState(false);
   const [actionInProgress, setActionInProgress] = useState<number | null>(null);
+  const [approvalPolicies, setApprovalPolicies] = useState<AdminApprovalPolicy[]>([]);
+  const [approvalRequests, setApprovalRequests] = useState<AdminApprovalRequest[]>([]);
+  const [loadingApprovals, setLoadingApprovals] = useState(false);
+  const [approvalStatus, setApprovalStatus] = useState('pending');
+  const [selectedAction, setSelectedAction] = useState('');
+  const [targetId, setTargetId] = useState('');
+  const [requestReason, setRequestReason] = useState('');
+  const [evidenceReference, setEvidenceReference] = useState('');
+  const [creatingApproval, setCreatingApproval] = useState(false);
+  const [decisionDraft, setDecisionDraft] = useState<{ requestId: number; decision: 'approve' | 'reject' } | null>(null);
+  const [decisionReason, setDecisionReason] = useState('');
 
   // ── Feedback alerts ──
   const [successMsg, setSuccessMsg] = useState('');
@@ -103,28 +81,7 @@ export default function AdminDevApprovalsPage() {
   };
 
   // ─────────────────────────────────────────────────────────────
-  // 1. Fetch OTP Records
-  // ─────────────────────────────────────────────────────────────
-  const fetchOTPs = useCallback(async () => {
-    if (!user?.token) return;
-    setLoadingOtp(true);
-    try {
-      const params: Record<string, string> = { limit: '100' };
-      if (otpSearchPhone.trim()) params.phone = otpSearchPhone.trim();
-      if (otpStatusFilter !== 'all') params.status = otpStatusFilter;
-
-      const res = await api.adminGetOTPLogs(params, user.token);
-      setOtpLogs(res?.logs || []);
-    } catch (err: any) {
-      console.error('Failed to load OTP records', err);
-      flashError(err.message || 'Failed to load OTP records');
-    } finally {
-      setLoadingOtp(false);
-    }
-  }, [user, otpSearchPhone, otpStatusFilter]);
-
-  // ─────────────────────────────────────────────────────────────
-  // 2. Fetch Listing Fee Payments
+  // 1. Fetch Listing Fee Payments
   // ─────────────────────────────────────────────────────────────
   const fetchFeeClaims = useCallback(async () => {
     if (!user?.token) return;
@@ -141,7 +98,7 @@ export default function AdminDevApprovalsPage() {
   }, [user]);
 
   // ─────────────────────────────────────────────────────────────
-  // 3. Fetch Tier Upgrade Payments
+  // 2. Fetch Tier Upgrade Payments
   // ─────────────────────────────────────────────────────────────
   const fetchUpgrades = useCallback(async () => {
     if (!user?.token) return;
@@ -166,43 +123,76 @@ export default function AdminDevApprovalsPage() {
     }
   }, [user]);
 
+  const fetchApprovals = useCallback(async () => {
+    if (!user?.token) return;
+    setLoadingApprovals(true);
+    try {
+      const [policies, requests] = await Promise.all([
+        api.adminListApprovalPolicies(user.token),
+        api.adminListApprovalRequests(approvalStatus, user.token),
+      ]);
+      setApprovalPolicies(policies);
+      setApprovalRequests(requests);
+      setSelectedAction((current) => current || policies.find((policy) => policy.can_request)?.action_key || '');
+    } catch (err: any) {
+      flashError(err.message || 'Failed to load approval requests');
+    } finally {
+      setLoadingApprovals(false);
+    }
+  }, [approvalStatus, user]);
+
   // Initial load
   useEffect(() => {
-    if (activeTab === 'otp') {
-      fetchOTPs();
+    if (activeTab === 'high_risk') {
+      fetchApprovals();
     } else if (activeTab === 'listing_fees') {
       fetchFeeClaims();
     } else {
       fetchUpgrades();
     }
-  }, [activeTab, fetchOTPs, fetchFeeClaims, fetchUpgrades]);
+  }, [activeTab, fetchApprovals, fetchFeeClaims, fetchUpgrades]);
 
-  // ── Actions ──
-
-  const copyCode = (code: string, id: number) => {
-    navigator.clipboard.writeText(code);
-    setCopiedOtpId(id);
-    setTimeout(() => setCopiedOtpId(null), 2000);
-  };
-
-  const handleUnblockPhone = async (phone: string) => {
-    if (!user?.token) return;
-    setUnblockingPhone(phone);
+  const handleCreateApproval = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user?.token || !selectedAction) return;
+    setCreatingApproval(true);
     try {
-      const res = await fetch(`/api/dev/otp/unblock?phone=${encodeURIComponent(phone)}`, { credentials: 'include' });
-      if (res.ok) {
-        flashSuccess(`Phone ${phone} successfully unblocked.`);
-        fetchOTPs();
-      } else {
-        const data = await res.json().catch(() => ({}));
-        flashError(data.error || 'Failed to unblock phone');
-      }
+      await api.adminCreateApprovalRequest({
+        action_key: selectedAction,
+        target_id: targetId,
+        reason: requestReason,
+        evidence: evidenceReference.trim() ? [evidenceReference.trim()] : [],
+        idempotency_key: crypto.randomUUID(),
+      }, user.token);
+      setTargetId('');
+      setRequestReason('');
+      setEvidenceReference('');
+      flashSuccess('Approval request submitted. Its recorded state is confirmed by the server.');
+      await fetchApprovals();
     } catch (err: any) {
-      flashError(err.message || 'Network error unblocking phone');
+      flashError(err.message || 'Failed to submit approval request');
     } finally {
-      setUnblockingPhone(null);
+      setCreatingApproval(false);
     }
   };
+
+  const handleApprovalDecision = async (request: AdminApprovalRequest, decision: 'approve' | 'reject', reason: string) => {
+    if (!user?.token) return;
+    setActionInProgress(request.id);
+    try {
+      const updated = await api.adminDecideApprovalRequest(request.id, decision, reason.trim(), user.token);
+      setApprovalRequests((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setDecisionDraft(null);
+      setDecisionReason('');
+      flashSuccess(`Request #${request.id} is now ${updated.status}.`);
+    } catch (err: any) {
+      flashError(err.message || 'Failed to record approval decision');
+    } finally {
+      setActionInProgress(null);
+    }
+  };
+
+  // ── Actions ──
 
   const handleVerifyFee = async (productId: number) => {
     if (!user?.token) return;
@@ -286,20 +276,20 @@ export default function AdminDevApprovalsPage() {
           <div>
             <div className="flex items-center gap-2 text-amber-400 font-semibold text-xs tracking-wider uppercase mb-1">
               <ShieldCheck className="w-4 h-4 text-amber-400" />
-              <span>Development & Manual Operations Station</span>
+              <span>Finance & Governance</span>
             </div>
             <h1 className="text-2xl font-bold text-white tracking-tight">
-              OTP Codes & Manual Payment Approvals
+              Administrative Approvals
             </h1>
             <p className="text-sm text-zinc-400 mt-1 max-w-2xl">
-              Inspect active registration OTP codes for dev testing and manually review, approve, or reject seller listing fees and membership upgrade payments.
+              Review domain queues and independent high-risk approval decisions. Each workflow is enforced by the backend.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={() => {
-                if (activeTab === 'otp') fetchOTPs();
+                if (activeTab === 'high_risk') fetchApprovals();
                 else if (activeTab === 'listing_fees') fetchFeeClaims();
                 else fetchUpgrades();
               }}
@@ -329,22 +319,21 @@ export default function AdminDevApprovalsPage() {
       {/* Navigation Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-3">
         <button
-          onClick={() => setActiveTab('otp')}
+          onClick={() => setActiveTab('high_risk')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all ${
-            activeTab === 'otp'
-              ? 'bg-amber-500 text-zinc-950 shadow-lg shadow-amber-500/20 font-semibold'
+            activeTab === 'high_risk'
+              ? 'bg-amber-400 text-zinc-950 shadow-lg shadow-amber-500/20 font-semibold'
               : 'bg-zinc-900/60 text-zinc-400 hover:text-white hover:bg-zinc-800 border border-zinc-800'
           }`}
         >
-          <KeyRound className="w-4 h-4" />
-          <span>Registration & Login OTPs</span>
-          {otpLogs.length > 0 && (
-            <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'otp' ? 'bg-amber-600/30 text-zinc-950 font-bold' : 'bg-zinc-800 text-zinc-400'}`}>
-              {otpLogs.length}
+          <ShieldCheck className="w-4 h-4" />
+          <span>High-risk approvals</span>
+          {approvalRequests.filter((request) => request.status === 'pending').length > 0 && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-black/10">
+              {approvalRequests.filter((request) => request.status === 'pending').length}
             </span>
           )}
         </button>
-
         <button
           onClick={() => setActiveTab('listing_fees')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all ${
@@ -397,168 +386,135 @@ export default function AdminDevApprovalsPage() {
         </button>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          TAB 1: OTP CODES VIEWER
-         ───────────────────────────────────────────────────────────── */}
-      {activeTab === 'otp' && (
-        <div className="space-y-4">
-          {/* Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 bg-zinc-900/50 p-3.5 rounded-xl border border-zinc-800">
-            <div className="relative flex-1 w-full">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search by phone number (e.g. 0911...)..."
-                value={otpSearchPhone}
-                onChange={(e) => setOtpSearchPhone(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && fetchOTPs()}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
-              />
-            </div>
+      {activeTab === 'high_risk' && (
+        <section className="space-y-5" aria-labelledby="high-risk-approvals-heading">
+          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-100">
+            These records capture independent approval decisions. An approved request does not itself execute a refund, financial adjustment, account restriction, or other target action.
+          </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Filter className="w-4 h-4 text-zinc-500 ml-1" />
-              <select
-                value={otpStatusFilter}
-                onChange={(e) => setOtpStatusFilter(e.target.value as any)}
-                className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-300 focus:outline-none focus:border-amber-500"
-              >
-                <option value="all">All Statuses</option>
-                <option value="pending">Pending (Active)</option>
-                <option value="verified">Verified</option>
-                <option value="expired">Expired</option>
+          {approvalPolicies.some((policy) => policy.can_request) && (
+            <form onSubmit={handleCreateApproval} className="grid gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 md:grid-cols-2">
+              <div className="md:col-span-2">
+                <h2 className="text-lg font-semibold text-white">Request a controlled action</h2>
+                <p className="mt-1 text-sm text-zinc-400">The backend selects the risk level and required approver count from the active policy.</p>
+              </div>
+              <label className="space-y-1 text-sm text-zinc-300">
+                <span>Action</span>
+                <select required value={selectedAction} onChange={(event) => setSelectedAction(event.target.value)} className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white">
+                  {approvalPolicies.filter((policy) => policy.can_request).map((policy) => (
+                    <option key={policy.action_key} value={policy.action_key}>{policy.action_key.replaceAll('.', ' ')}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1 text-sm text-zinc-300">
+                <span>Target type (set by policy)</span>
+                <span className="block rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-zinc-400">{approvalPolicies.find((policy) => policy.action_key === selectedAction)?.target_type || 'Select an action'}</span>
+              </label>
+              <label className="space-y-1 text-sm text-zinc-300">
+                <span>Target reference</span>
+                <input required maxLength={160} value={targetId} onChange={(event) => setTargetId(event.target.value)} placeholder="Internal record ID" className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white placeholder:text-zinc-600" />
+              </label>
+              <label className="space-y-1 text-sm text-zinc-300">
+                <span>Evidence reference (optional)</span>
+                <input maxLength={500} value={evidenceReference} onChange={(event) => setEvidenceReference(event.target.value)} placeholder="Secure document or case reference" className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white placeholder:text-zinc-600" />
+              </label>
+              <label className="space-y-1 text-sm text-zinc-300 md:col-span-2">
+                <span>Reason</span>
+                <textarea required minLength={5} maxLength={2000} rows={3} value={requestReason} onChange={(event) => setRequestReason(event.target.value)} className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white" />
+              </label>
+              <div className="md:col-span-2">
+                <button disabled={creatingApproval || !selectedAction} className="rounded-lg bg-amber-400 px-4 py-2 font-semibold text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50">
+                  {creatingApproval ? 'Submitting…' : 'Submit approval request'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="high-risk-approvals-heading" className="text-lg font-semibold text-white">Approval history</h2>
+            <label className="flex items-center gap-2 text-sm text-zinc-400">
+              Status
+              <select value={approvalStatus} onChange={(event) => setApprovalStatus(event.target.value)} className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white">
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="">All</option>
+                <option value="consumed">Consumed</option>
               </select>
+            </label>
+          </div>
 
-              <button
-                onClick={fetchOTPs}
-                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-zinc-950 font-semibold text-sm rounded-lg transition-colors shadow"
-              >
-                Search
-              </button>
+          {loadingApprovals ? (
+            <div className="flex items-center justify-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-zinc-400"><Spinner className="h-6 w-6 text-amber-400" /> Loading approval records…</div>
+          ) : approvalRequests.length === 0 ? (
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-zinc-400">
+              <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-zinc-600" />
+              No approval requests are available for your permissions and selected status.
             </div>
-          </div>
-
-          {/* OTP Table */}
-          <div className="bg-zinc-900/60 rounded-xl border border-zinc-800 overflow-hidden shadow-lg">
-            {loadingOtp ? (
-              <div className="p-12 flex flex-col items-center justify-center gap-3 text-zinc-400">
-                <Spinner className="w-7 h-7 text-amber-500" />
-                <span className="text-sm">Fetching OTP logs...</span>
-              </div>
-            ) : otpLogs.length === 0 ? (
-              <div className="p-12 text-center text-zinc-400">
-                <KeyRound className="w-10 h-10 text-zinc-600 mx-auto mb-2 opacity-50" />
-                <p className="font-medium text-zinc-300">No OTP codes found</p>
-                <p className="text-xs text-zinc-500 mt-1">
-                  Trigger an OTP from register or login page to inspect active codes.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs uppercase font-medium">
-                      <th className="py-3 px-4">Phone / User</th>
-                      <th className="py-3 px-4">OTP Code (Dev Peek)</th>
-                      <th className="py-3 px-4">Purpose</th>
-                      <th className="py-3 px-4">Role</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Expires</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
-                    {otpLogs.map((log) => {
-                      const displayCode = log.plain_code || log.code || '******';
-                      const isExpired = new Date(log.expires_at) < new Date();
-                      return (
-                        <tr key={log.id} className="hover:bg-zinc-800/30 transition-colors">
-                          <td className="py-3 px-4 font-mono font-medium text-white">
-                            <div className="flex items-center gap-2">
-                              <Phone className="w-3.5 h-3.5 text-zinc-500" />
-                              <span>{log.phone}</span>
-                            </div>
-                            {log.email && (
-                              <span className="text-xs text-zinc-500 block">{log.email}</span>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-lg">
-                              <span className="font-mono text-base font-bold text-amber-400 tracking-wider">
-                                {displayCode}
-                              </span>
-                              <button
-                                onClick={() => copyCode(displayCode, log.id)}
-                                title="Copy OTP code"
-                                className="text-zinc-400 hover:text-white transition-colors p-1"
-                              >
-                                {copiedOtpId === log.id ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                ) : (
-                                  <Copy className="w-3.5 h-3.5" />
-                                )}
-                              </button>
-                            </div>
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <span className="capitalize px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-300 border border-zinc-700">
-                              {log.purpose}
-                            </span>
-                          </td>
-
-                          <td className="py-3 px-4 text-xs capitalize text-zinc-400">
-                            {log.user_type || 'user'}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            {log.is_verified ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                <CheckCircle2 className="w-3 h-3" />
-                                Verified
-                              </span>
-                            ) : isExpired ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-400 border border-zinc-700">
-                                <Clock className="w-3 h-3" />
-                                Expired
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                                <KeyRound className="w-3 h-3" />
-                                Active (Pending)
-                              </span>
-                            )}
-                          </td>
-
-                          <td className="py-3 px-4 text-xs text-zinc-400 font-mono">
-                            {new Date(log.expires_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </td>
-
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              onClick={() => handleUnblockPhone(log.phone)}
-                              disabled={unblockingPhone === log.phone}
-                              title="Reset 5-attempt rate limit and unblock phone"
-                              className="inline-flex items-center gap-1 text-xs px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded border border-zinc-700 transition-colors"
-                            >
-                              <Unlock className="w-3 h-3 text-zinc-400" />
-                              <span>{unblockingPhone === log.phone ? 'Resetting...' : 'Reset Limit'}</span>
+          ) : (
+            <div className="space-y-4">
+              {approvalRequests.map((request) => {
+                const canDecide = hasAdminPermission('admin.approvals.decide') &&
+                  hasAdminPermission(request.approval_permission) && Number(user?.id) !== request.requester_admin_id;
+                return (
+                  <article key={request.id} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-semibold text-white">{request.action_key.replaceAll('.', ' ')} <span className="font-mono text-xs text-zinc-500">#{request.id}</span></p>
+                        <p className="mt-1 text-sm text-zinc-400">Target: {request.target_type} / {request.target_id} · Requested by admin #{request.requester_admin_id}</p>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 uppercase text-amber-300">{request.risk_level}</span>
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 capitalize text-zinc-200">{request.status}</span>
+                        <span className="rounded-full border border-zinc-700 px-2.5 py-1 text-zinc-300">{request.approval_count}/{request.required_approvals} approvals</span>
+                      </div>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{request.reason}</p>
+                    {request.evidence.length > 0 && <p className="mt-2 break-all text-xs text-zinc-500">Evidence: {request.evidence.join(', ')}</p>}
+                    <p className="mt-2 font-mono text-xs text-zinc-600">Correlation: {request.correlation_id}</p>
+                    {request.decisions.length > 0 && (
+                      <ul className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
+                        {request.decisions.map((decision) => (
+                          <li key={`${request.id}-${decision.approver_admin_id}`} className="text-xs text-zinc-400">
+                            Admin #{decision.approver_admin_id} {decision.decision}d: {decision.reason}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {request.status === 'pending' && canDecide && (
+                      decisionDraft?.requestId === request.id ? (
+                        <form onSubmit={(event) => {
+                          event.preventDefault();
+                          void handleApprovalDecision(request, decisionDraft.decision, decisionReason);
+                        }} className="mt-4 space-y-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4">
+                          <label className="block space-y-1 text-sm text-zinc-300">
+                            <span>Reason to {decisionDraft.decision}</span>
+                            <textarea required minLength={5} maxLength={2000} rows={3} value={decisionReason} onChange={(event) => setDecisionReason(event.target.value)} className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white" />
+                          </label>
+                          <div className="flex gap-2">
+                            <button type="submit" disabled={actionInProgress === request.id} className={`rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 ${decisionDraft.decision === 'approve' ? 'bg-emerald-500 text-zinc-950' : 'bg-red-500 text-white'}`}>
+                              {actionInProgress === request.id ? 'Saving…' : `Confirm ${decisionDraft.decision}`}
                             </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </div>
+                            <button type="button" onClick={() => setDecisionDraft(null)} className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300">Cancel</button>
+                          </div>
+                        </form>
+                      ) : (
+                        <div className="mt-4 flex gap-2">
+                          <button onClick={() => { setDecisionDraft({ requestId: request.id, decision: 'approve' }); setDecisionReason(''); }} className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-zinc-950">Approve</button>
+                          <button onClick={() => { setDecisionDraft({ requestId: request.id, decision: 'reject' }); setDecisionReason(''); }} className="rounded-lg border border-red-500/30 px-3 py-2 text-sm font-semibold text-red-300">Reject</button>
+                        </div>
+                      )
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 2: LISTING FEE APPROVALS
+          LISTING FEE APPROVALS
          ───────────────────────────────────────────────────────────── */}
       {activeTab === 'listing_fees' && (
         <div className="space-y-4">
@@ -658,7 +614,7 @@ export default function AdminDevApprovalsPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 3: SELLER TIER UPGRADE APPROVALS
+          SELLER TIER UPGRADE APPROVALS
          ───────────────────────────────────────────────────────────── */}
       {activeTab === 'seller_upgrades' && (
         <div className="space-y-4">
@@ -759,7 +715,7 @@ export default function AdminDevApprovalsPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          TAB 4: BUYER TIER UPGRADE APPROVALS
+          BUYER TIER UPGRADE APPROVALS
          ───────────────────────────────────────────────────────────── */}
       {activeTab === 'buyer_upgrades' && (
         <div className="space-y-4">

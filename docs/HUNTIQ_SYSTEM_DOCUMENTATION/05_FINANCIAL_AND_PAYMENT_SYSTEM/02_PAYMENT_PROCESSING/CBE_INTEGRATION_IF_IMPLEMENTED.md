@@ -1,35 +1,11 @@
-# DOC-05-02-04 | CBE Integration
-**Document ID:** DOC-05-02-04 | **Pillar:** 05 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# CBE Payment Integration Status
 
-## Current State
-Commercial Bank of Ethiopia (CBE) is NOT implemented as a payment provider.
+**Document ID:** DOC-05-02-CBE  
+**Review date:** 2026-12-18  
+**Status:** `BLOCKED` / not implemented
 
-Only a webhook exempt path exists in the CSRF middleware:
-`ExemptPaths: []string{"/api/cbe/webhook", ...}`
+The repository contains a `CBEAdapter` boundary that reports `ErrCBEIntegrationPending` for health, initiation, verification, and webhook processing. This reserves a provider slot; it is not a working CBE integration. A route exemption or provider name is not payment support.
 
-No CBE service, handler, model, or adapter was found in the codebase.
+No official HUNTIQ merchant agreement, provider API contract, credentials, callback verification details, or end-to-end CBE test was verified. This document therefore does not specify endpoints, signing, payloads, or settlement behavior.
 
-## Why Referenced
-The CSRF middleware exempts webhook paths for future providers. The exempt path was added
-speculatively but no implementation backs it.
-
-## Future Requirement (PLANNED, P2)
-CBE Birr is a significant Ethiopian payment channel. Implementation would follow the same `payment.Provider` interface:
-```go
-type Provider interface {
-    ProviderCode() string
-    InitiatePayment(ctx, order *models.PaymentOrder) (*InitiateResult, error)
-    VerifyPayment(ctx, order *models.PaymentOrder) (*VerificationResult, error)
-    ProcessWebhook(ctx, rawBody []byte, signature string) (*WebhookResult, error)
-    HealthCheck(ctx context.Context) error
-}
-```
-Configuration would mirror Telebirr: app credentials, API endpoint, notify/return URLs via env vars.
-
-## Acceptance Criteria
-1. CBE payment adapter implements `payment.Provider` interface
-2. Registered in payment service `resolveAdapter()`
-3. Webhook handler processes CBE callbacks
-4. HMAC signature verification implemented
-5. Integration tests pass in demo mode
-6. `CBE_APP_ID`, `CBE_APP_KEY`, `CBE_API_ENDPOINT` env vars documented
+Before implementation, obtain and review the official merchant material, implement authenticated initiation/query/callback handling, bind results to server-created order and amount/currency, add replay/idempotency and reconciliation, and test in an approved provider environment. Until that evidence exists, do not offer or record CBE as an available payment method.

@@ -2,56 +2,22 @@
 
 **Document ID:** 03/06/CONTENT_MODERATION  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED; prohibited-term validation and admin listing review exist. Automated AI moderation and a complete user-report workflow are not established by this evidence.
 
-## Moderation Overview
+## Listing Content Checks
 
-Content moderation ensures that listings on HUNTIQ comply with the platform's policies and Ethiopian legal requirements. Moderation combines automated AI checking with manual admin review.
+ProductService.CreateForSeller and UpdateForSeller run a deterministic prohibited-content term check against title and description. A match rejects the request; it does not create a pending moderation case. Listing creation separately inserts a pending product that is later reviewed by an administrator.
 
-## Automated Moderation (AI Policy Check)
+The current create/update path does not call the Python/Gemini AI assistant, score images, assign a fraud-risk score, or automatically publish clean content. The presence of AI policy files or an AI service does not establish that those systems moderate listings.
 
-Every new listing and every significant edit triggers an automated content policy check:
-1. The listing title and description are sent to `backend/internal/ai/service.go`.
-2. The AI service uses the policy file at `backend/ai/policy.json` to evaluate the content.
-3. The policy defines:
-   - Prohibited items/services categories (weapons, narcotics, counterfeit goods, etc.)
-   - Suspicious phrase patterns (advance fee fraud templates, misleading investment claims)
-   - Price inconsistency triggers (price dramatically below market suggests counterfeit or fraud)
-4. If the policy check returns a flag: listing → PENDING_REVIEW status.
-5. If the policy check passes: listing → ACTIVE (auto-published).
+## Administrative Review
 
-The Python subprocess (`backend/ai/script.py`) communicates with Gemini to evaluate content against the policy.
+Pending products are listed and reviewed through admin product endpoints. The review route requires the pending permission and uses the administrator scope context. Approval or rejection records the review result and notes. Approval also starts listing expiry and sets an internal fee-paid flag; see LISTING_PUBLICATION.md for that separate accounting boundary.
 
-## Manual Moderation (Admin Review Queue)
+## Appeals and Reports
 
-Listings in PENDING_REVIEW status appear in the admin operations portal (`frontend/src/app/admin/operations/page.tsx`).
+The public appeal endpoint accepts a user ID, appeal type, reason, and optional evidence references; an authenticated caller's identity overrides a supplied user ID. An admin with the appeals permission can review account and listing-rejection appeal cases. Approval can restore an appealed listing or account depending on appeal type and action.
 
-An operations sub-role admin reviews:
-- The listing content (title, description, images, category, price)
-- The specific AI flag that triggered the hold
-- The seller's account history
+This does not establish a complete listing-report intake, automated fraud-detection, or moderation-notification system. No moderator turnaround SLA is specified.
 
-Admin decisions:
-- **Approve:** Listing goes to ACTIVE
-- **Reject:** Listing is rejected with a reason category
-- **Request Changes:** Listing returns to the seller with feedback (future feature)
-
-## User-Reported Content
-
-**Status:** PARTIAL — Users can report listings they believe violate platform policies. Reports are routed to the operations review queue. Full report management UI is in `frontend/src/app/admin/trust-safety/page.tsx`.
-
-## Prohibited Content Categories
-
-Based on `backend/ai/policy.json`, prohibited categories include (non-exhaustive):
-- Weapons, ammunition, explosive materials
-- Illegal drugs and controlled substances
-- Counterfeit currency or identity documents
-- Human trafficking-adjacent content
-- Pyramid/multi-level marketing schemes
-- Advance fee fraud solicitations
-- Pornographic or adult content
-- Content that violates Ethiopian law
-
-## Appeals for Rejected Listings
-
-If a seller's listing is rejected, they can submit an appeal explaining why they believe the rejection was incorrect. The appeal goes to a governance sub-role admin for a second review. This protects sellers from incorrect automated or manual decisions.
+Source anchors: backend/internal/service/product_service.go, backend/internal/handler/admin_handler.go, backend/internal/handler/buyer_handler.go, backend/internal/repository/admin_operations_repo.go, backend/cmd/api/routes.go, and backend/ai/policy.json (policy-file presence only).

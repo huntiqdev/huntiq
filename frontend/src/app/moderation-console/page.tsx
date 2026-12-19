@@ -15,7 +15,7 @@ import { HuntiqLogo } from '@/components/ui/HuntiqLogo';
 
 export default function ModerationConsolePage() {
   const router = useRouter();
-  const { user, isPlatformOwner, isSuperAdmin, adminRole, loading: authLoading, logout } = useAuth();
+  const { user, loading: authLoading, logout, hasAdminPermission } = useAuth();
   const [activeTab, setActiveTab] = useState<'all' | 'listings' | 'reports'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [actionMsg, setActionMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -24,32 +24,41 @@ export default function ModerationConsolePage() {
   const [pendingProducts, setPendingProducts] = useState<any[]>([]);
   const [abuseReports, setAbuseReports] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [dataErrors, setDataErrors] = useState<string[]>([]);
+  const canEnter = hasAdminPermission('pending') || hasAdminPermission('products') || hasAdminPermission('trust_safety');
 
   useEffect(() => {
     if (!authLoading) {
-      const allowedRoles = [
-        'platform_owner', 'super', 'content_moderator', 'moderator'
-      ];
-      const isAllowed = isPlatformOwner || isSuperAdmin || (adminRole && allowedRoles.includes(adminRole));
-      if (!user || !isAllowed) {
+      if (!user || !canEnter) {
         router.replace('/moderation-console/login');
       }
     }
-  }, [user, authLoading, isPlatformOwner, isSuperAdmin, adminRole, router]);
+  }, [user, authLoading, canEnter, router]);
 
   const fetchLiveModerationData = async () => {
     if (!user?.token) return;
     try {
       setLoadingData(true);
-      const [prods, reports] = await Promise.all([
-        api.adminGetPending(user.token).catch(() => []),
-        api.adminGetAbuseReports('pending', user.token).then((r: any) => (Array.isArray(r) ? r : r?.data) || []).catch(() => []),
+      const results = await Promise.allSettled([
+        api.adminGetPending(user.token),
+        api.adminGetAbuseReports('pending', user.token),
       ]);
-
-      setPendingProducts(Array.isArray(prods) ? prods : []);
-      setAbuseReports(Array.isArray(reports) ? reports : []);
-    } catch {
-      // Fallback
+      const errors: string[] = [];
+      const getRows = (index: number, label: string) => {
+        const result = results[index];
+        if (result.status === 'rejected') {
+          errors.push(`${label}: ${result.reason instanceof Error ? result.reason.message : 'request failed'}`);
+          return [];
+        }
+        const value = result.value as any;
+        const rows = Array.isArray(value) ? value : value?.data;
+        return Array.isArray(rows) ? rows : [];
+      };
+      setPendingProducts(getRows(0, 'Pending listings'));
+      setAbuseReports(getRows(1, 'Abuse reports'));
+      setDataErrors(errors);
+    } catch (err) {
+      setDataErrors([err instanceof Error ? err.message : 'Moderation queues could not be loaded.']);
     } finally {
       setLoadingData(false);
       setIsRefreshing(false);
@@ -171,6 +180,13 @@ export default function ModerationConsolePage() {
           }`}>
             <span>{actionMsg.text}</span>
             <button onClick={() => setActionMsg(null)} className="text-zinc-400 hover:text-white"><X size={14} /></button>
+          </div>
+        )}
+
+        {dataErrors.length > 0 && (
+          <div role="alert" className="rounded-xl border border-amber-800/60 bg-amber-950/30 p-4 text-sm text-amber-200">
+            <p className="font-semibold">Some moderation queues are unavailable</p>
+            <ul className="mt-2 list-inside list-disc space-y-1">{dataErrors.map((error) => <li key={error}>{error}</li>)}</ul>
           </div>
         )}
 

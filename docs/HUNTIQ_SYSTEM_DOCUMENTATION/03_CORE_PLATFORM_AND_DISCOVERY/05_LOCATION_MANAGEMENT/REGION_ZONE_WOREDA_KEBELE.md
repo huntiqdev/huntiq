@@ -1,64 +1,23 @@
-# Region, Zone, Woreda, Kebele
+# Administrative Location Vocabulary
 
-**Document ID:** 03/05/REGION_ZONE_WOREDA_KEBELE  
+**Document ID:** DOC-03-05-ADMIN-LOCATION-VOCABULARY  
 **Pillar:** 03 — Core Platform and Discovery  
-**Status:** IMPLEMENTED
+**Status:** PARTIALLY_IMPLEMENTED  
+**Reviewed:** 2026-12-19  
+**Sources:** `backend/internal/models/masterdata.go`, `backend/internal/models/location_hierarchy.go`, and `backend/internal/database/loccatdata/locations/`
 
-## Ethiopia's Administrative Structure
+This page describes the vocabulary used by HUNTIQ's location data. It is not an authoritative or complete statement of Ethiopia's current administrative divisions. Seed records and live database rows can differ.
 
-Ethiopia uses a 4-level administrative hierarchy. HUNTIQ maps its location nodes to this structure.
+## Location node types
 
-## Level 1: Regions and City Administrations
+The canonical hierarchy can contain `country`, `region`, `zone`, `city`, `subcity`, `woreda`, and `kebele` nodes. Parent-child depth is represented by each node's parent, level, and path; it is not fixed to a single four-level structure. Some cities are represented alongside region/zone structures, while other branches use different levels.
 
-Ethiopia has 11 regional states and 2 city administrations (which have equivalent status to regions):
+The model stores four localized labels (English, Amharic, Oromo, and Tigrinya), a slug, aliases, ordering, active/deprecated state, and optional point/bounding-box coordinates. The canonical IDs are integers.
 
-**Regions:**
-1. Tigray
-2. Afar
-3. Amhara
-4. Oromia
-5. Somali
-6. Benishangul-Gumuz
-7. SNNPR (Southern Nations, Nationalities, and Peoples' Region)
-8. Gambella
-9. Harari
-10. Sidama (separated from SNNPR in 2020)
-11. South West Ethiopia (separated from SNNPR in 2021)
+## Seed and display limits
 
-**City Administrations:**
-- Addis Ababa
-- Dire Dawa
+Seed files under `loccatdata/` provide import source and curated labels. They do not establish deployed coverage, the total number of current administrative units, or an official gazetteer. Use the deployed hierarchy API/database for current operational nodes and consult the relevant government source for an authoritative administrative reference.
 
-All 13 of these appear as Level 1 nodes in HUNTIQ's location database.
+Public listing display and search use canonical hierarchy breadcrumbs where available. Legacy `locations` text fields are maintained for compatibility and can be incomplete or out of sync with canonical nodes.
 
-## Level 2: Zones
-
-Zones are administrative subdivisions of regions. Major commercial zones include:
-- **Addis Ababa:** Sub-cities (Kirkos, Bole, Yeka, etc.) treated as zones
-- **Oromia:** East Hararghe, West Hararghe, Jimma, etc.
-- **Amhara:** North Gondar, South Wollo, etc.
-
-## Level 3: Woredas
-
-Woredas are the primary unit of local government. Major woredas in urban areas are well-represented in the 417-node dataset. Rural woredas in less commercially active areas may be represented at the zone level only.
-
-## Level 4: Kebeles
-
-Kebeles are the smallest administrative units. HUNTIQ includes kebele-level nodes primarily for Addis Ababa sub-cities and other major urban centers, where location precision matters for local marketplace transactions.
-
-## Naming Conventions
-
-Location names are provided in:
-- **English:** Romanized spellings (varying transliteration standards exist for Ethiopian placenames)
-- **Amharic:** Ethiopic script names
-- **Oromo:** Where the location is predominantly Oromo-speaking (Oromia region)
-- **Tigrinya:** Where applicable (Tigray region)
-
-The admin can update location names through the hierarchy sub-role interface.
-
-## Bounding Box Coverage
-
-Each node has a bounding box (`bbox_min_lat/lon`, `bbox_max_lat/lon`) that defines the geographic extent of that administrative unit. These bounding boxes are used for:
-- Reverse geocoding (determining which node a GPS coordinate falls within)
-- Location-based search (finding listings whose location falls within a geographic range)
-- Map display (centering and zooming to a location)
+See [geographic hierarchy](GEOGRAPHIC_HIERARCHY.md), [location search](LOCATION_SEARCH.md), and [location validation](LOCATION_VALIDATION.md).

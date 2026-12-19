@@ -1,73 +1,28 @@
 # Constraints and Relationships
 
-**Source:** `backend/internal/database/migrations/057_database_integrity_constraints_and_indexes.sql`, `backend/internal/database/migrations/065_broker_identity_availability_financial_integrity.sql`
+**Pillar:** 09 — Data and Database Architecture  
+**Status:** PARTIALLY_DOCUMENTED — examples below are migration-backed; this is not a complete constraint inventory or a live-database verification.  
+**Sources:** `backend/internal/database/migrations/001_schema.sql`–`078_taxonomy_seed_guard.sql`
 
-## Foreign Key Constraints
+## Representative Relationships
 
-Key FK relationships:
+| Relationship | Migration evidence | Meaning/limit |
+|---|---|---|
+| `products.seller_id → users.id` | `027_products.sql` | Listing ownership; that migration declares cascading delete behavior. |
+| `products.category_hierarchy_id → category_hierarchy.id` | `027_products.sql` | Hierarchy classification reference; separate from the legacy `category_id` field. |
+| `products.location_hierarchy_id → location_hierarchy.id` | `027_products.sql` | Product location in the location hierarchy; legacy `location_id` is a separate field. |
+| `category_hierarchy.parent_id → category_hierarchy.id` | `041_schema_integrity_and_sequences.sql` | Category hierarchy is self-referential; that migration uses restrictive parent deletion. |
+| `product_images.product_id → products.id` | `026_product_images.sql` | Image rows are dependent on their listing and are configured for cascade deletion. |
+| `transactions.product_id → products.id` | `033_transactions.sql` | Financial transaction reference; deletion action and nullability are migration-specific. |
+| `admin_location_assignments.admin_id/location_id → users/location_hierarchy` | `070_admin_location_assignments.sql` | Geographic assignments constrain administrative scope; related actor references can be nullable. |
 
-| Child Table | FK Column | References |
-|-------------|----------|-----------|
-| `products` | `seller_id` | `users(id)` |
-| `products` | `category_id` | `category_hierarchy(id)` |
-| `products` | `location_id` | `location_hierarchy(id)` |
-| `product_images` | `product_id` | `products(id)` |
-| `product_attributes` | `product_id` | `products(id)` |
-| `product_attributes` | `attribute_id` | `attribute_definitions(id)` |
-| `order_requests` | `product_id` | `products(id)` |
-| `order_requests` | `buyer_id` | `users(id)` |
-| `transactions` | `product_id` | `products(id)` |
-| `transactions` | `seller_id` | `users(id)` |
-| `transactions` | `buyer_id` | `users(id)` |
-| `category_hierarchy` | `parent_id` | `category_hierarchy(id)` (self-referential) |
-| `location_hierarchy` | `parent_id` | `location_hierarchy(id)` (self-referential) |
-| `category_aliases` | `category_id` | `category_hierarchy(id)` |
-| `category_attributes` | `category_id` | `category_hierarchy(id)` |
-| `admin_permissions` | `admin_id` | `users(id)` |
-| `admin_passkeys` | `admin_id` | `users(id)` |
-| `admin_sessions` | `admin_id` | `users(id)` |
-| `otp_codes` | `user_id` | `users(id)` |
-| `user_refresh_tokens` | `user_id` | `users(id)` |
-| `notifications` | `user_id` | `users(id)` |
-| `seller_verification_documents` | `seller_id` | `users(id)` |
-| `abuse_reports` | `reporter_id` | `users(id)` |
-| `refund_requests` | `transaction_id` | `transactions(id)` |
+This list is illustrative. Migrations add, alter, and occasionally consolidate constraints over time; do not use an early table definition alone as the current intended schema. For exact `ON DELETE`, nullability, and uniqueness behavior, inspect the final applicable migration sequence for the table.
 
-Migration `057` adds comprehensive FK and unique constraints that were missing from earlier migrations.
+## Constraint Families
 
-Migration `065` adds broker identity and financial integrity constraints.
+- Primary/unique keys define row identity and uniqueness, including compound keys such as phone plus role where declared.
+- Foreign keys encode only relationships explicitly declared in SQL; similarly named application fields may not have a foreign key.
+- `CHECK` constraints protect selected values and relationships. For example, product rental and price constraints are declared in product migrations and reinforced in later migrations.
+- Application validation and database constraints are complementary. Neither a model struct nor an API validator proves the live database has the intended constraint.
 
-## UNIQUE Constraints
-
-Key unique constraints:
-
-| Table | Unique Columns | Purpose |
-|-------|---------------|---------|
-| `users` | `phone, role` | One registration per phone per role |
-| `users` | `email` (where not null) | Unique email |
-| `category_hierarchy` | `slug` | Unique URL-safe category identifier |
-| `location_hierarchy` | `slug` | Unique URL-safe location identifier |
-| `admin_passkeys` | `credential_id` | One credential per registered passkey |
-| `platform_settings` | `key` | No duplicate setting keys |
-| `schema_migrations` | `version` | Each migration applied once |
-
-## CHECK Constraints
-
-Key CHECK constraints:
-
-| Table | Column | Constraint |
-|-------|--------|-----------|
-| `products` | `price` | `price >= 0` |
-| `products` | `condition` | ENUM type enforces valid values |
-| `users` | `role` | Valid role values only |
-| `financial_tax_rules` | `rate` | `rate >= 0 AND rate <= 1` |
-| `upgrade_requests` | `requested_tier` | Valid tier values |
-
-## NOT NULL Enforcement
-
-Critical columns with NOT NULL constraints:
-- `users.phone`, `users.role`, `users.created_at`
-- `products.title`, `products.price`, `products.seller_id`, `products.category_id`
-- `transactions.amount`, `transactions.status`
-- `otp_codes.code_hash`, `otp_codes.expires_at`
-- `admin_permissions.admin_id`, `admin_permissions.permission`
+The repository's migrations have been reviewed through migration 078. A production schema/constraint dump and the deployed `schema_migrations` table were not inspected.

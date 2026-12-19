@@ -2,13 +2,15 @@
 
 **Document ID:** 12/12/VISUAL_UPGRADE_CHANGE_RECORD  
 **Pillar:** 12 — Quality, Testing and Documentation Governance  
-**Status:** ACTIVE
+**Status:** HISTORICAL CHANGE RECORD — classifications below are not current audit results
 
 **Source:** the visual-upgrade effort executed against the existing documentation tree; verification greps/reads of `backend/cmd/api/main.go`, `backend/internal/worker/`, `backend/internal/service/session_service.go`, `backend/internal/service/admin_auth_service.go`, `backend/internal/models/passkey.go`, `backend/internal/database/migrations/022_order_requests.sql`, migrations 037/060/065, `backend/internal/database/seed.go`, and `backend/internal/database/loccatdata/categories/classification-systems/`.
 
 ## Purpose
 
 Per the upgrade mandate, every modified document is recorded here with its reason, visual change, technical change, information preserved, and validation outcome. Target: zero silently lost information.
+
+> **Current-state addendum — 2026-12-19:** This record describes an earlier documentation pass. Its “Documents Intentionally Unchanged” statement was not a sentence-by-sentence source audit. A later source-consistency review found stale commission, rental-workflow, contact, account-deletion, and fraud claims and corrected them in this continuation. The old notes that commission was recorded by transaction-time triggers describe referral-event behavior in legacy/current migration paths; they do not establish a broker fee charged on a completed marketplace sale. See the [implementation status register](../10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md), [current contradiction register](../11_DOCUMENTATION_VALIDATION/CONTRADICTION_REGISTER.md), and [final completeness report](FINAL_COMPLETENESS_REPORT.md).
 
 ## Change Records
 
@@ -44,9 +46,9 @@ Per the upgrade mandate, every modified document is recorded here with its reaso
 - **Changelog self-append convention:** `13_DOCUMENT_CHANGELOG.md` is itself modified whenever it records changes (as it necessarily is); it is therefore intentionally excluded from the per-file row list above and is documented by this convention note instead of a row.
 - Path columns use abbreviated pillar prefixes (`NN_.../`) for table width; expand `NN_...` to the matching numbered pillar directory when resolving rows mechanically.
 
-## Documents Intentionally Unchanged
+## Documents Not Changed in the Earlier Visual Pass — Historical Classification
 
-The remaining ~328 documents were assessed as ALREADY_GOOD for this pass: their content is accurate, source-cited, and their subjects either (a) are table/register-driven where Mermaid adds no clarity, or (b) already describe absences/stubs where a diagram would risk overstating capability. ASCII diagrams retained where readable (e.g., Pillar 02 refresh-token rotation) remain valid under the visual standard; they are candidates for a later pass, not defects.
+The earlier pass labeled the remaining ~328 documents ALREADY_GOOD based on limited scope. That label did not establish that every claim was source-verified. Do not use it as a current accuracy certification; the repository-wide inventory and current status/traceability registers define the present evidence boundary.
 
 ## Verification Notes
 

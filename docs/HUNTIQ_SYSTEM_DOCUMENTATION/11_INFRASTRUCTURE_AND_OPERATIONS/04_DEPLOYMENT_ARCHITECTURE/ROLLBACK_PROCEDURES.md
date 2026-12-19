@@ -1,47 +1,19 @@
 # Rollback Procedures
 
-**Source:** `backend/internal/database/migrate.go`, git history, deployment model
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — source migrations are forward-only; production rollback and backup restore are unverified.  
+**Sources:** `backend/internal/database/migrate.go`, migration directory, deployment artifacts
 
-## Application Rollback (Implemented Path)
+## Application rollback
 
-Rolling back application code is a redeploy of a prior commit:
+The repository contains no automated deployment rollback workflow. Rebuilding a prior source revision is possible, but the matching artifacts, environment variables, frontend/backend compatibility, and traffic switch depend on the deployment platform and were not verified.
 
-1. Identify the last-known-good commit on the branch (recorded milestones exist in git history).
-2. Rebuild both artifacts from that commit (Go binary/image; frontend `.next` build).
-3. Restart processes with the existing environment variable set (unchanged secrets are valid across versions).
-4. Verify `/api/ai/health` and a public catalog endpoint.
+## Schema rollback
 
-Because environment variables and `platform_settings` are version-independent, application rollback requires no configuration rollback.
+The migration runner applies forward migrations and no corresponding down-migration mechanism was found. A code rollback after an incompatible schema change may require a compatible forward fix or a provider-managed database restore. Backup availability and restore readiness are unverified.
 
-## Schema Rollback Considerations
+The prior statement that a live database had a specific migration count was a historical snapshot, not current production evidence. Compare the target `schema_migrations` state to the checked-in migration sequence before any rollback or redeploy.
 
-The migration system is **forward-only by design**:
+## Operational limits
 
-- Migrations apply only versions missing from `schema_migrations`.
-- No down-migration files exist; there is no automated schema reversal.
-- Historical restructuring sprints (taxonomy consolidation, migration renumbering 79→65) explicitly pre-recorded all versions as applied rather than reverting data.
-
-Therefore a schema-incompatible release must be rolled back by:
-
-1. Restoring the database from backup taken before the release (platform-managed restore), or
-2. Pointing the application at a pre-migration database copy while the forward release is repaired.
-
-Both paths depend on platform backup tooling; the application provides no rollback primitives.
-
-## Data-Level Rollbacks
-
-| Change Type | Rollback Mechanism |
-|-------------|--------------------|
-| `platform_settings` updates | Re-set via admin settings API; every change is recorded in `settings_change_log` (including reasons where supplied) |
-| Admin enforcement actions | `account_appeals` workflow and `admin_logs` provide the record needed to reverse a ban/warning |
-| Listing moderation decisions | Re-review via the admin product endpoints (`status` transitions are reversible through review actions) |
-| Financial data | `financial_audit_logs` record assumption/scenario changes; corrections are made by new entries, not edits |
-
-## Gap Register
-
-| Rollback Capability | Status |
-|---------------------|--------|
-| Automated image-level rollback | ❌ |
-| Down migrations | ❌ by design |
-| Backup-restore rehearsal | ❌ not performed |
-| Traffic-switch rollback (proxy re-point) | ⚠️ Possible manually via reverse proxy config |
+No backup restore rehearsal, blue/green switch, automated rollback trigger, or release artifact registry was found in checked-in deployment configuration. Use the platform's approved recovery process and verify data impact before restoring production state.

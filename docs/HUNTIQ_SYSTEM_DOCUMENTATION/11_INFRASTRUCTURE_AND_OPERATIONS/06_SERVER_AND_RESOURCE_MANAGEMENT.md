@@ -1,43 +1,23 @@
 # Server and Resource Management
 
-**Source:** `backend/internal/ai/python_process.go`, `backend/internal/config/config.go`, `backend/internal/database/db.go`
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** PARTIALLY_IMPLEMENTED — process and pool controls exist; production resource limits are deployment-dependent.  
+**Sources:** `backend/internal/database/db.go`, `backend/internal/ai/python_process.go`, `backend/internal/worker/`, `backend/cmd/api/main.go`
 
-## Process Supervision
+## Process and connection limits
 
-| Supervised Unit | Supervisor | Restart Policy |
-|-----------------|-----------|----------------|
-| Go API process | Container runtime / process manager | Platform-dependent |
-| Python AI engine | `PythonSupervisor` inside the Go process | None — a crashed engine stays down until the Go process restarts |
-| Next.js server | Process manager / container runtime | Platform-dependent |
-| Migrations | `migrate.go` during Go startup | Not applicable (one-shot) |
+| Resource | Source setting |
+|---|---|
+| Database pool | Default max 25/min 5; connection lifetime 30 minutes, idle time 5 minutes |
+| Go-to-Python HTTP | 25-second client timeout |
+| Python startup | 10-second port discovery; 3-second startup health request |
+| Upload handler | Route constructed with a fixed 20 MB file limit |
+| Upload request rate | 20 per hour using authenticated user ID when available |
 
-The supervisor's lifecycle controls: start with 10s port-discovery budget and 3s health probe; graceful `/shutdown` (2s), exit wait (3s), then kill.
+The checked-in backend Docker image does not include Python or AI files. API startup continues if the Python supervisor fails, leaving AI unavailable while other routes can run.
 
-## Resource Budgets
+## Background work and limits
 
-| Resource | Budget | Source |
-|----------|--------|--------|
-| DB connections per API instance | 5 min / 25 max | `DB_MIN_CONNS` / `DB_MAX_CONNS` |
-| HTTP client timeout to AI engine | 25s per request | `python_process.go` |
-| AI engine startup | 10s | `python_process.go` |
-| Upload size | 20 MB per file | `MAX_UPLOAD_MB` |
-| Upload rate | 20 files/hour/user | upload limiter |
-| AI request rate | 30/min/IP | ai limiter |
-| Conversation history | 4 turns | AI policy |
-| AI listing context | 6 listing cards per request | `SearchListings(..., 6)` |
+The worker package includes listing/tier expiry, OTP cleanup, unverified-user cleanup, and commission confirmation jobs. Their schedules and data effects are documented in the worker and data-lifecycle references. No general durable queue or worker deployment is established.
 
-## Concurrency Model
-
-- Fiber serves requests on its fasthttp event-loop/worker pool; handlers are synchronous.
-- Context propagation: request `context.Context` flows into repositories and the AI HTTP client, so client cancellation cancels downstream work.
-- Atomic SQL updates (e.g., `view_count = view_count + 1`, single-use OTP flags) handle hot-path concurrency without locks.
-- The supervisor guards its mutable state (`baseURL`, token, stopped flag) with an RWMutex.
-
-## Known Limitations
-
-| Limitation | Consequence |
-|-----------|-------------|
-| No Python engine restart loop | AI endpoints fail until full process restart after an engine crash |
-| Single API instance assumed for rate limit keys | Multi-instance deployments need shared state (Redis-backed limiter storage) to preserve limits |
-| No explicit CPU/memory limits in code | Container-level limits must be enforced at deployment |
-| No scheduled job scheduler beyond the worker package | Session cleanup and search-analytics aggregation jobs are not yet implemented in `internal/worker/` |
+No production CPU/memory limit, measured saturation point, or autoscaling configuration was verified. Route rate limiters are in-process; Redis cache configuration does not make limiter state distributed. Search analytics aggregation and session cleanup should not be assumed as scheduled jobs without a named implementation.

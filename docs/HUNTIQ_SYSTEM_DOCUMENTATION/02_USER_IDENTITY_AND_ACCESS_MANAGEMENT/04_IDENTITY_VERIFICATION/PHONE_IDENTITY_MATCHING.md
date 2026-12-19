@@ -1,57 +1,28 @@
-# Phone Identity Matching
+# Phone Evidence and National ID Reconciliation
 
 **Document ID:** 02/04/PHONE_IDENTITY_MATCHING  
 **Pillar:** 02 — User Identity and Access Management  
-**Status:** PARTIAL
+**Status:** PARTIALLY_IMPLEMENTED; PROVIDER DEPENDENT
 
-## Overview
+## What phone OTP establishes
 
-Phone identity matching is the process of linking a phone number to a specific person's identity. HUNTIQ currently performs level-1 matching (phone possession via OTP) and has the design for level-2 matching (phone-to-national-ID cross-check via Fayda).
+The normal SMS OTP flow proves that someone completing the flow could receive a code at the supplied number. It does not establish legal ownership of the SIM or the subscriber's identity. Registration OTP state is stored on the user record as `otp_verified`; it is separate from national identity verification.
 
-## Level 1: Phone Possession Verification
+## Phone comparison in the NIDP flow
 
-**Status: IMPLEMENTED**
+After a signed provider callback reports a verified identity, HUNTIQ validates and normalizes the provider phone and the account phone for comparison. If they match, the user must complete an isolated National ID OTP sent to the provider-registered number before the identity session is marked verified.
 
-Phone possession verification proves that the user has access to the SIM card associated with the phone number at the time of registration. This is enforced through the OTP flow.
+If the numbers differ, HUNTIQ starts a 30-minute reconciliation session. It sends one normal SMS OTP to the existing HUNTIQ number and a separate National ID OTP to the provider number. The authenticated user can submit either proof separately; reconciliation completes only after both have passed. Finalization checks for a conflicting HUNTIQ account before replacing the account phone. A conflict stops the change; the code does not merge accounts or silently transfer the number.
 
-**What it proves:** At registration time, the user could receive an SMS at this number.  
-**What it does NOT prove:** The user owns the SIM or is the legal subscriber.
+The reconciliation flow is part of identity verification. The inspected routes do not expose a general self-service phone-change endpoint or the former admin-assisted workflow described in this page's earlier version.
 
-This is the current active verification level.
+## Data and implementation references
 
-## Level 2: Phone-to-National-ID Matching
+- Registration OTP state: `users.otp_verified`
+- Identity status and verified phone fields: `users.identity_verification_status`, `identity_verified`, `phone_verified_at`, and integrated-phone fields
+- Identity and reconciliation session payloads: `verification_sessions`
+- Initiation, provider comparison and OTP sequence: `backend/internal/service/nidp_service.go`
+- Duplicate check and final phone update: `backend/internal/repository/nidp_repo.go`
+- User endpoints: `POST /api/identity/verify`, `GET /api/identity/status`, `POST /api/identity/otp/verify`, and `POST /api/identity/reconciliation/verify`
 
-**Status: NOT_IMPLEMENTED (Fayda UNAVAILABLE)**
-
-Level 2 matching would cross-reference the user's registered phone number with Fayda records to confirm:
-- The national ID number belongs to a real Ethiopian citizen
-- The national ID holder's phone registration matches the number registered on HUNTIQ
-
-Ethio Telecom SIM registration requires national ID in Ethiopia, so the Fayda database should have a record linking phone numbers to national IDs. The Fayda API (when available) is the mechanism for this cross-reference.
-
-## Phone Number Normalization
-
-To ensure consistent matching, all phone numbers are normalized to E.164 format (`+251XXXXXXXXX`) before storage and comparison. This prevents duplicates from different phone number representations (e.g., `0912345678` and `+251912345678` being stored as separate records).
-
-Normalization happens in:
-- Registration handler
-- Profile update handler
-- OTP generation handler
-
-## Phone Change Policy
-
-Changing a registered phone number is an admin-assisted operation. The old phone number cannot be matched against the new one — the user must prove ownership of the new number via OTP. The old phone is released from the account after successful new phone OTP verification.
-
-**Flow:**
-1. Admin creates a phone change request for the user (after identity verification).
-2. System sends OTP to the new phone number.
-3. User verifies new phone via OTP.
-4. Old phone is disassociated; new phone becomes the primary identifier.
-5. All existing sessions are invalidated.
-
-## Duplicate Phone Detection
-
-The unique constraint on the phone column in the `users` table prevents the same phone from being registered to multiple accounts. If a phone appears in a re-registration attempt:
-- The backend returns a specific error code (not revealing that the phone is registered, to prevent enumeration)
-- The backend logs the attempt for security monitoring
-- If the original account is inactive for a long period, admin can transfer the phone to a new account upon identity verification
+The provider portion remains dependent on a configured and authorized external NIDP service. Normal phone OTP should not be described as Fayda matching or legal identity proof.

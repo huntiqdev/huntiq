@@ -8,8 +8,8 @@ import { Spinner } from '@/components/ui/Spinner';
 const WITHDRAWAL_TABS = ['pending', 'approved', 'rejected', 'paid'];
 
 export default function AdminReferralsPage() {
-  const { user, isSuperAdmin, isPlatformOwner, isPlatformAdmin, hasAdminPermission } = useAuth();
-  const canManageReferrals = isSuperAdmin || isPlatformOwner || isPlatformAdmin || hasAdminPermission('referrals');
+  const { user, hasAdminPermission } = useAuth();
+  const canManageReferrals = hasAdminPermission('referrals');
   const [overview, setOverview] = useState<any>(null);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
   const [wStatus, setWStatus] = useState('pending');

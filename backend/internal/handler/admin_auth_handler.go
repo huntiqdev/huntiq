@@ -174,12 +174,33 @@ func (h *AdminAuthHandler) FinishRegistration(c *fiber.Ctx) error {
 		Notes:     fmt.Sprintf("Registered authenticator %s (%s)", passkey.Name, passkey.Attachment),
 		IPAddress: extractClientIP(c),
 	})
+	if authMethod, _ := c.Locals("adminAuthMethod").(string); authMethod == "bootstrap" {
+		sessionID, _ := c.Locals("sessionID").(int)
+		if sessionID <= 0 {
+			return response.InternalError(c, fmt.Errorf("bootstrap session identity is unavailable"))
+		}
+		if err := h.adminAuthSvc.RevokeAllSessions(c.Context(), userID, "initial_passkey_enrolled"); err != nil {
+			return response.InternalError(c, fmt.Errorf("revoke bootstrap account session: %w", err))
+		}
+		if err := h.adminAuthSvc.RevokeSessionByID(c.Context(), sessionID, userID, "initial_passkey_enrolled"); err != nil {
+			return response.InternalError(c, fmt.Errorf("revoke bootstrap admin session: %w", err))
+		}
+		h.clearSessionCookie(c)
+		return response.OK(c, fiber.Map{
+			"success":                   true,
+			"message":                   "Passkey enrolled. Sign in again with the passkey to continue.",
+			"passkey":                   passkey,
+			"credential_id":             passkey.ID,
+			"requires_reauthentication": true,
+		})
+	}
 
 	return response.OK(c, fiber.Map{
-		"success":       true,
-		"message":       "Passkey successfully enrolled",
-		"passkey":       passkey,
-		"credential_id": passkey.ID,
+		"success":                   true,
+		"message":                   "Passkey successfully enrolled",
+		"passkey":                   passkey,
+		"credential_id":             passkey.ID,
+		"requires_reauthentication": false,
 	})
 }
 
@@ -247,7 +268,7 @@ func (h *AdminAuthHandler) FinishLogin(c *fiber.Ctx) error {
 	}
 
 	if req.Portal == "" {
-		req.Portal = "staff"
+		return response.BadRequest(c, "portal is required to verify this passkey challenge")
 	}
 
 	ip := extractClientIP(c)
@@ -261,7 +282,7 @@ func (h *AdminAuthHandler) FinishLogin(c *fiber.Ctx) error {
 		return response.BadRequest(c, "failed to parse credential assertion: "+err.Error())
 	}
 
-	sessionToken, sessionID, user, err := h.adminAuthSvc.FinishPasskeyLogin(
+	sessionToken, sessionID, authSessionIDHash, user, err := h.adminAuthSvc.FinishPasskeyLogin(
 		c.Context(),
 		challengeStr,
 		req.Portal,
@@ -278,7 +299,11 @@ func (h *AdminAuthHandler) FinishLogin(c *fiber.Ctx) error {
 	h.adminAuthSvc.RecordAuthResult(c.Context(), user.Email, ip, req.Portal, true, "passkey_success")
 
 	// Generate session-bound JWT
-	jwtToken, _ := h.adminAuthSvc.GenerateAdminJWT(user.ID, user.AdminRole, sessionID, sessionToken)
+	jwtToken, err := h.adminAuthSvc.GenerateAdminJWT(user.ID, user.AdminRole, sessionID, authSessionIDHash)
+	if err != nil {
+		_ = h.adminAuthSvc.RevokeSession(c.Context(), sessionToken, "jwt_issue_failed")
+		return response.InternalError(c, err)
+	}
 
 	// Set HttpOnly cookie
 	maxAge := 12 * 3600 // 12 hours
@@ -296,11 +321,10 @@ func (h *AdminAuthHandler) FinishLogin(c *fiber.Ctx) error {
 	})
 
 	return response.OK(c, fiber.Map{
-		"success":       true,
-		"token":         jwtToken,
-		"session_token": sessionToken,
-		"role":          user.AdminRole,
-		"redirect_url":  "/admin/dashboard",
+		"success":      true,
+		"token":        jwtToken,
+		"role":         user.AdminRole,
+		"redirect_url": "/admin/dashboard",
 		"user": fiber.Map{
 			"id":         user.ID,
 			"name":       user.Name,
@@ -318,6 +342,10 @@ func (h *AdminAuthHandler) FinishLogin(c *fiber.Ctx) error {
 
 // POST /api/admin/logout
 func (h *AdminAuthHandler) Logout(c *fiber.Ctx) error {
+	userID, ok := c.Locals("userID").(int)
+	if !ok || userID <= 0 {
+		return response.Unauthorized(c, "authentication required")
+	}
 	sessionToken := c.Get("Authorization")
 	if strings.HasPrefix(sessionToken, "Bearer ") {
 		sessionToken = strings.TrimPrefix(sessionToken, "Bearer ")
@@ -325,8 +353,15 @@ func (h *AdminAuthHandler) Logout(c *fiber.Ctx) error {
 		sessionToken = c.Cookies("hm_admin_session")
 	}
 
-	if sessionToken != "" {
-		_ = h.adminAuthSvc.RevokeSession(c.Context(), sessionToken, "logout")
+	if err := h.adminAuthSvc.RevokeAllSessions(c.Context(), userID, "logout"); err != nil {
+		h.clearSessionCookie(c)
+		return response.InternalError(c, err)
+	}
+	if sessionToken != "" && len(sessionToken) == 64 {
+		if err := h.adminAuthSvc.RevokeSession(c.Context(), sessionToken, "logout"); err != nil {
+			h.clearSessionCookie(c)
+			return response.InternalError(c, err)
+		}
 	}
 
 	h.clearSessionCookie(c)
@@ -431,7 +466,6 @@ func (h *AdminAuthHandler) FinishReauth(c *fiber.Ctx) error {
 		req.ActionScope = "sensitive_operation"
 	}
 
-	ip := extractClientIP(c)
 	httpReq, _ := http.NewRequestWithContext(c.Context(), "POST", "", bytes.NewReader(req.Response))
 	httpReq.Header.Set("Content-Type", "application/json")
 	parsedAssertion, err := protocol.ParseCredentialRequestResponse(httpReq)
@@ -439,10 +473,17 @@ func (h *AdminAuthHandler) FinishReauth(c *fiber.Ctx) error {
 		return response.BadRequest(c, "parse assertion failed: "+err.Error())
 	}
 
-	// Verify assertion for user
-	_, _, _, err = h.adminAuthSvc.FinishPasskeyLogin(c.Context(), req.Challenge, "staff", ip, c.Get("User-Agent"), parsedAssertion)
+	// Verify the assertion without creating or replacing the authenticated session.
+	portal, _ := c.Locals("portal").(string)
+	if portal == "" {
+		portal = "staff"
+	}
+	verifiedUser, err := h.adminAuthSvc.VerifyPasskeyAssertion(c.Context(), req.Challenge, portal, parsedAssertion)
 	if err != nil {
 		return response.Unauthorized(c, "reauth assertion failed: "+err.Error())
+	}
+	if verifiedUser.ID != userID {
+		return response.Unauthorized(c, "reauthentication credential does not belong to the current account")
 	}
 
 	reauthToken, err := h.adminAuthSvc.IssueReauthToken(c.Context(), userID, req.ActionScope)

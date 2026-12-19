@@ -7,6 +7,8 @@
 
 ---
 
+> **Historical snapshot — 2026-12-10.** Counts and implementation claims below describe the repository at the time of reconnaissance. They are not current system facts. Use the master index, implementation status register, and final audit report for the 2026-12-19 status.
+
 ## 1. Filesystem Truth
 
 | Metric | Reported Baseline | Independently Verified |
@@ -119,7 +121,7 @@ The only file with content is:
 - Workspace audit logs
 
 **AI**
-- Gemini (gemini-1.5-flash live, Python subprocess)
+- Gemini client integration in the Python subprocess; provider operation was not runtime-verified. Earlier wording that called a model “live” was unsupported.
 - Out-of-domain rejection without calling Gemini
 - 4-language AI (en, am, or, ti)
 - Product translation endpoint

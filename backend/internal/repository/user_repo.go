@@ -110,21 +110,6 @@ func (r *UserRepo) UnblockPhone(ctx context.Context, phone string) error {
 	return err
 }
 
-// DevUnblockPhone removes the phone from blocked_phones and cleans up excessive OTP codes in dev mode
-func (r *UserRepo) DevUnblockPhone(ctx context.Context, phone string) error {
-	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
-	_, _ = r.db.Exec(ctx, `
-		UPDATE blocked_phones
-		SET is_blocked = FALSE, unblocked_at = NOW()
-		WHERE phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%'`,
-		pCanon, pLocal, pBare, raw, digits)
-	_, err := r.db.Exec(ctx, `
-		DELETE FROM otp_codes
-		WHERE phone = $1 OR phone = $2 OR phone = $3 OR phone = $4 OR phone LIKE '%' || $5 || '%'`,
-		pCanon, pLocal, pBare, raw, digits)
-	return err
-}
-
 // WithOTPCrypto injects the OTP encryption/decryption handler
 func (r *UserRepo) WithOTPCrypto(otpCrypto *security.OTPCrypto) *UserRepo {
 	r.otpCrypto = otpCrypto
@@ -328,7 +313,7 @@ func (r *UserRepo) PopulateCapabilities(ctx context.Context, u *models.User) {
 		u.Capabilities = []string{"buyer", "renter", "seller", "landlord", "service_provider", "advertiser"}
 	}
 
-	var disp, idSt, memTier, entType string
+	var disp, idSt, memTier, sellerTier, buyerTier, entType string
 	var legal, idRef *string
 	var legalVerAt *time.Time
 	var orgID *int
@@ -338,13 +323,15 @@ func (r *UserRepo) PopulateCapabilities(ctx context.Context, u *models.User) {
 		       legal_name, legal_name_verified_at,
 		       COALESCE(identity_verification_status, 'unverified'),
 		       identity_provider_reference,
-		       COALESCE(membership_tier, 'normal'),
+		       CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END,
+		       CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END,
 		       COALESCE(show_membership_badge, TRUE),
 		       COALESCE(identity_verified, FALSE),
 		       COALESCE(account_entity_type::text, 'INDIVIDUAL'),
 		       organization_id
 		FROM users WHERE id = $1`, u.ID).Scan(
-		&disp, &legal, &legalVerAt, &idSt, &idRef, &memTier, &showBadge, &idVer, &entType, &orgID,
+		&disp, &legal, &legalVerAt, &idSt, &idRef, &memTier, &sellerTier, &buyerTier, &showBadge, &idVer, &entType, &orgID,
 	)
 	if err == nil {
 		u.DisplayName = disp
@@ -353,6 +340,8 @@ func (r *UserRepo) PopulateCapabilities(ctx context.Context, u *models.User) {
 		u.IdentityVerificationStatus = idSt
 		u.IdentityProviderReference = idRef
 		u.MembershipTier = memTier
+		u.Tier = sellerTier
+		u.BuyerTier = buyerTier
 		u.ShowMembershipBadge = showBadge
 		u.IdentityVerified = idVer
 		u.AccountEntityType = entType
@@ -361,6 +350,12 @@ func (r *UserRepo) PopulateCapabilities(ctx context.Context, u *models.User) {
 		u.MembershipTier = eff
 		u.Tier = eff
 		u.BuyerTier = eff
+	} else {
+		// Tier data is used in authorization and quota decisions; keep the safe
+		// baseline if the authoritative expiry-aware read fails.
+		u.MembershipTier = "normal"
+		u.Tier = "normal"
+		u.BuyerTier = "normal"
 	}
 }
 
@@ -454,11 +449,18 @@ func (r *UserRepo) UpdateSellerPreference(ctx context.Context, id int, preferenc
 }
 
 func (r *UserRepo) GetTier(ctx context.Context, id int) (string, float64, error) {
-	var tier string
+	var tier, memTier, sellerTier, buyerTier string
 	var totalValueSold float64
 	err := r.db.QueryRow(ctx, //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		`SELECT COALESCE(NULLIF(membership_tier,''), tier::text,'normal'), COALESCE(total_value_sold,0) FROM users WHERE id=$1`, id,
-	).Scan(&tier, &totalValueSold)
+		`SELECT CASE WHEN membership_expires_at IS NOT NULL AND membership_expires_at <= NOW() THEN 'normal' ELSE COALESCE(membership_tier, 'normal') END,
+		        CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (tier_expires_at IS NOT NULL AND tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(tier::text, 'normal') END,
+		        CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END,
+		        COALESCE(total_value_sold, 0)
+		 FROM users WHERE id=$1`, id,
+	).Scan(&memTier, &sellerTier, &buyerTier, &totalValueSold)
+	if err == nil {
+		tier = (&models.User{MembershipTier: memTier, Tier: sellerTier, BuyerTier: buyerTier}).EffectiveTier()
+	}
 	return tier, totalValueSold, err
 }
 
@@ -805,77 +807,6 @@ func (r *UserRepo) verifyOTP(ctx context.Context, phone, email, code, purpose, r
 	return tx.Commit(ctx)
 }
 
-// ListOTPLogs returns paginated OTP log entries for the admin panel.
-func (r *UserRepo) ListOTPLogs(ctx context.Context, f OTPLogFilter) ([]OTPLogEntry, int, error) {
-	limit := f.Limit
-	if limit <= 0 || limit > 100 {
-		limit = 50
-	}
-	page := f.Page
-	if page < 1 {
-		page = 1
-	}
-	offset := (page - 1) * limit
-
-	var phoneArg, emailArg, userTypeArg, statusArg interface{}
-	if f.Phone != "" {
-		phoneArg = likeWrap(f.Phone)
-	}
-	if f.Email != "" {
-		emailArg = likeWrap(f.Email)
-	}
-	if f.UserType != "" {
-		userTypeArg = f.UserType
-	}
-	if f.Status != "" {
-		statusArg = f.Status
-	}
-
-	var total int
-	err := r.db.QueryRow(ctx, `
-		SELECT COUNT(*) FROM otp_log_view WHERE 1=1
-		AND ($1::text IS NULL OR phone ILIKE $1 ESCAPE '\')
-		AND ($2::text IS NULL OR email ILIKE $2 ESCAPE '\')
-		AND ($3::text IS NULL OR user_type = $3)
-		AND ($4::text IS NULL OR status = $4)`,
-		phoneArg, emailArg, userTypeArg, statusArg).Scan(&total)
-	if err != nil {
-		return nil, 0, err
-	}
-
-	rows, err := r.db.Query(ctx, `
-		SELECT id, phone, email, purpose, user_type, used, attempts, expires_at, created_at, status, COALESCE(encrypted_code,'')
-		FROM otp_log_view WHERE 1=1
-		AND ($1::text IS NULL OR phone ILIKE $1 ESCAPE '\')
-		AND ($2::text IS NULL OR email ILIKE $2 ESCAPE '\')
-		AND ($3::text IS NULL OR user_type = $3)
-		AND ($4::text IS NULL OR status = $4)
-		ORDER BY created_at DESC LIMIT $5 OFFSET $6`,
-		phoneArg, emailArg, userTypeArg, statusArg, limit, offset)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer rows.Close()
-
-	var out []OTPLogEntry
-	for rows.Next() {
-		var e OTPLogEntry
-		if err := rows.Scan(&e.ID, &e.Phone, &e.Email, &e.Purpose, &e.UserType,
-			&e.Used, &e.Attempts, &e.ExpiresAt, &e.CreatedAt, &e.Status, &e.EncryptedCode); err != nil {
-			return nil, 0, err
-		}
-		// Decrypt for super admin only — prevents non-super admins from reading OTP codes
-		if f.ShowPlainOTP && e.EncryptedCode != "" && r.otpCrypto != nil {
-			if plain, err := r.otpCrypto.DecryptOTP(e.EncryptedCode); err == nil {
-				e.PlainOTP = plain
-			}
-		}
-		e.EncryptedCode = "" // never send raw ciphertext to frontend
-		out = append(out, e)
-	}
-	return out, total, rows.Err()
-}
-
 // ── Buyer tier ────────────────────────────────────────────────────────────────
 
 const (
@@ -1044,7 +975,8 @@ func (r *UserRepo) ListBuyerUpgradeRequests(ctx context.Context, status string, 
 func (r *UserRepo) GetBuyerTier(ctx context.Context, userID int) (string, error) {
 	var tier string
 	err := r.db.QueryRow(ctx, //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-		`SELECT COALESCE(buyer_tier::text,'normal') FROM users WHERE id=$1`, userID,
+		`SELECT CASE WHEN (membership_expires_at IS NOT NULL AND membership_expires_at <= NOW()) OR (buyer_tier_expires_at IS NOT NULL AND buyer_tier_expires_at <= NOW()) THEN 'normal' ELSE COALESCE(buyer_tier::text, 'normal') END
+		 FROM users WHERE id=$1`, userID,
 	).Scan(&tier)
 	return tier, err
 }
@@ -1091,24 +1023,34 @@ func (r *UserRepo) ListOrdersByBuyerID(ctx context.Context, buyerID int) ([]map[
 // CancelBuyerOrder lets an account cancel only its own still-active enquiry.
 func (r *UserRepo) CancelBuyerOrder(ctx context.Context, orderID, buyerID int) error {
 	tx, err := r.db.Begin(ctx)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	defer tx.Rollback(ctx)
 	var current string
 	var sellerID int
 	err = tx.QueryRow(ctx, `SELECT status, seller_id FROM order_requests WHERE id=$1 AND buyer_id=$2 FOR UPDATE`, orderID, buyerID).Scan(&current, &sellerID)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) { return errors.New("enquiry not found") }
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errors.New("enquiry not found")
+		}
 		return err
 	}
 	if current != "pending" && current != "contacted" && current != "accepted" {
 		return fmt.Errorf("cannot cancel an enquiry in %s state", current)
 	}
-	if _, err := tx.Exec(ctx, `UPDATE order_requests SET status='cancelled', updated_at=NOW() WHERE id=$1 AND buyer_id=$2`, orderID, buyerID); err != nil { return err }
+	if _, err := tx.Exec(ctx, `UPDATE order_requests SET status='cancelled', updated_at=NOW() WHERE id=$1 AND buyer_id=$2`, orderID, buyerID); err != nil {
+		return err
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO order_request_status_history
 		(order_request_id, actor_id, actor_role, from_status, to_status)
-		VALUES ($1,$2,'buyer',$3,'cancelled')`, orderID, buyerID, current); err != nil { return err }
+		VALUES ($1,$2,'buyer',$3,'cancelled')`, orderID, buyerID, current); err != nil {
+		return err
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO notifications (user_id, title, message, type)
-		VALUES ($1, 'Enquiry cancelled', 'A buyer cancelled enquiry #' || $2 || '.', 'enquiry')`, sellerID, orderID); err != nil { return err }
+		VALUES ($1, 'Enquiry cancelled', 'A buyer cancelled enquiry #' || $2 || '.', 'enquiry')`, sellerID, orderID); err != nil {
+		return err
+	}
 	return tx.Commit(ctx)
 }
 
@@ -1171,46 +1113,6 @@ func (r *UserRepo) RecordFirstLogin(ctx context.Context, userID int) (bool, erro
 		return false, err
 	}
 	return tag.RowsAffected() > 0, nil
-}
-
-func (r *UserRepo) DeleteOTPLogs(ctx context.Context, status string) (int64, error) {
-	var tag interface{ RowsAffected() int64 }
-	var err error
-	if status == "all" {
-		tag, err = r.db.Exec(ctx, `DELETE FROM otp_codes`) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	} else {
-		tag, err = r.db.Exec(ctx, `DELETE FROM otp_codes WHERE used=TRUE OR expires_at < NOW()`) //nolint:gosec // G201/G202: all values passed as $N parameters, no user input in SQL structure
-	}
-	if err != nil {
-		return 0, err
-	}
-	return tag.RowsAffected(), nil
-}
-
-// DevPeekOTP decrypts and returns the latest active OTP strictly for the requested phone — DEV ONLY.
-func (r *UserRepo) DevPeekOTP(ctx context.Context, phone string) (string, error) {
-	pCanon, pLocal, pBare, raw, digits := calcPhoneVariants(phone)
-
-	var encryptedCode string
-	var matchedPhone string
-	err := r.db.QueryRow(ctx, `
-		SELECT phone, code FROM otp_codes
-		WHERE (
-			phone = $1 OR phone = $2 OR phone = $3 OR phone = $4
-			OR phone LIKE '%' || $5 || '%'
-		) AND COALESCE(otp_category, 'normal_sms') = 'normal_sms'
-		  AND used=FALSE AND expires_at > NOW()
-		ORDER BY created_at DESC LIMIT 1`, pCanon, pLocal, pBare, raw, digits,
-	).Scan(&matchedPhone, &encryptedCode)
-
-	if err != nil {
-		return "", fmt.Errorf("no active OTP for %s: %w", sanitizeLog(phone), err)
-	}
-
-	if r.otpCrypto == nil {
-		return "", fmt.Errorf("OTP crypto not configured")
-	}
-	return r.otpCrypto.DecryptOTP(encryptedCode)
 }
 
 // GetSetting reads a single value from platform_settings.

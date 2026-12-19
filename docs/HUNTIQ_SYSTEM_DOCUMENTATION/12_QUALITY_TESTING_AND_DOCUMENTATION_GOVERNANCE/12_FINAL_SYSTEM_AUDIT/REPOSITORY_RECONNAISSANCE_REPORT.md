@@ -4,15 +4,18 @@
 **Pillar:** 12 — Quality, Testing and Documentation Governance  
 **Domain:** Final System Audit  
 **Version:** 2.0  
-**Status:** ACTIVE  
+**Status:** HISTORICAL SNAPSHOT — not current status  
 **Investigation Date:** 2026-12-10  
-**Implementation Status:** IMPLEMENTED — this report reflects verified codebase state
+**Implementation Status:** Archived snapshot; use the current status register and final audit for present-day claims.
 
 ---
 
 ## 1. Purpose
 
-This report documents the actual state of the HUNTIQ repository, discovered through direct source-code and database inspection. It serves as the authoritative baseline for all documentation generation and future change tracking.
+> This report preserves a dated reconnaissance snapshot. Its route, migration, table, provider, and feature-status claims were accurate only to the extent verified on 2026-12-10 and must not be reused as current facts. As of the 2026-12-19 documentation checkpoint, the highest checked-in migration file is 078; live database state remains unverified.
+
+
+This report preserves the repository findings recorded on 2026-12-10. Its metrics and feature statements below are historical and must not be treated as current implementation facts. See the [implementation status register](../10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md) and current source traceability report for the current repository posture.
 
 ---
 
@@ -81,7 +84,7 @@ This report documents the actual state of the HUNTIQ repository, discovered thro
 |---------|--------|-------|
 | Telebirr (payment) | PARTIALLY_IMPLEMENTED | Built, configured, `payment_operating_mode=demo` |
 | Fayda/NIDP (KYC) | PARTIALLY_IMPLEMENTED | Built, `nidp_provider_mode=unavailable` |
-| Google Gemini AI | ACTIVE | `gemini-1.5-flash` via Python subprocess |
+| Google Gemini AI | Integration code present; provider/runtime availability unverified | Model selected through Go configuration and passed to Python; no successful production call established |
 | SMS provider | PARTIALLY_IMPLEMENTED | SMSManager exists, provider config in DB |
 | Redis | INSTALLED_UNUSED | Optional, not required for operation |
 | CBE payment | NOT_IMPLEMENTED | Webhook exempt path only, no service |
@@ -123,22 +126,21 @@ This report documents the actual state of the HUNTIQ repository, discovered thro
 
 ## 5. Authentication Architecture
 
-### Marketplace Users (Stateless JWT)
-- **No single-session enforcement** for marketplace users — intentional stateless design
-- Access token: 15 minutes (JWT HS256)
-- Refresh token: 7 days, stored as SHA-256 hash in `user_refresh_tokens`
-- **Family-based reuse detection:** consuming a revoked token revokes entire family (stolen token detection)
-- **10-second concurrent grace window:** allows two browser tabs to rotate simultaneously without false reuse alert
-- Cookies: `huntiq_session` (HttpOnly), `hm_token` (backward compat), `huntiq_refresh` (HttpOnly), `huntiq_csrf` (JS-readable, used for X-CSRF-Token header)
+### Marketplace Users (JWT bound to PostgreSQL session authority)
+- **Global last-login-wins session authority added 2026-12-17:** one active session row per account in PostgreSQL `user_auth_sessions`; this covers marketplace and admin accounts.
+- Access token: 15 minutes (JWT HS256) and includes a session binding that must match the active PostgreSQL row on protected requests.
+- Refresh token: 256-bit random value, SHA-256 hash in `user_refresh_tokens`, bound to the active session; absolute session expiry is 7 days.
+- Refresh rotation is transactional and checks the active session under lock. The former 10-second grace that returned a consumed refresh token was removed.
+- Cookies: `huntiq_session` (HttpOnly), `hm_token` (backward compatibility), `huntiq_refresh` (HttpOnly), `huntiq_csrf` (JS-readable, used for X-CSRF-Token header).
+- **Verification status:** migration and service tests are added but were not executed here; PostgreSQL integration, browser/device races, and performance verification remain pending.
 
-### Admin Users (Stateful Server Session)
-- Two-factor: email+password → OTP (dev mode: direct access)
-- Or WebAuthn passkey (after enrollment)
-- Every login creates row in `admin_sessions` table
-- Admin JWT contains `session_id` — middleware validates this against live DB on every request
-- **Revoked sessions rejected immediately** regardless of JWT validity
-- Portal-scoped: session bound to specific portal (executive/security/platform/operations/moderation/support)
-- Session TTL: Executive 4h idle 15min; others 12h idle 30min
+### Admin Users (Shared authority plus stateful admin session)
+- Existing authentication: email+password→OTP (dev mode has direct password path) or WebAuthn passkey.
+- Every admin login creates an `admin_sessions` row and replaces the account's shared active-session binding.
+- Admin JWT includes both admin-session ID and shared session binding; middleware requires PostgreSQL authority and validates the admin row.
+- Replaced/revoked sessions are intended to be rejected immediately regardless of JWT signature; runtime verification remains pending.
+- Portal challenge binding is enforced in passkey verification. Admin passkey-only policy is **not** implemented; password+email OTP remains supported.
+- Session TTL: Executive 4h idle 15min; others 12h idle 30min.
 
 ### OTP System
 - Two strictly separated channels:
@@ -150,14 +152,13 @@ This report documents the actual state of the HUNTIQ repository, discovered thro
 
 ---
 
-## 6. Single-Session Policy — Actual Implementation
+## 6. Single-Session Policy — Current Code State
 
-**Marketplace:** No single-session policy — multiple active sessions permitted, all invalidated on logout-all, password change, or suspension.
+**Policy:** LAST SUCCESSFUL LOGIN WINS across browsers, devices, tiers, staff/admin accounts, and future mobile clients. Tabs in the same browser share the current cookie session.
 
-**Admin:** Effective single-session per portal enforced by:
-- Server validates active `admin_sessions` row on every request
-- `RequireAuth` middleware calls `adminSessionValidator(sessionID, userID)` for every admin JWT
-- `RevokeAllSessions(userID, reason)` deletes all active sessions on security events
+The code adds a PostgreSQL `user_auth_sessions` authority keyed by account, transactional account-row locking during replacement, session-bound access and refresh credentials, and validation in `RequireAuth` and `OptionalAuth`. Migration `068_global_active_sessions.sql` is required. Older credentials without the binding are rejected after rollout, so users must sign in again.
+
+This is an implementation report, not a verification claim: database migration execution, integration tests, simultaneous browser/device tests, mobile compatibility tests, and performance measurements remain pending. WebSocket/push forced logout is not implemented; protected requests must fail server-side regardless.
 
 ---
 

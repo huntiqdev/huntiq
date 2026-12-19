@@ -1,49 +1,15 @@
 # License Inventory
 
-**Source:** `backend/go.mod`, `frontend/package.json` (published license terms of the listed dependencies)
+**Pillar:** 10 — Application and API Architecture  
+**Status:** UNVERIFIED — dependency manifests were reviewed, but no generated SBOM or license-compliance scan is checked in.  
+**Sources:** `backend/go.mod`, `backend/go.sum`, `frontend/package.json`, `frontend/package-lock.json`, CI workflow
 
-## Backend Go Dependencies
+## Evidence and Limits
 
-| Module | License | Notes |
-|--------|---------|-------|
-| `github.com/gofiber/fiber/v2` | MIT | Permissive |
-| `github.com/jackc/pgx/v5` | MIT | Permissive |
-| `github.com/golang-jwt/jwt/v5` | MIT | Permissive |
-| `github.com/go-webauthn/webauthn` | BSD-3-Clause | Includes MIT-licensed dependencies |
-| `github.com/redis/go-redis/v9` | BSD-3-Clause (with internal MIT portions) | Permissive |
-| `github.com/joho/godotenv` | MIT | Permissive |
-| `github.com/google/uuid` | BSD-3-Clause | Permissive |
-| `golang.org/x/*` (crypto, sync, text, sys) | BSD-3-Clause | Go standard extension libraries |
-| Indirect: `valyala/fasthttp`, `andybalholm/brotli`, `klauspost/compress`, `philhofer/fwd`, `tinylib/msgp`, `mattn/*`, `rivo/uniseg`, `cespare/xxhash/v2` | MIT / BSD-3 | Permissive |
-| Indirect: `fxamacker/cbor/v2` | BSD-3-Clause (with FDK-AVL embedded portion under BSD-2 for the AVL codegen runtime) | Permissive |
-| Indirect: `google/go-tpm` | BSD-3-Clause | Permissive |
+The manifests identify declared dependencies, and the lockfiles identify resolved dependency trees. They do not by themselves provide a complete license inventory for direct and transitive dependencies, bundled runtime assets, system packages, or deployed container layers. No license-reporting tool or output was found in the checked-in CI workflow.
 
-## Frontend Dependencies
+The repository contains a Go API, Next.js frontend, PostgreSQL migration sources, and a standard-library Python script. The final backend container and any production frontend/container images must be inventoried separately because they may include packages not represented by the application manifests.
 
-| Package | License |
-|---------|---------|
-| `next` | MIT |
-| `react`, `react-dom` | MIT |
-| `lucide-react` | ISC (lucide icons) |
-| `typescript` | Apache-2.0 |
-| `tailwindcss` | MIT |
-| `postcss` | MIT |
-| `autoprefixer` | MIT |
-| `eslint` | MIT |
+## Compliance Evidence Needed
 
-## Python AI Engine
-
-Standard library only — governed by the Python Software Foundation License (PSF) of the installed interpreter. No third-party licensed code is embedded.
-
-## Platform and Datastore
-
-| Component | License |
-|-----------|---------|
-| Go toolchain | BSD-3-Clause |
-| Node.js | MIT (with bundled dependency notices) |
-| PostgreSQL | PostgreSQL License (BSD-like permissive) |
-| Redis (optional) | RSALv2/SSPL dual-licensed server versions; BSD-3 client not affected |
-
-## License Posture
-
-No copyleft (GPL/AGPL) dependency appears anywhere in the backend or frontend dependency manifests. All runtime dependencies are permissive (MIT/BSD/ISC/Apache-2.0), which permits proprietary distribution of the HUNTIQ platform. The two cloud-service dependencies (Gemini API, Telebirr) are contractual rather than code licenses and are governed by their respective service terms.
+Before making a distribution or copyleft posture claim, generate an SBOM/license report for the exact release artifacts, review notices and attribution requirements, include container operating-system packages, and record exceptions and legal review. No conclusion that all dependencies are permissively licensed is asserted by this source-only page.

@@ -1,6 +1,6 @@
 # API Master Index
 
-**Source:** `backend/cmd/api/routes.go` (680 lines, ~394 routes)
+**Source:** `backend/cmd/api/routes.go` and route-registration methods; reviewed 2026-12-19. No fixed route total is maintained.
 
 ## API Topology
 
@@ -33,7 +33,7 @@ All endpoints live under the single `/api` prefix on the Go Fiber server. There 
 | Uploads | `/api/upload/*` | RequireAuth + upload limiter | `UploadHandler` |
 | AI | `/api/ai/chat`, `/api/ai/translate`, `/api/ai/health` | Optional/none | `AIHandler` |
 | Public misc | `/api/banners`, `/api/public/*`, `/api/fee-options`, `/api/reports`, `/api/appeals`, `/api/contact` | Public | `BannerHandler`, `AdminHandler`, `ProductHandler`, `BuyerHandler` |
-| Dev-only | `/api/dev/otp*` | Only registered when `APP_ENV=development` | `AuthHandler` |
+| Dev-only admin tools | `/api/admin/development/otp*`, `/api/admin/development/payments*` | Conditionally registered by development flags; admin passkey session, test database/account, and permission gates | `AuthHandler`, `PaymentHandler` |
 
 ## Cross-References
 
@@ -42,3 +42,6 @@ All endpoints live under the single `/api` prefix on the Go Fiber server. There 
 - Rate limits: `API_RATE_LIMITS.md`
 - Payload contracts: `REQUEST_AND_RESPONSE_SCHEMAS.md`
 - Error contracts: `API_ERROR_CONTRACTS.md`
+
+
+Payment provider paths are not evidence of a working production provider. The current Telebirr and CBE adapters fail closed; the development simulator is explicitly test-only. See the payment status register and endpoint register.

@@ -1,29 +1,30 @@
 # Unit Testing
 
-**Source:** repository state at documentation time; deletion history of test suites
+**Source:** repository Go test files, `frontend/package.json`, and isolated test requirements in source
 
-## Historical State (Removed)
+**Review date:** 2026-12-19  
+**Status:** Current source inventory; execution results are recorded separately in the audit report.
 
-The repository previously contained unit-level tests alongside the code they exercised — examples visible in the file tree before cleanup included `backend/internal/ai/service_test.go` and `backend/internal/database/migrate_test.go`. The master cleanup sprint deleted all 25 Go test files, 10 Python tests, and 2 frontend test files.
+## Current Coverage
 
-## Current State
+The backend contains Go tests for session authority, admin permissions and scope, approval workflows, location policy, OTP/SMS behavior, payment provider fail-closed behavior, payment simulator configuration, privacy redaction, and database/repository behavior. The current tree contains 18 Go test files. `admin_governance_integration_test.go` and database/repository tests need PostgreSQL; they skip or cannot complete without an isolated test database.
 
-No unit test suites exist in the repository. Verification of unit-level behavior is performed through:
+There are no frontend `*.test.*` or `*.spec.*` files in the current tree. `frontend/package.json` declares a Node test command, but the configured tests were not found. The AI package has no `service_test.go`; do not treat AI behavior as unit-tested based on implementation files alone.
 
-- Compile-time guarantees (Go static typing across handler/service/repository layers; TypeScript `tsc --noEmit`).
-- Startup assertions in `config.Load()` acting as executable tests of deployment configuration.
-- Browser-level manual smoke checks recorded per bug fix during sprints.
+## Verification Boundary
 
-## What Unit Coverage Should Look Like When Restored
+| Area | Source evidence | Current limit |
+|---|---|---|
+| Session/auth and admin policy | `backend/internal/service/*_test.go`, `backend/internal/middleware/*_test.go`, `backend/internal/models/*_test.go` | Test execution proves only the covered cases; it does not establish browser, device, or production behavior. |
+| Payment/SMS/privacy | `backend/internal/payment/provider_pending_test.go`, service tests, handler privacy test | Provider credentials/connectivity and delivery are not proven by unit tests. |
+| Database/repositories | `backend/internal/database/migrate_test.go`, repository tests | Requires a test database for integration assertions; production schema is not inspected here. |
+| Frontend | No test/spec source files found | Typecheck/lint/build are not frontend behavioral tests. |
 
-Highest-value first targets, chosen for determinism and low fixture cost:
+Run the backend suite with an isolated `TEST_DATABASE_URL` when database-backed tests are intended. Never point it at production. For routine package tests without a database, note skipped integration cases in the command output. The latest commands and outcomes belong in the dated audit report rather than being copied into this evergreen page.
 
-| Target | Tests Worth Writing |
-|---------|--------------------|
-| `internal/config` | Secret length/base64/URL validation fatals; `NewTestConfig` isolation; `IsAllowedOrigin` matrix incl. dev loopback rules |
-| `internal/ai` | `isFastDeterministicIntent` table; `formatBrowseLabel` per language/locale; browse URL parameter assembly |
-| AI engine (`script.py`) | Language detection matrix (Ge'ez ti vs am scoring; Latin Amharic/Tigrinya/Oromo markers); jailbreak/privacy/pure-math regex hits and marketplace-math exceptions |
-| Repositories (with a scratch DB) | Parameter binding for product filters (`search/min/max/type/condition`) |
-| Frontend utilities | Taxonomy helpers and language label maps |
+## Coverage Gaps
 
-Constraints to respect when restoring: Go tests must not require live Gemini or Telebirr (inject stubs at the supervisor boundary); Python tests must keep the stdlib-only engine dependency-free; frontend tests should reuse the existing `node --test` script hook already present in `package.json`.
+- Add frontend tests for route guards, listing forms, localized flows, API error handling, and contact privacy.
+- Add API and PostgreSQL integration tests for end-to-end authorization, session replacement/revocation, payment verification, and migration upgrades.
+- Add AI contract tests using deterministic stubs; do not require live Gemini access.
+- Add browser tests for seller, buyer, membership, and admin journeys.

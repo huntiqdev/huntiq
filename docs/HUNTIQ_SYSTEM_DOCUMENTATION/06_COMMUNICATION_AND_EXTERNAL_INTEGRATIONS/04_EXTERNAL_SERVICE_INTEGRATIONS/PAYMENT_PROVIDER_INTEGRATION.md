@@ -1,27 +1,21 @@
-# DOC-06-04-06 | Payment Provider Integration
-**Pillar:** 06 | **Status:** IMPLEMENTED (Telebirr demo) | **Reviewed:** 2026-12-10
+# Payment Provider Integration Boundary
 
-## Canonical Specification
-See `05_FINANCIAL.../02_PAYMENT_PROCESSING/TELEBIRR_INTEGRATION.md`.
+**Pillar:** 06  
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED` provider interface; live providers are blocked.
 
-## Provider Interface
-```go
-type Provider interface {
-    ProviderCode() string
-    InitiatePayment(ctx, order *models.PaymentOrder) (*InitiateResult, error)
-    VerifyPayment(ctx, order *models.PaymentOrder) (*VerificationResult, error)
-    ProcessWebhook(ctx, rawBody, signature) (*WebhookResult, error)
-    HealthCheck(ctx) error
-}
-```
-Both `TelebirrAdapter` and `EthioTelecomAdapter` implement this interface.
+The `payment.Provider` interface in `backend/internal/payment/adapter.go` defines provider code/name, configuration, health, initiation, verification, and webhook methods. Telebirr and CBE implementations currently return integration-pending errors; the development simulator is a separate, restricted test adapter. An interface implementation does not establish a genuine payment integration.
 
-## Provider Configurations
-Stored in `provider_configs` table: provider_code, is_enabled, api_endpoint, app_id, app_key_masked, short_code, notify_url, return_url, extra_config (jsonb).
+## Current providers
 
-## Adding New Providers (CBE, Chapa)
-1. Implement `payment.Provider` interface
-2. Register in `resolveAdapter()` in `payment_service.go`
-3. Add env vars for credentials
-4. Add webhook exempt path in CSRF middleware
-5. Test in demo mode before production switch
+| Provider | State |
+|---|---|
+| `demo_mock` | Test-only simulator; no funds move and it cannot prove provider payment. |
+| Telebirr | Adapter fails closed pending official merchant flow, keys, callback/query validation, and end-to-end tests. |
+| CBE | Explicit pending adapter; merchant integration unavailable. |
+| Ethio Telecom generic payment | Pending provider boundary; not verified as a live merchant integration. |
+| Chapa | No supported adapter verified. |
+
+## Integration requirements
+
+Before adding or enabling a production provider, document the official merchant contract, server-side credential storage, authenticated initiation/query/callback semantics, amount/currency/order binding, replay and idempotency rules, failure/reconciliation process, audit fields, and test evidence. Do not specify provider endpoints or signature algorithms without official integration material.

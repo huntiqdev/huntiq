@@ -1,61 +1,32 @@
-# Refresh Token Rotation
+# Marketplace Refresh Token Rotation
 
 **Document ID:** 02/06/REFRESH_TOKEN_ROTATION  
 **Pillar:** 02 — User Identity and Access Management  
 **Status:** IMPLEMENTED
 
-## Purpose
+## Current behavior
 
-Refresh token rotation is a security technique that limits the damage from a stolen refresh token. Each time a refresh token is used, it is immediately replaced with a new one. The old token is invalidated. This means a stolen token can only be used once — after which the legitimate user's next refresh will fail, signaling a potential theft.
+`POST /api/auth/refresh` reads the `huntiq_refresh` cookie. The backend hashes the presented token with SHA-256, looks up its database row, checks that its account-wide active session is still authoritative, and rejects expired or inactive-account sessions. It then issues a new access token, refresh token, and CSRF token.
 
-## Rotation Process
+Refresh tokens are 32 random bytes encoded as hexadecimal. Only the SHA-256 hash is stored in `user_refresh_tokens`. Rotation is transactional: the prior row is marked revoked with reason `rotated`, and a child row is inserted in the same family. The revoked row remains available for replay detection.
 
-```
-Client                     Backend                    Database
-  |                           |                           |
-  |-- POST /auth/refresh ----> |                           |
-  |   (refresh_token cookie)  |-- hash token              |
-  |                           |-- lookup token hash ------>|
-  |                           |<-- found, valid -----------|
-  |                           |-- DELETE old token ------->|
-  |                           |-- generate new tokens      |
-  |                           |-- INSERT new refresh ----->|
-  |                           |   (new hash, new expiry)   |
-  |<-- 200 {new_access_token} |                           |
-  |   (new refresh cookie)    |                           |
-```
+## Lifetime and session replacement
 
-## Token Generation
+The initial refresh token expires seven days after login. Rotation carries forward that original expiry; it does not extend the seven-day lifetime. Access JWTs last 15 minutes. A new marketplace login replaces the account's current active-session authority, so refresh tokens tied to the previous session stop working.
 
-New refresh tokens are generated using Go's `crypto/rand` package to produce a 32-byte random value, then base64-URL encoded. This provides sufficient entropy to make brute-force attacks infeasible.
+Logout revokes the refresh token presented with the request. `POST /api/auth/logout-all` revokes the user's sessions. Password changes also revoke marketplace and admin session credentials through the shared session repository.
 
-The token value is hashed (using SHA-256 or bcrypt) before storage. The hash is what is stored in the database — the plaintext token is only sent to the client.
+## Reuse response
 
-## Rotation on Every Use
+If a previously rotated token is presented while its session is still active, the service detects the revoked row, logs a security alert, revokes that token family, and removes the matching active-session authority. Protected requests using access tokens for that session then fail active-session validation. The refresh handler returns an unauthorized response identifying token reuse; the code does not send a user notification.
 
-The rotation happens on every refresh call, not periodically. This creates a continuous chain:
-- Token T1 → issued at login
-- Token T2 → issued when T1 is used for refresh (T1 deleted)
-- Token T3 → issued when T2 is used for refresh (T2 deleted)
-- ...
+An unknown token hash is rejected as invalid. This is distinct from replay of a known, revoked token.
 
-The chain continues until: 7-day TTL expires, or logout, or password change, or admin revocation.
+## Implementation references
 
-## Detecting Token Reuse (Recommended Enhancement)
+- Route and cookie handling: `backend/cmd/api/routes.go`, `backend/internal/handler/auth_handler.go`
+- Token creation and rotation: `backend/internal/service/session_service.go`
+- Atomic persistence and active-session authority: `backend/internal/repository/session_repo.go`
+- Refresh-token and active-session schema: migrations `034_user_session_tables.sql` and `068_global_active_sessions.sql`
 
-If a refresh token that has already been used (and therefore deleted) is presented again, it may indicate:
-- The token was stolen and used by an attacker before the legitimate user
-- A client bug causing the same token to be resent
-
-**Current behavior:** The system returns `401 Unauthorized` if the token hash is not found.  
-**Recommended future behavior:** Detect reuse by logging and looking up "tombstoned" (used) tokens. On reuse detection, revoke all tokens for the account and alert the user, forcing full re-authentication.
-
-## Logout and Rotation
-
-At explicit logout, the current refresh token is deleted without issuing a new one. No rotation occurs. The session chain ends.
-
-## Security Properties
-
-- A stolen refresh token can only be used once before it is rotated out
-- An attacker cannot silently extend a session by using a stolen token — the legitimate user's next activity will fail and prompt re-login
-- The token hash stored in the database cannot be reversed to the original token value
+The source confirms implementation behavior. Production cookie settings and live database state depend on runtime configuration and were not independently checked in this documentation pass.

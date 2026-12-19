@@ -24,6 +24,8 @@ var (
 	ethiopianPhoneRegex = regexp.MustCompile(`^(\+?251|0)?(9\d{8})$`)
 )
 
+var ErrSMSIntegrationPending = errors.New("SMS provider integration is unavailable or missing verified merchant configuration")
+
 // NormalizeEthiopianPhone standardizes an Ethiopian phone number to canonical E.164 (+2519XXXXXXXX).
 func NormalizeEthiopianPhone(raw string) (string, error) {
 	cleaned := strings.TrimSpace(raw)
@@ -63,7 +65,7 @@ func GenerateSecureOTP() (string, error) {
 // SMSDeliveryResult holds the outcome of an SMS delivery attempt.
 type SMSDeliveryResult struct {
 	ProviderRef   *string
-	Status        string // delivered, failed, rejected
+	Status        string // queued, delivered, failed, rejected
 	ErrorCategory *string
 }
 
@@ -94,278 +96,129 @@ func (p *EthioTelecomProvider) ProviderCode() string {
 }
 
 func (p *EthioTelecomProvider) HealthCheck(ctx context.Context) error {
-	if p.config.APIEndpoint == "" {
-		return errors.New("empty API endpoint for Ethio Telecom provider")
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodHead, p.config.APIEndpoint, nil)
-	if err != nil {
-		return err
-	}
-	resp, err := p.httpClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	return nil
+	return ErrSMSIntegrationPending
 }
 
 func (p *EthioTelecomProvider) SendSMS(ctx context.Context, phone, message string) (*SMSDeliveryResult, error) {
-	if p.config.APIEndpoint == "" {
-		errCat := "configuration_missing"
-		return &SMSDeliveryResult{
-			Status:        "failed",
-			ErrorCategory: &errCat,
-		}, errors.New("SMS gateway endpoint not configured")
-	}
+	return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("integration_pending")}, ErrSMSIntegrationPending
+}
 
-	payload := map[string]interface{}{
-		"sender_id":   p.config.SenderID,
-		"phone":       phone,
-		"message":     message,
-		"credentials": p.config.Credentials,
-	}
+func stringPointer(value string) *string { return &value }
 
-	bodyBytes, err := json.Marshal(payload)
+type AfroMessageProvider struct {
+	apiKey       string
+	identifierID string
+	sender       string
+	endpoint     string
+	client       *http.Client
+}
+
+func NewAfroMessageProvider(apiKey, identifierID, sender string) *AfroMessageProvider {
+	return &AfroMessageProvider{
+		apiKey:       strings.TrimSpace(apiKey),
+		identifierID: strings.TrimSpace(identifierID),
+		sender:       strings.TrimSpace(sender),
+		endpoint:     "https://api.afromessage.com/api/send",
+		client:       &http.Client{Timeout: 10 * time.Second},
+	}
+}
+
+func (p *AfroMessageProvider) ProviderCode() string { return "afromessage" }
+
+func (p *AfroMessageProvider) HealthCheck(ctx context.Context) error {
+	if p.apiKey == "" || p.identifierID == "" || p.sender == "" {
+		return ErrSMSIntegrationPending
+	}
+	endpoint := "https://api.afromessage.com/api/balance"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		errCat := "serialization_error"
-		return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, err
+		return err
 	}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.config.APIEndpoint, bytes.NewReader(bodyBytes))
+	req.Header.Set("Authorization", "Bearer "+p.apiKey)
+	req.Header.Set("Accept", "application/json")
+	resp, err := p.client.Do(req)
 	if err != nil {
-		errCat := "request_build_error"
-		return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err := p.httpClient.Do(req)
-	if err != nil {
-		errCat := "network_timeout"
-		return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, err
+		return errors.New("AfroMessage connectivity check failed")
 	}
 	defer resp.Body.Close()
-
-	respBody, _ := io.ReadAll(resp.Body)
-
-	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-		var respMap map[string]interface{}
-		_ = json.Unmarshal(respBody, &respMap)
-
-		// Inspect JSON response for telecom error payloads
-		if successVal, ok := respMap["success"].(bool); ok && !successVal {
-			errMsg := "unknown provider error"
-			if m, ok := respMap["message"].(string); ok && m != "" {
-				errMsg = m
-			}
-			errCat := "provider_error"
-			return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, fmt.Errorf("SMS gateway reported failure: %s", errMsg)
-		}
-		if statusVal, ok := respMap["status"].(string); ok && strings.EqualFold(statusVal, "failed") {
-			errMsg := "provider reported status: failed"
-			if m, ok := respMap["message"].(string); ok && m != "" {
-				errMsg = m
-			}
-			errCat := "provider_rejected"
-			return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, fmt.Errorf("SMS gateway rejected message: %s", errMsg)
-		}
-
-		ref := ""
-		if r, ok := respMap["message_id"].(string); ok {
-			ref = r
-		} else if r, ok := respMap["reference"].(string); ok {
-			ref = r
-		}
-		var pRef *string
-		if ref != "" {
-			pRef = &ref
-		}
-		return &SMSDeliveryResult{
-			Status:      "delivered",
-			ProviderRef: pRef,
-		}, nil
-	}
-
-	errCat := fmt.Sprintf("http_%d", resp.StatusCode)
-	return &SMSDeliveryResult{
-		Status:        "failed",
-		ErrorCategory: &errCat,
-	}, fmt.Errorf("SMS provider returned status %d: %s", resp.StatusCode, string(respBody))
-}
-
-// FidaProvider implements the Fida SMS gateway adapter for national OTP and alerts.
-type FidaProvider struct {
-	config     *models.SMSProviderConfig
-	httpClient *http.Client
-}
-
-func NewFidaProvider(cfg *models.SMSProviderConfig) *FidaProvider {
-	return &FidaProvider{
-		config: cfg,
-		httpClient: &http.Client{
-			Timeout: 10 * time.Second,
-		},
-	}
-}
-
-func (p *FidaProvider) ProviderCode() string {
-	return "fida"
-}
-
-func (p *FidaProvider) HealthCheck(ctx context.Context) error {
-	if p.config.APIEndpoint == "" {
-		return errors.New("empty API endpoint for Fida provider")
+	var result afroMessageResponse
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&result) != nil || result.Acknowledge != "success" {
+		return errors.New("AfroMessage connectivity check was rejected")
 	}
 	return nil
 }
 
-func (p *FidaProvider) SendSMS(ctx context.Context, phone, message string) (*SMSDeliveryResult, error) {
-	if p.config.APIEndpoint == "" {
-		errCat := "configuration_missing"
-		return &SMSDeliveryResult{
-			Status:        "failed",
-			ErrorCategory: &errCat,
-		}, errors.New("Fida SMS gateway endpoint not configured")
+func (p *AfroMessageProvider) SendSMS(ctx context.Context, phone, message string) (*SMSDeliveryResult, error) {
+	if p.apiKey == "" || p.identifierID == "" || p.sender == "" {
+		return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("configuration_missing")}, ErrSMSIntegrationPending
 	}
-
-	apiKey := ""
-	clientID := ""
-	if p.config.Credentials != nil {
-		if k, ok := p.config.Credentials["api_key"].(string); ok {
-			apiKey = k
-		}
-		if c, ok := p.config.Credentials["client_id"].(string); ok {
-			clientID = c
-		}
-	}
-
-	// Controlled log-only channel when gateway API key is absent (OTP code redacted from logs for security)
-	if apiKey == "" || apiKey == "MOCK_FIDA_KEY" || strings.Contains(p.config.APIEndpoint, "demo") {
-		masked := MaskPhoneNumber(phone)
-		log.Printf("[FIDA SMS DISPATCH] To: %s | Payload redacted (unconfigured gateway key)", masked)
-		ref := fmt.Sprintf("FIDA-LOCAL-%d", time.Now().UnixNano())
-		return &SMSDeliveryResult{
-			Status:      "delivered",
-			ProviderRef: &ref,
-		}, nil
-	}
-
-	payload := map[string]interface{}{
-		"sender_id": p.config.SenderID,
-		"to":        phone,
-		"message":   message,
-		"client_id": clientID,
-	}
-
-	bodyBytes, err := json.Marshal(payload)
+	payload, err := json.Marshal(map[string]string{
+		"from": p.identifierID, "sender": p.sender, "to": phone, "message": message,
+	})
 	if err != nil {
-		errCat := "serialization_error"
-		return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, err
+		return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("request_encoding")}, errors.New("SMS request could not be encoded")
 	}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.config.APIEndpoint, bytes.NewReader(bodyBytes))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.endpoint, bytes.NewReader(payload))
 	if err != nil {
-		errCat := "request_build_error"
-		return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, err
+		return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("request_build")}, errors.New("SMS request could not be built")
 	}
+	req.Header.Set("Authorization", "Bearer "+p.apiKey)
 	req.Header.Set("Content-Type", "application/json")
-	if apiKey != "" {
-		req.Header.Set("Authorization", "Bearer "+apiKey)
-	}
-	if clientID != "" {
-		req.Header.Set("X-Client-ID", clientID)
-	}
-
-	resp, err := p.httpClient.Do(req)
+	req.Header.Set("Accept", "application/json")
+	resp, err := p.client.Do(req)
 	if err != nil {
-		errCat := "network_timeout"
-		return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, err
+		return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("network_error")}, errors.New("AfroMessage request failed")
 	}
 	defer resp.Body.Close()
-
-	respBody, _ := io.ReadAll(resp.Body)
-
-	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-		var respMap map[string]interface{}
-		_ = json.Unmarshal(respBody, &respMap)
-
-		// Inspect JSON response for telecom error payloads
-		if successVal, ok := respMap["success"].(bool); ok && !successVal {
-			errMsg := "unknown provider error"
-			if m, ok := respMap["message"].(string); ok && m != "" {
-				errMsg = m
-			}
-			errCat := "provider_error"
-			return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, fmt.Errorf("SMS gateway reported failure: %s", errMsg)
-		}
-		if statusVal, ok := respMap["status"].(string); ok && strings.EqualFold(statusVal, "failed") {
-			errMsg := "provider reported status: failed"
-			if m, ok := respMap["message"].(string); ok && m != "" {
-				errMsg = m
-			}
-			errCat := "provider_rejected"
-			return &SMSDeliveryResult{Status: "failed", ErrorCategory: &errCat}, fmt.Errorf("SMS gateway rejected message: %s", errMsg)
-		}
-
-		ref := ""
-		if r, ok := respMap["message_id"].(string); ok {
-			ref = r
-		} else if r, ok := respMap["reference"].(string); ok {
-			ref = r
-		}
-		var pRef *string
-		if ref != "" {
-			pRef = &ref
-		}
-		return &SMSDeliveryResult{
-			Status:      "delivered",
-			ProviderRef: pRef,
-		}, nil
+	var result afroMessageResponse
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&result); err != nil || resp.StatusCode != http.StatusOK {
+		return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("provider_http_error")}, errors.New("AfroMessage rejected the SMS request")
 	}
-
-	errCat := fmt.Sprintf("http_%d", resp.StatusCode)
-	return &SMSDeliveryResult{
-		Status:        "failed",
-		ErrorCategory: &errCat,
-	}, fmt.Errorf("Fida provider returned status %d: %s", resp.StatusCode, string(respBody))
+	if result.Acknowledge != "success" {
+		return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("provider_rejected")}, errors.New("AfroMessage rejected the SMS request")
+	}
+	var ref *string
+	if strings.TrimSpace(result.Response.MessageID) != "" {
+		value := strings.TrimSpace(result.Response.MessageID)
+		ref = &value
+	}
+	return &SMSDeliveryResult{Status: "queued", ProviderRef: ref}, nil
 }
 
-// MockDevProvider logs SMS messages securely in development environments.
-type MockDevProvider struct{}
-
-func NewMockDevProvider() *MockDevProvider {
-	return &MockDevProvider{}
+type afroMessageResponse struct {
+	Acknowledge string `json:"acknowledge"`
+	Response    struct {
+		MessageID string `json:"message_id"`
+		Status    string `json:"status"`
+	} `json:"response"`
 }
 
-func (m *MockDevProvider) ProviderCode() string {
-	return "mock_dev"
-}
+type unavailableSMSProvider struct{ code string }
 
-func (m *MockDevProvider) HealthCheck(ctx context.Context) error {
-	return nil
-}
-
-func (m *MockDevProvider) SendSMS(ctx context.Context, phone, message string) (*SMSDeliveryResult, error) {
-	masked := MaskPhoneNumber(phone)
-	log.Printf("[SMS DISPATCH] To: %s | Gateway unconfigured (code redacted from logs)", masked)
-	ref := fmt.Sprintf("LOCAL-SMS-%d", time.Now().UnixNano())
-	return &SMSDeliveryResult{
-		Status:      "delivered",
-		ProviderRef: &ref,
-	}, nil
+func (p unavailableSMSProvider) ProviderCode() string              { return p.code }
+func (p unavailableSMSProvider) HealthCheck(context.Context) error { return ErrSMSIntegrationPending }
+func (p unavailableSMSProvider) SendSMS(context.Context, string, string) (*SMSDeliveryResult, error) {
+	return &SMSDeliveryResult{Status: "failed", ErrorCategory: stringPointer("provider_unavailable")}, ErrSMSIntegrationPending
 }
 
 // SMSManager orchestrates provider resolution, delivery logging, and phone validation.
 type SMSManager struct {
-	repo             *repository.SMSRepo
-	devMode          bool
-	deliveryObserver func(phone, otpCode, purpose string)
+	repo              *repository.SMSRepo
+	deliveryObserver  func(phone, otpCode, purpose string)
+	afroMessageAPIKey string
+	afroMessageID     string
+	afroMessageSender string
 }
 
-func NewSMSManager(repo *repository.SMSRepo, devMode bool) *SMSManager {
-	return &SMSManager{
-		repo:    repo,
-		devMode: devMode,
-	}
+func NewSMSManager(repo *repository.SMSRepo) *SMSManager {
+	return &SMSManager{repo: repo}
+}
+
+func (m *SMSManager) WithAfroMessageCredentials(apiKey, identifierID, sender string) *SMSManager {
+	m.afroMessageAPIKey = strings.TrimSpace(apiKey)
+	m.afroMessageID = strings.TrimSpace(identifierID)
+	m.afroMessageSender = strings.TrimSpace(sender)
+	return m
 }
 
 // SetDeliveryObserver registers an in-process callback invoked after each OTP SMS is dispatched.
@@ -394,16 +247,17 @@ func (m *SMSManager) SendOTPMessage(ctx context.Context, rawPhone, otpCode, purp
 		providerID = cfg.ID
 		switch cfg.ProviderCode {
 		case "fida":
-			provider = NewFidaProvider(cfg)
+			provider = unavailableSMSProvider{code: cfg.ProviderCode}
 		case "ethio_telecom":
 			provider = NewEthioTelecomProvider(cfg)
+		case "afromessage":
+			provider = NewAfroMessageProvider(m.afroMessageAPIKey, m.afroMessageID, m.afroMessageSender)
 		default:
-			provider = NewMockDevProvider()
+			provider = unavailableSMSProvider{code: cfg.ProviderCode}
 		}
 	} else {
-		// Fallback to mock dev provider
-		providerCode = "mock_dev"
-		provider = NewMockDevProvider()
+		providerCode = "unconfigured"
+		provider = unavailableSMSProvider{code: providerCode}
 	}
 
 	// 1. Create audit log entry with status 'queued'
@@ -433,7 +287,7 @@ func (m *SMSManager) SendOTPMessage(ctx context.Context, rawPhone, otpCode, purp
 		}
 	}
 
-	if providerID > 0 && result != nil && result.Status == "delivered" {
+	if providerID > 0 && result != nil && (result.Status == "queued" || result.Status == "delivered") {
 		_ = m.repo.IncrementDailySent(ctx, providerID)
 	}
 

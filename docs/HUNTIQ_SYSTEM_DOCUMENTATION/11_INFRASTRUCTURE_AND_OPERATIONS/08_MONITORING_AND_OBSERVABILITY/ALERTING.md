@@ -1,34 +1,19 @@
 # Alerting
 
-**Source:** `backend/cmd/api/routes.go`, admin notification tables (migrations 007)
+**Pillar:** 11 — Infrastructure and Operations  
+**Status:** NOT_IMPLEMENTED in checked-in application configuration; deployment alerting is unverified.  
+**Sources:** `backend/cmd/api/main.go`, `backend/cmd/api/routes.go`, `backend/internal/worker/`, `.github/workflows/webpack.yml`
 
-## Implemented Notification Channels (Internal, Not Operational Alerts)
+## Current Signals
 
-| Channel | Mechanism |
-|---------|-----------|
-| Admin notifications | `admin_notifications` table + `/api/admin/notifications` list/create/mark-read endpoints; populated by business events and manual creation |
-| User notifications | `notifications` table + seller/buyer list/mark-read endpoints |
+The API exposes `/health` and `/api/health`, which return a static `{"status":"ok"}` response. `/api/ai/health` probes the Python AI service. Admin routes expose system and operations health/job summaries behind permissions. These endpoints provide signals for a caller; no scheduled alert evaluator or alert delivery configuration was found in the repository.
 
-These are product features delivering in-app notices — not infrastructure alerting on system conditions.
+Admin and user notification records are product features. Their presence does not establish infrastructure alerting. CI reports build/test outcomes through its configured workflow, but no production paging or alert destination is specified here.
 
-## Operational Alerting Status
+## Evidence Boundary
 
-| Alert Condition | Status |
-|-----------------|--------|
-| Process/API down | ❌ No automated detection; only manual discovery or proxy-level failure |
-| AI engine crash | ❌ No restart loop, no alert; surfaced only as chat endpoint failures |
-| DB connectivity loss | ❌ Not alerted |
-| Rate-limit/abuse spikes | ❌ Not counted or alerted |
-| Gemini quota/key failure growth (fallback_used rate) | ❌ Not aggregated |
-| Disk usage for `UPLOAD_DIR` | ❌ Not monitored |
-| Backup failures | ❌ Platform-dependent, not verified |
+No checked-in Prometheus/Alertmanager integration, external monitoring configuration, on-call destination, or alert history was found. Production platform alarms may exist outside the repository and are **UNVERIFIED**. A successful `/api/health` response only confirms that the handler responded; it does not verify PostgreSQL or provider availability.
 
-## Alert Design (Future Work)
+## Operational Follow-up
 
-A workable alert path consistent with the architecture:
-
-1. Instrument the recommended metrics (see `METRICS_AND_DASHBOARDS.md`).
-2. Evaluate thresholds in Prometheus Alertmanager (or platform alarms).
-3. Route critical alerts (API down, DB down, AI engine down > 5 min, error rate > 5%) to on-call (PagerDuty/Telegram), and informational spikes (limiter rejections, fallback rate) to a low-priority channel.
-
-Until instrumentation exists, operational awareness depends on manual checks of `/api/ai/health` and platform dashboards.
+If deployment alerting is configured, record its source, covered services, thresholds, delivery destinations, ownership, and a recent test event. Add database, AI dependency, worker failure, disk/media, and backup signals only where the deployment exposes measurable health and verified alert delivery.

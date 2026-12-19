@@ -20,7 +20,7 @@
 | 12 | PL/pgSQL | server-bundled | DB logic | Triggers, recursive functions, query understanding |
 | 13 | Python stdlib engine | Python 3 | AI engine | No third-party packages |
 | 14 | Google Gemini API | model per `GEMINI_MODEL` | AI provider | REST via urllib |
-| 15 | Telebirr gateway | demo posture | Payments | Fail-closed without credentials |
+| 15 | Telebirr adapter | Provider integration pending | Payments | Fails closed pending official credentials and end-to-end verification |
 | 16 | NIDP/Fayda adapter | provider unavailable | KYC | Disabled via config |
 | 17 | Next.js | ^16.4.6 | Frontend framework | App Router; rewrites proxy |
 | 18 | React / react-dom | ^19.3.1 | UI runtime | Client components |

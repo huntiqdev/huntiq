@@ -17,7 +17,6 @@ const (
 	PermCategories     = "categories"
 	PermLocations      = "locations"
 	PermBanners        = "banners"
-	PermOTPLogs        = "otp_logs"
 	PermPremiumUsers   = "premium_users"
 	PermCategoryTrends = "category_trends"
 	PermWithdrawals    = "withdrawals"

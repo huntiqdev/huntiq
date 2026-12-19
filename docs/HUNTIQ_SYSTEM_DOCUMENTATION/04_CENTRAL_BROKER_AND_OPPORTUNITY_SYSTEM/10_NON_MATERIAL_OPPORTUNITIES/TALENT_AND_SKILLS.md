@@ -1,57 +1,12 @@
-# Talent and Skills
+# Talent and Skills Opportunities
 
-**Document ID:** 04/10/TALENT_AND_SKILLS  
+**Document ID:** DOC-04-10-GIG  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Review date:** 2026-12-19  
+**Status:** `PARTIALLY_IMPLEMENTED`
 
-## Classification
+The SYS_GIG classification data and shared listing system can represent gig or freelance opportunities. Interested users can use the shared order-request flow where the listing and account rules permit.
 
-Talent and skills opportunities are listed under **SYS_GIG** (Gig/Freelance classification system). This covers short-term, task-based, or project-based work engagements distinct from full employment.
+The repository does not establish a gig-specific contract, deliverable tracking, milestone payment, revision workflow, provider profile/portfolio validation, review system, completed-gig count, or per-engagement broker commission. Do not treat category labels or a generic enquiry as an implemented freelance marketplace workflow.
 
-## SYS_GIG vs. SYS_EMP
-
-| Dimension | SYS_GIG | SYS_EMP |
-|---|---|---|
-| Duration | Short-term, project-based | Ongoing employment |
-| Relationship | Client-freelancer | Employer-employee |
-| Payment | Per task/project | Salary |
-| Legal status | Independent contractor | Employee |
-| Benefits | None included | May include benefits |
-
-## Gig Listing Structure
-
-| Field | Description |
-|---|---|
-| title | Gig title (e.g., "Logo Design for Small Business") |
-| description | Detailed description of the deliverable |
-| category_id | Specific gig category (design, writing, development, etc.) |
-| price | Base price for the gig package |
-| delivery_days | Expected delivery time |
-| revisions_included | Number of revision rounds |
-| portfolio_urls | Links to previous work |
-
-## Freelancer Profile
-
-Freelancers (gig providers) are encouraged to maintain a detailed professional profile:
-- Skills list (from the taxonomy or free text)
-- Language proficiency (important for translation gigs)
-- Portfolio links
-- Availability status (available/busy)
-- Completed gigs count (future metric after reviews are implemented)
-
-## Client Side
-
-Clients browse SYS_GIG listings to find freelancers. The discovery experience is similar to service listings, with the addition of delivery time and price-per-deliverable as key filters.
-
-## Gig Connection Flow
-
-1. Client initiates lead with project brief details in the message
-2. Freelancer reviews and accepts/declines
-3. On acceptance: contact exchange
-4. Project scope, deliverables, and payment negotiated off-platform
-5. Project completed; freelancer marks lead as complete on HUNTIQ
-6. Commission event recorded
-
-## Multiple Gigs from One Provider
-
-A freelancer can have multiple active gig listings (design, copywriting, social media management) each as a separate listing. This allows clients to find them for different services.
+See [professional services](PROFESSIONAL_SERVICES.md), [buyer-seller enquiry](../02_BUYER_SELLER_CONNECTION.md), and the [implementation status register](../../12_QUALITY_TESTING_AND_DOCUMENTATION_GOVERNANCE/10_MASTER_REGISTERS/IMPLEMENTATION_STATUS_REGISTER.md).

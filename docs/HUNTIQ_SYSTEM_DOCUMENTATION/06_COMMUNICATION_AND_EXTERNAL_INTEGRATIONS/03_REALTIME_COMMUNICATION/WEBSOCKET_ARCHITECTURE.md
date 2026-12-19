@@ -1,24 +1,9 @@
-# DOC-06-03-01 | WebSocket Architecture
-**Pillar:** 06 | **Status:** NOT_IMPLEMENTED | **Reviewed:** 2026-12-10
+# WebSocket Architecture
 
-## Current State
-WebSocket is NOT implemented in HUNTIQ. Zero occurrences of WebSocket, ws.Upgrade, or gorilla/websocket found in the backend source.
+**Pillar:** 06 — Communication and External Integrations  
+**Status:** NOT_IMPLEMENTED in the reviewed backend/frontend source.  
+**Sources:** `backend/cmd/api/routes.go`; repository search for WebSocket upgrade handlers and clients
 
-## Evidence
-Searched: `grep -rn "websocket|WebSocket|ws.Upgrade"` → zero matches in `backend/`.
+No WebSocket upgrade route, connection manager, or frontend WebSocket client was found in the reviewed source. Notification records are fetched through HTTP APIs. No connection-level session revocation or multi-instance message routing should be assumed.
 
-## Communication Model
-HUNTIQ currently uses pure HTTP REST (polling for notifications).
-
-## Future Requirement (P2)
-If real-time communication is needed:
-1. Fiber supports WebSocket via `github.com/gofiber/websocket/v2`
-2. Authentication: validate JWT/session token on upgrade
-3. Use cases: live notifications, order status updates, messaging
-4. Scaling: requires sticky sessions or Redis pub/sub for multi-instance
-
-## Acceptance Criteria
-1. WebSocket connection authenticated via valid JWT or session cookie
-2. Session revocation propagated to WebSocket connection within 30 seconds
-3. Connection survives network interruption with exponential backoff reconnect
-4. Admin can see active WebSocket connections in security console
+If a WebSocket feature is approved, its design must specify authentication during upgrade, authorization per event, resource limits, heartbeat/timeout behavior, session-revocation handling, and cross-instance delivery. These are prospective requirements, not implemented acceptance evidence.

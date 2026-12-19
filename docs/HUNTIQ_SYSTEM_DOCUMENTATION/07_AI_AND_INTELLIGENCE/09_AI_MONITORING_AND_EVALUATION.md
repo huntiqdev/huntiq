@@ -1,67 +1,18 @@
 # AI Monitoring and Evaluation
 
-**Source:** `backend/internal/ai/python_process.go`, `backend/internal/ai/service.go`, `backend/cmd/api/routes.go`
+**Pillar:** 07 — AI and Intelligence
+**Status:** Current source review; production provider state and quality are unverified.
 
-## Health Check Endpoint
+**Sources:** `backend/cmd/api/routes.go`, `backend/internal/ai/service.go`, `backend/internal/ai/python_process.go`, `backend/ai/script.py`
 
-```
-GET /api/ai/health
-```
+## Health check
 
-No authentication required. No rate limiting applied. This endpoint is designed for infrastructure health checks (load balancer probes, uptime monitors).
+`GET /api/ai/health` has no route authentication or AI rate limiter. The Go handler checks the Python process health endpoint and returns the result. Python `/health` reports service metadata. This checks process responsiveness; it does not test Gemini credentials, provider availability, or answer quality.
 
-The Go `AIHandler.Health()` calls `AIService.Health()` which calls `PythonSupervisor.healthCheck()`:
+The supervisor also makes a startup health check with a 3-second context timeout after the Python process publishes its port. It logs a warning if that check fails.
 
-```go
-func (p *PythonSupervisor) healthCheck(ctx context.Context) error {
-    req, _ := http.NewRequestWithContext(ctx, http.MethodGet, p.baseURL+"/health", nil)
-    req.Header.Set("X-Internal-Token", p.authToken)
-    resp, err := p.httpClient.Do(req)
-    // ...
-    if resp.StatusCode != http.StatusOK {
-        return fmt.Errorf("health check returned status %d", resp.StatusCode)
-    }
-    return nil
-}
-```
+## Returned diagnostics and logs
 
-The Python server's `/health` handler returns HTTP 200 `{"status": "ok"}` if the process is running and accepting requests.
+Chat responses include `latency_ms`, `tokens_used`, and `fallback_used`. These are returned to the request caller. The reviewed AI path contains lifecycle logs for Python startup/shutdown and provider errors, but no persisted usage ledger, time-series metrics, alerting pipeline, or evaluation dashboard was found.
 
-The health check is also run automatically at Python supervisor startup (after the port is published) with a 3-second timeout.
-
-## Latency Tracking
-
-Every `ChatResponse` includes `latency_ms int64` — the total wall clock time from when the Go service received the request to when it assembled the final response. This includes:
-- Python `/classify` call time
-- PostgreSQL product search time
-- PostgreSQL trend query time
-- Python `/chat` call time (which includes Gemini API latency)
-- Browse URL construction time
-
-This field is returned to the frontend and can be displayed in the AI chat widget for transparency.
-
-## Logged Events
-
-The Go supervisor logs the following events to stderr/stdout (captured by the Go runtime):
-
-| Event | Log Message |
-|-------|------------|
-| Python process started | `[HUNTIQ AI] Python AI process successfully initialized on http://127.0.0.1:<port> (PID: <n>)` |
-| Health check warning at startup | `[HUNTIQ AI] Initial health check warning: <err>` |
-| Graceful shutdown initiated | `[HUNTIQ AI] Stopping Python AI process gracefully...` |
-| Clean stop | `[HUNTIQ AI] Python AI process stopped cleanly.` |
-| Kill required | `[HUNTIQ AI] Python process did not exit in time; killing process...` |
-| Policy loaded | `[HUNTIQ-AI] <timestamp> [INFO] Loaded policy from <path> (v<version>)` |
-
-## Missing Monitoring (Not Yet Implemented)
-
-| Metric | Status |
-|--------|--------|
-| `fallback_used` rate | ❌ Not aggregated or alerted |
-| `is_out_of_domain` rate | ❌ Not aggregated |
-| `tokens_used` per request | ❌ Not persisted to DB |
-| Average `latency_ms` | ❌ Not tracked in time series |
-| Python subprocess restart count | ❌ Not counted |
-| Classification intent distribution | ❌ Not logged |
-
-These would be valuable for understanding AI usage patterns, Gemini API cost trends, and identifying abuse patterns.
+No benchmark or human evaluation results for classification, language detection, answer accuracy, latency distribution, cost, or safety were found in the reviewed AI documentation and code.

@@ -42,7 +42,7 @@ Admins can take enforcement actions:
 
 ### Admin Logs
 
-Migration `032_audit_log_tables.sql` and `006_admin_logs.sql` provide:
+Migration `032_audit_log_tables.sql` and `005_admin_logs.sql` provide:
 - Audit trail for all admin actions
 - Setting change history with reasons
 - Login attempts and authentication events

@@ -1,30 +1,19 @@
 # API Versioning
 
-**Source:** `backend/cmd/api/routes.go`
+**Pillar:** 10 — Application and API Architecture  
+**Status:** UNVERSIONED — the checked-in route surface has no public version prefix or negotiated API version.  
+**Sources:** `backend/cmd/api/routes.go`, `backend/internal/database/migrations/`, `backend/ai/policy.json`
 
-## Current Strategy: Unversioned Single Surface
+## Current Route Surface
 
-The API is served exclusively under `/api` with no version segment. There is no `/api/v1`, no version header, and no consumer-provided version negotiation. Breaking changes are avoided by keeping the single surface backward compatible.
+Application routes are registered under `/api` without `/v1` or another version segment. Some routes have compatibility aliases, but aliases do not constitute a general backward-compatibility policy. No version header negotiation was found in route registration.
 
-## Version-Carrying Signals
+The same repository contains frontend and backend source, but that does not establish that deployments always release them together or that external consumers do not exist. No OpenAPI versioned specification or supported-client policy was found in the reviewed source.
 
-| Signal | Location | Notes |
-|---------|----------|-------|
-| Route path | unversioned `/api/...` | Single current version |
-| AI engine policy version | `backend/ai/policy.json → policy_version: "2.0"` | Logged by the Python engine at startup |
-| Database schema version | `schema_migrations` table (001–065) | Internal, not API-visible |
-| Frontend/backend coupling | Same repo, deployed together | Monorepo lockstep releases |
+## Independent Version Signals
 
-## Compatibility Practices in Lieu of Versioning
+Database migrations use their own numbered sequence, with checked-in migration files through 078 at this audit point. AI policy metadata, where present, versions AI policy independently from HTTP routes. Neither number is the API version, and the applied production migration state was not queried.
 
-- **Dual-path aliases** preserve older URL shapes alongside newer ones rather than removing routes. Examples from `routes.go`: `/api/admin/passkeys/login/begin` remains registered next to `/api/admin/auth/passkey/login/begin`; the same aliasing exists for passkey register/finish, list, revoke, and admin logout/session endpoints.
-- **Response shapes are additive**: new fields are added to responses (e.g., AI `browse_url`, `browse_label`, `suggested_queries`) without renaming or removing existing fields, so older frontend builds continue to function.
-- **Legacy portal routes** (`/api/seller/login`, `/api/buyer/login`) are retained alongside the unified `/api/auth/login` flow.
+## Compatibility Work
 
-## Migration Path If Versioning Becomes Necessary
-
-1. Introduce `/api/v1` mirroring the current unversioned surface.
-2. Keep `/api/*` as an alias during a transition window (same dual-path pattern already used for admin passkey routes).
-3. Gate new behavior behind the versioned prefix while freezing the alias surface.
-
-No such migration is currently required because the frontend is the only first-party consumer and ships with the backend from the same repository.
+Before changing a response or route, identify known clients and the owning handler. If incompatible consumers need overlapping support, introduce and document an explicit versioned contract, sunset window, and verification plan. No such general transition policy is currently established by source.

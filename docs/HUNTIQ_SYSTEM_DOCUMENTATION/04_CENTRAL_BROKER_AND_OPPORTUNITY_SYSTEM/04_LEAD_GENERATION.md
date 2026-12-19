@@ -1,67 +1,28 @@
-# Lead Generation
+# Enquiries and Order Requests
 
 **Document ID:** 04/04_LEAD_GENERATION  
 **Pillar:** 04 — Central Broker and Opportunity System  
-**Status:** IMPLEMENTED
+**Status:** IMPLEMENTED for listing enquiries
 
-## What Is a Lead
+## Current workflow
 
-In HUNTIQ's context, a "lead" is an initiated connection request from a buyer to a seller. The term is borrowed from sales terminology — a lead is a qualified prospect who has expressed genuine interest in a specific listing.
+POST /api/orders creates an order_requests record for an approved, available, unexpired listing. The route permits anonymous submissions and optional authentication. For authenticated buyers, the backend uses the account's profile contact information and buyer tier instead of caller-supplied identity fields. Requests include the listing, buyer details, optional message and offer price, and start in pending.
 
-## Lead Quality Signals
+The listing owner receives an in-app notification and can review requests through seller order routes. The seller can move a request through contacted, accepted, declined, cancelled, or closed; buyers can cancel their own request while it is pending, contacted, or accepted. The legacy completed value is normalized to closed. Status changes are recorded in order_request_status_history.
 
-Not all leads are equally valuable. The system uses quality signals to filter and prioritize:
+## Limits and duplicate handling
 
-**High-quality lead indicators:**
-- Buyer has completed phone verification
-- Buyer has an ID-verified account (future, requires Fayda)
-- Buyer included a personalized message
-- Buyer is an upgraded tier (gold/premium/ultra)
-- Buyer has a history of completed leads (not excessive rejections)
+The source does not define daily enquiry quotas by membership tier. Authenticated accounts have an hourly limit from platform_settings.enquiry_account_limit_per_hour, defaulting to 30 when unset. A per-listing duplicate cooldown is configurable through enquiry_duplicate_cooldown_minutes; when it is zero or absent, the code does not enforce that cooldown. Anonymous requests do not have the authenticated-account hourly count.
 
-**Low-quality / suspicious lead indicators:**
-- Buyer has many pending, unaccepted leads (may indicate low-quality browsing)
-- Buyer's account is recently created (high risk)
-- Buyer's account has a fraud flag
-- Buyer IP is on a known proxy/VPN list (future enhancement)
+The service also checks listing availability, required buyer tier, valid Ethiopian phone format, and self-ordering conflicts. No seller SMS reminder or automatic lead expiry was found.
 
-## Lead Rate Limits by Tier
+## Enquiry versus transaction
 
-| Tier | Max Leads per Day |
-|---|---|
-| Normal | 5 |
-| Gold | 15 |
-| Premium | 30 |
-| Ultra | 100 |
+An enquiry is not a completed sale, lease, employment, settlement, or broker-fee event. Seller-reported agreement records are stored separately under transactions.tx_scope = reported_agreement and begin unverified with zero broker fee and seller proceeds. See [Transaction Status](../05_FINANCIAL_AND_PAYMENT_SYSTEM/06_TRANSACTION_MANAGEMENT/TRANSACTION_STATUS.md).
 
-Rate limits are enforced at lead creation time. If the limit is exceeded, the backend returns `429 Too Many Requests`.
+## Implementation references
 
-## Duplicate Lead Prevention
-
-A buyer cannot create a second pending lead on the same listing. If a pending lead already exists for the buyer/listing combination:
-- The backend returns `409 Conflict`
-- The buyer is directed to view the existing lead's status
-
-After a lead is rejected or expired, the buyer can initiate a new lead on the same listing.
-
-## Lead Routing
-
-Leads are automatically routed to the listing's owner. There is no manual routing or assignment in the current implementation. For future multi-agent scenarios (where a business entity has multiple staff members), lead routing to specific team members would be needed.
-
-## Lead Notifications
-
-Lead creation triggers:
-1. An SMS notification to the seller: "New connection request for [listing title]"
-2. An in-platform notification in the seller's lead inbox
-
-If the seller does not respond within 24 hours, a reminder SMS is sent.
-
-## Lead Data Stored
-
-```
-lead_id, buyer_id, seller_id, listing_id, status, 
-message, commission_rate, 
-created_at, responded_at, completed_at, expired_at
-```
-
-Handler: `backend/internal/handler/buyer_handler.go`
+- Route and handler: backend/cmd/api/routes.go, backend/internal/handler/seller_handler.go
+- Validation and identity behavior: backend/internal/service/seller_service.go
+- Request lifecycle, rate limit, history and notification: backend/internal/repository/seller_repo.go
+- Schema consolidation: migration 060_solid_polymorphic_schema_consolidation.sql

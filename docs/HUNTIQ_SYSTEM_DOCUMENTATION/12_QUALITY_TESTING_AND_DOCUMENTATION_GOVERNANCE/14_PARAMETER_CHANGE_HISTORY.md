@@ -1,38 +1,18 @@
 # Parameter Change History
 
-**Source:** master parameter and configuration registers; parameter rules in `09_PARAMETER_DOCUMENTATION_RULES.md`
+**Pillar:** 12 — Quality, Testing and Documentation Governance  
+**Status:** PARTIALLY_DOCUMENTED — source-audit corrections are recorded below; this is not a commit-complete history.  
+**Review date:** 2026-12-19
 
-## History Ledger
+## Current Audit Corrections
 
-Because parameter values are documented as they exist on the audited branch, this ledger records the parameter-relevant changes from the recorded development history plus the documentation-time baseline. New entries must reference the introducing change.
+| Finding | Source evidence | Documentation consequence |
+|---|---|---|
+| `MAX_UPLOAD_MB` is parsed but the API constructs the upload handler with a 20 MB argument. | `backend/internal/config/config.go`, `backend/cmd/api/main.go` | Describe the runtime argument and record the environment value as currently unwired. |
+| Redis is used for cache when reachable and falls back to in-memory cache; route limiters are constructed separately. | `backend/internal/cache/cache.go`, `backend/cmd/api/routes.go` | Do not describe rate limits as Redis-distributed. |
+| Gemini model selection is passed from Go configuration to the Python process; `policy.json` has no model field. | `backend/internal/config/config.go`, `backend/internal/ai/python_process.go`, `backend/ai/policy.json` | Remove the earlier claimed config/policy model drift. |
+| The Python child inherits the Go process environment. | `backend/internal/ai/python_process.go` | Do not claim child-process environment isolation. |
+| Checked-in migrations extend through 078. | `backend/internal/database/migrations/` | Replace historical 065/79→65 references with the current file-chain evidence; production state remains unverified. |
+| OTP/audit cleanup starts after 10 minutes and repeats daily; unverified-user cleanup starts after 5 minutes and repeats every 6 hours. | `backend/internal/worker/otp_cleanup_job.go`, `cleanup_job.go` | Correct scheduler descriptions and distinguish their cleanup targets. |
 
-### Documentation-Time Baseline (Snapshot)
-
-| Parameter Surface | Baseline Recorded |
-|-------------------|-------------------|
-| Required env set | `JWT_SECRET`, `OTP_ENCRYPT_KEY`, `ALLOW_ORIGIN`, `FRONTEND_URL`, `APP_BASE_URL`, DB credentials (or `DATABASE_URL`) |
-| Optional env defaults | DB pool 25/5; app port 8080; upload `./uploads`/20 MB; Redis unset; Telebirr unset (fail-closed); NIDP disabled/15s; ULTRA CNAME `domains.huntiq.et`; Gemini key unset/model default recorded with drift |
-| AI policy | version 2.0; languages en/am/ti/or; 28 allowed domains; 22 allowed intents; 4-turn history; 6-card listing context |
-| Rate limits | public 10/min; search 60/min; auth 10/min (120 dev); OTP 10/min (50 dev); AI 30/min; upload 20/hour; referral 3/min |
-| Supervisor budgets | 10s startup; 3s health; 25s request; 2s+3s shutdown |
-| Payment mode | platform settings key records `demo` operating posture |
-| Schema value domains | 10 core ENUMs; price/tax CHECK bounds; 65-migration manifest head |
-
-### Historical Parameter-Relevant Changes (From Recorded Sprint History)
-
-| # | Change | Parameter Effect |
-|---|--------|------------------|
-| P-01 | Master cleanup sprint (commit `2d42926`) | Migration manifest reduced from 79 to 65 versions; all versions recorded applied; test-script hooks became dormant (frontend `test` npm script retained but its files deleted) |
-| P-02 | Rate/limiter posture after cleanup | Limiter families unchanged in code; dev relaxations retained for auth/OTP only — documented as parameters for the first time in this set |
-| P-003 (doc drift) | Gemini model documentation | Register recorded dual defaults (`config.go` `gemini-3.5-flash` vs policy `gemini-1.5-flash`) as contradiction C-01 rather than altering code — per the documentation-only scope |
-| P-04 | Localization fixes (`dc3e51b`, `d1dd0e5`) | Locale JSON key sets across en/am/ti/or gained parity (nav→ui corrections, short-label keys); treated as content parameters of the localization surface |
-| P-05 | Upload limiter introduced posture documented | 20 images/hour/user recorded as a code-defined parameter with its route origin |
-
-### Entry Rules Going Forward
-
-1. Any env var addition/removal/default change appends an entry naming the variable, old value, new value, and introducing commit.
-2. Any policy.json key change appends an entry with the policy version bump.
-3. Any limiter/timeout/cap constant change appends an entry citing the defining file.
-4. Any schema ENUM/CHECK change appends an entry citing the migration file.
-
-| P-06 | Documentation-time capture of the OTP gateway parameter surface | The `otp_gateway` platform setting (email/log gateway selection) and the `EmailSender`/`WithEmailSender` injection point in `internal/service/auth_service.go` were recorded as parameters during post-completion audit; no code or default value changed — this entry closes the prior omission where email delivery posture was mis-stated as fully absent |
+No introducing commit is asserted in this audit table. For future code changes, record a commit hash only after verifying it in repository history, and state both the previous and new value plus the consuming code path.

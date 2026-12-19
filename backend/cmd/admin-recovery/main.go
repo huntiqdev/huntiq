@@ -41,7 +41,9 @@ func main() {
 	switch *action {
 	case "status":
 		var count int
-		_ = pool.QueryRow(ctx, "SELECT COUNT(*) FROM users WHERE role='admin' AND admin_role='platform_owner'").Scan(&count)
+		if err := pool.QueryRow(ctx, "SELECT COUNT(*) FROM users WHERE role='admin' AND admin_role='platform_owner'").Scan(&count); err != nil {
+			log.Fatalf("Owner count query failed: %v", err)
+		}
 		fmt.Printf("Platform Owners count: %d\n", count)
 		rows, err := pool.Query(ctx, "SELECT id, name, email, phone, admin_role, is_active FROM users WHERE role='admin'")
 		if err != nil {
@@ -53,7 +55,9 @@ func main() {
 			var id int
 			var n, e, p, role string
 			var active bool
-			_ = rows.Scan(&id, &n, &e, &p, &role, &active)
+			if err := rows.Scan(&id, &n, &e, &p, &role, &active); err != nil {
+				log.Fatalf("Administrator row scan failed: %v", err)
+			}
 			fmt.Printf(" - ID %d: %s <%s> (%s) Role: %s Active: %v\n", id, n, e, p, role, active)
 		}
 
@@ -69,7 +73,9 @@ func main() {
 		}
 
 		b := make([]byte, 24)
-		_, _ = rand.Read(b)
+		if _, err := rand.Read(b); err != nil {
+			log.Fatalf("Failed to generate recovery entropy: %v", err)
+		}
 		token := hex.EncodeToString(b)
 		tokenHash := security.HashToken(token)
 
@@ -83,10 +89,12 @@ func main() {
 		}
 
 		// Insert into audit log
-		_, _ = pool.Exec(ctx, `
+		if _, err := pool.Exec(ctx, `
 			INSERT INTO audit_logs (domain, actor_user_id, action, details, created_at)
 			VALUES ('admin', $1, 'EMERGENCY_RECOVERY_TOKEN_GENERATED', '{"notes":"Recovery token generated via offline CLI utility"}'::jsonb, NOW())
-		`, user.ID)
+		`, user.ID); err != nil {
+			log.Fatalf("Recovery audit write failed: %v", err)
+		}
 
 		fmt.Println("=================================================================")
 		fmt.Println("HUNTIQ SECURE RECOVERY TOKEN GENERATED")
@@ -104,13 +112,17 @@ func main() {
 
 		// Check if platform_owner already exists
 		var existingCount int
-		_ = pool.QueryRow(ctx, "SELECT COUNT(*) FROM users WHERE role='admin' AND admin_role='platform_owner'").Scan(&existingCount)
+		if err := pool.QueryRow(ctx, "SELECT COUNT(*) FROM users WHERE role='admin' AND admin_role='platform_owner'").Scan(&existingCount); err != nil {
+			log.Fatalf("Owner existence check failed: %v", err)
+		}
 		if existingCount > 0 {
 			log.Fatalf("Refusing bootstrap: a Platform Owner already exists in the database. Use emergency recovery instead.")
 		}
 
 		b := make([]byte, 16)
-		_, _ = rand.Read(b)
+		if _, err := rand.Read(b); err != nil {
+			log.Fatalf("Failed to generate bootstrap password entropy: %v", err)
+		}
 		randomPassword := hex.EncodeToString(b)
 		pwHash, _ := security.HashPassword(randomPassword)
 
@@ -125,10 +137,12 @@ func main() {
 			log.Fatalf("Failed to create Platform Owner: %v", err)
 		}
 
-		_, _ = pool.Exec(ctx, `
+		if _, err := pool.Exec(ctx, `
 			INSERT INTO audit_logs (domain, actor_user_id, action, details, created_at)
 			VALUES ('admin', $1, 'PLATFORM_OWNER_BOOTSTRAP', '{"notes":"Initial Platform Owner provisioned via offline CLI"}'::jsonb, NOW())
-		`, id)
+		`, id); err != nil {
+			log.Fatalf("Bootstrap audit write failed: %v", err)
+		}
 
 		fmt.Println("=================================================================")
 		fmt.Println("PLATFORM OWNER SUCCESSFULLY PROVISIONED")

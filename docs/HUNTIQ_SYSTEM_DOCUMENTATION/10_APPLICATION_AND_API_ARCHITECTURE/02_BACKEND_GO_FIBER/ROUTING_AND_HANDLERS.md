@@ -1,88 +1,40 @@
 # Routing and Handlers
 
-**Source:** `backend/cmd/api/routes.go` (680 lines, ~394 routes)
+**Review date:** 2026-12-19  
+**Source:** `backend/cmd/api/routes.go` plus route-registration methods called by the API. The source is authoritative for exact method, path, middleware, and conditional registration. Avoid fixed route counts.
 
-## Route Organization
+## Route groups
 
-Routes are organized into groups:
+| Group | Prefix | Common middleware |
+|---|---|---|
+| Public and mixed routes | `/api` | Per-route optional/auth, rate-limit, CSRF, and validation middleware |
+| Seller | `/api/seller` | Authenticated seller role |
+| Buyer | `/api/buyer` | Authenticated buyer role |
+| Admin | `/api/admin` | Authenticated admin, passkey session, admin scope/geographic authorization, then route-specific permission/portal checks |
+| Ultra | `/api/ultra` | Authenticated account plus workspace ownership/scope checks |
 
-| Group | Prefix | Auth Requirement |
-|-------|--------|----------------|
-| Public | `/api` | None |
-| Seller | `/api/seller` | RequireAuth + RequireRole("seller") |
-| Buyer | `/api/buyer` | RequireAuth + RequireRole("buyer") |
-| Admin | `/api/admin` | RequireAuth + RequireRole("admin") |
-| Ultra | `/api/ultra` | RequireAuth |
+Admin routes are not all equivalent: permission and portal gates vary per handler. Conditional development OTP/payment routes register only when the corresponding development mode and feature flag are enabled, and still require a test permission and test-account/database safeguards.
 
-## Handler Registry (29 Handler Types)
+## Handler domains
 
-| Handler | Struct | Routes |
-|---------|--------|--------|
-| `ProductHandler` | CRUD for listings | `/api/products/*`, `/api/seller/products/*` |
-| `CategoryHandler` | Category tree | `/api/categories/*`, `/api/admin/category-hierarchy/*` |
-| `AttributeHandler` | Product attributes | `/api/attributes/*` |
-| `ClassificationHandler` | Universal classification | `/api/classification/*` |
-| `LocationHandler` | Location hierarchy | `/api/locations/*`, `/api/admin/location-hierarchy/*` |
-| `AuthHandler` | Authentication | `/api/auth/*`, `/api/seller/auth*`, `/api/buyer/auth*` |
-| `AdminAuthHandler` | Admin passkeys | `/api/admin/passkeys/*`, `/api/admin/auth/*` |
-| `AdminHandler` | Admin operations | `/api/admin/*` (28+ endpoints) |
-| `AdminHierarchyHandler` | Admin location management | `/api/admin/location-hierarchy/*` |
-| `SellerHandler` | Seller operations | `/api/seller/*` |
-| `BuyerHandler` | Buyer operations | `/api/buyer/*` |
-| `TransactionHandler` | Transaction management | `/api/transactions/*` |
-| `BannerHandler` | Hero banners | `/api/banners` |
-| `ReferralHandler` | Referral program | `/api/*/referral/*` |
-| `TelebirrHandler` | Telebirr payments | `/api/telebirr/*` |
-| `WalletHandler` | Wallet | `/api/wallet/*` |
-| `AdminFinancialHandler` | Financial admin | `/api/admin/finance/*` |
-| `FPAHandler` | Financial planning | `/api/admin/finance/*` |
-| `SearchHandler` | Search | `/api/search/*` |
-| `IdentityHandler` | Identity verification | `/api/identity/*` |
-| `OrganizationHandler` | Organizations | `/api/organizations/*` |
-| `MasterDataHandler` | Master data | `/api/master-data/*` |
-| `PaymentHandler` | Unified payments | `/api/payments/*` |
-| `MembershipHandler` | Membership upgrades | `/api/membership/*`, `/api/entitlements/*` |
-| `UltraHandler` | ULTRA workspaces | `/api/ultra/workspaces/*` |
-| `UploadHandler` | File uploads | `/api/upload/*` |
-| `AIHandler` | AI chat | `/api/ai/*` |
-| `EntityHandler` | Universal entity | Registered via `RegisterRoutes()` |
+The main route families cover catalog/listings, search, categories/classification, locations, authentication/identity, membership/entitlements, seller/buyer orders, contact privacy, payments, wallet/referrals, administration, organizations/Ultra, upload, AI, and operations. `EntityHandler.RegisterRoutes` registers additional entity endpoints. Handler names and route groups are visible in `routes.go`; the [endpoint register](../04_API_ARCHITECTURE/ENDPOINT_REGISTER.md) provides the human-readable route index.
 
-## Route Count by Domain
+## High-impact route families added in current migrations
 
-| Domain | Approximate Route Count |
-|--------|------------------------|
-| Admin management | ~90 routes |
-| Seller operations | ~25 routes |
-| Buyer operations | ~20 routes |
-| Auth and identity | ~25 routes |
-| Products and search | ~20 routes |
-| Categories and locations | ~30 routes |
-| Classification | ~15 routes |
-| ULTRA workspaces | ~20 routes |
-| Payments and finance | ~25 routes |
-| AI endpoints | 3 routes |
-| Other | ~20 routes |
-| **Total** | **~394 routes** |
+| Method | Path | Access boundary and effect |
+|---|---|---|
+| GET | `/api/admin/approval-policies` | Admin session, scope, and `admin.approvals.view` or request permission; reads policy records. |
+| GET | `/api/admin/approvals` | Admin session, scope, and approval view/request permission; lists permitted approval requests. |
+| POST | `/api/admin/approvals` | Requires `admin.approvals.request`; creates an auditable approval request. |
+| POST | `/api/admin/approvals/:id/decisions` | Requires `admin.approvals.decide`; records a distinct administrator decision. |
+| GET | `/api/admin/payments/verification-cases` | Requires finance investigation or verification permission; lists payment claims/cases. |
+| POST | `/api/admin/payments/verification-cases/:caseID/evidence` | Requires `finance.payment.investigate`; stores investigation evidence. |
+| POST | `/api/admin/payments/verification-cases/:caseID/decision` | Requires `finance.payment.verify`; records the review decision. |
+| GET | `/api/admin/development/payments` | Conditionally registered in development; requires test permission and isolation checks. |
+| POST | `/api/admin/development/payments/:orderID/decision` | Conditionally registered in development; records a test-only decision. |
 
-## Handler Pattern
+`/api/admin/development/otp` and related test-account/history/invalidate endpoints are also conditionally registered, not public production APIs. `routes.go` is the source of truth for aliases and current middleware ordering.
 
-All handlers follow the same pattern:
+## Handler responsibilities
 
-```go
-func (h *ProductHandler) SellerCreate(c *fiber.Ctx) error {
-    userID, ok := c.Locals("userID").(int)
-    if !ok {
-        return c.Status(401).JSON(fiber.Map{"error": "unauthorized"})
-    }
-    var req CreateProductRequest
-    if err := c.BodyParser(&req); err != nil {
-        return c.Status(400).JSON(fiber.Map{"error": "invalid request"})
-    }
-    // validate req...
-    product, err := h.service.CreateProduct(c.Context(), userID, req)
-    if err != nil {
-        return c.Status(500).JSON(fiber.Map{"error": err.Error()})
-    }
-    return c.Status(201).JSON(fiber.Map{"success": true, "product": product})
-}
-```
+Handlers parse transport input, call domain services, and produce HTTP responses. Business rules, ownership, state transitions, and persistence belong in service/repository layers. Exact validation and error responses vary by endpoint; use the relevant handler and DTO rather than assuming one universal example.
